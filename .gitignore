@@ -32,3 +32,6 @@ build/
 ### VS Code ###
 .vscode/
 .codiumai
+# Ignore database files
+testdb.mv.db
+testdb.trace.db
