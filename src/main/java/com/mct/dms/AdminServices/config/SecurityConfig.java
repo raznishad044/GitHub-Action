@@ -2,6 +2,8 @@ package com.mct.dms.AdminServices.config;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +29,8 @@ import com.mct.dms.security.AuthTokenFilter;
 @EnableWebSecurity
 @Configuration
 public class SecurityConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
 
     @Autowired
@@ -83,7 +87,7 @@ public CorsFilter corsFilter() {
         .cors()
         .and()
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**").permitAll()
+                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password" ).permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
                        
                         .requestMatchers("/users/**", "/editor/**", "/converter/**", "/track/**",

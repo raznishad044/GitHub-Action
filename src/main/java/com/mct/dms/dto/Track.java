@@ -18,6 +18,7 @@
 
 package com.mct.dms.dto;
 
+import com.mct.dms.controller.UserController;
 import com.mct.dms.dto.History;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,11 +27,16 @@ import lombok.Setter;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class Track {
+
+    private static final Logger log = LoggerFactory.getLogger(Track.class);
     private String filetype;
     private String url;
     private String key;

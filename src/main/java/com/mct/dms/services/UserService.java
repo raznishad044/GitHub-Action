@@ -74,12 +74,13 @@ public class UserService {
 
         for (InviteUserDTO userInvitation : userInvitations) {
             String email = userInvitation.getEmail();
-            String fullName = userInvitation.getName();
+            String fullName = userInvitation.getDisplayName();
+            String department = userInvitation.getDepartment();
             Set<ERole> roles = new HashSet<>(); // Create a set for roles
             roles.add(userInvitation.getRole()); // Add the role from DTO
 
             // Validate inputs
-            if (email == null || fullName == null || roles.isEmpty()) {
+            if (email == null || fullName == null ||roles.isEmpty()) {
                 throw new IllegalArgumentException("Email, full name, and role must not be null.");
             }
 
@@ -90,7 +91,8 @@ public class UserService {
 
             NormalUsers user = new NormalUsers();
             user.setEmail(email);
-            user.setName(fullName);
+            user.setDisplayName(fullName);
+            user.setDepartment(department);
             user.setIsActive(false); // Set inactive until password is set
             user.setUserRole(roles); // Set the role as a Set
 
@@ -102,12 +104,12 @@ public class UserService {
             normalUserRepository.save(user);
 
             // Send email with the token
-            String resetLink = "http://192.168.100.167:3000/set_password?token=" + token;
+            String resetLink = "http://192.168.100.167:3000/invite_user_pass?token=" + token;
             emailService.sendEmail(email, "Set Your Password",
                     "Hi " + fullName + ",\n\nClick the following link to set your password: " + resetLink);
 
             // Convert to InviteUserDTO and add to list
-            invitedUsers.add(new InviteUserDTO(user.getName(), user.getEmail(), userInvitation.getRole()));
+            invitedUsers.add(new InviteUserDTO(user.getDisplayName(), user.getEmail(),user.getDisplayName(),userInvitation.getRole()));
         }
 
         return invitedUsers;
@@ -142,11 +144,11 @@ public class UserService {
     }
 
     // Update user by ID
-    public NormalUsers updateUserById(Long id, String fullName, String email, Boolean isActive, Set<ERole> userRoles) {
+    public NormalUsers updateUserById(Long id, String displayName,String department, String email, Boolean isActive, Set<ERole> userRoles) {
         NormalUsers user = normalUserRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + id));
-
-        if (fullName != null) user.setName(fullName);
+                user.setDepartment(department);
+        if (displayName != null) user.setDisplayName(displayName);
         if (email != null) user.setEmail(email);
         if (isActive != null) user.setIsActive(isActive); // Use Boolean to allow null checks
 
@@ -163,12 +165,15 @@ public class UserService {
     }
 
     // Update user by Email
-    public NormalUsers updateUserByEmail(String email, String name, Set<ERole> userRoles, Boolean isActive) {
+    public NormalUsers updateUserByEmail(String email, String displayName,String department, Set<ERole> userRoles, Boolean isActive) {
         NormalUsers user = normalUserRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Error: User not found with email: " + email));
 
-        if (name != null) user.setName(name);
+                user.setDepartment(department);
+        if (displayName != null) user.setDisplayName(displayName);
         if (isActive != null) user.setIsActive(isActive);
+       
+
         if (userRoles != null && !userRoles.isEmpty()) {
             user.setUserRole(userRoles); // Set the roles directly
         }

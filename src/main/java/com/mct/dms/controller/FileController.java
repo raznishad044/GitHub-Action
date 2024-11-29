@@ -41,6 +41,8 @@ import java.util.Optional;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -92,6 +94,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestController
 @RequestMapping("/fileUploadApi")
 public class FileController {
+
+    private static final Logger log = LoggerFactory.getLogger(FileController.class);
     @Value("${files.docservice.header}")
     private String documentJwtHeader;
 

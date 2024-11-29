@@ -27,6 +27,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -59,6 +61,8 @@ import lombok.SneakyThrows;
 @RestController
 @RequestMapping("/fileEditor") // Define a base path for the API
 public class EditorController {
+
+    private static final Logger log = LoggerFactory.getLogger(EditorController.class);
 
     @Value("${files.docservice.url.site}")
     private String docserviceSite;

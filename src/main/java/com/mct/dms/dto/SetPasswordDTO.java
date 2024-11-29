@@ -1,5 +1,10 @@
 package com.mct.dms.dto;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -13,6 +18,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SetPasswordDTO {
+    private static final Logger log = LoggerFactory.getLogger(SetPasswordDTO.class);
 
     @NotBlank(message = "Token cannot be empty")
     private String token;

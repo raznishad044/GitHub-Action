@@ -4,6 +4,9 @@ import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.entities.NormalUsers;
 import com.mct.dms.repositories.AdminRegistrationRepository;
 import com.mct.dms.repositories.NormalUserRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,6 +17,8 @@ import java.util.Optional;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserDetailsService.class);
 
     @Autowired
     private AdminRegistrationRepository adminRegistrationRepository;

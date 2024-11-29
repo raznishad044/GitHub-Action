@@ -18,17 +18,23 @@
 
 package com.mct.dms.services;
 
-import com.mct.dms.entities.Group;
-import com.mct.dms.repositories.GroupRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.mct.dms.entities.Group;
+import com.mct.dms.repositories.GroupRepository;
+
 @Service
 public class GroupServices {
+
+             private static final Logger log = LoggerFactory.getLogger(GroupServices.class);
+
 
     @Autowired
     private GroupRepository groupRepository;

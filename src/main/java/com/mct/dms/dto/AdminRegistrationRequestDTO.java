@@ -1,5 +1,11 @@
 package com.mct.dms.dto;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
+import com.mct.dms.entities.UserLogin;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -15,6 +21,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AdminRegistrationRequestDTO {
+    private static final Logger log = LoggerFactory.getLogger(AdminRegistrationRequestDTO.class);
 
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")

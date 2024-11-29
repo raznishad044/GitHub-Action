@@ -2,9 +2,14 @@ package com.mct.dms.AdminServices;
 
 import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -13,6 +18,8 @@ import java.io.InputStreamReader;
 
 @Service
 public class LanguageTranslationService {
+
+    private static final Logger log = LoggerFactory.getLogger(LanguageTranslationService.class);
 
     // Injecting the properties from application.properties
     @Value("${tesseract.datapath}")

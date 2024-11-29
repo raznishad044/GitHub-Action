@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +32,13 @@ import com.mct.dms.repositories.NormalUserRepository;
 import com.mct.dms.security.JwtUtils;
 import com.mct.dms.services.UserService;
 
+
 // @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/users")
 public class UserController {
+
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
     @Autowired
     AuthenticationManager authenticationManager;
@@ -70,7 +75,7 @@ public class UserController {
                         Set<ERole> roles = user.getUserRole(); // Get the user's roles directly
 
                         // Create the response DTO with the user's roles
-                        return new UserResponseDTO1(user.getId(), user.getName(), user.getEmail(), user.getIsActive(), roles);
+                        return new UserResponseDTO1(user.getId(), user.getDisplayName(), user.getEmail(), user.getIsActive(), roles);
                     })
                     .collect(Collectors.toList());
 
@@ -162,12 +167,13 @@ public class UserController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateUser(@PathVariable Long id,
-                                        @RequestParam(required = false) String name,
+                                        @RequestParam(required = false) String displayName,
                                         @RequestParam(required = false) String email,
+                                        @RequestParam (required=false) String department,
                                         @RequestParam(required = false) Set<ERole> role, // Update to Set<ERole>
                                         @RequestParam(required = false) Boolean isActive) {
         try {
-            NormalUsers updatedUser = userService.updateUserById(id, name, email, isActive, role);
+            NormalUsers updatedUser = userService.updateUserById(id, displayName, email,department, isActive, role);
             return ResponseEntity.ok(updatedUser);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));
@@ -176,11 +182,13 @@ public class UserController {
 
     @PutMapping("/update-by-email")
     public ResponseEntity<?> updateUserByEmail(@RequestParam String email,
-                                               @RequestParam(required = false) String name,
+                                               @RequestParam(required = false) String displayName,
+                                               @RequestParam(required = false) String deparment,
                                                @RequestParam(required = false) Set<ERole> role, // Update to Set<ERole>
                                                @RequestParam(required = false) Boolean isActive) {
         try {
-            NormalUsers updatedUser = userService.updateUserByEmail(email, name, role, isActive);
+            NormalUsers updatedUser = userService.updateUserByEmail(email, displayName, deparment,role, isActive);
+            
             return ResponseEntity.ok(updatedUser);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));

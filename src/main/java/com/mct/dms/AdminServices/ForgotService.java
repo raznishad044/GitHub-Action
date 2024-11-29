@@ -5,6 +5,8 @@ import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -19,6 +21,7 @@ import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class ForgotService {
+    private static final Logger log = LoggerFactory.getLogger(ForgotService.class);
 
     @Autowired
     private AdminRegistrationRepository registrationRepository;

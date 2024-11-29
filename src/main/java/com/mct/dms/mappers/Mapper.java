@@ -23,5 +23,7 @@ import com.mct.dms.entities.AbstractEntity;
 
 // specify the model mapper functions
 public interface Mapper<E extends AbstractEntity, M extends AbstractModel> {
+
+   
    M toModel(E entity);  // convert the entity to the model
 }

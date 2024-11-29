@@ -20,6 +20,11 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -32,6 +37,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Group extends AbstractEntity {
+
+    private static final Logger log = LoggerFactory.getLogger(Group.class);
     @Column(unique = true)
     private String name;
     @OneToMany(mappedBy = "group")

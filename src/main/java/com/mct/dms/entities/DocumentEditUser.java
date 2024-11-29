@@ -3,6 +3,11 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
+
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -17,6 +22,8 @@ import lombok.Setter;
 @Setter
 @Table(name="documentEditUser", schema="dmsdb")
 public class DocumentEditUser extends AbstractEntity {
+
+    private static final Logger log = LoggerFactory.getLogger(DocumentEditUser.class);
 
     private String name;
     private String email;

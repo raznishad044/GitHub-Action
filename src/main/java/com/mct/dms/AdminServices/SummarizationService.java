@@ -1,14 +1,18 @@
 package com.mct.dms.AdminServices;
 
-import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
 @Service
 public class SummarizationService {
+
+    private static final Logger log = LoggerFactory.getLogger(SummarizationService.class);
 
     // This is a set of common stop words to ignore
     private final Set<String> stopWords = new HashSet<>(Arrays.asList(

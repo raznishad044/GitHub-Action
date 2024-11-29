@@ -6,6 +6,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,16 +24,22 @@ import java.util.stream.Collectors;
 @Builder
 public class UserDetailsImpl implements UserDetails {
 
+    private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
+
     private Long id;
     private String email;  // Using email instead of username
     private String password;
+    private String displayName;
     private Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Long id, String email, String password,
-                           Collection<? extends GrantedAuthority> authorities) {
+    
+
+    public UserDetailsImpl(Long id, String email, String password, String displayName,
+            Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
-        this.email = email;  // Ensure email is used here
+        this.email = email;
         this.password = password;
+        this.displayName = displayName;
         this.authorities = authorities;
     }
 
@@ -45,6 +54,7 @@ public class UserDetailsImpl implements UserDetails {
                 adminRegistration.getId(),
                 adminRegistration.getEmail(),  // Ensure email is used here
                 adminRegistration.getPassword(),
+                adminRegistration.getDisplayName(),
                 authorities
         );
     }
@@ -57,6 +67,7 @@ public class UserDetailsImpl implements UserDetails {
                 normalUsers.getId(),
                 normalUsers.getEmail(),
                 normalUsers.getPassword(),
+                normalUsers.getDisplayName(),
                 authorities1
         );
     }

@@ -18,7 +18,12 @@
 
 package com.mct.dms.dto;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mct.dms.controller.UserController;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -27,6 +32,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Converter {
+
+    private static final Logger log = LoggerFactory.getLogger(Converter.class);
     @JsonProperty("filename")
     private String fileName;
     @JsonProperty("filePass")

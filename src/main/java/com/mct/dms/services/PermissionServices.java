@@ -18,16 +18,22 @@
 
 package com.mct.dms.services;
 
-import com.mct.dms.entities.Permission;
-import com.mct.dms.entities.Group;
-import com.mct.dms.repositories.PermissionRepository;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
+import com.mct.dms.repositories.PermissionRepository;
 
 @Service
 public class PermissionServices {
+
+             private static final Logger log = LoggerFactory.getLogger(PermissionServices.class);
+
 
     @Autowired
     private PermissionRepository permissionRepository;

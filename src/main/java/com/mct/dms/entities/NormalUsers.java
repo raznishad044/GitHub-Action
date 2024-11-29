@@ -3,6 +3,11 @@ package com.mct.dms.entities;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mct.dms.controller.UserController;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.Column;
@@ -30,12 +35,14 @@ import lombok.Setter;
 
 public class NormalUsers {
 
+    private static final Logger log = LoggerFactory.getLogger(NormalUsers.class);
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;
+    private String displayName;
 
      @Column(unique = true)
     private String email;
@@ -52,6 +59,10 @@ public class NormalUsers {
 
     private String setPasswordToken;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime setTokenExpiryDate;
+
+    @Column(unique=true)
+    private String department;
 
 }

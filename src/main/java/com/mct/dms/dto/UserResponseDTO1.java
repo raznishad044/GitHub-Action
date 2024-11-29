@@ -3,6 +3,10 @@ package com.mct.dms.dto;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.EnumType;
@@ -18,8 +22,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserResponseDTO1 {
+
+    private static final Logger log = LoggerFactory.getLogger(UserResponseDTO1.class);
     private Long id;
-    private String name;
+    private String displayName;
     private String email;
     private boolean isActive;
     @Enumerated(EnumType.STRING)
@@ -27,7 +33,7 @@ public class UserResponseDTO1 {
 
     // Constructor to map InviteUserDTO to UserResponseDTO1
     public UserResponseDTO1(InviteUserDTO inviteUserDTO) {
-        this.name = inviteUserDTO.getName();
+        this.displayName = inviteUserDTO.getDisplayName();
         this.email = inviteUserDTO.getEmail();
         this.isActive = false; // Assuming default active status is false, adjust as needed
         this.role = new HashSet<>(); // Initialize with an empty set or populate based on your logic

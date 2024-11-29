@@ -18,15 +18,20 @@
 
 package com.mct.dms.mappers;
 
+import com.mct.dms.controller.UserController;
 import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.entities.AbstractEntity;
 import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
 
 public abstract class AbstractMapper<E extends AbstractEntity, M extends AbstractModel> implements Mapper<E, M> {
+
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     @Autowired
     private ModelMapper mapper;
 

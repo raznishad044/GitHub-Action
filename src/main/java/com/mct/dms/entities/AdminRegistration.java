@@ -5,8 +5,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Set;
 
-import org.modelmapper.internal.bytebuddy.implementation.bind.MethodDelegationBinder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mct.dms.controller.UserController;
 import com.mct.dms.enumerator.AdminRole;
 
 import jakarta.persistence.Column;
@@ -37,6 +40,8 @@ import lombok.Setter;
 @Data
 @Table(name="admin", schema="dmsdb")
 public class AdminRegistration {
+
+    private static final Logger log = LoggerFactory.getLogger(AdminRegistration.class);
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -78,6 +83,8 @@ public class AdminRegistration {
 
     @Enumerated(EnumType.STRING)
     private AdminRole userRole;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 
 

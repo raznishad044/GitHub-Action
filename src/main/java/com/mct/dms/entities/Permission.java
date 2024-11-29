@@ -20,6 +20,11 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.mct.dms.controller.UserController;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
@@ -31,6 +36,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Permission extends AbstractEntity {
+
+    private static final Logger log = LoggerFactory.getLogger(Permission.class);
     private Boolean comment = true;
     private Boolean copy = true;
     private Boolean download = true;
