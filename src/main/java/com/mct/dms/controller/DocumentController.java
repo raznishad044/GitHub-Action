@@ -30,8 +30,7 @@ public class DocumentController {
     @Autowired
     private DocumentService documentService;
 
-    // @Autowired
-    // private DocumentRepository fileRepository;
+
 
     // Endpoint to upload a new file or update an existing file
     @PostMapping("/upload")

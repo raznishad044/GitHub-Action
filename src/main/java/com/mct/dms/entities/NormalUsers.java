@@ -7,10 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.mct.dms.controller.UserController;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mct.dms.enumerator.AdminRole;
 import com.mct.dms.enumerator.ERole;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,6 +18,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
@@ -33,7 +35,7 @@ import lombok.Setter;
 @Getter
 @Table(name="normalUser", schema="dmsdb")
 
-public class NormalUsers {
+public class NormalUsers extends User {
 
     private static final Logger log = LoggerFactory.getLogger(NormalUsers.class);
 
@@ -42,10 +44,10 @@ public class NormalUsers {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String displayName;
+    private String fullName;
 
-     @Column(unique = true)
-    private String email;
+    //  @Column(unique = true)
+    // private String email;
 
     private String password;
     @Transient
@@ -57,12 +59,23 @@ public class NormalUsers {
     @ElementCollection(targetClass = ERole.class)
     private Set<ERole> userRole;
 
+   // @JsonIgnore
     private String setPasswordToken;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
     private LocalDateTime setTokenExpiryDate;
 
-    @Column(unique=true)
-    private String department;
+  //  @Column(unique=true)
+
+    @ManyToOne
+    @JoinColumn(name = "department_id",nullable = true)  // Maps to the 'id' in the Department table
+    private Department department; 
+
+
+    //  @Enumerated(EnumType.STRING)
+    // private AdminRole userRole;
+
+
 
 }

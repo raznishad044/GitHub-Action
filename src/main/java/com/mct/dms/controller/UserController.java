@@ -75,7 +75,7 @@ public class UserController {
                         Set<ERole> roles = user.getUserRole(); // Get the user's roles directly
 
                         // Create the response DTO with the user's roles
-                        return new UserResponseDTO1(user.getId(), user.getDisplayName(), user.getEmail(), user.getIsActive(), roles);
+                        return new UserResponseDTO1(user.getId(), user.getFullName(), user.getEmail(), user.getIsActive(), roles);
                     })
                     .collect(Collectors.toList());
 
@@ -99,54 +99,9 @@ public class UserController {
         }
     }
 
-
-//    @PostMapping("/userLogin")
-//    public ResponseEntity<?> loginUser(@RequestBody LoginRequestDTO loginRequestDTO){
-//
-//        try {
-//            // Authenticate using email and password
-//            Authentication authentication = authenticationManager.authenticate(
-//                    new UsernamePasswordAuthenticationToken(
-//                            loginRequestDTO.getEmail(),  // This should be the email
-//                            loginRequestDTO.getPassword()
-//                    )
-//            );
-//
-//            // Set the authentication in the security context
-//            SecurityContextHolder.getContext().setAuthentication(authentication);
-//
-//            // Generate the JWT token using the JWTUtils class
-//            String jwt = jwtUtils.generateTokenFromUsername(loginRequestDTO.getEmail());
-//
-//            // Retrieve the authenticated user's details
-//            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-//
-//            // Collect the roles from user authorities
-//            List<String> roles = userDetails.getAuthorities().stream()
-//                    .map(item -> item.getAuthority())
-//                    .collect(Collectors.toList());
-//
-//            // Create and return a JwtResponse object with the token and user info
-//            return ResponseEntity.ok(new JwtResponse(
-//                    jwt,                                   // JWT Token
-//                    "Bearer",                              // Token type (Bearer)
-//                    userDetails.getId(),                   // User ID
-//                    userDetails.getUsername(),             // Username (which is the email here)
-//                    userDetails.getEmail(),                // Email
-//                    roles                                  // List of user roles
-//            ));
-//        } catch (BadCredentialsException e) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//                    .body(new MessageResponse("Error: Unable to authenticate user"));
-//        }
-//
-//
-//    }
-
-    @GetMapping("/all")
-    public ResponseEntity<List<NormalUsers>> getAllUsers() {
-        List<NormalUsers> users = userService.getAllUsers();
-        return ResponseEntity.ok(users);
+      @GetMapping("/all")
+    public List<NormalUsers> getAllUsers() {
+       return userService.getAllUsers();
     }
 
     @GetMapping("/{email}")
@@ -165,45 +120,29 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateUser(@PathVariable Long id,
-                                        @RequestParam(required = false) String displayName,
-                                        @RequestParam(required = false) String email,
-                                        @RequestParam (required=false) String department,
-                                        @RequestParam(required = false) Set<ERole> role, // Update to Set<ERole>
-                                        @RequestParam(required = false) Boolean isActive) {
-        try {
-            NormalUsers updatedUser = userService.updateUserById(id, displayName, email,department, isActive, role);
-            return ResponseEntity.ok(updatedUser);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));
-        }
+@PutMapping("/{id}")
+    public ResponseEntity<NormalUsers> updateUserById(
+            @PathVariable Long id,
+            @RequestParam(required = false) String fullName,
+            @RequestParam(required = false) String departmentName,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) Set<ERole> userRoles) {
+
+        NormalUsers updatedUser = userService.updateUserById(id, fullName, departmentName, email, userRoles);
+        return ResponseEntity.ok(updatedUser);
     }
 
-    @PutMapping("/update-by-email")
-    public ResponseEntity<?> updateUserByEmail(@RequestParam String email,
-                                               @RequestParam(required = false) String displayName,
-                                               @RequestParam(required = false) String deparment,
-                                               @RequestParam(required = false) Set<ERole> role, // Update to Set<ERole>
-                                               @RequestParam(required = false) Boolean isActive) {
-        try {
-            NormalUsers updatedUser = userService.updateUserByEmail(email, displayName, deparment,role, isActive);
-            
-            return ResponseEntity.ok(updatedUser);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));
-        }
+   @DeleteMapping("/{email}")
+       public ResponseEntity<String> deleteUser(@PathVariable String email) {
+    try {
+        userService.deleteUser(email);
+        return ResponseEntity.ok("User with email " + email + " successfully deleted.");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+    } catch (Exception e) {
+        return ResponseEntity.status(500).body("An unexpected error occurred.");
     }
-
-    @DeleteMapping("/delete/{email}")
-    public ResponseEntity<?> deleteUser(@PathVariable String email) {
-        try {
-            userService.deleteUser(email);
-            return ResponseEntity.ok(Map.of("message", "User deleted successfully"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));
-        }
-    }
+}
 }
 
 

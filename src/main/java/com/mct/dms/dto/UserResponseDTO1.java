@@ -6,7 +6,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.mct.dms.controller.UserController;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.EnumType;
@@ -33,7 +32,7 @@ public class UserResponseDTO1 {
 
     // Constructor to map InviteUserDTO to UserResponseDTO1
     public UserResponseDTO1(InviteUserDTO inviteUserDTO) {
-        this.displayName = inviteUserDTO.getDisplayName();
+        this.displayName = inviteUserDTO.getFullName();
         this.email = inviteUserDTO.getEmail();
         this.isActive = false; // Assuming default active status is false, adjust as needed
         this.role = new HashSet<>(); // Initialize with an empty set or populate based on your logic

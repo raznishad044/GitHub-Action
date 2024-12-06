@@ -1,15 +1,15 @@
 package com.mct.dms.AdminServices;
 
-import com.mct.dms.dto.LoginRequestDTO;
-import com.mct.dms.dto.LoginResponse;
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.entities.UserLogin;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import com.mct.dms.dto.LoginRequestDTO;
+import com.mct.dms.dto.LoginResponse;
+import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.repositories.AdminRegistrationRepository;
 
 @Service
 public class LoginService {

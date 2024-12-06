@@ -3,9 +3,11 @@ package com.mct.dms.entities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.mct.dms.controller.UserController;
-
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Data
 @Getter

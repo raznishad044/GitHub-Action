@@ -87,7 +87,7 @@ public CorsFilter corsFilter() {
         .cors()
         .and()
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password" ).permitAll()
+                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/adminUser/**" ).permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
                        
                         .requestMatchers("/users/**", "/editor/**", "/converter/**", "/track/**",

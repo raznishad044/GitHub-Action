@@ -3,7 +3,6 @@ package com.mct.dms.dto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.mct.dms.controller.UserController;
 import com.mct.dms.enumerator.ERole;
 
 import lombok.Getter;
@@ -18,12 +17,12 @@ public class InviteUserDTO {
 
     private static final Logger log = LoggerFactory.getLogger(InviteUserDTO.class);
 
-    private String displayName;
+    private String fullName;
     private String email;
     private ERole role;
     private String department;
-    public InviteUserDTO(String displayName, String email, String department, ERole role) {
-        this.displayName = displayName;
+    public InviteUserDTO(String fullName, String email, String department, ERole role) {
+        this.fullName = fullName;
         this.email = email;
         this.role = role;
         this.department = department;

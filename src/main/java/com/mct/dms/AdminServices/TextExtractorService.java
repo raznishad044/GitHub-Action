@@ -81,23 +81,6 @@ public class TextExtractorService {
         return extractedText;
     }
 
-//    private String extractTextFromWord(MultipartFile file) throws IOException {
-//        String fileName = file.getOriginalFilename();
-//
-//        if (fileName != null && fileName.endsWith(".doc")) {
-//            InputStream inputStream = file.getInputStream();
-//            HWPFDocument document = new HWPFDocument(inputStream);
-//            WordExtractor extractor = new WordExtractor(document);
-//            return extractor.getText();
-//        } else if (fileName != null && fileName.endsWith(".docx")) {
-//            InputStream inputStream = file.getInputStream();
-//            XWPFDocument document = new XWPFDocument(inputStream);
-//            XWPFWordExtractor extractor = new XWPFWordExtractor(document);
-//            return extractor.getText();
-//        }
-//
-//        return "";
-//    }
 
     private String extractTextFromImage(MultipartFile file) throws IOException, TesseractException {
         File tempFile = File.createTempFile("tempImage", ".jpg"); // Assuming JPEG format, modify as needed

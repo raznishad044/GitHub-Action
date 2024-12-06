@@ -9,10 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.mct.dms.controller.UserController;
+
 import com.mct.dms.enumerator.AdminRole;
 
-import jakarta.persistence.Column;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -21,7 +21,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -39,7 +38,7 @@ import lombok.Setter;
 @Entity
 @Data
 @Table(name="admin", schema="dmsdb")
-public class AdminRegistration {
+public class AdminRegistration extends User{
 
     private static final Logger log = LoggerFactory.getLogger(AdminRegistration.class);
 
@@ -56,11 +55,11 @@ public class AdminRegistration {
     @NotBlank(message = "Display name cannot be empty")
     private String displayName;
 
-    @NonNull
-    @Email(message = "Email should be valid")
-    @NotBlank(message = "Email cannot be empty")
-    @Column(unique = true)
-    private String email;
+    // @NonNull
+    // @Email(message = "Email should be valid")
+    // @NotBlank(message = "Email cannot be empty")
+    // @Column(unique = true)
+    // private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;

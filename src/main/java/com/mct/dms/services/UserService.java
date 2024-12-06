@@ -15,8 +15,10 @@ import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.dto.SetPasswordDTO;
+import com.mct.dms.entities.Department;
 import com.mct.dms.entities.NormalUsers;
 import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.NormalUserRepository;
 
 @Service
@@ -35,85 +37,59 @@ public class UserService {
     @Autowired
     private EmailService emailService;
 
-//    public InviteUserDTO inviteUser(String email, String name, ERole role) {
-//        // Validate inputs
-//        if (email == null || name == null || role == null) {
-//            throw new IllegalArgumentException("Email, full name, and role must not be null.");
-//        }
-//
-//        // Check if user already exists
-//        if (normalUserRepository.existsByEmail(email)) {
-//            throw new IllegalArgumentException("Error: User with this email already exists.");
-//        }
-//
-//        // Create new user
-//        NormalUsers user = new NormalUsers();
-//        user.setEmail(email);
-//        user.setName(name);
-//        user.setIsActive(false); // User is inactive until they set their password
-//        user.setUserRole(role);
-//
-//        // Generate token and set expiration (for password reset)
-//        String token = UUID.randomUUID().toString(); // Generate a unique token
-//        user.setSetPasswordToken(token);
-//        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7)); // Token expires in 7 days
-//
-//        // Save user
-//        normalUserRepository.save(user);
-//
-//        // Send email with the link containing the token
-//        String resetLink = "https://your-frontend-app.com/set-password?token=" + token;
-//        emailService.sendEmail(email, "Set Your Password",
-//                "Hello " + name + ",\n\nClick on the following link to set your password:\n" + resetLink);
-//
-//        // Return the invited user details as DTO
-//        return new InviteUserDTO(user.getName(), user.getEmail(), role);
-//    }
-    public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitations) {
-        List<InviteUserDTO> invitedUsers = new ArrayList<>();
+    @Autowired
+    private DepartmentRepository departmentRepository;
 
-        for (InviteUserDTO userInvitation : userInvitations) {
-            String email = userInvitation.getEmail();
-            String fullName = userInvitation.getDisplayName();
-            String department = userInvitation.getDepartment();
-            Set<ERole> roles = new HashSet<>(); // Create a set for roles
-            roles.add(userInvitation.getRole()); // Add the role from DTO
 
-            // Validate inputs
-            if (email == null || fullName == null ||roles.isEmpty()) {
-                throw new IllegalArgumentException("Email, full name, and role must not be null.");
-            }
+public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitations) {
+    List<InviteUserDTO> invitedUsers = new ArrayList<>();
 
-            // Check if user already exists
-            if (normalUserRepository.existsByEmail(email)) {
-                throw new IllegalArgumentException("Error: User with email " + email + " already exists.");
-            }
+    for (InviteUserDTO userInvitation : userInvitations) {
+        String email = userInvitation.getEmail();
+        String fullName = userInvitation.getFullName();
+        String departmentName = userInvitation.getDepartment();  // May be null
+        Set<ERole> roles = new HashSet<>();
+        roles.add(userInvitation.getRole());
 
-            NormalUsers user = new NormalUsers();
-            user.setEmail(email);
-            user.setDisplayName(fullName);
-            user.setDepartment(department);
-            user.setIsActive(false); // Set inactive until password is set
-            user.setUserRole(roles); // Set the role as a Set
-
-            // Generate token and save user
-            String token = UUID.randomUUID().toString();
-            user.setSetPasswordToken(token);
-            user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
-
-            normalUserRepository.save(user);
-
-            // Send email with the token
-            String resetLink = "http://192.168.100.167:3000/invite_user_pass?token=" + token;
-            emailService.sendEmail(email, "Set Your Password",
-                    "Hi " + fullName + ",\n\nClick the following link to set your password: " + resetLink);
-
-            // Convert to InviteUserDTO and add to list
-            invitedUsers.add(new InviteUserDTO(user.getDisplayName(), user.getEmail(),user.getDisplayName(),userInvitation.getRole()));
+        if (email == null || fullName == null || roles.isEmpty()) {
+            throw new IllegalArgumentException("Email, full name, and role must not be null.");
         }
 
-        return invitedUsers;
+        if (normalUserRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Error: User with email " + email + " already exists.");
+        }
+
+        NormalUsers user = new NormalUsers();
+        user.setEmail(email);
+        user.setFullName(fullName);
+        user.setIsActive(false);  // Default inactive
+        user.setUserRole(roles);
+
+        // Set department if provided
+        if (departmentName != null && !departmentName.isEmpty()) {
+            Department department = departmentRepository.findByDepartmentName(departmentName)
+                    .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
+            user.setDepartment(department);
+        } else {
+            user.setDepartment(null);  // Make department optional
+        }
+
+        String token = UUID.randomUUID().toString();
+        user.setSetPasswordToken(token);
+        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+
+        normalUserRepository.save(user);
+
+        String resetLink = "http://192.168.100.167:3000/invite_user_pass?token=" + token;
+        emailService.sendEmail(email, "Set Your Password",
+                "Hi " + fullName + ",\n\nClick the following link to set your password: " + resetLink);
+
+        invitedUsers.add(new InviteUserDTO(user.getFullName(), user.getEmail(),
+                departmentName != null ? departmentName : "No Department", userInvitation.getRole()));
     }
+
+    return invitedUsers;
+}
 
     // Set password for invited user using token
     public SetPasswordDTO setPassword(SetPasswordDTO setPasswordDTO) {
@@ -144,43 +120,42 @@ public class UserService {
     }
 
     // Update user by ID
-    public NormalUsers updateUserById(Long id, String displayName,String department, String email, Boolean isActive, Set<ERole> userRoles) {
+    public NormalUsers updateUserById(Long id, String fullName, String departmentName, String email, Set<ERole> userRoles) {
         NormalUsers user = normalUserRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + id));
-                user.setDepartment(department);
-        if (displayName != null) user.setDisplayName(displayName);
-        if (email != null) user.setEmail(email);
-        if (isActive != null) user.setIsActive(isActive); // Use Boolean to allow null checks
-
-        if (userRoles != null && !userRoles.isEmpty()) {
-            user.setUserRole(userRoles); // Set the roles directly
+    
+        // Update department by name
+        if (departmentName == null && departmentName.isEmpty() && departmentName != null) {
+            Department department = departmentRepository.findByDepartmentName(departmentName)
+                    .orElseThrow(() -> new IllegalArgumentException("Error: Department with name " + departmentName + " not found."));
+            user.setDepartment(department);
         }
-
+    
+        // Update fullName
+        if (fullName != null) {
+            user.setFullName(fullName);
+        }
+    
+        // Update email
+        if (email != null) {
+            user.setEmail(email);
+        }
+    
+        // Update roles
+        if (userRoles != null && !userRoles.isEmpty()) {
+            user.setUserRole(userRoles);
+        }
+    
         return normalUserRepository.save(user);
     }
+    
 
     // Get all users
     public List<NormalUsers> getAllUsers() {
         return normalUserRepository.findAll();
     }
 
-    // Update user by Email
-    public NormalUsers updateUserByEmail(String email, String displayName,String department, Set<ERole> userRoles, Boolean isActive) {
-        NormalUsers user = normalUserRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Error: User not found with email: " + email));
-
-                user.setDepartment(department);
-        if (displayName != null) user.setDisplayName(displayName);
-        if (isActive != null) user.setIsActive(isActive);
-       
-
-        if (userRoles != null && !userRoles.isEmpty()) {
-            user.setUserRole(userRoles); // Set the roles directly
-        }
-
-        return normalUserRepository.save(user);
-    }
-
+    
     // Get all users by role
     public List<NormalUsers> getUsersByRole(ERole userRole) {
         return normalUserRepository.findByUserRole(userRole); // Use the updated method
@@ -193,11 +168,32 @@ public class UserService {
     }
 
     // Delete user by email
+    // public void deleteUser(String email) {
+    //     NormalUsers user = normalUserRepository.findByEmail(email)
+    //             .orElseThrow(() -> new IllegalArgumentException("Error: User not found"));
+    //     normalUserRepository.delete(user);
+    // }
+
     public void deleteUser(String email) {
+        // Fetch the user
         NormalUsers user = normalUserRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Error: User not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Error: User not found with email " + email));
+    
+        // Check if the user is a department head and reassign
+        List<Department> departments = departmentRepository.findByDepartmentHead(user);
+        for (Department department : departments) {
+            department.setDepartmentHead(null); // Or assign a default user
+            departmentRepository.save(department);
+        }
+    
+        
+        // Delete the user
         normalUserRepository.delete(user);
+    
+        logger.info("User with email {} has been successfully deleted.", email);
     }
+    
+
 
 
 

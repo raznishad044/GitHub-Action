@@ -67,7 +67,7 @@ public class UserDetailsImpl implements UserDetails {
                 normalUsers.getId(),
                 normalUsers.getEmail(),
                 normalUsers.getPassword(),
-                normalUsers.getDisplayName(),
+                normalUsers.getFullName(),
                 authorities1
         );
     }
