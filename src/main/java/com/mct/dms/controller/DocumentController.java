@@ -89,7 +89,4 @@ public class DocumentController {
             return ResponseEntity.notFound().build();
         }
     }
-
-
-
 }

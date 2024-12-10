@@ -44,18 +44,22 @@ public class DepartmentController {
         return departmentService.getAllDepartments();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteDepartmentDetails(@PathVariable Long id) {
+    @DeleteMapping("/delete")
+    public ResponseEntity<String> deleteDepartmentDetails(@RequestParam String departmentName) {
         try {
             // Call the service method to delete department details
-            departmentService.deleteDepartmentDetails(id);
+            departmentService.deleteDepartmentDetails(departmentName);
             return ResponseEntity.ok("Department details deleted successfully.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Error deleting department details: " + e.getMessage());
         } catch (Exception e) {
-            // Handle any exceptions that might occur
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error deleting department details: " + e.getMessage());
         }
     }
+    
+
 
 
      @PutMapping("/{id}")

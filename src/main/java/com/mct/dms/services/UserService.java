@@ -47,7 +47,7 @@ public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitatio
     for (InviteUserDTO userInvitation : userInvitations) {
         String email = userInvitation.getEmail();
         String fullName = userInvitation.getFullName();
-        String departmentName = userInvitation.getDepartment();  // May be null
+        String departmentName = userInvitation.getDepartment();  // Department name (may be null)
         Set<ERole> roles = new HashSet<>();
         roles.add(userInvitation.getRole());
 
@@ -91,6 +91,7 @@ public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitatio
     return invitedUsers;
 }
 
+
     // Set password for invited user using token
     public SetPasswordDTO setPassword(SetPasswordDTO setPasswordDTO) {
         String token = setPasswordDTO.getToken();
@@ -124,13 +125,13 @@ public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitatio
         NormalUsers user = normalUserRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + id));
     
-        // Update department by name
-        if (departmentName == null && departmentName.isEmpty() && departmentName != null) {
+        // Update department by department name
+        if (departmentName != null || !departmentName.isEmpty()) {
             Department department = departmentRepository.findByDepartmentName(departmentName)
                     .orElseThrow(() -> new IllegalArgumentException("Error: Department with name " + departmentName + " not found."));
             user.setDepartment(department);
         }
-    
+        
         // Update fullName
         if (fullName != null) {
             user.setFullName(fullName);

@@ -50,20 +50,29 @@ public class DepartmentService {
         return departmentRepository.findAll();
     }
     @Transactional
-    public void deleteDepartmentDetails(Long id) {
-        // Step 1: Update the department head to null (remove the department head from the department)
-        departmentRepository.updateDepartmentHeadToNull(id);
+    public void deleteDepartmentDetails(String departmentName) {
+        // Step 1: Find the department by name
+        Optional<Department> departmentOpt = departmentRepository.findByDepartmentName(departmentName);
     
-        // Step 2: Update the department name to null (remove the department name from the department)
-        departmentRepository.updateDepartmentNameToNull(id);
+        if (departmentOpt.isPresent()) {
+            Department department = departmentOpt.get();
     
-        // Step 3: Check if departmentName is null, and if so, delete the department
-        Optional<Department> department = departmentRepository.findById(id);
-        if (department.isPresent() && department.get().getDepartmentName() == null) {
-            // If departmentName is null, delete the department record
-            departmentRepository.deleteById(id);
+            // Step 2: Update the department head to null (to avoid foreign key constraint issues)
+            departmentRepository.updateDepartmentHeadToNull(department.getId());
+    
+            // Step 3: Update the department name to null (optional if required)
+            departmentRepository.updateDepartmentNameToNull(department.getId());
+    
+            // Step 4: Delete the department
+            departmentRepository.deleteById(department.getId());
+    
+        } else {
+            throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
         }
     }
+    
+    
+
 
  
 @Transactional
@@ -78,7 +87,7 @@ public Department updateDepartment(Long departmentId, String departmentName, Lon
     Department department = optionalDepartment.get();
 
     // Update the department name if provided
-    if (departmentName != null && !departmentName.isBlank()) {
+    if (departmentName != null || !departmentName.isBlank()) {
         department.setDepartmentName(departmentName);
     }
 
@@ -95,9 +104,4 @@ public Department updateDepartment(Long departmentId, String departmentName, Lon
     // Save the updated department
     return departmentRepository.save(department);
 }
- }
-    
-
-    
-
-
+}

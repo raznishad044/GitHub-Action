@@ -4,7 +4,6 @@ package com.mct.dms.controller;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.dto.SetPasswordDTO;
-import com.mct.dms.dto.UserResponseDTO1;
 import com.mct.dms.entities.NormalUsers;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.NormalUserRepository;
@@ -58,36 +56,22 @@ public class UserController {
         this.normalUserRepository = normalUserRepository;
     }
 
+
     @PostMapping("/invite-multiple-users")
-    public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userInvitations) {
-        try {
-            // Call the service method to invite multiple users
-            List<InviteUserDTO> invitedUsers = userService.inviteMultipleUsers(userInvitations);
+public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userInvitations) {
+    try {
+        // Call the service method to invite multiple users
+        List<InviteUserDTO> invitedUsers = userService.inviteMultipleUsers(userInvitations);
 
-            // Convert the invited users to a response DTO with user IDs and active status
-            List<UserResponseDTO1> userResp = invitedUsers.stream()
-                    .map(inviteUser -> {
-                        // Fetch user details from the database
-                        NormalUsers user = normalUserRepository.findByEmail(inviteUser.getEmail())
-                                .orElseThrow(() -> new RuntimeException("User not found after saving."));
-
-                        // Assuming userRole is a Set<ERole>, directly use it
-                        Set<ERole> roles = user.getUserRole(); // Get the user's roles directly
-
-                        // Create the response DTO with the user's roles
-                        return new UserResponseDTO1(user.getId(), user.getFullName(), user.getEmail(), user.getIsActive(), roles);
-                    })
-                    .collect(Collectors.toList());
-
-            // Return the response with the list of invited users
-            return ResponseEntity.status(HttpStatus.CREATED).body(userResp);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "An error occurred."));
-        }
+        // Return the response with the list of invited users
+        return ResponseEntity.status(HttpStatus.CREATED).body(invitedUsers);
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    } catch (Exception e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "An error occurred."));
     }
 
+}
 
     @PostMapping("/set-password")
     public ResponseEntity<?> setPassword(@RequestBody SetPasswordDTO setPasswordDTO) {
@@ -120,17 +104,18 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-@PutMapping("/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<NormalUsers> updateUserById(
             @PathVariable Long id,
             @RequestParam(required = false) String fullName,
-            @RequestParam(required = false) String departmentName,
+            @RequestParam(required = false) String departmentName, // Department name as a string
             @RequestParam(required = false) String email,
             @RequestParam(required = false) Set<ERole> userRoles) {
-
+    
         NormalUsers updatedUser = userService.updateUserById(id, fullName, departmentName, email, userRoles);
         return ResponseEntity.ok(updatedUser);
     }
+    
 
    @DeleteMapping("/{email}")
        public ResponseEntity<String> deleteUser(@PathVariable String email) {

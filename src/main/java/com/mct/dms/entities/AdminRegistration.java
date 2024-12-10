@@ -63,6 +63,7 @@ public class AdminRegistration extends User{
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;
+    
     private boolean isActive=false;
 
     @NotBlank(message = "Organization domain cannot be empty")

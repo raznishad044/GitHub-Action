@@ -16,7 +16,8 @@ import lombok.Setter;
 public class InviteUserDTO {
 
     private static final Logger log = LoggerFactory.getLogger(InviteUserDTO.class);
-
+    
+    
     private String fullName;
     private String email;
     private ERole role;

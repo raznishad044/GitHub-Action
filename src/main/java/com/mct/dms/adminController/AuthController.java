@@ -2,6 +2,7 @@ package com.mct.dms.adminController;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -28,6 +29,7 @@ import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.payload.MessageResponse;
+import com.mct.dms.repositories.AdminRegistrationRepository;
 import com.mct.dms.security.JwtUtils;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -50,6 +52,9 @@ public class AuthController {
 
     @Autowired
     private RegistrationEmailService registrationEmailService;
+
+    @Autowired
+    private AdminRegistrationRepository adminRegistrationRepository;
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody AdminRegistrationRequestDTO adminRegistrationRequestDTO) {
@@ -87,57 +92,70 @@ public class AuthController {
 
 
 
-@PostMapping("/signin")
-public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
-    try {
-        // Authenticate using email and password
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequest.getEmail(),
-                        loginRequest.getPassword()
-                )
-        );
-
-        // Set the security context
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        // Get user details from authentication
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
-        // Generate the JWT token and create a secure cookie
-        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
-        response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
-
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-
-        AuthResponseDTO authResponse = new AuthResponseDTO(
-
-                userDetails.getId(),
-                userDetails.getEmail(),
-                userDetails.getDisplayName(),
-                roles,
-                jwtCookie.getValue()
-        );
-
-        // Return success response
-        return ResponseEntity.ok(Map.of(
-    "message", "User authenticated successfully",
-    "data", authResponse
-));
-    } catch (BadCredentialsException e) {
-        // Handle bad credentials (wrong email or password)
-        boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
-        String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new MessageResponse(errorMessage));
-    } catch (Exception e) {
-        // Handle unexpected errors
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new MessageResponse("Error: An unexpected error occurred"));
+    @PostMapping("/signin")
+    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
+        try {
+            // Authenticate using email and password
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getEmail(),
+                            loginRequest.getPassword()
+                    )
+            );
+    
+            // Set the security context
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+    
+            // Get user details from authentication
+            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+    
+            // Update user isActive status to true after successful login
+            Optional<AdminRegistration> userOpt = adminRegistrationRepository.findByEmail(userDetails.getEmail());
+            boolean isActive = false; // Default value
+            if (userOpt.isPresent()) {
+                AdminRegistration user = userOpt.get();
+                user.setActive(true); // Set isActive to true
+                isActive = user.isActive(); // Get the current isActive status
+                adminRegistrationRepository.save(user); // Save the updated user
+            }
+    
+            // Generate the JWT token and create a secure cookie
+            ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
+            response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+    
+            List<String> roles = userDetails.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+    
+            // Pass the isActive status in the constructor
+            AuthResponseDTO authResponse = new AuthResponseDTO(
+                    userDetails.getId(),
+                    userDetails.getEmail(),
+                    userDetails.getDisplayName(),
+                    roles,
+                    jwtCookie.getValue(),
+                    isActive // Pass the isActive status
+            );
+    
+            // Return success response
+            return ResponseEntity.ok(Map.of(
+                "message", "User authenticated successfully",
+                "data", authResponse
+            ));
+    
+        } catch (BadCredentialsException e) {
+            // Handle bad credentials (wrong email or password)
+            boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
+            String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new MessageResponse(errorMessage));
+        } catch (Exception e) {
+            // Handle unexpected errors
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new MessageResponse("Error: An unexpected error occurred"));
+        }
     }
-}
+    
 
 
     // User logout

@@ -1,5 +1,7 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,8 +33,7 @@ public class Department {
 
     @ManyToOne
     @JoinColumn(name = "department_head")
-   // @JsonDeserialize(using = UserDeserializer.class)
-
+    @JsonManagedReference
     private User departmentHead; // Can be NormalUser or Admin
 
     private String createdBy;

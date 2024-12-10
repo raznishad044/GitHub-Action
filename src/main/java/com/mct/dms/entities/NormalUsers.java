@@ -6,9 +6,9 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mct.dms.enumerator.AdminRole;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.ElementCollection;
@@ -70,6 +70,7 @@ public class NormalUsers extends User {
 
     @ManyToOne
     @JoinColumn(name = "department_id",nullable = true)  // Maps to the 'id' in the Department table
+    @JsonBackReference
     private Department department; 
 
 
