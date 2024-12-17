@@ -83,10 +83,17 @@ public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userI
         }
     }
 
-      @GetMapping("/all")
-    public List<NormalUsers> getAllUsers() {
-       return userService.getAllUsers();
+    //   @GetMapping("/all")
+    // public List<NormalUsers> getAllUsers() {
+    //    return userService.getAllUsers();
+    // }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<InviteUserDTO>> getAllUsers() {
+        List<InviteUserDTO> users = userService.getAllUsers();
+        return ResponseEntity.ok(users);
     }
+
 
     @GetMapping("/{email}")
     public ResponseEntity<?> getUserByEmail(@PathVariable String email) {

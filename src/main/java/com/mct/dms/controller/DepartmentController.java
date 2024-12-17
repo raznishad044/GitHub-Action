@@ -35,7 +35,8 @@ public class DepartmentController {
         return departmentService.addDepartment(department, departmentHead);
     }
 
-    /**
+
+     /**
      * Get all departments.
      * @return List of all departments.
      */

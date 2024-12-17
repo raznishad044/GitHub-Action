@@ -8,13 +8,16 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,7 +37,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @Table(name="normalUser", schema="dmsdb")
-
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class NormalUsers extends User {
 
     private static final Logger log = LoggerFactory.getLogger(NormalUsers.class);
@@ -68,10 +71,11 @@ public class NormalUsers extends User {
 
   //  @Column(unique=true)
 
-    @ManyToOne
-    @JoinColumn(name = "department_id",nullable = true)  // Maps to the 'id' in the Department table
-    @JsonBackReference
-    private Department department; 
+   @ManyToOne(fetch = FetchType.EAGER)
+@JoinColumn(name = "department_id", nullable = true)
+@JsonBackReference  // Breaks the recursive reference cycle
+private Department department;
+ 
 
 
     //  @Enumerated(EnumType.STRING)

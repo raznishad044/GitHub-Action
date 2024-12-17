@@ -1,160 +1,90 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 @Table(name="document", schema="dmsdb")
 public class DocumentEntity {
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
+   private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
 
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true)
     private String fileName;
-    private String assignToDepartment;
+
+
+//      @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
+//         @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+//  // Prevent the document from serializing the related PermissionForDocument
+//     private Set<PermissionForDocument> permissions;
+
+    // ManyToMany relationship with Department
+    @ManyToMany
+    @JoinTable(
+        name = "document_department", // The name of the join table
+        joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
+        inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
+    )
+    private List<Department> assignToDepartments; // List of departments
 
     private String createdBy;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonIgnore
     private LocalDateTime createdDate;
-    private String assignToOwner;
+
+    // ManyToOne relationship with User for the owner of the document
+    // @ManyToOne(fetch = FetchType.EAGER) 
+    // @JoinColumn(name = "assign_to_owner_id")
+    // private User assignToOwner;
+
+    @ManyToOne
+@JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
+private User assignToOwner;
+
+
     private String keyword;
     private String comment;
     private String description;
     private double version;
-    private String notifyUsers;
 
-    public String getNotifyUsers() {
-        return notifyUsers;
-    }
-
-    public void setNotifyUsers(String notifyUsers) {
-        this.notifyUsers = notifyUsers;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public LocalDateTime getCreatedDate() {
-        return createdDate;
-    }
-
-    public void setCreatedDate(LocalDateTime createdDate) {
-        this.createdDate = createdDate;
-    }
-
-    public String getAssignToOwner() {
-        return assignToOwner;
-    }
-
-    public void setAssignToOwner(String assignToOwner) {
-        this.assignToOwner = assignToOwner;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getFileName() {
-        return fileName;
-    }
-
-    public void setFileName(String fileName) {
-        this.fileName = fileName;
-    }
-
-    public String getAssignToDepartment() {
-        return assignToDepartment;
-    }
-
-    public void setAssignToDepartment(String assignToDepartment) {
-        this.assignToDepartment = assignToDepartment;
-    }
-
-    public String getKeyword() {
-        return keyword;
-    }
-
-    public void setKeyword(String keyword) {
-        this.keyword = keyword;
-    }
-
-    public String getComment() {
-        return comment;
-    }
-
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public double getVersion() {
-        return version;
-    }
-
-    public void setVersion(double version) {
-        this.version = version;
-    }
-
-
-
-    public DocumentEntity(Long id, String fileName, String assignToDepartment, String createdBy, LocalDateTime createdDate, String notifyUsers, String assignToOwner, String keyword, String comment, String description, Long version) {
-        this.id = id;
-        this.fileName = fileName;
-        this.assignToDepartment = assignToDepartment;
-        this.createdBy = createdBy;
-        this.createdDate = createdDate;
-        this.notifyUsers = notifyUsers;
-        this.assignToOwner = assignToOwner;
-        this.keyword = keyword;
-        this.comment = comment;
-        this.description = description;
-        this.version = version;
-    }
-
-    public DocumentEntity() {
-    }
-
-    @Override
-    public String toString() {
-        return "DocumentEntity{" +
-                "id=" + id +
-                ", fileName='" + fileName + '\'' +
-                ", assignToDepartment='" + assignToDepartment + '\'' +
-                ", createdBy='" + createdBy + '\'' +
-                ", createdDate=" + createdDate +
-                ", notifyUsers='" + notifyUsers + '\'' +
-                ", assignToOwner='" + assignToOwner + '\'' +
-                ", keyword='" + keyword + '\'' +
-                ", comment='" + comment + '\'' +
-                ", description='" + description + '\'' +
-                ", version=" + version +
-                '}';
-    }
-
-
+    // ElementCollection to store user IDs for notifications
+    @ElementCollection
+    private List<String> notifyUsers; // List of users to notify
 }

@@ -18,15 +18,17 @@
 
 package com.mct.dms.mappers;
 
-import com.mct.dms.documentserver.models.filemodel.CommentGroup;
-import com.mct.dms.entities.Permission;
-import jakarta.annotation.PostConstruct;
+import java.util.stream.Collectors;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-import java.util.stream.Collectors;
+import com.mct.dms.documentserver.models.filemodel.CommentGroup;
+import com.mct.dms.entities.Permission;
+
+import jakarta.annotation.PostConstruct;
 
 @Component
 @Primary

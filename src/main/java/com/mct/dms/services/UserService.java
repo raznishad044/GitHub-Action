@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -152,12 +153,43 @@ public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitatio
     
 
     // Get all users
-    public List<NormalUsers> getAllUsers() {
-        return normalUserRepository.findAll();
+    
+    // public List<NormalUsers> getAllUsers() {
+    //     return normalUserRepository.findAll();
+    // }
+
+     public List<InviteUserDTO> getAllUsers() {
+        List<NormalUsers> users = normalUserRepository.findAll();
+        
+        // Convert each NormalUsers to InviteUserDTO
+        return users.stream()
+                .map(this::convertToDTO) // Call the method to convert NormalUsers to InviteUserDTO
+                .collect(Collectors.toList());
     }
 
+    /**
+     * Convert NormalUsers entity to InviteUserDTO
+     * 
+     * @param user NormalUsers entity
+     * @return InviteUserDTO
+     */
+    private InviteUserDTO convertToDTO(NormalUsers user) {
+        String departmentName = (user.getDepartment() != null) ? user.getDepartment().getDepartmentName() : "No Department";
+        
+        // Assuming NormalUsers has only one role in the set
+        ERole role = user.getUserRole().stream().findFirst().orElse(null);
+
+        return new InviteUserDTO(
+            user.getFullName(),
+            user.getEmail(),
+            departmentName,
+            role
+        );
+    }
+
+
     
-    // Get all users by role
+   // Get all users by role
     public List<NormalUsers> getUsersByRole(ERole userRole) {
         return normalUserRepository.findByUserRole(userRole); // Use the updated method
     }
