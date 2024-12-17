@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class MapleDocApplication {
+public class MapleDocStreamApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MapleDocApplication.class, args);
+		SpringApplication.run(MapleDocStreamApplication.class, args);
 	}
 
 }

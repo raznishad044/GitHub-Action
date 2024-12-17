@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.mct.dms</groupId>
-	<artifactId>MapleDoc</artifactId>
+	<artifactId>MapleDocStream</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>MapleDoc</name>
+	<name>MapleDocStream</name>
 	<description>Document Management System</description>
 	<url/>
 	<licenses>
