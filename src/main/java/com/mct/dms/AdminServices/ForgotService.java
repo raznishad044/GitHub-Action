@@ -13,8 +13,8 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -24,7 +24,7 @@ public class ForgotService {
     private static final Logger log = LoggerFactory.getLogger(ForgotService.class);
 
     @Autowired
-    private AdminRegistrationRepository registrationRepository;
+    private UserRepository userRepository;
     @Autowired
     private JavaMailSender javaMailSender;
 
@@ -73,7 +73,7 @@ public class ForgotService {
     public boolean isEmailRegistered(String inputEmail)
     {
 
-        Optional<AdminRegistration> user=registrationRepository.findByEmail(inputEmail);
+        Optional<User> user=userRepository.findByEmail(inputEmail);
         if(user != null)
         {
             return true;
@@ -84,11 +84,11 @@ public class ForgotService {
 
     }
     public boolean updatePassword(String email, String newPassword) {
-        Optional<AdminRegistration> optionalUser = registrationRepository.findByEmail(email);
+        Optional<User> optionalUser = userRepository.findByEmail(email);
         if (optionalUser.isPresent()) {
-            AdminRegistration user=optionalUser.get();
+            User user=optionalUser.get();
             user.setPassword(passwordEncoder.encode(newPassword));
-            registrationRepository.save(user);
+            userRepository.save(user);
             return true;
         }
         return false;

@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.LoginResponse;
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 
 @Service
 public class LoginService {
@@ -18,14 +18,14 @@ public class LoginService {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
-    private AdminRegistrationRepository registrationRepository;
+    private UserRepository userRepository;
 
     public LoginResponse loginEmployee(LoginRequestDTO loginRequestDTO) {
         String msg;
         boolean status = false;
-        AdminRegistration registrationEntity = null;
+        User registrationEntity = null;
 
-        Optional<AdminRegistration> optionalUser = registrationRepository.findByEmail(loginRequestDTO.getEmail());
+        Optional<User> optionalUser = userRepository.findByEmail(loginRequestDTO.getEmail());
 
         // Check if the user exists
         if (optionalUser.isPresent()) {
@@ -51,7 +51,7 @@ public class LoginService {
 
     public boolean validateLogin(LoginRequestDTO loginRequestDTO) {
 
-        Optional<AdminRegistration> optionalUser= registrationRepository.findByEmail(loginRequestDTO.getEmail());
+        Optional<User> optionalUser= userRepository.findByEmail(loginRequestDTO.getEmail());
         return true;
     }
 }

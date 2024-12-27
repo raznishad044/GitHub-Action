@@ -3,15 +3,13 @@ package com.mct.dms.controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,75 +17,81 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mct.dms.AdminServices.RegistrationEmailService;
+import com.mct.dms.dto.ApiResponse;
 import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.dto.SetPasswordDTO;
-import com.mct.dms.entities.NormalUsers;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.NormalUserRepository;
-import com.mct.dms.security.JwtUtils;
+import com.mct.dms.entities.User;
 import com.mct.dms.services.UserService;
 
+import lombok.RequiredArgsConstructor;
 
-// @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/users")
+@RequiredArgsConstructor
 public class UserController {
 
     private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
-    @Autowired
-    AuthenticationManager authenticationManager;
 
-    @Autowired
-    PasswordEncoder encoder;
+    private  final UserService userService;
+
 
     @Autowired
-    JwtUtils jwtUtils;
+    private RegistrationEmailService emailService;
 
-
-    private final UserService userService;
-    private final NormalUserRepository normalUserRepository; // Inject your repository
-
-    public UserController(UserService userService, NormalUserRepository normalUserRepository) {
-        this.userService = userService;
-        this.normalUserRepository = normalUserRepository;
-    }
-
-
-    @PostMapping("/invite-multiple-users")
-public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userInvitations) {
-    try {
-        // Call the service method to invite multiple users
-        List<InviteUserDTO> invitedUsers = userService.inviteMultipleUsers(userInvitations);
-
-        // Return the response with the list of invited users
-        return ResponseEntity.status(HttpStatus.CREATED).body(invitedUsers);
-    } catch (IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-    } catch (Exception e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "An error occurred."));
-    }
-
-}
-
-    @PostMapping("/set-password")
-    public ResponseEntity<?> setPassword(@RequestBody SetPasswordDTO setPasswordDTO) {
+    /**
+     * Invite multiple users
+     */
+     @PostMapping("/invite-multiple-users")
+    public ResponseEntity<?> inviteMultipleUsers(@RequestBody List<InviteUserDTO> userInvitations) {
         try {
-            userService.setPassword(setPasswordDTO);
-            return ResponseEntity.ok(Map.of("message", "Password set successfully!"));
+            List<InviteUserDTO> invitedUsers = userService.inviteUsers(userInvitations);
+            return ResponseEntity.ok(invitedUsers);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
         }
     }
 
-    //   @GetMapping("/all")
-    // public List<NormalUsers> getAllUsers() {
-    //    return userService.getAllUsers();
-    // }
+    @PostMapping("/invite-with-department")
+    public ResponseEntity<?> inviteMultipleUsersWithDepartment(@RequestBody List<InviteUserDTO> userInvitations) {
+        try {
+            List<InviteUserDTO> invitedUsers = userService.inviteUsersWithDepartment(userInvitations);
+            return ResponseEntity.ok(invitedUsers);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
+        }
+    }
+    
 
+    /**
+     * Set password for user
+     */
+    @PostMapping("/set-password")
+    public ResponseEntity<?> setPassword(@RequestBody SetPasswordDTO setPasswordDTO) {
+        try {
+            emailService.setPassword(setPasswordDTO);
+            return ResponseEntity.ok(Map.of("message", "Password set successfully!"));
+        } catch (IllegalArgumentException e) {
+            log.error("Error setting password: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            log.error("Unexpected error: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "An unexpected error occurred."));
+        }
+    }
+
+    /**
+     * Get all users
+     */
     @GetMapping("/all")
     public ResponseEntity<List<InviteUserDTO>> getAllUsers() {
         List<InviteUserDTO> users = userService.getAllUsers();
@@ -95,36 +99,64 @@ public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userI
     }
 
 
-    @GetMapping("/{email}")
-    public ResponseEntity<?> getUserByEmail(@PathVariable String email) {
+    @PostMapping("/find-by-ids")
+    public ResponseEntity<List<User>> findUsersByIds(@RequestBody List<Long> ids) {
+    List<User> users = userService.findUsersByIds(ids);
+    return ResponseEntity.ok(users);
+}
+
+
+
+
+
+    // @PutMapping("/{id}")
+    // public ResponseEntity<?> updateUserById(
+    //         @PathVariable Long id,
+    //         @RequestParam(required = false) String fullName,
+    //         @RequestParam(required = false) String departmentName,
+    //         @RequestParam(required = false) String email,
+    //         @RequestParam(required = false) ERole role) {
+    //     try {
+    //         User updatedUser = userService.updateUserById(id, fullName, departmentName, email, role);
+    //         return ResponseEntity.ok(updatedUser);
+    //     } catch (IllegalArgumentException e) {
+    //         log.error("Error updating user: {}", e.getMessage());
+    //         return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    //     } catch (Exception e) {
+    //         log.error("Unexpected error: {}", e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "An unexpected error occurred."));
+    //     }
+    // }
+
+     @PutMapping("/update")
+    public ResponseEntity<User> updateUser(@RequestBody InviteUserDTO inviteUserDTO) {
+        User updatedUser = userService.updateUserById(inviteUserDTO);
+        return ResponseEntity.ok(updatedUser);
+    }
+
+
+    @GetMapping("/roles")
+    public ResponseEntity<List<InviteUserDTO>> getUsersWithRoles() {
         try {
-            NormalUsers user = userService.getUserByEmail(email);
-            return ResponseEntity.ok(user);
+            // Fetch users based on the roles ADMIN, USER, and MANAGER
+            List<InviteUserDTO> users = userService.getUsersWithRoles();
+            
+            // If no users found, return 404 Not Found
+            if (users.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+
+            // Return the list of users as a successful response
+            return new ResponseEntity<>(users, HttpStatus.OK);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Error: " + e.getMessage()));
+            // If there is an error, return 500 Internal Server Error
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
-    @GetMapping("/role/{role}")
-    public ResponseEntity<List<NormalUsers>> getUsersByRole(@PathVariable ERole role) {
-        List<NormalUsers> users = userService.getUsersByRole(role);
-        return ResponseEntity.ok(users);
-    }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<NormalUsers> updateUserById(
-            @PathVariable Long id,
-            @RequestParam(required = false) String fullName,
-            @RequestParam(required = false) String departmentName, // Department name as a string
-            @RequestParam(required = false) String email,
-            @RequestParam(required = false) Set<ERole> userRoles) {
-    
-        NormalUsers updatedUser = userService.updateUserById(id, fullName, departmentName, email, userRoles);
-        return ResponseEntity.ok(updatedUser);
-    }
-    
 
-   @DeleteMapping("/{email}")
+    @DeleteMapping("/{email}")
        public ResponseEntity<String> deleteUser(@PathVariable String email) {
     try {
         userService.deleteUser(email);
@@ -135,7 +167,16 @@ public ResponseEntity<?> inviteMultiUsers(@RequestBody List<InviteUserDTO> userI
         return ResponseEntity.status(500).body("An unexpected error occurred.");
     }
 }
+
+
+@GetMapping("/{email}")
+public ResponseEntity<User> getByEmail(@PathVariable String email) {
+    return userService.getByEmail(email)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.notFound().build());
 }
 
+   
 
+    }
 

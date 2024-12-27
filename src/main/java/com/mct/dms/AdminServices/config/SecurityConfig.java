@@ -87,12 +87,12 @@ public CorsFilter corsFilter() {
         .cors()
         .and()
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/adminUser/**","/document/**","/permission/**" ).permitAll()
+                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/document/**","/users/**","/controller/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
                         .requestMatchers("/details/**").permitAll()
                        
-                        .requestMatchers("/users/**", "/editor/**", "/converter/**", "/track/**",
-                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**","/uploadFiles/**").authenticated()
+                        .requestMatchers( "/editor/**", "/converter/**", "/track/**",
+                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**","/uploadFiles/**","/permission/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))

@@ -17,8 +17,8 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class AdminRegistrationRequestDTO {
-    private static final Logger log = LoggerFactory.getLogger(AdminRegistrationRequestDTO.class);
+public class UserRequestDTO {
+    private static final Logger log = LoggerFactory.getLogger(UserRequestDTO.class);
 
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")

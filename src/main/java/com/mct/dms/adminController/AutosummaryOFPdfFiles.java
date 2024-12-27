@@ -1,45 +1,76 @@
 package com.mct.dms.adminController;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Map;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.mct.dms.AdminServices.SummarizationService;
 import com.mct.dms.AdminServices.TextExtractorService;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocumentRepository;
+
+import lombok.RequiredArgsConstructor;
 
 
 @RestController
 @RequestMapping("/extractor")
+@RequiredArgsConstructor
 public class AutosummaryOFPdfFiles {
+
+    private static final Logger log = LoggerFactory.getLogger(AutosummaryOFPdfFiles.class);
+
+    private final DocumentRepository documentRepository;
     private final TextExtractorService textExtractorService;
     private final SummarizationService summarizationService;
 
-    @Autowired
-    public AutosummaryOFPdfFiles(TextExtractorService textExtractorService, SummarizationService summarizationService) {
-        this.textExtractorService = textExtractorService;
-        this.summarizationService = summarizationService;
-    }
-    @PostMapping("/upload")
-    public ResponseEntity<String> extractAndSummarizeText(@RequestParam("file") MultipartFile file) {
+    /**
+     * Endpoint to extract and summarize the text of a document.
+     * 
+     * @param id ID of the document to summarize.
+     * @return A response containing the summary of the document.
+     */
+    @GetMapping("/{id}/autosummary")
+    public ResponseEntity<Map<String, String>> getDocumentSummary(@PathVariable Long id) {
         try {
-            // Extract text from the file
-            String extractedText = textExtractorService.extractText(file);
+            // Fetch the document entity from the database
+            log.debug("Fetching document summary for ID: {}", id);
+            Optional<DocumentEntity> optionalDocument = documentRepository.findById(id);
 
-            if (extractedText.isEmpty()) {
-                return new ResponseEntity<>("Could not extract text from the file.", HttpStatus.BAD_REQUEST); }
+            if (optionalDocument.isEmpty()) {
+                log.error("Document not found with ID: {}", id);
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found with ID: " + id);
+            }
 
-            // Summarize the extracted text
+            
+
+            // Extract text from the document
+            String extractedText = textExtractorService.extractTextFromDocument(optionalDocument);
+
+            // Generate summary
             String summary = summarizationService.summarize(extractedText);
 
-            return new ResponseEntity<>(summary, HttpStatus.OK);
+            // Respond with the summary
+            return ResponseEntity.ok(Map.of(
+                "documentId", id.toString(),
+                "summary", summary
+            ));
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid argument: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            e.printStackTrace();
-            return new ResponseEntity<>("An error occurred while processing the file.", HttpStatus.INTERNAL_SERVER_ERROR);  }
-
+            log.error("Error summarizing document with ID: {}", id, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Error processing document: " + e.getMessage()));
+        }
     }
 }

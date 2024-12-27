@@ -32,7 +32,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ChangesHistory {
 
-    private static final Logger log = LoggerFactory.getLogger(AdminRegistrationRequestDTO.class);
+    private static final Logger log = LoggerFactory.getLogger(UserRequestDTO.class);
     private String created;
     private ChangesUser user;
 }

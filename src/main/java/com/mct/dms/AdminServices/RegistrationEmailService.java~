@@ -1,0 +1,137 @@
+package com.mct.dms.AdminServices;
+
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.mct.dms.dto.SetPasswordDTO;
+import com.mct.dms.dto.UserRequestDTO;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.UserRepository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class RegistrationEmailService {
+
+
+    private static final Logger log = LoggerFactory.getLogger(RegistrationEmailService.class);
+
+
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private JavaMailSender javaMailSender;
+    @Autowired
+    private BCryptPasswordEncoder passwordEncoder;
+
+    @Transactional
+    public User registerUser(UserRequestDTO registrationRequestDTO) {
+        // Check if the email already exists
+        if (userRepository.existsByEmail(registrationRequestDTO.getEmail())) {
+            throw new IllegalArgumentException("Error: Email is already in use!");
+        }
+
+        // Create new User entity based on the DTO
+        User registrationEntity = new User();
+        registrationEntity.setFullName(registrationRequestDTO.getFullName());
+        registrationEntity.setDisplayName(registrationRequestDTO.getDisplayName());
+        registrationEntity.setEmail(registrationRequestDTO.getEmail());
+        registrationEntity.setOrganizationName(registrationRequestDTO.getOrganizationName());
+        registrationEntity.setOrganizationDomain(registrationRequestDTO.getOrganizationDomain());
+        registrationEntity.setOrganizationSize(registrationRequestDTO.getOrganizationSize());
+
+        // Set the user role to SUPER_ADMIN from the backend (since you don't want to provide it dynamically)
+        registrationEntity.setRole(ERole.SUPER_ADMIN);
+
+        // Attempt to send the password-setting email
+        boolean emailSent = sendSetPasswordEmail(registrationEntity);
+
+        if (!emailSent) {
+            throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
+        }
+
+        // Save the user only if the email was sent successfully
+        return userRepository.save(registrationEntity);
+    }
+
+    private boolean sendSetPasswordEmail(User registrationEntity) {
+        // Generate a token for the password reset link
+        String token = UUID.randomUUID().toString();
+        registrationEntity.setToken(token);
+        userRepository.save(registrationEntity);  // Save token to DB
+
+        // Construct the set-password link
+        String setPasswordLink = "http://192.168.100.167:3000/set_password?token=" + token;
+
+        // Prepare the email
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(registrationEntity.getEmail());
+        message.setSubject("Set Your Password");
+        message.setText("To set your password, please click the following link: " + setPasswordLink);
+
+        try {
+            javaMailSender.send(message);  // Send the email
+            return true;  // Email sent successfully
+        } catch (MailSendException e) {
+            System.out.println("Failed to send email: " + e.getMessage());
+            return false;  // Email sending failed
+        }
+    }
+
+    // Find user by email
+    public Optional<User> findUserByEmail(String email) {
+
+        return userRepository.findByEmail(email);
+    }
+
+    // Set the password for the user after email confirmation
+    public void setPassword(SetPasswordDTO passwordDTO) {
+        Optional<User> optionalRegistrationEntity = userRepository.findByToken(passwordDTO.getToken());
+
+        if (optionalRegistrationEntity.isPresent()) {
+            User registrationEntity = optionalRegistrationEntity.get();
+
+            // Check if password and confirmPassword match
+            if (passwordDTO.getPassword().equals(passwordDTO.getConfirmPassword())) {
+                // Hash and set the password
+                registrationEntity.setPassword(hashPassword(passwordDTO.getPassword()));
+
+                // Clear the token after password reset is complete
+                registrationEntity.setSetPasswordToken(null);
+
+                // Save the updated entity
+                userRepository.save(registrationEntity);
+            } else {
+                throw new IllegalArgumentException("Passwords does not match.");
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid or expired token.");
+        }
+    }
+
+    // Hashing password using BCrypt
+    private String hashPassword(String password) {
+        return passwordEncoder.encode(password);
+    }
+
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
+    }
+
+    public Optional<User> findByEmail(String email) {
+
+        return userRepository.findByEmail(email);
+    }
+
+}

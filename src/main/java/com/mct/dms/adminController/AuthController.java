@@ -23,13 +23,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
-import com.mct.dms.dto.AdminRegistrationRequestDTO;
+import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.SetPasswordDTO;
-import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.User;
 import com.mct.dms.payload.MessageResponse;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.security.JwtUtils;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,18 +54,18 @@ public class AuthController {
     private RegistrationEmailService registrationEmailService;
 
     @Autowired
-    private AdminRegistrationRepository adminRegistrationRepository;
+    private UserRepository UserRepository;
 
     @PostMapping("/signup")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody AdminRegistrationRequestDTO adminRegistrationRequestDTO) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRequestDTO UserRequestDTO) {
         try {
             // Check if email is already in use
-            if (registrationEmailService.existsByEmail(adminRegistrationRequestDTO.getEmail())) {
+            if (registrationEmailService.existsByEmail(UserRequestDTO.getEmail())) {
                 return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
             }
 
             // Register the user
-            AdminRegistration response = registrationEmailService.registerUser(adminRegistrationRequestDTO);
+            User response = registrationEmailService.registerUser(UserRequestDTO);
 
             return ResponseEntity.ok(new MessageResponse("User registered successfully! Please check your email to set the password."));
         } catch (IllegalArgumentException e) {
@@ -110,13 +110,13 @@ public class AuthController {
             UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
     
             // Update user isActive status to true after successful login
-            Optional<AdminRegistration> userOpt = adminRegistrationRepository.findByEmail(userDetails.getEmail());
+            Optional<User> userOpt = UserRepository.findByEmail(userDetails.getEmail());
             boolean isActive = false; // Default value
             if (userOpt.isPresent()) {
-                AdminRegistration user = userOpt.get();
+                User user = userOpt.get();
                 user.setActive(true); // Set isActive to true
                 isActive = user.isActive(); // Get the current isActive status
-                adminRegistrationRepository.save(user); // Save the updated user
+                UserRepository.save(user); // Save the updated user
             }
     
             // Generate the JWT token and create a secure cookie

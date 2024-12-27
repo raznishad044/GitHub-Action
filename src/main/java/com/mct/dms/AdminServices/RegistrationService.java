@@ -8,8 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 
 @Service
 public class RegistrationService {
@@ -17,23 +17,23 @@ public class RegistrationService {
     private static final Logger log = LoggerFactory.getLogger(RegistrationService.class);
 
     @Autowired
-    private AdminRegistrationRepository registrationRepository;
+    private UserRepository userRepository;
 
-    public Optional<AdminRegistration> getByEmail(String email)
+    public Optional<User> getByEmail(String email)
     {
 
-        return registrationRepository.findByEmail(email);
+        return userRepository.findByEmail(email);
     }
 
 
     public void deleteByid(Long id)
     {
-        registrationRepository.deleteById(id);
+        userRepository.deleteById(id);
     }
 
-    public List<AdminRegistration> getAll()
+    public List<User> getAll()
     {
-        return registrationRepository.findAll();
+        return userRepository.findAll();
     }
 
     public boolean existsByEmail(String email) {

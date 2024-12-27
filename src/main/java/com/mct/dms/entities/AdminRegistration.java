@@ -2,17 +2,15 @@ package com.mct.dms.entities;
 
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mct.dms.enumerator.ERole;
 
-import com.mct.dms.enumerator.AdminRole;
-
-
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -37,10 +35,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Data
-@Table(name="admin", schema="dmsdb")
-public class AdminRegistration extends User{
+@Table(name="admin", schema="db")
+public class AdminRegistration{
 
-    private static final Logger log = LoggerFactory.getLogger(AdminRegistration.class);
+    private static final Logger log = LoggerFactory.getLogger(User.class);
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -55,11 +53,11 @@ public class AdminRegistration extends User{
     @NotBlank(message = "Display name cannot be empty")
     private String displayName;
 
-    // @NonNull
-    // @Email(message = "Email should be valid")
-    // @NotBlank(message = "Email cannot be empty")
-    // @Column(unique = true)
-    // private String email;
+    @NonNull
+   // @Email(message = "Email should be valid")
+    @NotBlank(message = "Email cannot be empty")
+    @Column(unique = true)
+    private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;
@@ -81,8 +79,9 @@ public class AdminRegistration extends User{
     @Transient
     private String confirmPassword;
 
-    @Enumerated(EnumType.STRING)
-    private AdminRole userRole;
+
+     @Enumerated(EnumType.STRING)
+    private ERole role;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
@@ -92,15 +91,13 @@ public class AdminRegistration extends User{
 
 
 
-    public <E> AdminRegistration(String email, String password, ArrayList<E> es) {
-    }
+    // public <E> User(String email, String password, ArrayList<E> es) {
+    // }
 
-    public AdminRegistration(String email, String displayName, String fullName) {
-    }
+    // public User(String email, String displayName, String fullName) {
+    // }
 
-    public AdminRegistration(AdminRole providedRole) {
-    }
+    // public User(AdminRole providedRole) {
+    // }
 
-    public void setRoles(Set<AdminRegistration> roles) {
-    }
 }

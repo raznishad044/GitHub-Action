@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -28,7 +29,7 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="department",schema = "dmsdb")
+@Table(name="department",schema = "db")
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -39,21 +40,19 @@ public class Department {
     @Column(unique = true)
     private String departmentName;
     
-
-    @ManyToOne
-    @JoinColumn(name = "department_head")
-    private User departmentHead; // Can be NormalUser or Admin
-
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "department_head", referencedColumnName = "id", nullable = true) 
+    private User departmentHead;
 
 
-    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
-    @JsonManagedReference  // Marks this side as the forward reference
-    private List<NormalUsers> users = new ArrayList<>();
+    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY,cascade = CascadeType.ALL)  // Marks this side as the forward reference
+    private List<User> users = new ArrayList<>();
 
     private String createdBy;
 
 
-    // @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
-    // @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
-    // private Set<PermissionForDocument> permissions;
+    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
+    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+    private Set<PermissionForDocument> permissions;
+
 }

@@ -4,10 +4,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum Roles {
-
     ADMIN, WRITE, READ, VIEW, FORBIDDEN;
 
-     @JsonCreator
+    @JsonCreator
     public static Roles fromString(String value) {
         for (Roles role : Roles.values()) {
             if (role.name().equalsIgnoreCase(value)) {
@@ -21,5 +20,4 @@ public enum Roles {
     public String toValue() {
         return name();
     }
-
 }

@@ -2,25 +2,22 @@ package com.mct.dms.AdminServices;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.Iterator;
+import java.util.Optional;
 
 import javax.imageio.ImageIO;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.AdminServices.config.TesseractConfig;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocumentRepository;
 
 import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
@@ -28,87 +25,181 @@ import net.sourceforge.tess4j.TesseractException;
 @Service
 public class TextExtractorService {
 
-    private static final Logger log = LoggerFactory.getLogger(TextExtractorService.class);
-
+     private static final Logger log = LoggerFactory.getLogger(TextExtractorService.class);
     private final Tesseract tesseract;
 
-    public TextExtractorService(TesseractConfig config) {
+    @Autowired
+    private  DocumentRepository documentRepository; // Inject repository for dynamic file paths
+
+    public  TextExtractorService(TesseractConfig config){
+
         tesseract = new Tesseract();
         tesseract.setDatapath(config.getTesseractDatapath());
         tesseract.setLanguage(config.getTesseractLanguage());
     }
+    
 
-    public String extractText(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
-        if (fileName == null) {
-            throw new IllegalArgumentException("File name cannot be null");
+    
+
+
+
+    // Overloaded method that takes DocumentEntity and extracts text based on the file
+    public String extractTextFromDocument(Optional<DocumentEntity> documentOpt) {
+        DocumentEntity document = documentOpt.orElseThrow(() -> new IllegalArgumentException("Document not found"));
+    
+        // String filePath = document.getFilePath();
+        // File file = new File(filePath);
+        byte[] fileData = document.getFileData();
+
+        if (fileData == null || fileData.length==0){
+
+            throw new IllegalArgumentException("No file Data found for id :"+document.getId());
         }
 
+        
+        // Extract file type based on file name or mime type
+        String fileName = document.getFileName();
+        String fileType = getFileExtension(fileName);  // Extract the file extension
+        
         try {
-            if (fileName.endsWith(".pdf")) {
-                return extractTextFromPdf(file);
-//            } else if (fileName.endsWith(".doc") || fileName.endsWith(".docx")) {
-//                return extractTextFromWord(file);
-            } else if (fileName.endsWith(".txt")) {
-                return new String(file.getBytes());
-            } else if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".png")) {
-                return extractTextFromImage(file);
-            } else if (fileName.endsWith(".xls") || fileName.endsWith(".xlsx")) {
-                return extractTextFromExcel(file);
-            } else {
-                throw new UnsupportedOperationException("Unsupported file type: " + fileName);
-            }
+            return extractText(fileData, fileType);  // Pass the correct file type to extractText
         } catch (IOException | TesseractException e) {
-            e.printStackTrace();
+            log.error("Error extracting text from document ID {}: {}", document.getId(), e.getMessage());
             return "Error extracting text: " + e.getMessage();
         }
     }
+    
+    private String getFileExtension(String fileName) {
+        String fileExtension = "";
+        int i = fileName.lastIndexOf('.');
+        if (i > 0) {
+            fileExtension = fileName.substring(i + 1).toLowerCase();
+        }
+        return fileExtension;
+    }
 
-    private String extractTextFromPdf(MultipartFile file) throws IOException, TesseractException {
-        File tempFile = File.createTempFile("tempPdf", ".pdf");
-        file.transferTo(tempFile);
+    private String extractText(byte[] fileData, String fileType) throws IOException, TesseractException {
+        // Create a temporary file to process the data
+        File tempFile = File.createTempFile("tempFile", "."+fileType);
+        
+        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+            fos.write(fileData);
+        }
 
-        PDDocument document = PDDocument.load(tempFile);
+     
+        if (fileType.equalsIgnoreCase("pdf")) {
+            return extractTextFromPdf(tempFile);
+        } else if (fileType.equalsIgnoreCase("txt")) {
+            return new String(java.nio.file.Files.readAllBytes(tempFile.toPath()));
+        } else if (fileType.equalsIgnoreCase("jpg") || fileType.equalsIgnoreCase("jpeg") || fileType.equalsIgnoreCase("png")) {
+            return extractTextFromImage(tempFile);
+        } else {
+            throw new UnsupportedOperationException("Unsupported file type: " + fileType);
+        }
+    }
+
+    private String extractTextFromPdf(File file) throws IOException, TesseractException {
+        PDDocument document = PDDocument.load(file);
         PDFTextStripper pdfStripper = new PDFTextStripper();
         String extractedText = pdfStripper.getText(document);
         document.close();
 
-        // Fallback to OCR if no text is found
         if (extractedText.trim().isEmpty()) {
-            return tesseract.doOCR(tempFile);
+            log.debug("Fallback to OCR for file: {}", file.getName());
+            return tesseract.doOCR(file);
         }
 
         return extractedText;
     }
 
-
-    private String extractTextFromImage(MultipartFile file) throws IOException, TesseractException {
-        File tempFile = File.createTempFile("tempImage", ".jpg"); // Assuming JPEG format, modify as needed
-        file.transferTo(tempFile);
-
-        BufferedImage image = ImageIO.read(tempFile);
+    private String extractTextFromImage(File file) throws IOException, TesseractException {
+        BufferedImage image = ImageIO.read(file);
         return tesseract.doOCR(image);
     }
+//     private static final Logger log = LoggerFactory.getLogger(TextExtractorService.class);
 
-    private String extractTextFromExcel(MultipartFile file) throws IOException {
-        StringBuilder extractedText = new StringBuilder();
-        InputStream inputStream = file.getInputStream();
-        Workbook workbook = new XSSFWorkbook(inputStream);
-        for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
-            Sheet sheet = workbook.getSheetAt(i);
-            Iterator<Row> rowIterator = sheet.iterator();
-            while (rowIterator.hasNext()) {
-                Row row = rowIterator.next();
-                Iterator<Cell> cellIterator = row.cellIterator();
-                while (cellIterator.hasNext()) {
-                    Cell cell = cellIterator.next();
-                    extractedText.append(cell.toString()).append(" ");
-                }
-                extractedText.append("\n");
-            }
-        }
+//     private final Tesseract tesseract;
 
-        workbook.close();
-        return extractedText.toString();
-    }
+//     public TextExtractorService(TesseractConfig config) {
+//         tesseract = new Tesseract();
+//         tesseract.setDatapath(config.getTesseractDatapath());
+//         tesseract.setLanguage(config.getTesseractLanguage());
+//     }
+
+//     public String extractText(MultipartFile file) {
+//         String fileName = file.getOriginalFilename();
+//         if (fileName == null) {
+//             throw new IllegalArgumentException("File name cannot be null");
+//         }
+
+//         try {
+//             if (fileName.endsWith(".pdf")) {
+//                 return extractTextFromPdf(file);
+// //            } else if (fileName.endsWith(".doc") || fileName.endsWith(".docx")) {
+// //                return extractTextFromWord(file);
+//             } else if (fileName.endsWith(".txt")) {
+//                 return new String(file.getBytes());
+//             } else if (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".png")) {
+//                 return extractTextFromImage(file);
+//             } else if (fileName.endsWith(".xls") || fileName.endsWith(".xlsx")) {
+//                 return extractTextFromExcel(file);
+//             } else {
+//                 throw new UnsupportedOperationException("Unsupported file type: " + fileName);
+//             }
+//         } catch (IOException | TesseractException e) {
+//             e.printStackTrace();
+//             return "Error extracting text: " + e.getMessage();
+//         }
+//     }
+
+//     private String extractTextFromPdf(MultipartFile file) throws IOException, TesseractException {
+//         File tempFile = File.createTempFile("tempPdf", ".pdf");
+//         file.transferTo(tempFile);
+
+//         PDDocument document = PDDocument.load(tempFile);
+//         PDFTextStripper pdfStripper = new PDFTextStripper();
+//         String extractedText = pdfStripper.getText(document);
+//         document.close();
+
+//         // Fallback to OCR if no text is found
+//         if (extractedText.trim().isEmpty()) {
+//             return tesseract.doOCR(tempFile);
+//         }
+
+//         return extractedText;
+//     }
+
+
+//     private String extractTextFromImage(MultipartFile file) throws IOException, TesseractException {
+//         File tempFile = File.createTempFile("tempImage", ".jpg"); // Assuming JPEG format, modify as needed
+//         file.transferTo(tempFile);
+
+//         BufferedImage image = ImageIO.read(tempFile);
+//         return tesseract.doOCR(image);
+//     }
+
+//     private String extractTextFromExcel(MultipartFile file) throws IOException {
+//         StringBuilder extractedText = new StringBuilder();
+//         InputStream inputStream = file.getInputStream();
+//         Workbook workbook = new XSSFWorkbook(inputStream);
+//         for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+//             Sheet sheet = workbook.getSheetAt(i);
+//             Iterator<Row> rowIterator = sheet.iterator();
+//             while (rowIterator.hasNext()) {
+//                 Row row = rowIterator.next();
+//                 Iterator<Cell> cellIterator = row.cellIterator();
+//                 while (cellIterator.hasNext()) {
+//                     Cell cell = cellIterator.next();
+//                     extractedText.append(cell.toString()).append(" ");
+//                 }
+//                 extractedText.append("\n");
+//             }
+//         }
+
+//         workbook.close();
+//         return extractedText.toString();
+//     }
+
+ 
+
 }

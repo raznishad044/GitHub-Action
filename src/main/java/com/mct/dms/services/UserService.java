@@ -2,214 +2,219 @@ package com.mct.dms.services;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.entities.Department;
-import com.mct.dms.entities.NormalUsers;
+import com.mct.dms.entities.User;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.NormalUserRepository;
+import com.mct.dms.repositories.UserRepository;
+
+import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
+
 
 @Service
+@Transactional
+@Slf4j
 public class UserService {
 
-
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
-//    @Autowired
-//    private AdminRegistrationRepository userRepository;
 
-    @Autowired
-    private NormalUserRepository normalUserRepository;
+    private final UserRepository userRepository;
+    private final DepartmentRepository departmentRepository;
+    private final EmailService emailService;
 
-    @Autowired
-    private BCryptPasswordEncoder passwordEncoder;
-    @Autowired
-    private EmailService emailService;
+    public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
+        this.userRepository = userRepository;
+        this.departmentRepository = departmentRepository;
+        this.emailService = emailService;
+    }
 
-    @Autowired
-    private DepartmentRepository departmentRepository;
+    public List<InviteUserDTO> inviteUsers(List<InviteUserDTO> userInvitations) {
+        List<InviteUserDTO> invitedUsers = new ArrayList<>();
 
+        for (InviteUserDTO userInvitation : userInvitations) {
+            if (userInvitation.getEmail() == null || userInvitation.getFullName() == null || userInvitation.getRole() == null) {
+                throw new IllegalArgumentException("Email, full name, and role must not be null.");
+            }
+            User user = new User();
+            user.setEmail(userInvitation.getEmail());
+            user.setFullName(userInvitation.getFullName());
+            user.setRole(userInvitation.getRole());
+            user.setActive(false); // Default inactive
+    
+            userRepository.save(user);
+    
+            invitedUsers.add(userInvitation);
+        }
+    
+        return invitedUsers;
+    }
+    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
+        List<InviteUserDTO> invitedUsers = new ArrayList<>();
+    
+        for (InviteUserDTO userInvitation : userInvitations) {
+            String email = userInvitation.getEmail();
+            String fullName = userInvitation.getFullName();
+            String departmentName = userInvitation.getDepartmentName();
+            ERole role = userInvitation.getRole();
+    
+            validateInputs(email, fullName, role);
+    
+            User user = createUser(email, fullName, role);
+    
+            if (departmentName != null && !departmentName.isEmpty()) {
+                Department department = departmentRepository.findByDepartmentName(departmentName)
+                        .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
+                user.setDepartment(department);
+            }
+    
+            userRepository.save(user);
+            sendInvitationEmail(email, fullName, user.getToken());
+    
+            invitedUsers.add(convertToDTO(user));
+        }
+    
+        return invitedUsers;
+    }
+    
 
-public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitations) {
-    List<InviteUserDTO> invitedUsers = new ArrayList<>();
-
-    for (InviteUserDTO userInvitation : userInvitations) {
-        String email = userInvitation.getEmail();
-        String fullName = userInvitation.getFullName();
-        String departmentName = userInvitation.getDepartment();  // Department name (may be null)
-        Set<ERole> roles = new HashSet<>();
-        roles.add(userInvitation.getRole());
-
-        if (email == null || fullName == null || roles.isEmpty()) {
+    private void validateInputs(String email, String fullName, ERole role) {
+        if (email == null || fullName == null || role == null) {
             throw new IllegalArgumentException("Email, full name, and role must not be null.");
         }
 
-        if (normalUserRepository.existsByEmail(email)) {
+        if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Error: User with email " + email + " already exists.");
         }
+    }
 
-        NormalUsers user = new NormalUsers();
+    // Find User by Id
+
+   public List<User> findUsersByIds(List<Long> ids){
+    return userRepository.findAllById(ids);
+   }
+
+    private User createUser(String email, String fullName, ERole role) {
+        User user = new User();
         user.setEmail(email);
         user.setFullName(fullName);
-        user.setIsActive(false);  // Default inactive
-        user.setUserRole(roles);
-
-        // Set department if provided
-        if (departmentName != null && !departmentName.isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
-            user.setDepartment(department);
-        } else {
-            user.setDepartment(null);  // Make department optional
-        }
-
-        String token = UUID.randomUUID().toString();
-        user.setSetPasswordToken(token);
+        user.setActive(false);
+        user.setRole(role);
+        user.setToken(UUID.randomUUID().toString());
         user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+        return user;
+    }
 
-        normalUserRepository.save(user);
-
+    private void sendInvitationEmail(String email, String fullName, String token) {
         String resetLink = "http://192.168.100.167:3000/invite_user_pass?token=" + token;
         emailService.sendEmail(email, "Set Your Password",
                 "Hi " + fullName + ",\n\nClick the following link to set your password: " + resetLink);
-
-        invitedUsers.add(new InviteUserDTO(user.getFullName(), user.getEmail(),
-                departmentName != null ? departmentName : "No Department", userInvitation.getRole()));
     }
-
-    return invitedUsers;
-}
-
-
-    // Set password for invited user using token
-    public SetPasswordDTO setPassword(SetPasswordDTO setPasswordDTO) {
-        String token = setPasswordDTO.getToken();
-        String password = setPasswordDTO.getPassword();
-        String confirmPassword = setPasswordDTO.getConfirmPassword();
-
-        NormalUsers user = normalUserRepository.findBySetPasswordToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired token."));
-
-        if (user.getSetTokenExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Error: Token has expired.");
-        }
-
-        if (!password.equals(confirmPassword)) {
-            throw new IllegalArgumentException("Error: Password and confirm password do not match.");
-        }
-
-        user.setPassword(passwordEncoder.encode(password));
-        user.setIsActive(true);
-        user.setSetPasswordToken(null);
-        user.setSetTokenExpiryDate(null);
-
-        normalUserRepository.save(user);
-
-        // Remove sensitive data (password, token) from response by not resetting it manually
-        return new SetPasswordDTO(); // Return an empty DTO object
-    }
-
-    // Update user by ID
-    public NormalUsers updateUserById(Long id, String fullName, String departmentName, String email, Set<ERole> userRoles) {
-        NormalUsers user = normalUserRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + id));
     
-        // Update department by department name
-        if (departmentName != null || !departmentName.isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException("Error: Department with name " + departmentName + " not found."));
+
+    /**
+     * Update an existing user by their ID
+     */
+    @Transactional
+    public User updateUserById(InviteUserDTO inviteUserDTO) {
+        // Fetch the user by ID
+        User user = userRepository.findById(inviteUserDTO.getId())
+                .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + inviteUserDTO.getId()));
+
+        // Update the full name if provided
+        if (inviteUserDTO.getFullName() != null) {
+            user.setFullName(inviteUserDTO.getFullName());
+        }
+
+        // Update the email if provided
+        if (inviteUserDTO.getEmail() != null) {
+            if (!inviteUserDTO.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
+                throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
+            }
+            user.setEmail(inviteUserDTO.getEmail());
+        }
+
+        // Update the role if provided
+        if (inviteUserDTO.getRole() != null) {
+            user.setRole(inviteUserDTO.getRole());
+        }
+
+        // Update the department if provided
+        if (inviteUserDTO.getDepartmentName() != null) {
+            Department department = departmentRepository.findByDepartmentName(inviteUserDTO.getDepartmentName())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Department with name " + inviteUserDTO.getDepartmentName() + " not found."));
             user.setDepartment(department);
         }
-        
-        // Update fullName
-        if (fullName != null) {
-            user.setFullName(fullName);
-        }
-    
-        // Update email
-        if (email != null) {
-            user.setEmail(email);
-        }
-    
-        // Update roles
-        if (userRoles != null && !userRoles.isEmpty()) {
-            user.setUserRole(userRoles);
-        }
-    
-        return normalUserRepository.save(user);
+
+        // Update the active status if provided
+      //  user.setActive(inviteUserDTO.isActive());
+
+        // Save and return the updated user
+        return userRepository.save(user);
     }
-    
 
-    // Get all users
-    
-    // public List<NormalUsers> getAllUsers() {
-    //     return normalUserRepository.findAll();
-    // }
 
-     public List<InviteUserDTO> getAllUsers() {
-        List<NormalUsers> users = normalUserRepository.findAll();
-        
-        // Convert each NormalUsers to InviteUserDTO
-        return users.stream()
-                .map(this::convertToDTO) // Call the method to convert NormalUsers to InviteUserDTO
-                .collect(Collectors.toList());
+    /**
+     * Get all users
+     */
+    public List<InviteUserDTO> getAllUsers() {
+        List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
+        List<InviteUserDTO> userDTOs = new ArrayList<>();
+
+        for (User user : users) {
+            userDTOs.add(convertToDTO(user)); // Convert each UserEntity to InviteUserDTO
+        }
+
+        return userDTOs;
     }
 
     /**
-     * Convert NormalUsers entity to InviteUserDTO
-     * 
-     * @param user NormalUsers entity
-     * @return InviteUserDTO
+     * Converts UserEntity to InviteUserDTO
      */
-    private InviteUserDTO convertToDTO(NormalUsers user) {
-        String departmentName = (user.getDepartment() != null) ? user.getDepartment().getDepartmentName() : "No Department";
-        
-        // Assuming NormalUsers has only one role in the set
-        ERole role = user.getUserRole().stream().findFirst().orElse(null);
+    private InviteUserDTO convertToDTO(User user) {
+        if (user == null) {
+            System.out.println("User is null, skipping conversion.");
+            return null;
+        }
 
-        return new InviteUserDTO(
-            user.getFullName(),
-            user.getEmail(),
-            departmentName,
-            role
-        );
+        InviteUserDTO dto = new InviteUserDTO();
+        dto.setId(user.getId());
+        dto.setFullName(user.getFullName());
+        dto.setEmail(user.getEmail());
+        dto.setRole(user.getRole());
+        if (user.getDepartment() != null) {
+            dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
+        } else {
+            dto.setDepartmentName(null);
+        }
+        dto.setActive(user.isActive());
+        System.out.println("Converted user to DTO: " + dto);
+        return dto;
     }
 
+    /**
+     * Delete a user by ID
+     */
+    public void deleteUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + id));
 
-    
-   // Get all users by role
-    public List<NormalUsers> getUsersByRole(ERole userRole) {
-        return normalUserRepository.findByUserRole(userRole); // Use the updated method
+        userRepository.delete(user);
     }
-
-    // Get User by Email
-    public NormalUsers getUserByEmail(String email) {
-        return normalUserRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("Error: User Email Not Found Or Invalid"));
-    }
-
-    // Delete user by email
-    // public void deleteUser(String email) {
-    //     NormalUsers user = normalUserRepository.findByEmail(email)
-    //             .orElseThrow(() -> new IllegalArgumentException("Error: User not found"));
-    //     normalUserRepository.delete(user);
-    // }
 
     public void deleteUser(String email) {
         // Fetch the user
-        NormalUsers user = normalUserRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Error: User not found with email " + email));
     
         // Check if the user is a department head and reassign
@@ -221,16 +226,71 @@ public List<InviteUserDTO> inviteMultipleUsers(List<InviteUserDTO> userInvitatio
     
         
         // Delete the user
-        normalUserRepository.delete(user);
+        userRepository.delete(user);
     
         logger.info("User with email {} has been successfully deleted.", email);
     }
+
+
     
 
+    
+     // Method to get users with specific roles (ADMIN, USER, MANAGER)
+     public List<InviteUserDTO> getUsersWithRoles() {
+        // Define the roles you want to filter by
+        List<ERole> roles = new ArrayList<>();
+        roles.add(ERole.ADMIN);
+        roles.add(ERole.USER);
+        roles.add(ERole.MANAGER);
+
+        // Fetch users with the specified roles
+        List<User> users = userRepository.findUsersWithRoles(roles);
+
+        // Convert to DTO and return
+        List<InviteUserDTO> userDTOs = new ArrayList<>();
+        for (User user : users) {
+            userDTOs.add(convertToDTOs(user)); // Convert each UserEntity to InviteUserDTO
+        }
+        return userDTOs;
+    }
+
+    // Converts UserEntity to InviteUserDTO
+    private InviteUserDTO convertToDTOs(User user) {
+        if (user == null) {
+            System.out.println("User is null, skipping conversion.");
+            return null;
+        }
+
+        InviteUserDTO dto = new InviteUserDTO();
+        dto.setId(user.getId());
+        dto.setFullName(user.getFullName());
+        dto.setEmail(user.getEmail());
+        dto.setRole(user.getRole());
+        
+        // Set department name if department exists
+        if (user.getDepartment() != null) {
+            dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
+        } else {
+            dto.setDepartmentName(null);
+        }
+
+        // Set the active status from the User entity
+        dto.setActive(user.isActive());  // Correctly use user.isActive() to get the actual active status
+        
+        System.out.println("Converted user to DTO: " + dto);
+        return dto;
+    }
 
 
 
+
+    public Optional<User> getByEmail(String email)
+    {
+        return userRepository.findByEmail(email);
+    }
+   
 }
+
 
 
 

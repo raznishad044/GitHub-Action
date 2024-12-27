@@ -1,6 +1,6 @@
 package com.mct.dms.entities;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.Column;
@@ -20,6 +19,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -36,7 +36,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="document", schema="dmsdb")
+@Table(name="document", schema="db")
 public class DocumentEntity {
 
    private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
@@ -49,10 +49,7 @@ public class DocumentEntity {
     private String fileName;
 
 
-//      @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-//         @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
-//  // Prevent the document from serializing the related PermissionForDocument
-//     private Set<PermissionForDocument> permissions;
+
 
     // ManyToMany relationship with Department
     @ManyToMany
@@ -66,10 +63,10 @@ public class DocumentEntity {
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    @JsonIgnore
-    private LocalDateTime createdDate;
+    //@JsonIgnore
+    private Date  createdDate;
 
-    // ManyToOne relationship with User for the owner of the document
+    //ManyToOne relationship with User for the owner of the document
     // @ManyToOne(fetch = FetchType.EAGER) 
     // @JoinColumn(name = "assign_to_owner_id")
     // private User assignToOwner;
@@ -86,5 +83,18 @@ private User assignToOwner;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection
-    private List<String> notifyUsers; // List of users to notify
-}
+    private List<Long> notifyUserIds; // List of users to notify
+
+     @Lob
+    @Column(name = "file_data")
+    private byte[] fileData;  // Storing the file as a BLOB
+
+
+         @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
+        @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+ // Prevent the document from serializing the related PermissionForDocument
+    private Set<PermissionForDocument> permissions;
+
+    // private String filePath;
+ }
+

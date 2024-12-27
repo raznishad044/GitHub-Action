@@ -1,32 +1,41 @@
 package com.mct.dms.dto;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.mct.dms.enumerator.ERole;
 
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 
-@Setter
-@Getter
+@Data
 @NoArgsConstructor
 public class InviteUserDTO {
-
-    private static final Logger log = LoggerFactory.getLogger(InviteUserDTO.class);
-    
-    
-    private String fullName;
+   
+    private Long id;
+   
     private String email;
+
+   
+    private String fullName;
+
+   
     private ERole role;
-    private String department;
-    public InviteUserDTO(String fullName, String email, String department, ERole role) {
-        this.fullName = fullName;
+
+
+
+    private String departmentName; // Optional
+
+    private boolean isActive;  // Added the isActive field
+
+
+
+
+    public InviteUserDTO(Long id,String email, String fullName, ERole role, String departmentName,boolean isActive) {
+       this.id=id;
         this.email = email;
+        this.fullName = fullName;
         this.role = role;
-        this.department = department;
+        this.departmentName = departmentName;
+        this.isActive=isActive;
     }
 
     

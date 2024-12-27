@@ -1,66 +1,61 @@
-// package com.mct.dms.controller;
+package com.mct.dms.controller;
 
-// import java.util.List;
+import java.util.List;
 
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.http.HttpStatus;
-// import org.springframework.http.ResponseEntity;
-// import org.springframework.web.bind.annotation.PostMapping;
-// import org.springframework.web.bind.annotation.RequestBody;
-// import org.springframework.web.bind.annotation.RequestMapping;
-// import org.springframework.web.bind.annotation.RequestParam;
-// import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-// import com.mct.dms.entities.Department;
-// import com.mct.dms.entities.DocumentEntity;
-// import com.mct.dms.entities.PermissionForDocument;
-// import com.mct.dms.entities.User;
-// import com.mct.dms.services.PermissionForDocumentService;
+import com.mct.dms.dto.PermissionRequestDto;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.services.PermissionForDocumentService;
 
-// @RestController
-// @RequestMapping("/permission")
-// public class PermissionForDocumentController {
+@RestController
+@RequestMapping("/permission")
+public class PermissionForDocumentController {
 
-//     @Autowired
-//     private PermissionForDocumentService permissionForDocumentService;
+    @Autowired
+    private PermissionForDocumentService permissionForDocumentService;
 
-//     /**
-//      * Endpoint to assign permissions to departments and users for a single document.
-//      *
-//      * @param documentId The ID of the document to which permissions will be assigned.
-//      * @param departments List of department IDs.
-//      * @param users List of user IDs.
-//      * @param roles List of roles corresponding to departments and users.
-//      * @return List of created PermissionForDocument objects.
-//      */
-//     @PostMapping("/assign")
-//     public ResponseEntity<List<PermissionForDocument>> assignPermissions(
-//             @RequestParam Long documentId,
-//             @RequestBody List<Department> departments,
-//             @RequestBody List<User> users,
-//             @RequestBody List<String> roles) {
-
-//         try {
-//             // Fetch the document by ID
-//             DocumentEntity document = new DocumentEntity(); // Assuming you have a method to fetch the document by ID
-//             document.setId(documentId);
-
-//             // Call service method to assign permissions
-//             List<PermissionForDocument> permissions = permissionForDocumentService.assignPermission(
-//                     document, departments, users, roles
-//             );
-
-//             // Return response with the list of created permissions
-//             return new ResponseEntity<>(permissions, HttpStatus.CREATED);
-
-//         } catch (IllegalArgumentException e) {
-//             // Handle invalid role count mismatch
-//             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
-//         } catch (Exception e) {
-//             // Handle unexpected errors
-//             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-//         }
-//     }
-
-//     // Additional methods for fetching departments, users, or handling other operations can go here
-// }
+    /**
+     * Endpoint to assign permissions to departments and users for a single document.
+     *
+     * @param request The request body containing the documentId, departmentIds, userIds, and roles.
+     * @return List of created PermissionForDocument objects.
+     */
+    @PostMapping("/assign")
+    public ResponseEntity<?> assignPermissions(@RequestBody PermissionRequestDto request) {
+        try {
+            // Input validation
+            if (request.getRoles().size() != (request.getDepartmentIds().size() + request.getUserIds().size())) {
+                return ResponseEntity.badRequest().body("The number of roles must match the total number of departments and users.");
+            }
+    
+            // Call service method to assign permissions
+            List<PermissionForDocument> permissions = permissionForDocumentService.assignPermission(
+                    request.getDocumentId(),
+                    request.getDepartmentIds(),
+                    request.getUserIds(),
+                    request.getRoles()
+            );
+    
+            // Return response with the list of created permissions
+            return ResponseEntity.status(HttpStatus.CREATED).body(permissions);
+    
+        } catch (IllegalArgumentException e) {
+            // Log and return a descriptive error message for bad requests
+            System.err.println("Error: " + e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            // Log the unexpected error and return an internal server error
+            System.err.println("Unexpected error occurred: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body("An unexpected error occurred. Please contact support.");
+        }
+    }
+}

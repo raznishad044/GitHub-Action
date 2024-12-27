@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -76,14 +77,17 @@ public class DocumentFileController {
      */
 
 
-     @PutMapping("/{id}")
+    @PutMapping("/{id}/update")
     public ResponseEntity<DocumentEntity> updateDocument(
-            @PathVariable("id") Long id,
-            @RequestParam("departmentIds") List<Long> departmentIds,
-            @RequestParam("assignToOwnerId") Long assignToOwnerId,
+            @PathVariable Long id,
+            @RequestParam List<Long> departmentIds,
+            @RequestParam Long assignToOwnerId,
             @RequestBody DocumentEntity documentEntity) {
-
-        DocumentEntity updatedDocument = documentFileService.updateDocumentDetails(id, departmentIds, assignToOwnerId, documentEntity);
-        return ResponseEntity.ok(updatedDocument);
+        try {
+            DocumentEntity updatedDocument = documentFileService.updateDocumentDetails(id, departmentIds, assignToOwnerId, documentEntity);
+            return new ResponseEntity<>(updatedDocument, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
     }
 }

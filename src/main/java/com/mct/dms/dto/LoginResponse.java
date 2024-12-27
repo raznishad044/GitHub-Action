@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mct.dms.controller.UserController;
-import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.User;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,8 +19,8 @@ public class LoginResponse {
     String message;
     Boolean status;
 
-    private AdminRegistration registrationEntity;
-    public LoginResponse(String message, Boolean status, AdminRegistration registrationEntity)
+    private User registrationEntity;
+    public LoginResponse(String message, Boolean status, User registrationEntity)
     {
         super();
         this.message = message;

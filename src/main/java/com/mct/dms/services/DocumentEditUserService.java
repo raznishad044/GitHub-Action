@@ -1,18 +1,17 @@
 package com.mct.dms.services;
 
 
-import java.util.List;
-import java.util.Optional;
-
+import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
+import com.mct.dms.repositories.DocumentEditUserRepo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.DocumentEditUser;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.repositories.DocumentEditUserRepo;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DocumentEditUserService {

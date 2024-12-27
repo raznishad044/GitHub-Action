@@ -1,17 +1,17 @@
-// package com.mct.dms.repositories;
+package com.mct.dms.repositories;
 
-// import java.util.List;
+import java.util.List;
 
-// import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.PermissionForDocument;
 
 
 
-// public interface PermissionRepo extends JpaRepository<PermissionForDocument, Long> {
+public interface PermissionRepo extends JpaRepository<PermissionForDocument, Long> {
 
-//     List<PermissionForDocument> findByDocumentId(Long documentId);
+    List<PermissionForDocument> findByDocumentId(Long documentId);
 
-//     PermissionForDocument findByDocumentIdAndUserId(Long documentId, Long userId);
+    PermissionForDocument findByDocumentIdAndUserId(Long documentId, Long userId);
 
-// }
+}

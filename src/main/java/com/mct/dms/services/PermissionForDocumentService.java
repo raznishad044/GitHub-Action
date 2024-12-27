@@ -1,133 +1,169 @@
-// package com.mct.dms.services;
+package com.mct.dms.services;
 
-// import java.util.ArrayList;
-// import java.util.List;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-// import com.mct.dms.entities.Department;
-// import com.mct.dms.entities.DocumentEntity;
-// import com.mct.dms.entities.PermissionForDocument;
-// import com.mct.dms.entities.Roles;
-// import com.mct.dms.entities.User;
-// import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.Roles;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
 
-// @Service
-// public class PermissionForDocumentService {
+import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
-//     @Autowired
-//     private PermissionRepo permissionForDocumentRepository; // Assuming you have a repository
+@Service
+@Slf4j
+public class PermissionForDocumentService {
 
-//     /**
-//      * Assign permissions to multiple departments and users for a single document.
-//      *
-//      * @param document   The document for which permissions are assigned.
-//      * @param departments The list of departments to which permissions are assigned.
-//      * @param users       The list of users to which permissions are assigned.
-//      * @param roles       The list of roles for departments and users. Each department/user gets the corresponding role.
-//      * @return List of created PermissionForDocument objects.
-//      */
-//     public List<PermissionForDocument> assignPermission(
-//             DocumentEntity document, 
-//             List<Department> departments, 
-//             List<User> users, 
-//             List<String> roles) 
-//     {
-//         // Validate input for departments and roles
-//         if (roles == null || roles.size() != departments.size() + users.size()) {
-//             throw new IllegalArgumentException("The number of roles must match the total number of departments and users.");
-//         }
+    private static final Logger logger = LoggerFactory.getLogger(PermissionForDocumentService.class);
 
-//         List<PermissionForDocument> permissions = new ArrayList<>();
+   @Autowired
+    private PermissionRepo permissionForDocumentRepository;
+    
+    @Autowired
+    private DocumentRepository documentRepository;
+    
+    @Autowired
+    private DepartmentRepository departmentRepository;
+    
+    @Autowired
+    private UserRepository userRepository;
 
-//         // Assign permissions to departments
-//         if (departments != null && !departments.isEmpty()) {
-//             for (int i = 0; i < departments.size(); i++) {
-//                 Department department = departments.get(i);
-//                 String role = roles.get(i); // Get corresponding role for this department
-//                 PermissionForDocument permission = createPermission(document, department, null, role);
-//                 permissions.add(permission);
-//                 permissionForDocumentRepository.save(permission);
-//             }
-//         }
+    /**
+     * Assigns individual permissions for multiple departments and users for a document.
+     *
+     * @param documentId   The ID of the document.
+     * @param departmentIds The list of department IDs to assign permissions to.
+     * @param userIds       The list of user IDs to assign permissions to.
+     * @param roles         The list of roles for departments and users.
+     * @return List of created PermissionForDocument objects.
+     */
+      @Transactional
+      public List<PermissionForDocument> assignPermission(
+        Long documentId,
+        List<Long> departmentIds,
+        List<Long> userIds,
+        List<String> roles) {
 
-//         // Assign permissions to users
-//         if (users != null && !users.isEmpty()) {
-//             for (int i = 0; i < users.size(); i++) {
-//                 User user = users.get(i);
-//                 String role = roles.get(departments.size() + i); // Get corresponding role for this user
-//                 PermissionForDocument permission = createPermission(document, null, user, role);
-//                 permissions.add(permission);
-//                 permissionForDocumentRepository.save(permission);
-//             }
-//         }
+     try {
+        // Retrieve the document
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-//         return permissions;
-//     }
+        // Validate roles size against departmentIds and userIds
+        int totalIds = (departmentIds != null ? departmentIds.size() : 0) + (userIds != null ? userIds.size() : 0);
+        if (roles == null || roles.size() != totalIds) {
+            throw new IllegalArgumentException("The number of roles must match the total number of departments and users.");
+        }
 
-//     /**
-//      * Creates a permission object based on the role.
-//      *
-//      * @param document   The document to which the permission applies.
-//      * @param department The department to which the permission applies (can be null).
-//      * @param user       The user to which the permission applies (can be null).
-//      * @param role       The role that determines the permissions.
-//      * @return A PermissionForDocument object.
-//      */
-//     private PermissionForDocument createPermission(DocumentEntity document, Department department, User user, String role) {
-//         // Create a new permission object
-//         PermissionForDocument permission = new PermissionForDocument();
-//         permission.setDocument(document);
-//         permission.setDepartment(department);
-//         permission.setUser(user);
+        List<PermissionForDocument> permissions = new ArrayList<>();
+        int roleIndex = 0; // To track roles alignment
 
-//         // Convert role string to Role enum
-//         Roles roleEnum = Roles.valueOf(role.toUpperCase());
+        // Assign permissions to departments
+        if (departmentIds != null && !departmentIds.isEmpty()) {
+            for (Long departmentId : departmentIds) {
+                Optional<Department> departmentOpt = departmentRepository.findById(departmentId);
+                if (departmentOpt.isPresent()) {
+                    Department department = departmentOpt.get();
+                    String role = roles.get(roleIndex++);
+                    PermissionForDocument permission = createPermission(document, department, null, role);
+                    permissions.add(permission);
+                } else {
+                    logger.warn("Department not found for ID: " + departmentId);
+                }
+            }
+        }
 
-//         permission.setRoles(roleEnum);
+        // Assign permissions to users
+        if (userIds != null && !userIds.isEmpty()) {
+            for (Long userId : userIds) {
+                Optional<User> userOpt = userRepository.findById(userId);
+                if (userOpt.isPresent()) {
+                    User user = userOpt.get();
+                    String role = roles.get(roleIndex++);
+                    PermissionForDocument permission = createPermission(document, null, user, role);
+                    permissions.add(permission);
+                } else {
+                    logger.warn("User not found for ID: " + userId);
+                }
+            }
+        }
 
-//         // Set permissions based on the role
-//         switch (roleEnum) {
-//             case ADMIN:
-//                 permission.setCanRead(true);
-//                 permission.setCanWrite(true);
-//                 permission.setCanEdit(true);
-//                 permission.setCanDownload(true);
-//                 permission.setCanDelete(true);
-//                 break;
-//             case WRITE:
-//                 permission.setCanRead(true);
-//                 permission.setCanWrite(true);
-//                 permission.setCanEdit(false);
-//                 permission.setCanDownload(true);
-//                 permission.setCanDelete(false);
-//                 break;
-//             case READ:
-//                 permission.setCanRead(true);
-//                 permission.setCanWrite(false);
-//                 permission.setCanEdit(false);
-//                 permission.setCanDownload(true);
-//                 permission.setCanDelete(false);
-//                 break;
-//             case VIEW:
-//                 permission.setCanRead(true);
-//                 permission.setCanWrite(false);
-//                 permission.setCanEdit(false);
-//                 permission.setCanDownload(false);
-//                 permission.setCanDelete(false);
-//                 break;
-//             case FORBIDDEN:
-//                 permission.setCanRead(false);
-//                 permission.setCanWrite(false);
-//                 permission.setCanEdit(false);
-//                 permission.setCanDownload(false);
-//                 permission.setCanDelete(false);
-//                 break;
-//             default:
-//                 throw new IllegalArgumentException("Invalid role provided.");
-//         }
+        // Save all permissions
+        permissionForDocumentRepository.saveAll(permissions);
+        return permissions;
 
-//         return permission;
-//     }
-// }
+     } catch (IllegalArgumentException e) {
+        logger.error("Error assigning permissions: " + e.getMessage());
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
+     } catch (Exception e) {
+        logger.error("Unexpected error occurred: " + e.getMessage(), e);
+        throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", e);
+     }  
+        }
+
+      private PermissionForDocument createPermission(DocumentEntity document, Department department, User user, String role) {
+    PermissionForDocument permission = new PermissionForDocument();
+    permission.setDocument(document);
+    permission.setDepartment(department);
+    permission.setUser(user); 
+
+    Roles roleEnum = Roles.valueOf(role.toUpperCase());
+    permission.setRoles(roleEnum);
+
+    // Set permissions based on role
+    switch (roleEnum) {
+        case ADMIN:
+            permission.setCanRead(true);
+            permission.setCanWrite(true);
+            permission.setCanEdit(true);
+            permission.setCanDownload(true);
+            permission.setCanDelete(true);
+            break;
+        case WRITE:
+            permission.setCanRead(true);
+            permission.setCanWrite(true);
+            permission.setCanEdit(false);
+            permission.setCanDownload(true);
+            permission.setCanDelete(false);
+            break;
+        case READ:
+            permission.setCanRead(true);
+            permission.setCanWrite(false);
+            permission.setCanEdit(false);
+            permission.setCanDownload(true);
+            permission.setCanDelete(false);
+            break;
+        case VIEW:
+            permission.setCanRead(true);
+            permission.setCanWrite(false);
+            permission.setCanEdit(false);
+            permission.setCanDownload(false);
+            permission.setCanDelete(false);
+            break;
+        case FORBIDDEN:
+            permission.setCanRead(false);
+            permission.setCanWrite(false);
+            permission.setCanEdit(false);
+            permission.setCanDownload(false);
+            permission.setCanDelete(false);
+            break;
+        default:
+            throw new IllegalArgumentException("Invalid role provided.");
+    }
+    return permission;
+}
+}

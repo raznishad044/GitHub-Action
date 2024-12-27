@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mct.dms.entities.Department;
-import com.mct.dms.entities.NormalUsers;
+import com.mct.dms.entities.User;
 
 public interface DepartmentRepository extends JpaRepository<Department, Long>{
 
@@ -29,6 +29,7 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>{
     void deleteById(Long departmentId);
 
 
-    List<Department> findByDepartmentHead(NormalUsers departmentHead);
+    List<Department> findByDepartmentHead(User departmentHead);
+
 
 }

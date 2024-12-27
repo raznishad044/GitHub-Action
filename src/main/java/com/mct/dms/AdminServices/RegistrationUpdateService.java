@@ -6,11 +6,14 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.pulsar.PulsarProperties;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.repositories.AdminRegistrationRepository;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.AdminRepository;
+import com.mct.dms.repositories.UserRepository;
 
 @Service
 public class RegistrationUpdateService {
@@ -21,13 +24,13 @@ public class RegistrationUpdateService {
 
 
     @Autowired
-    private AdminRegistrationRepository registrationRepository;
+    private AdminRepository adminRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     public AdminRegistration updateRegisterUser(Long id, AdminRegistration updatedEntity) {
-        Optional<AdminRegistration> optionalUser = registrationRepository.findById(id);
+        Optional<AdminRegistration> optionalUser = adminRepository.findById(id);
         if (optionalUser.isPresent()) {
             AdminRegistration existingUser = optionalUser.get();
             if (updatedEntity.getFullName() != null) {
@@ -49,7 +52,7 @@ public class RegistrationUpdateService {
                 existingUser.setOrganizationSize(updatedEntity.getOrganizationSize());
             }
 
-            return registrationRepository.save(existingUser);
+            return adminRepository.save(existingUser);
 
         }
         return null;
@@ -58,16 +61,14 @@ public class RegistrationUpdateService {
     }
 
     // Get user by ID
-    public AdminRegistration getUserById(Long id) {
-        return registrationRepository.findById(id).orElse(null);
-    }
+    // public User getUserById(Long id) {
+    //     return adminRepository.findById(id).orElse(null);
+    // }
 
-    // Update password
-    public void updatePassword(AdminRegistration user, String newPassword) {
-        user.setPassword(passwordEncoder.encode(newPassword));
-        registrationRepository.save(user);
-
-
-    }
+    // // Update password
+    // public void updatePassword(User user, String newPassword) {
+    //     user.setPassword(passwordEncoder.encode(newPassword));
+    //     adminRepository.save(user);
+    //    }
 
 }
