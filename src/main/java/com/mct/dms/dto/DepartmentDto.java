@@ -1,5 +1,7 @@
 package com.mct.dms.dto;
 
+import com.mct.dms.entities.Department;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

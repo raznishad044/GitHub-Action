@@ -72,6 +72,9 @@ public class User {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private LocalDateTime setTokenExpiryDate;
+    
+    
+    private Long otp;
 
      @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument

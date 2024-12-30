@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
@@ -121,9 +122,39 @@ public class DocumentFileService {
         return documentRepository.findById(id);
     }
 
-    public List<DocumentEntity> getAll() {
-        return documentRepository.findAll();
+    // public List<DocumentEntity> getAll() {
+    //     return documentRepository.findAll();
+    // }
+
+
+   
+
+   
+
+    public List<DocumentGetDto> getAllDocuments() {
+        List<DocumentEntity> entities = documentRepository.findAll();
+
+        // Map entities to DTOs
+        return entities.stream().map(entity -> {
+            DocumentGetDto dto = new DocumentGetDto();
+            dto.setId(entity.getId());
+            dto.setFileName(entity.getFileName());
+            dto.setAssignToDepartmentIds(entity.getAssignToDepartments()
+                                                .stream()
+                                                .map(Department::getId)
+                                                .toList());
+            dto.setCreatedBy(entity.getCreatedBy());
+            dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+            dto.setAssignToOwnerId(entity.getAssignToOwner() != null ? entity.getAssignToOwner().getId() : null);
+            dto.setKeyword(entity.getKeyword());
+            dto.setDescription(entity.getDescription());
+            dto.setVersion(entity.getVersion());
+
+            return dto;
+        }).toList();
     }
+
+
 
     public List<DocumentEntity> findByKeyword(String keyword) {
         return documentRepository.findByKeyword(keyword);

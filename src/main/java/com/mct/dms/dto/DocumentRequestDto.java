@@ -1,11 +1,10 @@
 package com.mct.dms.dto;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -47,6 +46,10 @@ public class DocumentRequestDto {
 
     // For storing file as a Base64 encoded string
     private String fileData;
+
+    private List<String> departmentRoles; // Roles for each department
+    private List<String> notifiedUserRoles; // Roles for each notified user
+    
 
     // Permissions for the document
    // private Set<PermissionForDocumentDTO> permissions;

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.dto.DepartmentDto;
+import com.mct.dms.dto.DepartmentDtoList;
 import com.mct.dms.entities.Department;
 import com.mct.dms.services.DepartmentService;
 
@@ -34,10 +35,9 @@ public class DepartmentController {
         return new ResponseEntity<>(department, HttpStatus.OK);
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<List<DepartmentDto>> getAllDepartments() {
-        List<DepartmentDto> departments = departmentService.getAllDepartments();
-        return new ResponseEntity<>(departments, HttpStatus.OK);
+    @GetMapping("/getAll")
+    public List<DepartmentDtoList> getAllDepartments() {
+        return departmentService.getAllDepartments();
     }
 
     /**

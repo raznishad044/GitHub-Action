@@ -58,7 +58,7 @@ public class RegistrationEmailService {
         adminEntity.setToken(""); // Empty token as we are saving directly as an admin
         adminEntity.setPassword(""); // Initially no password
         adminEntity.setActive(false); // Admin account inactive by default
-        adminEntity.setRole(ERole.ADMIN);  // Set role as Admin for admin table
+        adminEntity.setRole(ERole.SUPER_ADMIN);  // Set role as Admin for admin table
 
         // Save to admin table
         adminRepository.save(adminEntity);

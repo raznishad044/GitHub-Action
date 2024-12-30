@@ -9,6 +9,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.DepartmentDto;
+import com.mct.dms.dto.DepartmentDtoList;
+import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DepartmentRepository;
@@ -48,18 +50,49 @@ public class DepartmentService {
         return departmentRepository.save(department);
     }
 
-    public List<DepartmentDto> getAllDepartments() {
-        return departmentRepository.findAll().stream().map(department -> {
-            DepartmentDto dto = new DepartmentDto();
-            dto.setId(department.getId());
-            dto.setDepartmentName(department.getDepartmentName());
-            dto.setDepartmentHead(department.getDepartmentHead() != null ? department.getDepartmentHead().getId() : null);
-          //  dto.setUserNames(department.getUsers().stream().map(User::getFullName).collect(Collectors.toList()));
-            dto.setCreatedBy(department.getCreatedBy());
-            return dto;
-        }).collect(Collectors.toList());
-    }
+    
+       public List<DepartmentDtoList> getAllDepartments() {
+    return departmentRepository.findAll().stream().map(department -> {
+        DepartmentDtoList dto = new DepartmentDtoList();
+        dto.setId(department.getId());
+        dto.setDepartmentName(department.getDepartmentName());
+        
+        // Set the departmentHead as the User entity, which is associated with the department
+        dto.setDepartmentHead(department.getDepartmentHead());
+        
+        // Set the createdBy field
+        dto.setCreatedBy(department.getCreatedBy());
 
+        // Here, we will populate the `DocumentGetDto` details (based on the department).
+        // For example, we assume there’s a relation between Document and Department
+        List<Long> departmentIds = department.getUsers().stream()
+            .map(user -> user.getDepartment().getId()) // Assuming there's a relationship with departments
+            .distinct()
+            .collect(Collectors.toList());
+
+        // Create DocumentGetDto and set the values
+         DocumentGetDto documentGetDto = new DocumentGetDto();
+        // documentGetDto.setId(department.getId());  // Assuming department has a document ID
+        // documentGetDto.setAssignToDepartmentIds(departmentIds);  // Mapping department IDs
+        // documentGetDto.setCreatedBy(department.getCreatedBy());
+        // documentGetDto.setCreatedDate(new Date(System.currentTimeMillis()));  // Assuming current date for creation
+        // documentGetDto.setKeyword("sample keyword");  // Update based on your logic
+        // documentGetDto.setDescription("Department related document");
+        // documentGetDto.setVersion(1.0);  // Set the document version as required
+
+        // Populate users as a list of UserDto
+        List<User> users = department.getUsers();  // Assuming the department has a list of users
+        documentGetDto.setUsers(users);
+
+        // Optionally, if you need to include the `documentGetDto` in `DepartmentDtoList`:
+        // dto.setDocumentGetDto(documentGetDto);
+
+        return dto;
+    }).collect(Collectors.toList());
+}
+
+        
+    
 
     /**
      * Delete a department by department name

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.services.DocumentFileService;
 
@@ -49,11 +50,16 @@ public class DocumentFileController {
         return documentFileService.getById(id);
     }
 
-    @GetMapping("/getAll")
-    public List<DocumentEntity> getAll() {
-        return documentFileService.getAll();
-    }
+    // @GetMapping("/getAll")
+    // public List<DocumentEntity> getAll() {
+    //     return documentFileService.getAll();
+    // }
 
+      @GetMapping("/getAll")
+    public ResponseEntity<List<DocumentGetDto>> getAllDocuments() {
+        List<DocumentGetDto> documents = documentFileService.getAllDocuments();
+        return ResponseEntity.ok(documents);
+    }
     @GetMapping("/{keyword}")
     public List<DocumentEntity> findByKeyword(@PathVariable String keyword) {
         return documentFileService.findByKeyword(keyword);
