@@ -38,7 +38,7 @@ public class AutosummaryOFPdfFiles {
      * @param id ID of the document to summarize.
      * @return A response containing the summary of the document.
      */
-    @GetMapping("/{id}/autosummary")
+    @GetMapping("/autosummary/{id}")
     public ResponseEntity<Map<String, String>> getDocumentSummary(@PathVariable Long id) {
         try {
             // Fetch the document entity from the database

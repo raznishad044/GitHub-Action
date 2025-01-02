@@ -45,7 +45,7 @@ public class Department {
     private User departmentHead;
 
 
-    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY,cascade = CascadeType.ALL)  // Marks this side as the forward reference
+    @OneToMany(mappedBy = "department", fetch = FetchType.EAGER,cascade = CascadeType.ALL)  // Marks this side as the forward reference
     private List<User> users = new ArrayList<>();
 
     private String createdBy;
