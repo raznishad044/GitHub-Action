@@ -99,10 +99,10 @@ public class FormService {
         String tableName = form.getTitle().replaceAll("\\s+", "_").toLowerCase();
         List<String> columnNames = getColumnNames(tableName);
     
-        if (columnNames.isEmpty()) {
-            System.err.println("No columns found for table: " + tableName);
-            return;
-        }
+        // if (columnNames.isEmpty()) {
+        //     System.err.println("No columns found for table: " + tableName);
+        //     return;
+        // }
     
         // Start constructing the SQL for INSERT
         StringBuilder insertSql = new StringBuilder("INSERT INTO " + tableName + " (");

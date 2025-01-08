@@ -18,34 +18,35 @@
 
 package com.mct.dms.mappers;
 
-import com.mct.dms.entities.DocumentEditUser;
-import jakarta.annotation.PostConstruct;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
+import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
+
+import jakarta.annotation.PostConstruct;
+
 @Component
 @Primary
-public class UsersMapper extends AbstractMapper<DocumentEditUser, com.mct.dms.documentserver.models.filemodel.User> {
+public class UsersMapper extends AbstractMapper<DocumentEditUser, User> {
     @Autowired
     private ModelMapper mapper;
 
     public UsersMapper() {
-        super(com.mct.dms.documentserver.models.filemodel.User.class);
+        super(User.class);
     }
 
     @PostConstruct
     public void configure() {  // configure the users mapper
-        mapper.createTypeMap(DocumentEditUser.class, com.mct.dms.documentserver.models.filemodel
-                        .User.class)  // create the type map
+        mapper.createTypeMap(DocumentEditUser.class, User.class)  // create the type map
                 .setPostConverter(modelConverter());  // and apply the post converter to it
     }
 
     @Override
     public void handleSpecificFields(final DocumentEditUser source,
-                                     final com.mct.dms.documentserver.models.filemodel
-                                             .User destination) {  // handle specific users fields
+                                     final User destination) {  // handle specific users fields
         destination.setGroup(source.getGroup() != null
                 ? source.getGroup().getName() : null);  // set the Group parameter
     }

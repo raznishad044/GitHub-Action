@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.Column;
@@ -21,21 +23,20 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
 @AllArgsConstructor
-@Data
 @NoArgsConstructor
 @Setter
 @Getter
 @Entity
-@Table(name="users", schema="db")
-public class User {
+@Table(name="users", schema="dmsStream")
+public class User extends AbstractModel{
 
 
     @Id
@@ -83,4 +84,19 @@ public class User {
     // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     // private List<PermissionForDocument> permissions;
 
+    @Transient
+    private FileStoragePathBuilder storagePathBuilder;
+    private String group;
+    private String image;
+    private String name;
+
+
+    public void configure(final long idParam, final String nameParam, final String groupParam) {
+        this.id =  idParam;  // the user id
+        this.name = nameParam;  // the user name
+        this.group = groupParam;  // the group the user belongs to
+         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
+    }
 }
+
+

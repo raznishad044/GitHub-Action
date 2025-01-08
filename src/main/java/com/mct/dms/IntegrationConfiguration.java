@@ -1,10 +1,6 @@
 package com.mct.dms;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
-import com.mct.dms.documentserver.util.SSLUtils;
-import jakarta.annotation.PostConstruct;
 import org.json.simple.parser.JSONParser;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
@@ -14,6 +10,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
+import com.mct.dms.documentserver.util.SSLUtils;
+
+import jakarta.annotation.PostConstruct;
+
 @Configuration
 public class IntegrationConfiguration {
 
@@ -22,7 +24,8 @@ public class IntegrationConfiguration {
 
     @Value("${files.docservice.verify-peer-off}")
     private String verifyPerrOff;
-//    @Autowired
+    
+ @Autowired
   private final FileStoragePathBuilder storagePathBuilder;
 
     @Autowired

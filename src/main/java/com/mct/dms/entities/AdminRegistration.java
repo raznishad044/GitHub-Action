@@ -2,7 +2,6 @@ package com.mct.dms.entities;
 
 
 import java.time.LocalDateTime;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +34,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Data
-@Table(name="admin", schema="db")
+@Table(name="admin", schema="dmsStream")
 public class AdminRegistration{
 
     private static final Logger log = LoggerFactory.getLogger(User.class);

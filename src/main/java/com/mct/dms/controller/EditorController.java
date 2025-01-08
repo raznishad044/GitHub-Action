@@ -88,59 +88,73 @@ public class EditorController {
     @Autowired
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
 
-    @GetMapping("/open") // Endpoint to open the editor
-    public ResponseEntity<Map<String, Object>> index(
-            @RequestParam("fileName") final String fileName,
-            @RequestParam(value = "action", required = false) final String actionParam,
-            @RequestParam(value = "type", required = false) final String typeParam,
-            @RequestParam(value = "actionLink", required = false) final String actionLink,
-            @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-            @CookieValue(value = "uid") final String uid,
-            @CookieValue(value = "ulang") final String lang) throws JsonProcessingException {
+    @GetMapping("/open")
+public ResponseEntity<Map<String, Object>> index(
+        @RequestParam("fileName") final String fileName,
+        @RequestParam(value = "action", required = false) final String actionParam,
+        @RequestParam(value = "type", required = false) final String typeParam,
+        @RequestParam(value = "actionLink", required = false) final String actionLink,
+        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+        @CookieValue(name = "uid", required = false) String uid,
+        @CookieValue(value = "ulang", required = false) final String lang) throws JsonProcessingException {
 
-        Action action = Action.edit;
-        Type type = Type.desktop;
-        Locale locale = new Locale("en");
+    if (uid == null || uid.isEmpty()) {
+        log.error("UID is null or empty");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap("message", "UID is missing in the request"));
+    }
 
-        if (actionParam != null) {
-            action = Action.valueOf(actionParam);
+    Action action = Action.edit;
+    Type type = Type.desktop;
+    Locale locale = new Locale("en");
+
+    if (actionParam != null) {
+        action = Action.valueOf(actionParam);
+    }
+    if (typeParam != null) {
+        type = Type.valueOf(typeParam);
+    }
+
+    List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+    for (String langAndKey : langsAndKeys) {
+        String[] couple = langAndKey.split(":");
+        if (couple[0].equals(lang)) {
+            String[] langAndCountry = couple[0].split("-");
+            locale = new Locale(langAndCountry[0], langAndCountry.length > 1 ? langAndCountry[1] : "");
         }
-        if (typeParam != null) {
-            type = Type.valueOf(typeParam);
-        }
+    }
 
-        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
-        for (String langAndKey : langsAndKeys) {
-            String[] couple = langAndKey.split(":");
-            if (couple[0].equals(lang)) {
-                String[] langAndCountry = couple[0].split("-");
-                locale = new Locale(langAndCountry[0], langAndCountry.length > 1 ? langAndCountry[1] : "");
-            }
-        }
+    int userId;
+    try {
+        userId = Integer.parseInt(uid);
+    } catch (NumberFormatException e) {
+        log.error("Invalid UID format: {}", uid, e);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Collections.singletonMap("message", "Invalid UID format"));
+    }
 
-        Optional<DocumentEditUser> optionalUser = userService.findUserById(Integer.parseInt(uid));
+    Optional<DocumentEditUser> optionalUser = userService.findUserById(userId);
 
-        // If the user is not present, return a 404 response
-        if (!optionalUser.isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.singletonMap("message", "User not found"));
-        }
+    if (!optionalUser.isPresent()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Collections.singletonMap("message", "User not found"));
+    }
 
-        DocumentEditUser documentEditUser = optionalUser.get();
-        documentEditUser.setImage(documentEditUser.getAvatar() ?
-                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
+    DocumentEditUser documentEditUser = optionalUser.get();
+    documentEditUser.setImage(documentEditUser.getAvatar() ?
+            storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
 
-        // Get file model with the default file parameters
-        FileModel fileModel = fileConfigurer.getFileModel(
-                DefaultFileWrapper.builder()
-                        .fileName(fileName)
-                        .type(type)
-                        .lang(locale.toLanguageTag())
-                        .action(action)
-                        .user(documentEditUser)
-                        .actionData(actionLink)
-                        .isEnableDirectUrl(directUrl)
-                        .build()
-        );
+    FileModel fileModel = fileConfigurer.getFileModel(
+            DefaultFileWrapper.builder()
+                    .fileName(fileName)
+                    .type(type)
+                    .lang(locale.toLanguageTag())
+                    .action(action)
+                    .user(documentEditUser)
+                    .actionData(actionLink)
+                    .isEnableDirectUrl(directUrl)
+                    .build()
+    );
 
         // Create a response map
         Map<String, Object> response = new HashMap<>();

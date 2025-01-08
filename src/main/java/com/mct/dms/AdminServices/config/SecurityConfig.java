@@ -90,9 +90,11 @@ public CorsFilter corsFilter() {
                         .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/document/**","/users/**","/controller/**","/documents/**","/reset/**","/tesseract/**","/form/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
                         .requestMatchers("/details/**").permitAll()
+                        .requestMatchers("/","/editor/**", "/fileEditor/**","/fileUploadApi/**", "/indexApi/**").permitAll()// Document Editor API's
+                        .requestMatchers("/openEditor.html/**").permitAll() // Hard cocde for testing 
                        
-                        .requestMatchers( "/editor/**", "/converter/**", "/track/**",
-                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**","/uploadFiles/**","/permission/**").authenticated()
+                        .requestMatchers(  "/converter/**", "/track/**",
+                                "download/**","/uploadFiles/**","/permission/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))

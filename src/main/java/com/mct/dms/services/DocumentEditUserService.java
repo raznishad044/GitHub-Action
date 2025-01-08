@@ -1,17 +1,18 @@
 package com.mct.dms.services;
 
 
-import com.mct.dms.entities.DocumentEditUser;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.repositories.DocumentEditUserRepo;
+import java.util.List;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
+import com.mct.dms.repositories.DocumentEditUserRepo;
 
 @Service
 public class DocumentEditUserService {
@@ -34,8 +35,8 @@ public class DocumentEditUserService {
     }
 
     // get a user by their ID
-    public Optional<DocumentEditUser> findUserById(final Integer id) {
-        return documentEditUserRepo.findById(id);
+    public Optional<DocumentEditUser> findUserById(final Integer userId) {
+        return documentEditUserRepo.findById(userId);
     }
 
     // create a user with the specified parameters
@@ -80,6 +81,11 @@ public class DocumentEditUserService {
         documentEditUserRepo.save(newUser); // save a new user
 
         return newUser;
+    }
+
+    public Optional<DocumentEditUser> findUserById(Long userId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findUserById'");
     }
 
 

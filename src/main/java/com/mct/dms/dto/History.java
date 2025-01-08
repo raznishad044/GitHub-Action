@@ -18,17 +18,17 @@
 
 package com.mct.dms.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.mct.dms.controller.UserController;
-import com.mct.dms.documentserver.models.filemodel.User;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mct.dms.entities.User;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor

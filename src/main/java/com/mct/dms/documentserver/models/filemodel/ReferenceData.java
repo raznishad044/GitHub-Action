@@ -15,14 +15,14 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.documentserver.models.filemodel;
-
-import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.HashMap;
 import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
+import com.mct.dms.entities.User;
 
 public class ReferenceData {
     @Autowired

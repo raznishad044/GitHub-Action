@@ -36,7 +36,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="document", schema="db")
+@Table(name="document", schema="dmsStream")
 public class DocumentEntity {
 
    private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
