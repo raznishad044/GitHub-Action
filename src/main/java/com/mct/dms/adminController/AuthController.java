@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
-import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.SetPasswordDTO;
+import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.entities.User;
 import com.mct.dms.payload.MessageResponse;
 import com.mct.dms.repositories.UserRepository;
@@ -109,16 +109,6 @@ public class AuthController {
             // Get user details from authentication
             UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
     
-            // Update user isActive status to true after successful login
-            Optional<User> userOpt = UserRepository.findByEmail(userDetails.getEmail());
-            boolean isActive = false; // Default value
-            if (userOpt.isPresent()) {
-                User user = userOpt.get();
-                user.setActive(true); // Set isActive to true
-                isActive = user.isActive(); // Get the current isActive status
-                UserRepository.save(user); // Save the updated user
-            }
-    
             // Generate the JWT token and create a secure cookie
             ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
             response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
@@ -127,14 +117,14 @@ public class AuthController {
                     .map(GrantedAuthority::getAuthority)
                     .toList();
     
-            // Pass the isActive status in the constructor
+            // Create the authentication response
             AuthResponseDTO authResponse = new AuthResponseDTO(
                     userDetails.getId(),
                     userDetails.getEmail(),
                     userDetails.getDisplayName(),
                     roles,
                     jwtCookie.getValue(),
-                    isActive // Pass the isActive status
+                    userDetails.isActive() // Get the active status from the user details
             );
     
             // Return success response
@@ -155,6 +145,7 @@ public class AuthController {
                     .body(new MessageResponse("Error: An unexpected error occurred"));
         }
     }
+    
     
 
 

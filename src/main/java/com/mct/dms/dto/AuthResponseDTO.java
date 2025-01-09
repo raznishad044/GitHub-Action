@@ -25,7 +25,7 @@ public class AuthResponseDTO {
     private String displayName;
     private List<String> roles;
     private String token;
-    private boolean isActive;
+    private boolean active;
     
 
 }

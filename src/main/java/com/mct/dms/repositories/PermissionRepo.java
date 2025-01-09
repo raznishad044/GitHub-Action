@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.mct.dms.entities.Department;
 import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
 
 
 
@@ -13,5 +15,10 @@ public interface PermissionRepo extends JpaRepository<PermissionForDocument, Lon
     List<PermissionForDocument> findByDocumentId(Long documentId);
 
     PermissionForDocument findByDocumentIdAndUserId(Long documentId, Long userId);
+
+    List<PermissionForDocument> findByUser(User user);
+
+    List<PermissionForDocument> findByDepartment(Department department);
+
 
 }

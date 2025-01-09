@@ -2,7 +2,6 @@ package com.mct.dms.entities;
 
 
 import java.time.LocalDateTime;
-import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,10 +28,10 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 
-@Setter
 @Getter
-@AllArgsConstructor
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Data
 @Table(name="admin", schema="db")
@@ -61,8 +60,9 @@ public class AdminRegistration{
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;
-    
-    private boolean isActive=false;
+   
+    @Column(name="active")
+    private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
     // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Organization domain should be a valid email format")

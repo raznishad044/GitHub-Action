@@ -1,23 +1,35 @@
 package com.mct.dms.controller;
 
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.dto.DocumentEditPermissionDto;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 
@@ -105,6 +117,58 @@ public class DocumentPermissionWithDataController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName(); // Get the logged-in user name
     }
+
+
+
+     @GetMapping("/download/{id}")
+    public ResponseEntity<FileSystemResource> downloadFile(@PathVariable("id") Long documentId) throws IOException {
+        // Fetch the file from the service based on the document ID
+        File file = documentFileService.downloadFile(documentId);
+
+        if (file == null) {
+            return ResponseEntity.notFound().build(); // Return 404 if file not found
+        }
+
+        // Set the content type and headers for the response
+        FileSystemResource resource = new FileSystemResource(file);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM) // Generic binary content type
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"") // Suggest filename for download
+                .body(resource);
+    }
+
+
+    @GetMapping("/searchFiles")
+    public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
+    List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
+    return ResponseEntity.ok(results);
+}
+
+
+@PutMapping("/{documentId}/permissions")
+    public ResponseEntity<String> editDocumentPermissions(
+            @PathVariable Long documentId,
+            @RequestBody DocumentEditPermissionDto request) {
+
+        try {
+            // Call the service to edit document permissions
+            documentFileService.editDocumentPermissions(
+                    documentId,
+                    request.getDepartmentIds(),
+                    request.getDepartmentRoles(),
+                    request.getNotifyUserIds(),
+                    request.getNotifyUserRoles()
+            );
+            return ResponseEntity.ok("Document permissions updated successfully.");
+        } catch (IllegalArgumentException e) {
+            // Handle invalid arguments
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            // Handle other errors
+            return ResponseEntity.status(500).body("An error occurred while updating permissions.");
+        }
+
+}
 }
 
 

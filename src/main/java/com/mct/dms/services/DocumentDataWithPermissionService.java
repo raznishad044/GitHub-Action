@@ -1,26 +1,35 @@
 package com.mct.dms.services;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.Roles;
 import com.mct.dms.entities.User;
 import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.validator.FileFormatValidator;
 
@@ -51,94 +60,12 @@ public class DocumentDataWithPermissionService {
     @Autowired
     private PermissionForDocumentService permissionForDocumentService;
 
-    // public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
-    //     // Validate file format
-    //     if (!fileFormatValidator.isSupportedFileType(file)) {
-    //         throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
-    //     }
+    @Autowired
+    private PermissionRepo permissionRepo;
 
-    //     DocumentEntity documentEntity;
-    //     if (documentRequestDto.getId() != null) {
-    //         // Update an existing document
-    //         documentEntity = documentRepository.findById(documentRequestDto.getId())
-    //                 .orElseThrow(() -> new IllegalArgumentException("Document not found: " + documentRequestDto.getId()));
-    //         incrementVersion(documentEntity);
-    //     } else {
-    //         // Create a new document
-    //         documentEntity = new DocumentEntity();
-    //         documentEntity.setCreatedBy(getLoggedInUsername());
-    //         documentEntity.setCreatedDate(new Date());
-    //         documentEntity.setVersion(1.0);
-    //     }
-
-    //     // Populate document fields
-    //     documentEntity.setFileName(file.getOriginalFilename());
-    //     documentEntity.setKeyword(documentRequestDto.getKeyword());
-    //     documentEntity.setComment(documentRequestDto.getComment());
-    //     documentEntity.setDescription(documentRequestDto.getDescription());
-
-    //     // Assign departments
-    //     List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
-    //     if (departments.isEmpty()) {
-    //         throw new IllegalArgumentException("No departments found for the provided IDs.");
-    //     }
-    //     documentEntity.setAssignToDepartments(departments);
-
-    //     // Assign owner
-    //     User owner = userRepository.findById(documentRequestDto.getAssignToOwnerId())
-    //             .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
-    //     documentEntity.setAssignToOwner(owner);
-
-    //     // Set notify user IDs
-    //     documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
-
-    //     // Save file content
-    //     try {
-    //         documentEntity.setFileData(file.getBytes());
-    //     } catch (IOException e) {
-    //         throw new RuntimeException("Failed to read file: " + file.getOriginalFilename(), e);
-    //     }
-
-    //     // Save document and permissions
-    //     DocumentEntity savedDocument = documentRepository.save(documentEntity);
-    //     assignPermissions(savedDocument, owner);
-
-    //     // Send notifications
-    //     sendNotificationEmails(savedDocument);
-
-    //     return savedDocument;
-    // }
-
-    // private void incrementVersion(DocumentEntity documentEntity) {
-    //     documentEntity.setVersion(documentEntity.getVersion() + 0.1);
-    // }
-
-    // private String getLoggedInUsername() {
-    //     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    //     return authentication.getName();
-    // }
-
-    // private void assignPermissions(DocumentEntity savedDocument, User owner) {
-    //     permissionForDocumentService.assignPermission(
-    //             savedDocument.getId(),
-    //             null,
-    //             List.of(owner.getId()),
-    //             List.of("ADMIN")
-    //     );
-    // }
-
-    // private void sendNotificationEmails(DocumentEntity documentEntity) {
-    //     for (Long userId : documentEntity.getNotifyUserIds()) {
-    //         User user = userRepository.findById(userId)
-    //                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-    //         emailService.sendEmail(
-    //                 user.getEmail(),
-    //                 "Document Updated: " + documentEntity.getFileName(),
-    //                 "The document \"" + documentEntity.getFileName() + "\" has been updated.\n\nDetails:\n" + documentEntity.getDescription()
-    //         );
-    //     }
-    // }
-
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String baseFolderPath;
+    
     public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
@@ -243,101 +170,143 @@ public class DocumentDataWithPermissionService {
         return authentication.getName();
     }
 
-    private void sendNotificationEmails(DocumentEntity documentEntity) {
-        for (Long userId : documentEntity.getNotifyUserIds()) {
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-            emailService.sendEmail(
-                    user.getEmail(),
-                    "Document Updated: " + documentEntity.getFileName(),
-                    "The document \"" + documentEntity.getFileName() + "\" has been updated.\n\nDetails:\n" + documentEntity.getDescription()
-            );
-        }
-    }
-}
-   
-
-    // // Save or update a document
-    // public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
-    //     // Validate file format
-    //     if (!fileFormatValidator.isSupportedFileType(file)) {
-    //         throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
-    //     }
-
-    //     DocumentEntity documentEntity;
-    //     if (documentRequestDto.getId() != null) {
-    //         // Update existing document
-    //         documentEntity = documentRepository.findById(documentRequestDto.getId())
-    //                 .orElseThrow(() -> new IllegalArgumentException("Document with ID " + documentRequestDto.getId() + " not found"));
-    //         incrementVersion(documentEntity); // Increment version for updates
-    //     } else {
-    //         // Create a new document
-    //         documentEntity = new DocumentEntity();
-    //         documentEntity.setCreatedBy(getLoggedInUsername());
-    //         documentEntity.setCreatedDate(new Date());
-    //         documentEntity.setVersion(1.0); // Initial version for new documents
-    //     }
-
-    //     // Map fields from DTO to entity
-    //     documentEntity.setFileName(file.getOriginalFilename());
-    //     documentEntity.setKeyword(documentRequestDto.getKeyword());
-    //     documentEntity.setComment(documentRequestDto.getComment());
-    //     documentEntity.setDescription(documentRequestDto.getDescription());
-
-    //     // Map departments
-    //     List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
-    //     if (departments.isEmpty()) {
-    //         throw new IllegalArgumentException("No departments found for the provided IDs.");
-    //     }
-    //     documentEntity.setAssignToDepartments(departments);
-
-    //     // Map owner
-    //     User owner = userRepository.findById(documentRequestDto.getAssignToOwnerId())
-    //             .orElseThrow(() -> new IllegalArgumentException("Owner with ID " + documentRequestDto.getAssignToOwnerId() + " not found."));
-    //     documentEntity.setAssignToOwner(owner);
-
-    //     // Set notify user IDs
-    //     documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
-
-    //     // Set file data
-    //     try {
-    //         documentEntity.setFileData(file.getBytes());
-    //     } catch (Exception e) {
-    //         throw new RuntimeException("Failed to read file content: " + file.getOriginalFilename(), e);
-    //     }
-
-    //     // Save the document
-    //     DocumentEntity savedDocument = documentRepository.save(documentEntity);
-
-    //     // Send notification emails
-    //     sendNotificationEmails(savedDocument);
-
-    //     return savedDocument;
-    // }
-
-    // // Increment version of a document
-    // private void incrementVersion(DocumentEntity documentEntity) {
-    //     double currentVersion = documentEntity.getVersion();
-    //     documentEntity.setVersion(currentVersion + 0.1); // Increment by 0.1
-    // }
-
-    // // Get the username of the logged-in user
-    // private String getLoggedInUsername() {
-    //     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    //     return authentication.getName();
-    // }
-
-    // // Send notification emails
     // private void sendNotificationEmails(DocumentEntity documentEntity) {
     //     for (Long userId : documentEntity.getNotifyUserIds()) {
     //         User user = userRepository.findById(userId)
-    //                 .orElseThrow(() -> new IllegalArgumentException("User with ID " + userId + " not found."));
-
-    //         String email = user.getEmail();
-    //         String subject = "Document Updated: " + documentEntity.getFileName();
-    //         String body = "The document \"" + documentEntity.getFileName() + "\" has been updated.\n\nDetails:\n" + documentEntity.getDescription();
-
-    //         emailService.sendEmail(email, subject, body);
+    //                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+    //         emailService.sendEmail(
+    //                 user.getEmail(),
+    //                 "Document Updated: " + documentEntity.getFileName(),
+    //                 "The document \"" + documentEntity.getFileName() + "\" has been updated.\n\nDetails:\n" + documentEntity.getDescription()
+    //         );
     //     }
     // }
+
+    private void sendNotificationEmails(DocumentEntity documentEntity) {
+        // Hardcoded sender name
+        String senderName = "DMS"; // Replace "Admin" with your desired hardcoded name
+    
+        for (Long userId : documentEntity.getNotifyUserIds()) {
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+    
+            String emailSubject = "Document Updated: " + documentEntity.getFileName();
+            String emailBody = String.format(
+                    "Hello %s,\n\nThe document \"%s\" has been updated by %s.\n\nDetails:\n%s\n\nThank you.",
+                    user.getFullName(), // Assuming `getFirstName()` exists in the User entity
+                    documentEntity.getFileName(),
+                    senderName, // Use the hardcoded name here
+                    documentEntity.getDescription()
+            );
+    
+            emailService.sendEmail(user.getEmail(), emailSubject, emailBody);
+        }
+    }
+    
+
+
+   
+   public File downloadFile(Long documentId) throws IOException {
+        Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+
+        if (documentOptional.isPresent()) {
+            DocumentEntity document = documentOptional.get();
+            byte[] fileData = document.getFileData(); // Get the file data (BLOB)
+
+            if (fileData == null || fileData.length == 0) {
+                throw new IOException("File data is empty or not found.");
+            }
+
+            // Generate the file name (you can customize this logic as per your requirements)
+            String fileName = document.getFileName();
+            String filePath = baseFolderPath + File.separator + fileName; // Full path to save the file
+
+            // Create the file object
+            File file = new File(filePath);
+            FileCopyUtils.copy(fileData, new FileOutputStream(file)); // Write the file data to the filesystem
+
+            // Return the file to be downloaded
+            return file;
+        } else {
+            throw new IOException("Document not found with ID: " + documentId);
+        }
+    }
+
+
+
+public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
+    return documentRepository.searchFilesByName(searchTerm);
+} 
+
+
+
+   public void editDocumentPermissions(
+            Long documentId,
+            List<Long> departmentIds,
+            List<String> departmentRoles,
+            List<Long> notifyUserIds,
+            List<String> notifyUserRoles) {
+
+        // Fetch the document from the database
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        // Validate the number of roles matches the number of department and notify user IDs
+        int totalDepartments = departmentIds.size();
+        int totalNotifyUsers = notifyUserIds.size();
+        int totalRoles = departmentRoles.size() + notifyUserRoles.size();
+
+        if (totalRoles != (totalDepartments + totalNotifyUsers)) {
+            throw new IllegalArgumentException("The number of roles must match the number of departments and notify users.");
+        }
+
+        // Update permissions for departments
+        for (int i = 0; i < departmentIds.size(); i++) {
+            Long departmentId = departmentIds.get(i);
+            String role = departmentRoles.get(i);
+
+            Department department = departmentRepository.findById(departmentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Department not found with ID: " + departmentId));
+
+            updatePermission(document, department, null, role);
+        }
+
+        // Update permissions for notify users
+        for (int i = 0; i < notifyUserIds.size(); i++) {
+            Long userId = notifyUserIds.get(i);
+            String role = notifyUserRoles.get(i);
+
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+
+            updatePermission(document, null, user, role);
+        }
+    }
+
+    /**
+     * Updates permissions for a document.
+     *
+     * @param document   Document for which permissions are being updated
+     * @param department Department to be assigned the permission (nullable for users)
+     * @param user       User to be assigned the permission (nullable for departments)
+     * @param role       Role to be assigned
+     */
+   private void updatePermission(DocumentEntity document, Department department, User user, String role) {
+    // Convert the String role to the Roles enum
+    Roles roleEnum = Roles.fromString(role);
+
+    // Create PermissionForDocument and set its properties
+    PermissionForDocument permission = new PermissionForDocument();
+    permission.setDocument(document);
+    permission.setDepartment(department);
+    permission.setUser(user);
+    permission.setRoles(roleEnum);// Set the enum value
+
+    // Save or update the permission in the database
+    permissionRepo.save(permission);
+}
+}
+   
+
+   
 

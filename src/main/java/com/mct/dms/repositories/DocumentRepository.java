@@ -5,8 +5,12 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.User;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long>{
 
@@ -32,8 +36,39 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long>{
 //   "LOWER(f.notifyUsers) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
 // List<DocumentEntity> searchFiles(@Param("searchTerm") String searchTerm);
 
+
+
+// @Query("SELECT f FROM DocumentEntity f " +
+//        "LEFT JOIN f.assignToDepartments d " + // JOIN with departments
+//        "LEFT JOIN f.assignToOwner u " + // JOIN with assignToOwner (User entity)
+//        "WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+//        "LOWER(f.createdBy) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+//        "LOWER(u.fullName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " + // User's username
+//        "LOWER(f.keyword) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+//        "LOWER(f.comment) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+//        "LOWER(f.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')) "
+//     //   "LOWER(f.notifyUserIds) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
+//     //   "LOWER(d.name) LIKE LOWER(CONCAT('%', :searchTerm, '%'))
+//        ) // Department's name
+// List<DocumentEntity> searchFiles(@Param("searchTerm") String searchTerm);
+
+
+// @Query("SELECT f.fileName FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+// List<String> searchFilesByName(@Param("searchTerm") String searchTerm);
+@Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.fileName, f.createdBy, f.createdDate, f.version) " +
+       "FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%'))")
+List<DocumentSearchDto> searchFilesByName(@Param("searchTerm") String searchTerm);
+
+
     // Custom query to fetch only the file name by document ID
     @Query("SELECT d.fileName FROM DocumentEntity d WHERE d.id = :id")
     String findFileNameById(Long id);
+
+
+    List<DocumentEntity> findByAssignToOwner(User user);
+
+    List<DocumentEntity> findByAssignToDepartments(Department department);
+
+
 
 }

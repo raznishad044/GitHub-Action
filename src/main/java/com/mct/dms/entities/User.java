@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.mct.dms.enumerator.ERole;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -20,20 +21,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 
-@AllArgsConstructor
-@Data
-@NoArgsConstructor
-@Setter
-@Getter
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 @Table(name="users", schema="db")
 public class User {
 
@@ -43,14 +45,10 @@ public class User {
     private Long id;
 
      private String fullName;
-   // private String displayName;
-    //private String organizationName;
-    private boolean isActive=false;
-    //private String organizationDomain;
+    @Column(name="active")
+    private boolean active;
+    
 
-    // @Min(value = 1, message = "Organization size must be at least 1")
-    // @Max(value = 10000, message = "Organization size cannot exceed 10,000")
-   // private int organizationSize;
 
 
     @Column(unique = true)
@@ -80,7 +78,8 @@ public class User {
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
 
-    // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<PermissionForDocument> permissions;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private UserProfileEntity profileImage;
 
 }

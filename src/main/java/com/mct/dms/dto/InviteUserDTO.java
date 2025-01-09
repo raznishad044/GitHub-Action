@@ -24,18 +24,18 @@ public class InviteUserDTO {
 
     private String departmentName; // Optional
 
-    private boolean isActive;  // Added the isActive field
+    private boolean active;  // Added the active field
 
 
 
 
-    public InviteUserDTO(Long id,String email, String fullName, ERole role, String departmentName,boolean isActive) {
+    public InviteUserDTO(Long id,String email, String fullName, ERole role, String departmentName,boolean active) {
        this.id=id;
         this.email = email;
         this.fullName = fullName;
         this.role = role;
         this.departmentName = departmentName;
-        this.isActive=isActive;
+        this.active=active;
     }
 
     

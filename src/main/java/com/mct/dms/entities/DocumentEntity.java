@@ -58,6 +58,7 @@ public class DocumentEntity {
         joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
         inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
     )
+    @Column(nullable = true)
     private List<Department> assignToDepartments; // List of departments
 
     private String createdBy;
@@ -83,6 +84,7 @@ private User assignToOwner;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection
+    @Column(nullable = true)
     private List<Long> notifyUserIds; // List of users to notify
 
      @Lob

@@ -18,8 +18,9 @@
 
 package com.mct.dms.repositories;
 
-import com.mct.dms.entities.Permission;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.mct.dms.entities.Permission;
 
 public interface PermissionRepository extends JpaRepository<Permission, Integer> {
 }
