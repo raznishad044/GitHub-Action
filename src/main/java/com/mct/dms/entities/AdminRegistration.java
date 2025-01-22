@@ -33,8 +33,13 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Data
+<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
 @Table(name = "admin", schema = "db")
 public class AdminRegistration {
+=======
+@Table(name="admin", schema="dmsStream")
+public class AdminRegistration{
+>>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 

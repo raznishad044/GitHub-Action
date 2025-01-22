@@ -34,7 +34,7 @@ public class UsersMapper extends AbstractMapper<DocumentEditUser, com.mct.dms.do
     private ModelMapper mapper;
 
     public UsersMapper() {
-        super(com.mct.dms.documentserver.models.filemodel.User.class);
+        super(User.class);
     }
 
     @PostConstruct

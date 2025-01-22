@@ -84,12 +84,24 @@ public class SecurityConfig {
                 .cors()
                 .and()
                 .authorizeHttpRequests(auth -> auth
+<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
                 .requestMatchers("/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**", "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**", "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**", "/permission/**","/workflow/**").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**", "/swagger-ui/index.html").permitAll()
                 .requestMatchers("/details/**").permitAll()
                 .requestMatchers("/editor/**", "/converter/**", "/track/**",
                         "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**", "/uploadFiles/**", "/permission/**").authenticated()
                 .anyRequest().authenticated()
+=======
+                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/document/**","/users/**","/controller/**","/documents/**","/reset/**","/tesseract/**","/form/**").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
+                        .requestMatchers("/details/**").permitAll()
+                        .requestMatchers("/","/editor/**", "/fileEditor/**","/fileUploadApi/**", "/indexApi/**").permitAll()// Document Editor API's
+                        .requestMatchers("/openEditor.html/**").permitAll() // Hard cocde for testing 
+                       
+                        .requestMatchers(  "/converter/**", "/track/**",
+                                "download/**","/uploadFiles/**","/permission/**").authenticated()
+                        .anyRequest().authenticated()
+>>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

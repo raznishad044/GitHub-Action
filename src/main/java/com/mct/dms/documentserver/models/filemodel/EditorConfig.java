@@ -18,17 +18,21 @@
 
 package com.mct.dms.documentserver.models.filemodel;
 
-import com.mct.dms.documentserver.models.configurations.Customization;
-import com.mct.dms.documentserver.models.configurations.Embedded;
-import com.mct.dms.documentserver.models.enums.Mode;
-import com.mct.dms.entities.DocumentEditUser;
-import lombok.*;
+import java.util.HashMap;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.List;
+import com.mct.dms.documentserver.models.configurations.Customization;
+import com.mct.dms.documentserver.models.configurations.Embedded;
+import com.mct.dms.documentserver.models.enums.Mode;
+import com.mct.dms.entities.User;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Component
 @Scope("prototype")

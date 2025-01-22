@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.CascadeType;
@@ -23,6 +25,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -74,4 +77,19 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private UserProfileEntity profileImage;
 
+    @Transient
+    private FileStoragePathBuilder storagePathBuilder;
+    private String group;
+    private String image;
+    private String name;
+
+
+    public void configure(final long idParam, final String nameParam, final String groupParam) {
+        this.id =  idParam;  // the user id
+        this.name = nameParam;  // the user name
+        this.group = groupParam;  // the group the user belongs to
+         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
+    }
 }
+
+

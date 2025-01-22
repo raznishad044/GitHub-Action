@@ -25,7 +25,7 @@ import com.mct.dms.documentserver.managers.template.TemplateManager;
 import com.mct.dms.documentserver.models.enums.Action;
 import com.mct.dms.documentserver.models.enums.Mode;
 import com.mct.dms.documentserver.models.filemodel.EditorConfig;
-import com.mct.dms.documentserver.models.filemodel.User;
+
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.entities.DocumentEditUser;
 import com.mct.dms.mappers.Mapper;
@@ -33,7 +33,9 @@ import com.mct.dms.services.configurers.EditorConfigConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultCustomizationWrapper;
 import com.mct.dms.services.configurers.wrappers.DefaultEmbeddedWrapper;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
+
 import lombok.SneakyThrows;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
@@ -41,12 +43,14 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 
+import com.mct.dms.entities.User;
+
 @Service
 @Primary
 public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<DefaultFileWrapper> {
 
     @Autowired
-    private Mapper<DocumentEditUser, com.mct.dms.documentserver.models.filemodel.User> mapper;
+    private Mapper<DocumentEditUser, User> mapper;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -66,6 +70,9 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
 
     @Autowired
     private FileUtility fileUtility;
+
+   
+
 
     @SneakyThrows
     public void configure(final EditorConfig config,

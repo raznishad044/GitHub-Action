@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open ONLYOFFICE Editor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            width: 300px;
+        }
+        label {
+            margin-bottom: 5px;
+        }
+        input, select, button {
+            margin-bottom: 15px;
+            padding: 8px;
+            font-size: 16px;
+        }
+        .output {
+            margin-top: 20px;
+        }
+        iframe {
+            border: none;
+            width: 100%;
+            height: 500px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Open ONLYOFFICE Editor</h1>
+    <form id="openEditorForm">
+        <label for="fileName">File Name:</label>
+        <input type="text" id="fileName" name="fileName" placeholder="Enter file name" required>
+
+        <label for="action">Action:</label>
+        <select id="action" name="action">
+            <option value="edit">Edit</option>
+            <option value="view">View</option>
+        </select>
+
+        <label for="type">Type:</label>
+        <select id="type" name="type">
+            <option value="desktop">Desktop</option>
+            <option value="mobile">Mobile</option>
+        </select>
+
+        <label for="uid">User ID:</label>
+        <input type="number" id="uid" name="uid" placeholder="Enter user ID" required>
+
+        <label for="ulang">Language:</label>
+        <input type="text" id="ulang" name="ulang" placeholder="e.g., en-US" required>
+
+        <label for="directUrl">Enable Direct URL:</label>
+        <select id="directUrl" name="directUrl">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+        </select>
+
+        <button type="submit">Open Editor</button>
+    </form>
+
+    <div class="output">
+        <h2>Response</h2>
+        <pre id="response"></pre>
+    </div>
+
+    <iframe id="editorFrame" src="" hidden></iframe>
+
+    <script>
+        const form = document.getElementById('openEditorForm');
+        const responseElement = document.getElementById('response');
+        const editorFrame = document.getElementById('editorFrame');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Collect input values
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+            formData.forEach((value, key) => params.append(key, value));
+
+            try {
+                // Call backend API
+                const response = await fetch(`/fileEditor/open?${params.toString()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                responseElement.textContent = JSON.stringify(data, null, 2);
+
+                // If the editor URL is returned, display it in the iframe
+                if (data.model && data.model.url) {
+                    editorFrame.src = data.model.url;
+                    editorFrame.hidden = false;
+                } else {
+                    editorFrame.hidden = true;
+                }
+            } catch (error) {
+                responseElement.textContent = `Error: ${error.message}`;
+                editorFrame.hidden = true;
+            }
+        });
+    </script>
+</body>
+</html>
