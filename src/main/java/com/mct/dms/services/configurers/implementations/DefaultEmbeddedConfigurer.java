@@ -15,8 +15,11 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers.implementations;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
 
 import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.models.configurations.Embedded;
@@ -24,9 +27,6 @@ import com.mct.dms.documentserver.models.enums.ToolbarDocked;
 import com.mct.dms.documentserver.models.enums.Type;
 import com.mct.dms.services.configurers.EmbeddedConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultEmbeddedWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Service;
 
 @Service
 @Primary
@@ -36,7 +36,7 @@ public class DefaultEmbeddedConfigurer implements EmbeddedConfigurer<DefaultEmbe
     private DocumentManager documentManager;
 
     public void configure(final Embedded embedded,
-                          final DefaultEmbeddedWrapper wrapper) {  // define the embedded configurer
+            final DefaultEmbeddedWrapper wrapper) {  // define the embedded configurer
         if (wrapper.getType().equals(Type.embedded)) {  // check if the type from the embedded wrapper is embedded
             String url = documentManager.getDownloadUrl(wrapper
                     .getFileName(), false);  // get file URL of the specified file

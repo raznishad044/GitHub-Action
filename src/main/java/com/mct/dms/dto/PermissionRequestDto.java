@@ -14,9 +14,9 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 public class PermissionRequestDto {
+
     private Long documentId;
     private List<Long> departmentIds;
     private List<Long> userIds;
     private List<String> roles;
 }
-

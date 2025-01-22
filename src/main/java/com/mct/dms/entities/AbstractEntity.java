@@ -15,15 +15,12 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.entities;
 
 import java.io.Serializable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.mct.dms.controller.UserController;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

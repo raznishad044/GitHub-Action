@@ -15,14 +15,12 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.dto;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.mct.dms.controller.UserController;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

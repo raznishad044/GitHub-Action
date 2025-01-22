@@ -22,15 +22,13 @@ import com.mct.dms.services.UserProfileService;
 @RequestMapping("/profile")
 public class UserProfileController {
 
-
-     @Autowired
+    @Autowired
     private UserProfileService profileImageService;
 
     @Value("${dms.base-folder-path}") // Path to save images
     private String uploadPath;
 
-
-  @PostMapping("/{userId}/upload")
+    @PostMapping("/{userId}/upload")
     public ResponseEntity<String> uploadProfileImageUpdate(
             @PathVariable Long userId,
             @RequestParam("file") MultipartFile file) {
@@ -44,12 +42,10 @@ public class UserProfileController {
         }
     }
 
-
-     @GetMapping("/{userId}/image")
+    @GetMapping("/{userId}/image")
     public ResponseEntity<byte[]> getProfileImage(@PathVariable Long userId) {
         return profileImageService.getProfileImage(userId);
     }
-
 
     // DELETE API for deleting profile image
     @DeleteMapping("/{userId}/image")

@@ -1,6 +1,5 @@
 package com.mct.dms.entities;
 
-
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -18,7 +17,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name="documentEditUser", schema="db")
+@Table(name = "documentEditUser", schema = "db")
 public class DocumentEditUser extends AbstractEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEditUser.class);
@@ -36,6 +35,5 @@ public class DocumentEditUser extends AbstractEntity {
     private List<String> descriptions;
     private Boolean avatar;
     private String image;
-
 
 }

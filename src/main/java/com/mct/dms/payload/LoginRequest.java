@@ -1,11 +1,8 @@
 package com.mct.dms.payload;
 
-import jakarta.validation.constraints.NotBlank;
-
 public class LoginRequest {
 
     private String email;
-    //
 
     private String password;
 

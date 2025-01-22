@@ -18,7 +18,6 @@ public class DocumentFolderController {
     @Autowired
     private DocumentFolderService folderService;
 
-
     @PostMapping("/create")
     public ResponseEntity<DocumentFolder> createFolder(
             @RequestParam String name,
@@ -26,6 +25,5 @@ public class DocumentFolderController {
         DocumentFolder folder = folderService.createFolder(name, parentId);
         return ResponseEntity.status(HttpStatus.CREATED).body(folder);
     }
-
 
 }

@@ -16,8 +16,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class FormRequest {
 
+    private String formName;
     private String title;
+    private String heading;
     private List<Field> fields;
-
 
 }

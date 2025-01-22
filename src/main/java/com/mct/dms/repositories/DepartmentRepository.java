@@ -11,8 +11,7 @@ import org.springframework.data.repository.query.Param;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.User;
 
-public interface DepartmentRepository extends JpaRepository<Department, Long>{
-
+public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     Optional<Department> findByDepartmentName(String departmentName);
 
@@ -28,8 +27,6 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>{
     // Delete department by ID
     void deleteById(Long departmentId);
 
-
     List<Department> findByDepartmentHead(User departmentHead);
-
 
 }

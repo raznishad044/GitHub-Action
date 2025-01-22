@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -36,10 +37,10 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="document", schema="db")
+@Table(name = "document", schema = "db")
 public class DocumentEntity {
 
-   private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
+    private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,15 +49,12 @@ public class DocumentEntity {
     @Column(unique = true)
     private String fileName;
 
-
-
-
     // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(
-        name = "document_department", // The name of the join table
-        joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
-        inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
+            name = "document_department", // The name of the join table
+            joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
+            inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
     )
     @Column(nullable = true)
     private List<Department> assignToDepartments; // List of departments
@@ -65,17 +63,15 @@ public class DocumentEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     //@JsonIgnore
-    private Date  createdDate;
+    private Date createdDate;
 
     //ManyToOne relationship with User for the owner of the document
     // @ManyToOne(fetch = FetchType.EAGER) 
     // @JoinColumn(name = "assign_to_owner_id")
     // private User assignToOwner;
-
     @ManyToOne
-@JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
-private User assignToOwner;
-
+    @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
+    private User assignToOwner;
 
     private String keyword;
     private String comment;
@@ -87,16 +83,36 @@ private User assignToOwner;
     @Column(nullable = true)
     private List<Long> notifyUserIds; // List of users to notify
 
-     @Lob
+    @Lob
     @Column(name = "file_data")
     private byte[] fileData;  // Storing the file as a BLOB
 
-
-         @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-        @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
- // Prevent the document from serializing the related PermissionForDocument
+    @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
+    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+    // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
 
-    // private String filePath;
- }
+
+    @ManyToOne
+    @JoinColumn(name = "current_acknowledger_id")
+    private User currentAcknowledger;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "initiator_id", nullable = true)
+    private User initiator;
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Approval> approvals;
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Review> reviews;
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Acknowledge> acknowleder;
+
+    private String status;
+}
 

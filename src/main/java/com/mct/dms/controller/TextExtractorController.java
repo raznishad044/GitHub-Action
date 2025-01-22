@@ -19,7 +19,7 @@ import net.sourceforge.tess4j.TesseractException;
 @RequestMapping("/tesseract")
 public class TextExtractorController {
 
- private final ITesseract tesseract;
+    private final ITesseract tesseract;
 
     public TextExtractorController() {
         tesseract = new Tesseract();

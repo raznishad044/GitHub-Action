@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Date;
-import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,8 +19,8 @@ public class DocumentFolderService {
     @Value("${dms.base-folder-path}") // Base path defined in application.properties
     private String baseFolderPath;
 
-  @Autowired
-  private DocumentFolderRepository documentFolderRepository;
+    @Autowired
+    private DocumentFolderRepository documentFolderRepository;
 
     public DocumentFolder createFolder(String name, Long parentId) {
         DocumentFolder folder = new DocumentFolder();
@@ -33,7 +32,7 @@ public class DocumentFolderService {
         if (parentId != null) {
             // If parent folder exists, use its path
             DocumentFolder parent = documentFolderRepository.findById(parentId)
-                .orElseThrow(() -> new RuntimeException("Parent folder not found"));
+                    .orElseThrow(() -> new RuntimeException("Parent folder not found"));
             folder.setParent(parent);
 
             // Create subfolder path
@@ -57,6 +56,4 @@ public class DocumentFolderService {
         return documentFolderRepository.save(folder);
     }
 
-
-    
 }

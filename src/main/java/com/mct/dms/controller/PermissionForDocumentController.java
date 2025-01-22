@@ -21,20 +21,14 @@ public class PermissionForDocumentController {
     @Autowired
     private PermissionForDocumentService permissionForDocumentService;
 
-    /**
-     * Endpoint to assign permissions to departments and users for a single document.
-     *
-     * @param request The request body containing the documentId, departmentIds, userIds, and roles.
-     * @return List of created PermissionForDocument objects.
-     */
-    @PostMapping("/assign")
+    @PostMapping("/edit")
     public ResponseEntity<?> assignPermissions(@RequestBody PermissionRequestDto request) {
         try {
             // Input validation
             if (request.getRoles().size() != (request.getDepartmentIds().size() + request.getUserIds().size())) {
                 return ResponseEntity.badRequest().body("The number of roles must match the total number of departments and users.");
             }
-    
+
             // Call service method to assign permissions
             List<PermissionForDocument> permissions = permissionForDocumentService.assignPermission(
                     request.getDocumentId(),
@@ -42,10 +36,10 @@ public class PermissionForDocumentController {
                     request.getUserIds(),
                     request.getRoles()
             );
-    
+
             // Return response with the list of created permissions
             return ResponseEntity.status(HttpStatus.CREATED).body(permissions);
-    
+
         } catch (IllegalArgumentException e) {
             // Log and return a descriptive error message for bad requests
             System.err.println("Error: " + e.getMessage());
@@ -55,7 +49,7 @@ public class PermissionForDocumentController {
             System.err.println("Unexpected error occurred: " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                 .body("An unexpected error occurred. Please contact support.");
+                    .body("An unexpected error occurred. Please contact support.");
         }
     }
 }

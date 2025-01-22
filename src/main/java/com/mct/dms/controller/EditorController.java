@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.controller;
 
 import java.util.ArrayList;
@@ -126,8 +125,8 @@ public class EditorController {
         }
 
         DocumentEditUser documentEditUser = optionalUser.get();
-        documentEditUser.setImage(documentEditUser.getAvatar() ?
-                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
+        documentEditUser.setImage(documentEditUser.getAvatar()
+                ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
 
         // Get file model with the default file parameters
         FileModel fileModel = fileConfigurer.getFileModel(
@@ -157,7 +156,6 @@ public class EditorController {
     }
 
     // All other methods remain unchanged
-
     private List<Mentions> getUserMentions(final String uid) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (uid != null && !uid.equals("4")) {

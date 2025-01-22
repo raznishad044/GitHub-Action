@@ -29,11 +29,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         if (user.isPresent()) {
             return UserDetailsImpl.build(user.get());
 
-
         }
 
         Optional<User> User = userRepository.findByEmail(email);
-
 
         if (User.isPresent()) {
 
@@ -42,8 +40,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         throw new UsernameNotFoundException("user not found with this email:" + email);
 
-
     }
-
 
 }

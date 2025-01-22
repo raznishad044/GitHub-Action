@@ -2,7 +2,6 @@ package com.mct.dms.adminController;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -39,8 +38,9 @@ import jakarta.validation.Valid;
 // @CrossOrigin(origins = "http://192.168.100.167:3000", maxAge = 3600, allowCredentials="true")
 //  @CrossOrigin(origins = "*")
 @RestController
-@RequestMapping("/auth")    
+@RequestMapping("/auth")
 public class AuthController {
+
     @Autowired
     AuthenticationManager authenticationManager;
 
@@ -90,8 +90,6 @@ public class AuthController {
         }
     }
 
-
-
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
         try {
@@ -102,21 +100,21 @@ public class AuthController {
                             loginRequest.getPassword()
                     )
             );
-    
+
             // Set the security context
             SecurityContextHolder.getContext().setAuthentication(authentication);
-    
+
             // Get user details from authentication
             UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-    
+
             // Generate the JWT token and create a secure cookie
             ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
             response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
-    
+
             List<String> roles = userDetails.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .toList();
-    
+
             // Create the authentication response
             AuthResponseDTO authResponse = new AuthResponseDTO(
                     userDetails.getId(),
@@ -126,13 +124,13 @@ public class AuthController {
                     jwtCookie.getValue(),
                     userDetails.isActive() // Get the active status from the user details
             );
-    
+
             // Return success response
             return ResponseEntity.ok(Map.of(
-                "message", "User authenticated successfully",
-                "data", authResponse
+                    "message", "User authenticated successfully",
+                    "data", authResponse
             ));
-    
+
         } catch (BadCredentialsException e) {
             // Handle bad credentials (wrong email or password)
             boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
@@ -145,9 +143,6 @@ public class AuthController {
                     .body(new MessageResponse("Error: An unexpected error occurred"));
         }
     }
-    
-    
-
 
     // User logout
     @PostMapping("/signout")

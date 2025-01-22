@@ -19,20 +19,16 @@ public class RegistrationService {
     @Autowired
     private UserRepository userRepository;
 
-    public Optional<User> getByEmail(String email)
-    {
+    public Optional<User> getByEmail(String email) {
 
         return userRepository.findByEmail(email);
     }
 
-
-    public void deleteByid(Long id)
-    {
+    public void deleteByid(Long id) {
         userRepository.deleteById(id);
     }
 
-    public List<User> getAll()
-    {
+    public List<User> getAll() {
         return userRepository.findAll();
     }
 

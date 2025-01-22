@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @AllArgsConstructor
 @NoArgsConstructor
 @Setter
@@ -19,13 +18,11 @@ public class AuthResponseDTO {
 
     private static final Logger log = LoggerFactory.getLogger(AuthResponseDTO.class);
 
-
     private Long id;
     private String email;
     private String displayName;
     private List<String> roles;
     private String token;
     private boolean active;
-    
 
 }

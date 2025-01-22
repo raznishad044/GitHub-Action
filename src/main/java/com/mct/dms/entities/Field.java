@@ -1,7 +1,9 @@
 package com.mct.dms.entities;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,22 +22,30 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name="field", schema="db")
+@Table(name = "field", schema = "db")
 public class Field {
 
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name;  // Name of the field
+  //  @Column(length = 255)
+  //  private String subtitle;
+    
+    // Optional field
+  //  @Column(columnDefinition = "TEXT")
+  //  private String description; // Optional field
+    private String question;  // Name of the field
     private String type;  // Field type (textbox, radio, checkbox)
 
-    @ManyToOne
-    @JoinColumn(name = "form_id")
-    private Form form;
-
+    // @ManyToOne
+    // @JoinColumn(name = "form_id")
+    // private Form form;
     @ElementCollection
-    private List<String> options;  // Options for radio or checkbox fields (can be null for textbox)
+    private List<String> options = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "section_id")
+    private SectionEntity section;
 
 }

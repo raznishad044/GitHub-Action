@@ -15,20 +15,17 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.dto;
-
-import com.mct.dms.controller.UserController;
-import com.mct.dms.dto.History;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter

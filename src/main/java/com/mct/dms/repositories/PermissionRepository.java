@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;

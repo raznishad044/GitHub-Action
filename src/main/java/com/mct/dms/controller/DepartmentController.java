@@ -48,6 +48,7 @@ public class DepartmentController {
         Department updatedDepartment = departmentService.updateDepartment(departmentId, departmentDto);
         return new ResponseEntity<>(updatedDepartment, HttpStatus.OK);
     }
+
     /**
      * Delete department by name
      */
@@ -58,12 +59,12 @@ public class DepartmentController {
     }
 
     /**
- * Add multiple departments in bulk
- */
-@PostMapping("/create")
-public ResponseEntity<List<Department>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
-    List<Department> departments = departmentService.addDepartmentsInBulk(departmentDtos);
-    return new ResponseEntity<>(departments, HttpStatus.OK);
-}
+     * Add multiple departments in bulk
+     */
+    @PostMapping("/create")
+    public ResponseEntity<List<Department>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
+        List<Department> departments = departmentService.addDepartmentsInBulk(departmentDtos);
+        return new ResponseEntity<>(departments, HttpStatus.OK);
+    }
 
 }

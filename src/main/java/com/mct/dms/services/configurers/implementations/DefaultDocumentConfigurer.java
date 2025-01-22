@@ -15,8 +15,15 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers.implementations;
+
+import java.io.File;
+import java.net.InetAddress;
+import java.util.HashMap;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
 
 import com.google.gson.Gson;
 import com.mct.dms.documentserver.managers.document.DocumentManager;
@@ -27,13 +34,6 @@ import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.services.configurers.DocumentConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Service;
-
-import java.io.File;
-import java.net.InetAddress;
-import java.util.HashMap;
 
 @Service
 @Primary
@@ -52,7 +52,7 @@ public class DefaultDocumentConfigurer implements DocumentConfigurer<DefaultDocu
     private ServiceConverter serviceConverter;
 
     public void configure(final Document document,
-                          final DefaultDocumentWrapper wrapper) {  // define the document configurer
+            final DefaultDocumentWrapper wrapper) {  // define the document configurer
         String fileName = wrapper.getFileName();  // get the fileName parameter from the document wrapper
         Permission permission = wrapper.getPermission();  // get the permission parameter from the document wrapper
 

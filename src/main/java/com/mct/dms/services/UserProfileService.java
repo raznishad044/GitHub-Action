@@ -23,13 +23,11 @@ import com.mct.dms.repositories.UserRepository;
 @Service
 public class UserProfileService {
 
-
-     @Autowired
+    @Autowired
     private UserProfileRepository profileImageRepository;
 
     @Autowired
     private UserRepository userRepository;
-
 
     @Value("${dms.base-folder-path}")
     private String uploadPath;
@@ -38,41 +36,39 @@ public class UserProfileService {
         // Check if the user exists
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-    
+
         // Generate file path for the new image
         String fileName = userId + "_" + file.getOriginalFilename();
         Path newFilePath = Paths.get(uploadPath, fileName);
-    
+
         // Retrieve the existing profile image (if any)
         UserProfileEntity existingProfileImage = profileImageRepository.findByUserId(userId).orElse(null);
-    
+
         if (existingProfileImage != null) {
             // Delete the old file if it exists
             Path oldFilePath = Paths.get(existingProfileImage.getImagePath());
             if (Files.exists(oldFilePath)) {
                 Files.delete(oldFilePath);
             }
-    
+
             // Update the existing profile entity
             existingProfileImage.setImagePath(newFilePath.toString());
             existingProfileImage.setUploadedAt(new Date());
             Files.copy(file.getInputStream(), newFilePath, StandardCopyOption.REPLACE_EXISTING);
             return profileImageRepository.save(existingProfileImage);
         }
-    
+
         // If no existing profile, create a new one
         Files.copy(file.getInputStream(), newFilePath, StandardCopyOption.REPLACE_EXISTING);
         UserProfileEntity newProfileImage = new UserProfileEntity();
         newProfileImage.setImagePath(newFilePath.toString());
         newProfileImage.setUser(user);
         newProfileImage.setUploadedAt(new Date());
-    
+
         return profileImageRepository.save(newProfileImage);
     }
-    
 
-     
- // Fetch the profile image by userId
+    // Fetch the profile image by userId
     public ResponseEntity<byte[]> getProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
@@ -110,9 +106,8 @@ public class UserProfileService {
         return dotIndex == -1 ? "" : fileName.substring(dotIndex + 1);
     }
 
-
-     // Delete profile picture API
-     public ResponseEntity<String> deleteProfileImage(Long userId) {
+    // Delete profile picture API
+    public ResponseEntity<String> deleteProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
             UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null);
@@ -136,6 +131,5 @@ public class UserProfileService {
                     .body("Error deleting profile image: " + e.getMessage());
         }
     }
-
 
 }

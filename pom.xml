@@ -92,6 +92,12 @@
 			<version>5.2.3</version>
 		</dependency>
 
+			<!-- WebSocket dependency for Spring -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-impl</artifactId>
@@ -299,6 +305,18 @@
 		</dependency>
 
 		<!-- DIGITAL SINATURE  -->
+
+ <!-- For redis cache  -->
+		<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-cache</artifactId>
+</dependency>
+
 
 
 	</dependencies>

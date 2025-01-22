@@ -19,8 +19,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-
-
 @Entity
 @Table(name = "permissions", schema = "db")
 @Getter
@@ -29,6 +27,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 public class PermissionForDocument {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,13 +38,13 @@ public class PermissionForDocument {
     private DocumentEntity document; // The document this permission is for
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", referencedColumnName = "id",nullable=true)
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
 
     @JsonBackReference
     private Department department; // Department associated with the permission
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", referencedColumnName = "id",nullable=true)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true)
     @JsonBackReference
     private User user; // User associated with the permission
 
@@ -54,17 +53,17 @@ public class PermissionForDocument {
     private Roles roles;
 
     @Column(name = "can_read", nullable = false)
-    private Boolean canRead=false;
+    private Boolean canRead = false;
 
     @Column(name = "can_write", nullable = false)
-    private Boolean canWrite=false;
+    private Boolean canWrite = false;
 
     @Column(name = "can_edit", nullable = false)
-    private Boolean canEdit=false;
+    private Boolean canEdit = false;
 
     @Column(name = "can_download", nullable = false)
-    private Boolean canDownload=false;
+    private Boolean canDownload = false;
 
     @Column(name = "can_delete", nullable = false)
-    private Boolean canDelete=false;
+    private Boolean canDelete = false;
 }

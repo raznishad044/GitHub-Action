@@ -1,6 +1,5 @@
 package com.mct.dms.services;
 
-
 import com.mct.dms.entities.DocumentEditUser;
 import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
@@ -16,8 +15,7 @@ import java.util.Optional;
 @Service
 public class DocumentEditUserService {
 
-         private static final Logger log = LoggerFactory.getLogger(DocumentEditUserService.class);
-
+    private static final Logger log = LoggerFactory.getLogger(DocumentEditUserService.class);
 
     @Autowired
     private DocumentEditUserRepo documentEditUserRepo;
@@ -40,15 +38,15 @@ public class DocumentEditUserService {
 
     // create a user with the specified parameters
     public DocumentEditUser createUser(final String name, final String email,
-                           final List<String> description, final String group,
-                           final List<String> reviewGroups,
-                           final List<String> viewGroups,
-                           final List<String> editGroups,
-                           final List<String> removeGroups,
-                           final List<String> userInfoGroups, final Boolean favoriteDoc,
-                           final Boolean chat,
-                           final Boolean protect,
-                           final Boolean avatar) {
+            final List<String> description, final String group,
+            final List<String> reviewGroups,
+            final List<String> viewGroups,
+            final List<String> editGroups,
+            final List<String> removeGroups,
+            final List<String> userInfoGroups, final Boolean favoriteDoc,
+            final Boolean chat,
+            final Boolean protect,
+            final Boolean avatar) {
         DocumentEditUser newUser = new DocumentEditUser();
         newUser.setName(name);  // set the user name
         newUser.setEmail(email);  // set the user email
@@ -81,8 +79,5 @@ public class DocumentEditUserService {
 
         return newUser;
     }
-
-
-
 
 }

@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -41,8 +42,7 @@ public class DocumentDataWithPermissionService {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
 
-
-      @Autowired
+    @Autowired
     private DocumentRepository documentRepository;
 
     @Autowired
@@ -65,7 +65,87 @@ public class DocumentDataWithPermissionService {
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
-    
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
+
+    private void assignPermissions(DocumentEntity savedDocument, User owner, DocumentRequestDto documentRequestDto) {
+        // Retrieve department IDs and roles from the document request DTO
+        List<Long> departmentIds = savedDocument.getAssignToDepartments().stream()
+                .map(Department::getId)
+                .collect(Collectors.toList());
+
+        List<String> departmentRoles = documentRequestDto.getDepartmentRoles(); // Ensure this field exists
+
+        // Retrieve notified user IDs and roles from the document request DTO
+        List<Long> notifiedUserIds = savedDocument.getNotifyUserIds();
+        List<String> notifiedUserRoles = documentRequestDto.getNotifiedUserRoles(); // Ensure this field exists
+
+        // Combine owner, department, and notified user IDs
+        List<Long> userIds = new ArrayList<>(notifiedUserIds);
+        userIds.add(owner.getId());
+
+        // Combine roles for departments and users
+        List<String> roles = new ArrayList<>();
+        roles.addAll(departmentRoles);
+        roles.addAll(notifiedUserRoles);
+        roles.add("ADMIN"); // Default role for owner
+
+        // Validate roles size
+        int totalIds = departmentIds.size() + notifiedUserIds.size() + 1; // +1 for the owner
+        if (roles.size() != totalIds) {
+            throw new IllegalArgumentException("The number of roles must match the total number of departments, users, and owner.");
+        }
+
+        // Assign permissions using the permission service
+        permissionForDocumentService.assignPermission(
+                savedDocument.getId(),
+                departmentIds,
+                userIds,
+                roles
+        );
+
+        // Now, assign permissions to users within each department
+        for (Long departmentId : departmentIds) {
+            Department department = departmentRepository.findById(departmentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Department not found: " + departmentId));
+
+            // Fetch all users belonging to the department
+            List<User> usersInDepartment = userRepository.findByDepartmentId(departmentId);
+            log.info("Users found in department {}:{}", department.getId(), usersInDepartment.size());
+
+            // Validate departmentRoles alignment
+            int roleIndex = departmentIds.indexOf(departmentId);
+            if (roleIndex < 0 || roleIndex >= departmentRoles.size()) {
+                throw new IllegalStateException("Mismatch between department IDs and roles.");
+            }
+            // Get the role for the department
+            String departmentRole = departmentRoles.get(departmentIds.indexOf(departmentId));
+
+            // Assign the same permission to each user in the department
+            for (User user : usersInDepartment) {
+                assignPermissionToUser(savedDocument, user, departmentRole);
+
+                // Cache the permission in Redis
+                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
+                redisTemplate.opsForValue().set(permissionKey, departmentRole);
+
+                log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
+            }
+        }
+    }
+
+    private void assignPermissionToUser(DocumentEntity document, User user, String role) {
+        // Create PermissionForDocument and set its properties
+        PermissionForDocument permission = new PermissionForDocument();
+        permission.setDocument(document);
+        permission.setUser(user);
+        permission.setRoles(Roles.fromString(role));  // Set the enum value
+
+        // Save or update the permission in the database
+        permissionRepo.save(permission);
+    }
+
     public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
@@ -124,43 +204,6 @@ public class DocumentDataWithPermissionService {
         return savedDocument;
     }
 
-    private void assignPermissions(DocumentEntity savedDocument, User owner, DocumentRequestDto documentRequestDto) {
-        // Retrieve department IDs and roles from the document request DTO
-        List<Long> departmentIds = savedDocument.getAssignToDepartments().stream()
-                .map(Department::getId)
-                .collect(Collectors.toList());
-    
-        List<String> departmentRoles = documentRequestDto.getDepartmentRoles(); // Ensure this field exists
-    
-        // Retrieve notified user IDs and roles from the document request DTO
-        List<Long> notifiedUserIds = savedDocument.getNotifyUserIds();
-        List<String> notifiedUserRoles = documentRequestDto.getNotifiedUserRoles(); // Ensure this field exists
-    
-        // Combine owner, department, and notified user IDs
-        List<Long> userIds = new ArrayList<>(notifiedUserIds);
-        userIds.add(owner.getId());
-    
-        // Combine roles for departments and users
-        List<String> roles = new ArrayList<>();
-        roles.addAll(departmentRoles);
-        roles.addAll(notifiedUserRoles);
-        roles.add("ADMIN"); // Default role for owner
-    
-        // Validate roles size
-        int totalIds = departmentIds.size() + notifiedUserIds.size() + 1; // +1 for the owner
-        if (roles.size() != totalIds) {
-            throw new IllegalArgumentException("The number of roles must match the total number of departments, users, and owner.");
-        }
-    
-        // Assign permissions using the permission service
-        permissionForDocumentService.assignPermission(
-                savedDocument.getId(),
-                departmentIds,
-                userIds,
-                roles
-        );
-    }
-
     private void incrementVersion(DocumentEntity documentEntity) {
         documentEntity.setVersion(documentEntity.getVersion() + 0.1);
     }
@@ -170,26 +213,14 @@ public class DocumentDataWithPermissionService {
         return authentication.getName();
     }
 
-    // private void sendNotificationEmails(DocumentEntity documentEntity) {
-    //     for (Long userId : documentEntity.getNotifyUserIds()) {
-    //         User user = userRepository.findById(userId)
-    //                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-    //         emailService.sendEmail(
-    //                 user.getEmail(),
-    //                 "Document Updated: " + documentEntity.getFileName(),
-    //                 "The document \"" + documentEntity.getFileName() + "\" has been updated.\n\nDetails:\n" + documentEntity.getDescription()
-    //         );
-    //     }
-    // }
-
     private void sendNotificationEmails(DocumentEntity documentEntity) {
         // Hardcoded sender name
         String senderName = "DMS"; // Replace "Admin" with your desired hardcoded name
-    
+
         for (Long userId : documentEntity.getNotifyUserIds()) {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
-    
+
             String emailSubject = "Document Updated: " + documentEntity.getFileName();
             String emailBody = String.format(
                     "Hello %s,\n\nThe document \"%s\" has been updated by %s.\n\nDetails:\n%s\n\nThank you.",
@@ -198,15 +229,12 @@ public class DocumentDataWithPermissionService {
                     senderName, // Use the hardcoded name here
                     documentEntity.getDescription()
             );
-    
+
             emailService.sendEmail(user.getEmail(), emailSubject, emailBody);
         }
     }
-    
 
-
-   
-   public File downloadFile(Long documentId) throws IOException {
+    public File downloadFile(Long documentId) throws IOException {
         Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
 
         if (documentOptional.isPresent()) {
@@ -232,15 +260,11 @@ public class DocumentDataWithPermissionService {
         }
     }
 
+    public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
+        return documentRepository.searchFilesByName(searchTerm);
+    }
 
-
-public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
-    return documentRepository.searchFilesByName(searchTerm);
-} 
-
-
-
-   public void editDocumentPermissions(
+    public void editDocumentPermissions(
             Long documentId,
             List<Long> departmentIds,
             List<String> departmentRoles,
@@ -283,30 +307,31 @@ public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
         }
     }
 
-    /**
-     * Updates permissions for a document.
-     *
-     * @param document   Document for which permissions are being updated
-     * @param department Department to be assigned the permission (nullable for users)
-     * @param user       User to be assigned the permission (nullable for departments)
-     * @param role       Role to be assigned
-     */
-   private void updatePermission(DocumentEntity document, Department department, User user, String role) {
-    // Convert the String role to the Roles enum
-    Roles roleEnum = Roles.fromString(role);
+    private void updatePermission(DocumentEntity document, Department department, User user, String role) {
+        // Convert the String role to the Roles enum
+        Roles roleEnum = Roles.fromString(role);
 
-    // Create PermissionForDocument and set its properties
-    PermissionForDocument permission = new PermissionForDocument();
-    permission.setDocument(document);
-    permission.setDepartment(department);
-    permission.setUser(user);
-    permission.setRoles(roleEnum);// Set the enum value
+        // Create PermissionForDocument and set its properties
+        PermissionForDocument permission = new PermissionForDocument();
+        permission.setDocument(document);
+        permission.setDepartment(department);
+        permission.setUser(user);
+        permission.setRoles(roleEnum);// Set the enum value
 
-    // Save or update the permission in the database
-    permissionRepo.save(permission);
+        // Save or update the permission in the database
+        permissionRepo.save(permission);
+    }
+
+    public DocumentEntity editDocument(Long id, String fileName, String keyword, String comment, String description) {
+        DocumentEntity document = documentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Document not found with ID: " + id));
+
+        document.setFileName(fileName);
+        document.setKeyword(keyword);
+        document.setComment(comment);
+        document.setDescription(description);
+
+        return documentRepository.save(document);
+    }
+
 }
-}
-   
-
-   
-

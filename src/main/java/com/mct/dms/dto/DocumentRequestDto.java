@@ -10,14 +10,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class DocumentRequestDto {
 
- private Long id;
+    private Long id;
 
     private String fileName;
 
@@ -43,16 +42,12 @@ public class DocumentRequestDto {
     // List of user IDs for notifications
     private List<Long> notifyUsers;
 
-
     // For storing file as a Base64 encoded string
     private String fileData;
 
     private List<String> departmentRoles; // Roles for each department
     private List<String> notifiedUserRoles; // Roles for each notified user
-    
 
     // Permissions for the document
-   // private Set<PermissionForDocumentDTO> permissions;
-
-
+    // private Set<PermissionForDocumentDTO> permissions;
 }

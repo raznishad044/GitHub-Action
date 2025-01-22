@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class ResetEmailService {
 
-
     private JavaMailSender mailSender;
 
     public ResetEmailService(JavaMailSender mailSender) {

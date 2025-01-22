@@ -29,27 +29,22 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="users", schema="db")
+@Table(name = "users", schema = "db")
 public class User {
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-     private String fullName;
-    @Column(name="active")
+    private String fullName;
+    @Column(name = "active")
     private boolean active;
-    
-
-
 
     @Column(unique = true)
     private String email;
@@ -57,27 +52,24 @@ public class User {
     @Enumerated(EnumType.STRING)
     private ERole role;
 
-     // Department Reference for Normal Users
-     @ManyToOne(fetch = FetchType.LAZY)
-     @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
-     @JsonBackReference
-     private Department department;
+    // Department Reference for Normal Users
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    @JsonBackReference
+    private Department department;
 
     private String token;
     private String password;
 
-
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private LocalDateTime setTokenExpiryDate;
-    
-    
+
     private Long otp;
 
-     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
-
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private UserProfileEntity profileImage;

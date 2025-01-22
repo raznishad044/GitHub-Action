@@ -1,6 +1,5 @@
 package com.mct.dms.controller;
 
-
 import java.util.List;
 import java.util.Map;
 
@@ -35,13 +34,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserController {
 
-    
-
     private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
-
-    private  final UserService userService;
-
+    private final UserService userService;
 
     @Autowired
     private RegistrationEmailService emailService;
@@ -52,7 +47,7 @@ public class UserController {
     /**
      * Invite multiple users
      */
-     @PostMapping("/invite-multiple-users")
+    @PostMapping("/invite-multiple-users")
     public ResponseEntity<?> inviteMultipleUsers(@RequestBody List<InviteUserDTO> userInvitations) {
         try {
             List<InviteUserDTO> invitedUsers = userService.inviteUsers(userInvitations);
@@ -77,7 +72,6 @@ public class UserController {
                     .body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
         }
     }
-    
 
     /**
      * Set password for user
@@ -105,27 +99,24 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-
     @PostMapping("/find-by-ids")
     public ResponseEntity<List<User>> findUsersByIds(@RequestBody List<Long> ids) {
-    List<User> users = userService.findUsersByIds(ids);
-    return ResponseEntity.ok(users);
-}
+        List<User> users = userService.findUsersByIds(ids);
+        return ResponseEntity.ok(users);
+    }
 
-
-     @PutMapping("/update")
+    @PutMapping("/update")
     public ResponseEntity<User> updateUser(@RequestBody InviteUserDTO inviteUserDTO) {
         User updatedUser = userService.updateUserById(inviteUserDTO);
         return ResponseEntity.ok(updatedUser);
     }
-
 
     @GetMapping("/roles")
     public ResponseEntity<List<InviteUserDTO>> getUsersWithRoles() {
         try {
             // Fetch users based on the roles ADMIN, USER, and MANAGER
             List<InviteUserDTO> users = userService.getUsersWithRoles();
-            
+
             // If no users found, return 404 Not Found
             if (users.isEmpty()) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -139,8 +130,6 @@ public class UserController {
         }
     }
 
-
-
 //     @DeleteMapping("/{email}")
 //        public ResponseEntity<String> deleteUser(@PathVariable String email) {
 //     try {
@@ -152,9 +141,7 @@ public class UserController {
 //         return ResponseEntity.status(500).body("An unexpected error occurred.");
 //     }
 // }
-
-
-   @DeleteMapping("/{email}")
+    @DeleteMapping("/{email}")
     public ResponseEntity<String> deleteUser(@PathVariable String email) {
         try {
             userService.deleteUser(email); // Call the service method
@@ -172,24 +159,23 @@ public class UserController {
         }
     }
 
-@GetMapping("/{email}")
-public User getByEmail(@PathVariable String email) {
-    return userService.getByEmail(email);
-   
-}
+    @GetMapping("/{email}")
+    public User getByEmail(@PathVariable String email) {
+        return userService.getByEmail(email);
 
-
-@PutMapping("/activate/{email}")
-public ResponseEntity<User> activateUserByEmail(@PathVariable String email) {
-    try {
-        User updatedUser = userService.setActiveTrueByUserEmail(email);
-        return ResponseEntity.ok(updatedUser);
-    } catch (RuntimeException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
     }
-}
 
-@PostMapping("/resend-token")
+    @PutMapping("/activate/{email}")
+    public ResponseEntity<User> activateUserByEmail(@PathVariable String email) {
+        try {
+            User updatedUser = userService.setActiveTrueByUserEmail(email);
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
+    @PostMapping("/resend-token")
     public ResponseEntity<String> resendPasswordToken(@RequestParam String email) {
         try {
             userService.resendPasswordToken(email);
@@ -199,8 +185,4 @@ public ResponseEntity<User> activateUserByEmail(@PathVariable String email) {
         }
     }
 
-
-   
-
-    }
-
+}

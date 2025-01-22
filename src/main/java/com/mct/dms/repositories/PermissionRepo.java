@@ -8,8 +8,6 @@ import com.mct.dms.entities.Department;
 import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.User;
 
-
-
 public interface PermissionRepo extends JpaRepository<PermissionForDocument, Long> {
 
     List<PermissionForDocument> findByDocumentId(Long documentId);
@@ -19,6 +17,5 @@ public interface PermissionRepo extends JpaRepository<PermissionForDocument, Lon
     List<PermissionForDocument> findByUser(User user);
 
     List<PermissionForDocument> findByDepartment(Department department);
-
 
 }

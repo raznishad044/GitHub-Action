@@ -25,7 +25,7 @@ import lombok.ToString;
 @Entity
 public class UserProfileEntity {
 
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -35,9 +35,8 @@ public class UserProfileEntity {
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     @JsonIgnore
     private User user; // Map to UserEntity
-   
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date uploadedAt; // Optional: Timestamp for upload
-
 
 }

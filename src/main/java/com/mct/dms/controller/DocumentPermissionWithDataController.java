@@ -44,26 +44,7 @@ public class DocumentPermissionWithDataController {
     private DocumentDataWithPermissionService documentFileService;
 
     private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
-    
-        
-    
-  /**
-     * API to save or update a document along with its file.
-     *
-     * @param id                   the document ID (optional for updates)
-     * @param fileName             the name of the file
-     * @param assignToDepartmentIds IDs of departments to assign the document to
-     * @param createdBy            the user who created the document
-     * @param createdDate          the date the document was created
-     * @param assignToOwnerId      the owner of the document
-     * @param keyword              keywords for the document
-     * @param comment              comments for the document
-     * @param description          description of the document
-     * @param version              version of the document
-     * @param notifyUsers          user IDs to notify about the document
-     * @param file                 the file to be uploaded
-     * @return ResponseEntity containing the saved or updated document
-     */
+
     @PostMapping("/save")
     public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
@@ -75,9 +56,7 @@ public class DocumentPermissionWithDataController {
             @RequestParam("description") String description,
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
-    ) 
-    
-    {
+    ) {
 
         log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
         log.debug("Received assignToOwnerId: {}", assignToOwnerId);
@@ -118,9 +97,7 @@ public class DocumentPermissionWithDataController {
         return authentication.getName(); // Get the logged-in user name
     }
 
-
-
-     @GetMapping("/download/{id}")
+    @GetMapping("/download/{id}")
     public ResponseEntity<FileSystemResource> downloadFile(@PathVariable("id") Long documentId) throws IOException {
         // Fetch the file from the service based on the document ID
         File file = documentFileService.downloadFile(documentId);
@@ -137,15 +114,13 @@ public class DocumentPermissionWithDataController {
                 .body(resource);
     }
 
-
     @GetMapping("/searchFiles")
     public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
-    List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
-    return ResponseEntity.ok(results);
-}
+        List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
+        return ResponseEntity.ok(results);
+    }
 
-
-@PutMapping("/{documentId}/permissions")
+    @PutMapping("/{documentId}/permissions")
     public ResponseEntity<String> editDocumentPermissions(
             @PathVariable Long documentId,
             @RequestBody DocumentEditPermissionDto request) {
@@ -168,7 +143,21 @@ public class DocumentPermissionWithDataController {
             return ResponseEntity.status(500).body("An error occurred while updating permissions.");
         }
 
-}
-}
+    }
 
-
+    @PutMapping("/edit/{id}")
+    public ResponseEntity<DocumentEntity> editDocument(
+            @PathVariable Long id,
+            @RequestParam String fileName,
+            @RequestParam String keyword,
+            @RequestParam String comment,
+            @RequestParam String description) {
+        try {
+            DocumentEntity updatedDocument = documentFileService.editDocument(id, fileName, keyword, comment, description);
+            return ResponseEntity.ok(updatedDocument);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(null);
+        }
+    }
+}

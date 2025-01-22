@@ -30,8 +30,8 @@ public class SummarizationService {
         String[] sentences = text.split("\\. ");
 
         // Create a priority queue to rank sentences based on their scores
-        PriorityQueue<String> rankedSentences = new PriorityQueue<>((a, b) ->
-                Integer.compare(calculateSentenceScore(b), calculateSentenceScore(a))
+        PriorityQueue<String> rankedSentences = new PriorityQueue<>((a, b)
+                -> Integer.compare(calculateSentenceScore(b), calculateSentenceScore(a))
         );
 
         // Add sentences to the priority queue
@@ -55,7 +55,8 @@ public class SummarizationService {
     }
 
     /**
-     * Calculate a simple score for a sentence based on word frequency (excluding stop words).
+     * Calculate a simple score for a sentence based on word frequency
+     * (excluding stop words).
      */
     private int calculateSentenceScore(String sentence) {
         String[] words = sentence.toLowerCase().split("\\s+");

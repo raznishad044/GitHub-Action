@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers.wrappers;
 
 import com.mct.dms.documentserver.models.filemodel.Permission;
@@ -26,6 +25,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class DefaultDocumentWrapper {
+
     private Permission permission;
     private String fileName;
     private Boolean favorite;

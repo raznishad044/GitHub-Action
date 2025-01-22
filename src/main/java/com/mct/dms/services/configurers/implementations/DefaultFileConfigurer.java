@@ -15,8 +15,15 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers.implementations;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.ObjectFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Service;
 
 import com.mct.dms.documentserver.managers.jwt.JwtManager;
 import com.mct.dms.documentserver.models.enums.Action;
@@ -28,17 +35,11 @@ import com.mct.dms.mappers.Mapper;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
-import org.springframework.beans.factory.ObjectFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Primary;
-import org.springframework.stereotype.Service;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Service
 @Primary
 public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper> {
+
     @Autowired
     private ObjectFactory<FileModel> fileModelObjectFactory;
 
@@ -79,7 +80,7 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
             }
             wrapper.setCanEdit(canEdit);
 
-            DefaultDocumentWrapper documentWrapper = DefaultDocumentWrapper  // define the document wrapper
+            DefaultDocumentWrapper documentWrapper = DefaultDocumentWrapper // define the document wrapper
                     .builder()
                     .fileName(fileName)
                     .permission(updatePermissions(userPermissions, action, canEdit))
@@ -112,15 +113,15 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
     private Permission updatePermissions(final Permission userPermissions, final Action action, final Boolean canEdit) {
         userPermissions.setComment(
                 !action.equals(Action.view)
-                        && !action.equals(Action.fillForms)
-                        && !action.equals(Action.embedded)
-                        && !action.equals(Action.blockcontent)
+                && !action.equals(Action.fillForms)
+                && !action.equals(Action.embedded)
+                && !action.equals(Action.blockcontent)
         );
 
         userPermissions.setFillForms(
                 !action.equals(Action.view)
-                        && !action.equals(Action.comment)
-                        && !action.equals(Action.blockcontent)
+                && !action.equals(Action.comment)
+                && !action.equals(Action.blockcontent)
         );
 
         userPermissions.setReview(canEdit
