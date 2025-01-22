@@ -14,7 +14,6 @@ import com.mct.dms.repositories.UserRepository;
 @Service
 public class LoginService {
 
-
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
@@ -48,10 +47,9 @@ public class LoginService {
         return new LoginResponse(msg, status, status ? registrationEntity : null);
     }
 
-
     public boolean validateLogin(LoginRequestDTO loginRequestDTO) {
 
-        Optional<User> optionalUser= userRepository.findByEmail(loginRequestDTO.getEmail());
+        Optional<User> optionalUser = userRepository.findByEmail(loginRequestDTO.getEmail());
         return true;
     }
 }

@@ -19,7 +19,7 @@ public class TranslationController {
 
     @PostMapping("/upload")
     public ResponseEntity<String> uploadFile(@RequestParam("documentId") Long documentId,
-                                             @RequestParam("targetLang") String targetLang) {
+            @RequestParam("targetLang") String targetLang) {
         try {
             // Step 1: Extract text from the document stored in the database using OCR
             String extractedText = languageTranslationService.extractTextFromDocument(documentId);
@@ -34,6 +34,5 @@ public class TranslationController {
             return ResponseEntity.status(500).body("Error processing document: " + e.getMessage());
         }
     }
-    
-}
 
+}

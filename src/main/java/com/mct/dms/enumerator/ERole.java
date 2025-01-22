@@ -7,6 +7,4 @@ public enum ERole {
     USER,
     MANAGER;
 
-  
-
 }

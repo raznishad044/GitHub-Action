@@ -15,30 +15,29 @@ import com.mct.dms.services.ResetPasswordService;
 @RequestMapping("/reset")
 public class ResetPasswordController {
 
-      	
-	    @Autowired
-	    private ResetPasswordService forgotPasswordService;
+    @Autowired
+    private ResetPasswordService forgotPasswordService;
 
 //-----------------------------------------------------------------------------------------
 // Endpoint to generate OTP and send it to email
-	    @PostMapping("/send-otp")
-	    public String forgotPassword(@RequestBody ResetPasswordRequestDto emailRequest) {
-	        return forgotPasswordService.generateOtpForEmail(emailRequest);
-	    }
+    @PostMapping("/send-otp")
+    public String forgotPassword(@RequestBody ResetPasswordRequestDto emailRequest) {
+        return forgotPasswordService.generateOtpForEmail(emailRequest);
+    }
 
 //----------------------------------------------------------------------------------------
 // Endpoint to verify OTP
-	    @PostMapping("/verify-otp/{email}")
-	    public String verifyOtp(@PathVariable String email, @RequestParam Long otp) { 
-	        return forgotPasswordService.verifyOtp(email, otp);
-	    }
+    @PostMapping("/verify-otp/{email}")
+    public String verifyOtp(@PathVariable String email, @RequestParam Long otp) {
+        return forgotPasswordService.verifyOtp(email, otp);
+    }
 
 //----------------------------------------------------------------------------------------
 // Endpoint to verify old password and update new password
-	    @PostMapping("/reset-password/{email}")
-	    public String resetPassword(@PathVariable String email, @RequestParam String oldPassword,
-	                                 @RequestParam String newPassword, @RequestParam String confirmPassword) {
-	        return forgotPasswordService.verifyOldPasswordAndUpdatePassword(email, oldPassword, newPassword, confirmPassword);
-	    }
+    @PostMapping("/reset-password/{email}")
+    public String resetPassword(@PathVariable String email, @RequestParam String oldPassword,
+            @RequestParam String newPassword, @RequestParam String confirmPassword) {
+        return forgotPasswordService.verifyOldPasswordAndUpdatePassword(email, oldPassword, newPassword, confirmPassword);
+    }
 
 }

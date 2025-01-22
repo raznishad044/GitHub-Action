@@ -15,14 +15,15 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.repositories;
-
-import com.mct.dms.entities.Group;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.mct.dms.entities.Group;
+
 public interface GroupRepository extends JpaRepository<Group, Integer> {
+
     Optional<Group> findGroupByName(String name);
 }

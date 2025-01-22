@@ -56,7 +56,7 @@ public class ResetPasswordService {
     // Verify old password and update new password (with encoding)
     @Transactional
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
-                                                     String confirmPassword) {
+            String confirmPassword) {
         User user = userRepository.getByEmail(email);
 
         if (user == null) {

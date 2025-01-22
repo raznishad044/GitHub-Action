@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.dto;
 
 import lombok.AllArgsConstructor;
@@ -28,6 +27,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Action {
+
     private String userid;
     private Action type;
 }

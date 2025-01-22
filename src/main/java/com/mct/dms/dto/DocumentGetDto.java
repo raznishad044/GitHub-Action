@@ -4,7 +4,6 @@ import java.sql.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.mct.dms.entities.User;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,11 +13,10 @@ import lombok.ToString;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @ToString
 public class DocumentGetDto {
-
 
     private Long id;
 
@@ -41,9 +39,7 @@ public class DocumentGetDto {
 
     private double version;
 
+    private List<Long> notifyUser;
 
-    private List<User> users;
-
-
-
+    // private List<User> users;
 }

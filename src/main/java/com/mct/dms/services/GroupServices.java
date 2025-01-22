@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services;
 
 import java.util.List;
@@ -33,8 +32,7 @@ import com.mct.dms.repositories.GroupRepository;
 @Service
 public class GroupServices {
 
-             private static final Logger log = LoggerFactory.getLogger(GroupServices.class);
-
+    private static final Logger log = LoggerFactory.getLogger(GroupServices.class);
 
     @Autowired
     private GroupRepository groupRepository;

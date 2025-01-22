@@ -15,7 +15,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,7 +25,7 @@ public class UserResponseDTO1 {
     private Long id;
     private String displayName;
     private String email;
-    private boolean isActive;
+    private boolean active;
     @Enumerated(EnumType.STRING)
     private Set<ERole> role;
 
@@ -34,7 +33,7 @@ public class UserResponseDTO1 {
     public UserResponseDTO1(InviteUserDTO inviteUserDTO) {
         this.displayName = inviteUserDTO.getFullName();
         this.email = inviteUserDTO.getEmail();
-        this.isActive = false; // Assuming default active status is false, adjust as needed
+        this.active = false; // Assuming default active status is false, adjust as needed
         this.role = new HashSet<>(); // Initialize with an empty set or populate based on your logic
     }
 

@@ -1,6 +1,7 @@
 package com.mct.dms.payload;
 
 public class MessageResponse {
+
     private String message;
 
     public MessageResponse(String message) {

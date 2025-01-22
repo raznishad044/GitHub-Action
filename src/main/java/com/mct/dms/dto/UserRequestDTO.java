@@ -18,6 +18,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserRequestDTO {
+
     private static final Logger log = LoggerFactory.getLogger(UserRequestDTO.class);
 
     @NonNull
@@ -44,8 +45,5 @@ public class UserRequestDTO {
     private int organizationSize;
 
     // Optionally include roles if admins assign roles
-
     // Constructors, getters, and setters
-
-
 }

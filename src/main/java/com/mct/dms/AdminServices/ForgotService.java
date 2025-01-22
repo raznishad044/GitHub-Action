@@ -1,6 +1,5 @@
 package com.mct.dms.AdminServices;
 
-
 import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 import java.util.Optional;
@@ -21,6 +20,7 @@ import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class ForgotService {
+
     private static final Logger log = LoggerFactory.getLogger(ForgotService.class);
 
     @Autowired
@@ -41,8 +41,6 @@ public class ForgotService {
         System.out.println(storedVerification);
         return storedVerification;
     }
-
-
 
     public void sendEmailVerify(String email)
             throws UnsupportedEncodingException, MessagingException {
@@ -65,28 +63,25 @@ public class ForgotService {
         javaMailSender.send(message);
     }
 
-
     public boolean verify(String verificationCode) {
         return verificationCode.equals(storedVerification);
     }
 
-    public boolean isEmailRegistered(String inputEmail)
-    {
+    public boolean isEmailRegistered(String inputEmail) {
 
-        Optional<User> user=userRepository.findByEmail(inputEmail);
-        if(user != null)
-        {
+        Optional<User> user = userRepository.findByEmail(inputEmail);
+        if (user != null) {
             return true;
-        }
-        else {
+        } else {
             return false;
         }
 
     }
+
     public boolean updatePassword(String email, String newPassword) {
         Optional<User> optionalUser = userRepository.findByEmail(email);
         if (optionalUser.isPresent()) {
-            User user=optionalUser.get();
+            User user = optionalUser.get();
             user.setPassword(passwordEncoder.encode(newPassword));
             userRepository.save(user);
             return true;
@@ -95,4 +90,3 @@ public class ForgotService {
     }
 
 }
-

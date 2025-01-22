@@ -4,6 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.mct.dms.entities.AdminRegistration;
 
-public interface AdminRepository extends JpaRepository<AdminRegistration, Long>{
+public interface AdminRepository extends JpaRepository<AdminRegistration, Long> {
 
 }

@@ -18,21 +18,22 @@ import java.util.List;
 @Builder
 public class UserDetailsImpl implements UserDetails {
 
-
     private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
 
     private final Long id;
     private final String email; // Using email as username
     private final String password;
     private final String displayName;
+    private final boolean active; // Add the isActive field
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Long id, String email, String password, String displayName,
-                           Collection<? extends GrantedAuthority> authorities) {
+    public UserDetailsImpl(Long id, String email, String password, String displayName, boolean active,
+            Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.displayName = displayName;
+        this.active = active;
         this.authorities = authorities;
     }
 
@@ -46,11 +47,10 @@ public class UserDetailsImpl implements UserDetails {
                 user.getEmail(),
                 user.getPassword(),
                 user.getFullName(),
+                user.isActive(),
                 authorities
         );
     }
-
-
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -86,7 +86,9 @@ public class UserDetailsImpl implements UserDetails {
     public boolean isEnabled() {
         return UserDetails.super.isEnabled();
     }
+
+    // Optional: Add a getter for active status (if needed explicitly elsewhere)
+    public boolean isActive() {
+        return active;
+    }
 }
-
-
-

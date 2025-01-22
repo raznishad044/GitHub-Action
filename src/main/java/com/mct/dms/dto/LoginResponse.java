@@ -3,8 +3,8 @@ package com.mct.dms.dto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.mct.dms.controller.UserController;
 import com.mct.dms.entities.User;
+
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,12 +20,12 @@ public class LoginResponse {
     Boolean status;
 
     private User registrationEntity;
-    public LoginResponse(String message, Boolean status, User registrationEntity)
-    {
+
+    public LoginResponse(String message, Boolean status, User registrationEntity) {
         super();
         this.message = message;
         this.status = status;
-        this.registrationEntity =registrationEntity;
+        this.registrationEntity = registrationEntity;
     }
 
     public LoginResponse() {

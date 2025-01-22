@@ -10,7 +10,6 @@ public class TesseractConfig {
 
     private static final Logger log = LoggerFactory.getLogger(TesseractConfig.class);
 
-    
     @Value("${tesseract.datapath}")
     private String tesseractDatapath;
 

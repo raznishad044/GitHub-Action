@@ -15,11 +15,11 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers;
 
 import com.mct.dms.documentserver.models.configurations.Embedded;
 
 public interface EmbeddedConfigurer<W> extends Configurer<Embedded, W> {
+
     void configure(Embedded embedded, W wrapper);
 }

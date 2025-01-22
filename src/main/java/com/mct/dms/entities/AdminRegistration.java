@@ -1,6 +1,5 @@
 package com.mct.dms.entities;
 
-
 import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
@@ -28,21 +27,25 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 
-@Setter
 @Getter
-@AllArgsConstructor
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Data
+<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
+@Table(name = "admin", schema = "db")
+public class AdminRegistration {
+=======
 @Table(name="admin", schema="dmsStream")
 public class AdminRegistration{
+>>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-
 
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")
@@ -53,15 +56,16 @@ public class AdminRegistration{
     private String displayName;
 
     @NonNull
-   // @Email(message = "Email should be valid")
+    // @Email(message = "Email should be valid")
     @NotBlank(message = "Email cannot be empty")
     @Column(unique = true)
     private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;
-    
-    private boolean isActive=false;
+
+    @Column(name = "active")
+    private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
     // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Organization domain should be a valid email format")
@@ -71,32 +75,23 @@ public class AdminRegistration{
     @Max(value = 10000, message = "Organization size cannot exceed 10,000")
     private int organizationSize;
 
-    private String  token;
+    private String token;
 
     private String password;
 
     @Transient
     private String confirmPassword;
 
-
-     @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private ERole role;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 
-
-
-
-
-
     // public <E> User(String email, String password, ArrayList<E> es) {
     // }
-
     // public User(String email, String displayName, String fullName) {
     // }
-
     // public User(AdminRole providedRole) {
     // }
-
 }

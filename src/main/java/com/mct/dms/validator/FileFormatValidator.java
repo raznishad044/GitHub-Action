@@ -34,7 +34,9 @@ public class FileFormatValidator {
     // Method to check if the file type is supported
     public static boolean isSupportedFileType(MultipartFile file) {
         String fileName = file.getOriginalFilename();
-        if (fileName == null) return false;
+        if (fileName == null) {
+            return false;
+        }
 
         String fileExtension = getFileExtension(fileName);
         String mimeType = file.getContentType();

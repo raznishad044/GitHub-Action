@@ -20,7 +20,6 @@ import com.mct.dms.repositories.DocumentRepository;
 
 import lombok.RequiredArgsConstructor;
 
-
 @RestController
 @RequestMapping("/extractor")
 @RequiredArgsConstructor
@@ -34,7 +33,7 @@ public class AutosummaryOFPdfFiles {
 
     /**
      * Endpoint to extract and summarize the text of a document.
-     * 
+     *
      * @param id ID of the document to summarize.
      * @return A response containing the summary of the document.
      */
@@ -50,8 +49,6 @@ public class AutosummaryOFPdfFiles {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found with ID: " + id);
             }
 
-            
-
             // Extract text from the document
             String extractedText = textExtractorService.extractTextFromDocument(optionalDocument);
 
@@ -60,8 +57,8 @@ public class AutosummaryOFPdfFiles {
 
             // Respond with the summary
             return ResponseEntity.ok(Map.of(
-                "documentId", id.toString(),
-                "summary", summary
+                    "documentId", id.toString(),
+                    "summary", summary
             ));
         } catch (IllegalArgumentException e) {
             log.error("Invalid argument: {}", e.getMessage());
