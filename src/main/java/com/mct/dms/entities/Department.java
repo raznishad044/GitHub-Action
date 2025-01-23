@@ -29,7 +29,7 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "department", schema = "db")
+@Table(name = "department", schema = "dmsStream")
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -44,13 +44,12 @@ public class Department {
     @JoinColumn(name = "department_head", referencedColumnName = "id", nullable = true)
     private User departmentHead;
 
-    @OneToMany(mappedBy = "department", fetch = FetchType.EAGER, cascade = CascadeType.ALL)  // Marks this side as the forward reference
+    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY, cascade = CascadeType.ALL) // Corrected
     private List<User> users = new ArrayList<>();
 
     private String createdBy;
 
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
-    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+    @JsonManagedReference
     private Set<PermissionForDocument> permissions;
-
 }

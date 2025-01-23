@@ -48,14 +48,17 @@ public class SecurityConfig {
 
     // AuthenticationManager bean
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000")); // Specific frontend origin
+        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000")); // Specific
+                                                                                                              // frontend
+                                                                                                              // origin
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
         corsConfiguration.setAllowCredentials(true); // Allow credentials (cookies, authorization headers)
@@ -78,35 +81,32 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
 
-        // Disable CSRF, configure authorized requests, exception handling, and session management
+        // Disable CSRF, configure authorized requests, exception handling, and session
+        // management
         httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .cors()
                 .and()
                 .authorizeHttpRequests(auth -> auth
-<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
-                .requestMatchers("/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**", "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**", "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**", "/permission/**","/workflow/**").permitAll()
-                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**", "/swagger-ui/index.html").permitAll()
-                .requestMatchers("/details/**").permitAll()
-                .requestMatchers("/editor/**", "/converter/**", "/track/**",
-                        "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**", "/uploadFiles/**", "/permission/**").authenticated()
-                .anyRequest().authenticated()
-=======
-                        .requestMatchers( "/auth/**", "/forgotPassword/**", "/api/**","/extractor/**","/h2-console/**","/users/set-password","/department/**","/document/**","/users/**","/controller/**","/documents/**","/reset/**","/tesseract/**","/form/**").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/translate/**", "/swagger-ui/index.html").permitAll()
+                        .requestMatchers("/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
+                                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
+                                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                                "/permission/**", "/workflow/**")
+                        .permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+                                "/swagger-ui/index.html")
+                        .permitAll()
                         .requestMatchers("/details/**").permitAll()
-                        .requestMatchers("/","/editor/**", "/fileEditor/**","/fileUploadApi/**", "/indexApi/**").permitAll()// Document Editor API's
-                        .requestMatchers("/openEditor.html/**").permitAll() // Hard cocde for testing 
-                       
-                        .requestMatchers(  "/converter/**", "/track/**",
-                                "download/**","/uploadFiles/**","/permission/**").authenticated()
-                        .anyRequest().authenticated()
->>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
-                )
+                        .requestMatchers("/editor/**", "/converter/**", "/track/**",
+                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**", "/uploadFiles/**",
+                                "/permission/**")
+                        .authenticated()
+                        .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
-        // Allow the H2 console to be embedded in an iframe by setting frameOptions to sameOrigin
+        // Allow the H2 console to be embedded in an iframe by setting frameOptions to
+        // sameOrigin
         httpSecurity.headers(headers -> headers.frameOptions().sameOrigin());
 
         // Add JWT Token filter before UsernamePasswordAuthenticationFilter
