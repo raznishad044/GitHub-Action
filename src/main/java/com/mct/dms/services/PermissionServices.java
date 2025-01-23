@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services;
 
 import java.util.List;
@@ -32,26 +31,26 @@ import com.mct.dms.repositories.PermissionRepository;
 @Service
 public class PermissionServices {
 
-             private static final Logger log = LoggerFactory.getLogger(PermissionServices.class);
-
+    private static final Logger log = LoggerFactory.getLogger(PermissionServices.class);
 
     @Autowired
     private PermissionRepository permissionRepository;
 
     // create permissions with the specified parameters
     public Permission createPermission(final List<Group> reviewGroups,
-                                                            final List<Group> commentViewGroups,
-                                                            final List<Group> commentEditGroups,
-                                                            final List<Group> commentRemoveGroups,
-                                                            final List<Group> userInfoGroups,
-                                                            final Boolean chat,
-                                                            final Boolean protect) {
+            final List<Group> commentViewGroups,
+            final List<Group> commentEditGroups,
+            final List<Group> commentRemoveGroups,
+            final List<Group> userInfoGroups,
+            final Boolean chat,
+            final Boolean protect) {
 
         Permission permission = new Permission();
         permission.setReviewGroups(reviewGroups);  // define the groups whose changes the user can accept/reject
         permission.setCommentsViewGroups(commentViewGroups);  // defines the groups whose comments the user can view
         permission.setCommentsEditGroups(commentEditGroups);  // defines the groups whose comments the user can edit
-        permission.setCommentsRemoveGroups(commentRemoveGroups);  /* defines the groups
+        permission.setCommentsRemoveGroups(commentRemoveGroups);
+        /* defines the groups
          whose comments the user can remove */
         permission.setUserInfoGroups(userInfoGroups);
         permission.setChat(chat);

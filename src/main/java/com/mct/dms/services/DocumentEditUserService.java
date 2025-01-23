@@ -1,6 +1,5 @@
 package com.mct.dms.services;
 
-
 import java.util.List;
 import java.util.Optional;
 
@@ -17,8 +16,7 @@ import com.mct.dms.repositories.DocumentEditUserRepo;
 @Service
 public class DocumentEditUserService {
 
-         private static final Logger log = LoggerFactory.getLogger(DocumentEditUserService.class);
-
+    private static final Logger log = LoggerFactory.getLogger(DocumentEditUserService.class);
 
     @Autowired
     private DocumentEditUserRepo documentEditUserRepo;
@@ -41,31 +39,31 @@ public class DocumentEditUserService {
 
     // create a user with the specified parameters
     public DocumentEditUser createUser(final String name, final String email,
-                           final List<String> description, final String group,
-                           final List<String> reviewGroups,
-                           final List<String> viewGroups,
-                           final List<String> editGroups,
-                           final List<String> removeGroups,
-                           final List<String> userInfoGroups, final Boolean favoriteDoc,
-                           final Boolean chat,
-                           final Boolean protect,
-                           final Boolean avatar) {
+            final List<String> description, final String group,
+            final List<String> reviewGroups,
+            final List<String> viewGroups,
+            final List<String> editGroups,
+            final List<String> removeGroups,
+            final List<String> userInfoGroups, final Boolean favoriteDoc,
+            final Boolean chat,
+            final Boolean protect,
+            final Boolean avatar) {
         DocumentEditUser newUser = new DocumentEditUser();
-        newUser.setName(name);  // set the user name
-        newUser.setEmail(email);  // set the user email
-        newUser.setGroup(groupServices.createGroup(group));  // set the user group
-        newUser.setDescriptions(description);  // set the user description
-        newUser.setFavorite(favoriteDoc);  // specify if the user has the favorite documents or not
+        newUser.setName(name); // set the user name
+        newUser.setEmail(email); // set the user email
+        newUser.setGroup(groupServices.createGroup(group)); // set the user group
+        newUser.setDescriptions(description); // set the user description
+        newUser.setFavorite(favoriteDoc); // specify if the user has the favorite documents or not
         newUser.setAvatar(avatar);
 
         List<Group> groupsReview = groupServices
-                .createGroups(reviewGroups);  // define the groups whose changes the user can accept/reject
+                .createGroups(reviewGroups); // define the groups whose changes the user can accept/reject
         List<Group> commentGroupsView = groupServices
-                .createGroups(viewGroups);  // defines the groups whose comments the user can view
+                .createGroups(viewGroups); // defines the groups whose comments the user can view
         List<Group> commentGroupsEdit = groupServices
-                .createGroups(editGroups);  // defines the groups whose comments the user can edit
+                .createGroups(editGroups); // defines the groups whose comments the user can edit
         List<Group> commentGroupsRemove = groupServices
-                .createGroups(removeGroups);  // defines the groups whose comments the user can remove
+                .createGroups(removeGroups); // defines the groups whose comments the user can remove
         List<Group> usInfoGroups = groupServices.createGroups(userInfoGroups);
 
         Permission permission = permissionService
@@ -75,7 +73,7 @@ public class DocumentEditUserService {
                         commentGroupsRemove,
                         usInfoGroups,
                         chat,
-                        protect);  // specify permissions for the current user
+                        protect); // specify permissions for the current user
         newUser.setPermissions(permission);
 
         documentEditUserRepo.save(newUser); // save a new user
@@ -87,8 +85,4 @@ public class DocumentEditUserService {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'findUserById'");
     }
-
-
-
-
 }

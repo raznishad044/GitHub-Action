@@ -15,19 +15,19 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.mappers;
 
-import com.mct.dms.controller.UserController;
-import com.mct.dms.documentserver.models.AbstractModel;
-import com.mct.dms.entities.AbstractEntity;
+import java.util.Objects;
+
 import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Objects;
+import com.mct.dms.controller.UserController;
+import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.entities.AbstractEntity;
 
 public abstract class AbstractMapper<E extends AbstractEntity, M extends AbstractModel> implements Mapper<E, M> {
 
@@ -43,7 +43,7 @@ public abstract class AbstractMapper<E extends AbstractEntity, M extends Abstrac
 
     @Override
     public M toModel(final E entity) {  // convert the entity to the model
-        return Objects.isNull(entity)  // check if an entity is not empty
+        return Objects.isNull(entity) // check if an entity is not empty
                 ? null
                 : mapper.map(entity, modelClass);  // and add it to the model mapper
     }
@@ -56,7 +56,6 @@ public abstract class AbstractMapper<E extends AbstractEntity, M extends Abstrac
             return context.getDestination();
         };
     }
-
 
     void handleSpecificFields(final E source, final M destination) {
     }

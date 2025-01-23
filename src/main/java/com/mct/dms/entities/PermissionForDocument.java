@@ -19,16 +19,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-
-
 @Entity
-@Table(name = "permissions", schema = "db")
+@Table(name = "permissions", schema = "dmsStream")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
 public class PermissionForDocument {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,34 +35,34 @@ public class PermissionForDocument {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonBackReference
     @JoinColumn(name = "document_id", referencedColumnName = "id", nullable = false)
-    private DocumentEntity document; // The document this permission is for
+    private DocumentEntity document;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", referencedColumnName = "id")
     @JsonBackReference
-    private Department department; // Department associated with the permission
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    private Department department;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true)
     @JsonBackReference
-    private User user; // User associated with the permission
+    private User user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "roles", nullable = false)
     private Roles roles;
 
     @Column(name = "can_read", nullable = false)
-    private Boolean canRead;
+    private Boolean canRead = false;
 
     @Column(name = "can_write", nullable = false)
-    private Boolean canWrite;
+    private Boolean canWrite = false;
 
     @Column(name = "can_edit", nullable = false)
-    private Boolean canEdit;
+    private Boolean canEdit = false;
 
     @Column(name = "can_download", nullable = false)
-    private Boolean canDownload;
+    private Boolean canDownload = false;
 
     @Column(name = "can_delete", nullable = false)
-    private Boolean canDelete;
+    private Boolean canDelete = false;
 }

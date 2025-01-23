@@ -1,5 +1,6 @@
 package com.mct.dms.entities;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -21,17 +22,22 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="form", schema="dmsStream")
+@Table(name = "form", schema = "dmsStream")
 public class Form {
 
-    
-     @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String title; // Form title
+    //  @Column(unique=true)
+    private String formName;
 
     @OneToMany(mappedBy = "form", cascade = CascadeType.ALL)
-    private List<Field> fields; // Fields associated with the form
+    private List<SectionEntity> sections = new ArrayList<>();
+
+    // public void addSection(SectionEntity section) {
+    //     sections.add(section);
+    //     section.setForm(this); // Ensure the section is linked to this form
+    // }
 
 }

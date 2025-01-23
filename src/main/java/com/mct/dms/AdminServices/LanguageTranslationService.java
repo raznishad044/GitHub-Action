@@ -31,7 +31,6 @@ import com.mct.dms.repositories.DocumentRepository;
 import net.sourceforge.tess4j.Tesseract;
 import net.sourceforge.tess4j.TesseractException;
 
-
 @Service
 public class LanguageTranslationService {
 
@@ -40,85 +39,83 @@ public class LanguageTranslationService {
 
     @Value("${tesseract.datapath}")
     private static String tesseractDatapath;
-    
-        @Value("${python.scriptPath}")
-        private String scriptPath;
-    
-        private static final Map<String, Function<byte[], String>> fileExtractors = createFileExtractors();
-    
-        private static final Logger log = LoggerFactory.getLogger(LanguageTranslationService.class);
-    
-        // Map to handle file extensions and their corresponding text extraction methods
-        private static Map<String, Function<byte[], String>> createFileExtractors() {
-            Map<String, Function<byte[], String>> extractors = new HashMap<>();
-            extractors.put("pdf", fileData -> extractTextFromPdf(fileData));
-            extractors.put("docx", fileData -> extractTextFromDocx(fileData));
-            extractors.put("pptx", fileData -> extractTextFromPptx(fileData));
-            extractors.put("jpg", fileData -> extractTextFromImage(fileData));
-            extractors.put("jpeg", fileData -> extractTextFromImage(fileData));
-            extractors.put("png", fileData -> extractTextFromImage(fileData));
-            extractors.put("bmp", fileData -> extractTextFromImage(fileData));
-            extractors.put("tif", fileData -> extractTextFromTiff(fileData));
-            extractors.put("tiff", fileData -> extractTextFromTiff(fileData));
-            return extractors;
+
+    @Value("${python.scriptPath}")
+    private String scriptPath;
+
+    private static final Map<String, Function<byte[], String>> fileExtractors = createFileExtractors();
+
+    private static final Logger log = LoggerFactory.getLogger(LanguageTranslationService.class);
+
+    // Map to handle file extensions and their corresponding text extraction methods
+    private static Map<String, Function<byte[], String>> createFileExtractors() {
+        Map<String, Function<byte[], String>> extractors = new HashMap<>();
+        extractors.put("pdf", fileData -> extractTextFromPdf(fileData));
+        extractors.put("docx", fileData -> extractTextFromDocx(fileData));
+        extractors.put("pptx", fileData -> extractTextFromPptx(fileData));
+        extractors.put("jpg", fileData -> extractTextFromImage(fileData));
+        extractors.put("jpeg", fileData -> extractTextFromImage(fileData));
+        extractors.put("png", fileData -> extractTextFromImage(fileData));
+        extractors.put("bmp", fileData -> extractTextFromImage(fileData));
+        extractors.put("tif", fileData -> extractTextFromTiff(fileData));
+        extractors.put("tiff", fileData -> extractTextFromTiff(fileData));
+        return extractors;
+    }
+
+    // Extract text from the document based on its type (image, PDF, DOCX, PPTX, etc.)
+    public String extractTextFromDocument(Long documentId) throws Exception {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found for ID: " + documentId));
+
+        byte[] fileData = documentEntity.getFileData();
+        String fileExtension = getFileExtension(documentEntity.getFileName()).toLowerCase();
+
+        Function<byte[], String> extractor = fileExtractors.get(fileExtension);
+        if (extractor != null) {
+            return extractor.apply(fileData);
+        } else {
+            throw new UnsupportedOperationException("Unsupported file type: " + fileExtension);
         }
-    
-        // Extract text from the document based on its type (image, PDF, DOCX, PPTX, etc.)
-        public String extractTextFromDocument(Long documentId) throws Exception {
-            DocumentEntity documentEntity = documentRepository.findById(documentId)
-                    .orElseThrow(() -> new IllegalArgumentException("Document not found for ID: " + documentId));
-    
-            byte[] fileData = documentEntity.getFileData();
-            String fileExtension = getFileExtension(documentEntity.getFileName()).toLowerCase();
-    
-            Function<byte[], String> extractor = fileExtractors.get(fileExtension);
-            if (extractor != null) {
-                return extractor.apply(fileData);
-            } else {
-                throw new UnsupportedOperationException("Unsupported file type: " + fileExtension);
-            }
-        }
-    
-        // Helper method to get file extension
-        private String getFileExtension(String fileName) {
-            int lastDotIndex = fileName.lastIndexOf('.');
-            return (lastDotIndex != -1) ? fileName.substring(lastDotIndex + 1) : "";
-        }
-    
-        // Extract text from image (JPG, PNG, etc.) using Tesseract OCR
-        private static String extractTextFromImage(byte[] fileData) {
-            try {
-                File tempFile = File.createTempFile("temp", ".jpg");
-                Files.write(tempFile.toPath(), fileData);
-    
-                Tesseract tesseract = new Tesseract();
-                tesseract.setDatapath(tesseractDatapath);
+    }
+
+    // Helper method to get file extension
+    private String getFileExtension(String fileName) {
+        int lastDotIndex = fileName.lastIndexOf('.');
+        return (lastDotIndex != -1) ? fileName.substring(lastDotIndex + 1) : "";
+    }
+
+    // Extract text from image (JPG, PNG, etc.) using Tesseract OCR
+    private static String extractTextFromImage(byte[] fileData) {
+        try {
+            File tempFile = File.createTempFile("temp", ".jpg");
+            Files.write(tempFile.toPath(), fileData);
+
+            Tesseract tesseract = new Tesseract();
+            tesseract.setDatapath(tesseractDatapath);
             return tesseract.doOCR(tempFile);
         } catch (TesseractException | IOException e) {
             throw new RuntimeException("Error extracting text from image", e);
         }
     }
 
-     // Extract text from TIFF image file
+    // Extract text from TIFF image file
     private static String extractTextFromTiff(byte[] fileData) {
-    try {
-        // Convert TIFF byte data to a buffered image
-        BufferedImage bufferedImage = Imaging.getBufferedImage(new ByteArrayInputStream(fileData));
+        try {
+            // Convert TIFF byte data to a buffered image
+            BufferedImage bufferedImage = Imaging.getBufferedImage(new ByteArrayInputStream(fileData));
 
-        // Configure Tesseract OCR
-        Tesseract tesseract = new Tesseract();
-        tesseract.setDatapath(tesseractDatapath);
+            // Configure Tesseract OCR
+            Tesseract tesseract = new Tesseract();
+            tesseract.setDatapath(tesseractDatapath);
 
-        // Perform OCR on the buffered image
-        return tesseract.doOCR(bufferedImage);
-    } catch (ImageReadException e) {
-        throw new RuntimeException("Error reading TIFF image", e);
-    } catch (TesseractException | IOException e) {
-        throw new RuntimeException("Error performing OCR on TIFF image", e);
+            // Perform OCR on the buffered image
+            return tesseract.doOCR(bufferedImage);
+        } catch (ImageReadException e) {
+            throw new RuntimeException("Error reading TIFF image", e);
+        } catch (TesseractException | IOException e) {
+            throw new RuntimeException("Error performing OCR on TIFF image", e);
+        }
     }
-}
-
-    
 
     // Extract text from PDF
     private static String extractTextFromPdf(byte[] fileData) {
@@ -148,10 +145,10 @@ public class LanguageTranslationService {
             ppt.getSlides().forEach(slide -> slide.getShapes().forEach(shape -> {
                 if (shape instanceof XSLFTextShape) {
                     XSLFTextShape textShape = (XSLFTextShape) shape;
-                    textShape.getTextParagraphs().forEach(paragraph -> 
-                        paragraph.getTextRuns().forEach(textRun -> 
-                            text.append(textRun.getRawText()).append("\n")
-                        )
+                    textShape.getTextParagraphs().forEach(paragraph
+                            -> paragraph.getTextRuns().forEach(textRun
+                                    -> text.append(textRun.getRawText()).append("\n")
+                            )
                     );
                 }
             }));

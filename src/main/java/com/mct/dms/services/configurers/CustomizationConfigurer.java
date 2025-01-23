@@ -15,12 +15,11 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.services.configurers;
-
 
 import com.mct.dms.documentserver.models.configurations.Customization;
 
 public interface CustomizationConfigurer<W> extends Configurer<Customization, W> {
+
     void configure(Customization customization, W wrapper);
 }

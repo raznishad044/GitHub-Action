@@ -1,4 +1,4 @@
- /**
+/**
  *
  * (c) Copyright Ascensio System SIA 2024
  *
@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.controller;
 
 import java.io.File;
@@ -241,7 +240,7 @@ public class FileController {
     @PostMapping(path = "${url.converter}")
     @ResponseBody
     public String convert(@RequestBody final Converter body,
-                          @CookieValue("uid") final String uid, @CookieValue("ulang") final String lang) {
+            @CookieValue("uid") final String uid, @CookieValue("ulang") final String lang) {
         String fileName = body.getFileName();
         String fileUri = documentManager.getDownloadUrl(fileName, true);
         String filePass = body.getFilePass() != null ? body.getFilePass() : null;
@@ -293,12 +292,11 @@ public class FileController {
         }
     }
 
-
     @GetMapping("/downloadhistory")
     public ResponseEntity<Resource> downloadHistory(final HttpServletRequest request,
-                                                    @RequestParam("fileName") final String fileName,
-                                                    @RequestParam("ver") final String version,
-                                                    @RequestParam("file") final String file) {
+            @RequestParam("fileName") final String fileName,
+            @RequestParam("ver") final String version,
+            @RequestParam("file") final String file) {
         try {
             if (jwtManager.tokenEnabled() && jwtManager.tokenUseForRequest()) {
                 String header = request.getHeader(documentJwtHeader == null
@@ -317,9 +315,9 @@ public class FileController {
 
     @GetMapping(path = "${url.download}")
     public ResponseEntity<Resource> download(final HttpServletRequest request,
-                                             @RequestParam("fileName") final String fileName,
-                                             @RequestParam(value = "userAddress", required = false)
-                                             final String userAddress) {
+            @RequestParam("fileName") final String fileName,
+            @RequestParam(value = "userAddress", required = false)
+            final String userAddress) {
         try {
             if (jwtManager.tokenEnabled() && userAddress != null && jwtManager.tokenUseForRequest()) {
                 String header = request.getHeader(documentJwtHeader == null
@@ -338,8 +336,8 @@ public class FileController {
 
     @GetMapping("/create")
     public ResponseEntity<?> create(@RequestParam("fileExt") final String fileExt,
-                                    @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
-                                    @CookieValue(value = "uid", required = false) final String uid) {
+            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+            @CookieValue(value = "uid", required = false) final String uid) {
         // specify if the sample data exists or not
         Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
 
@@ -379,7 +377,6 @@ public class FileController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("File extension is required");
     }
 
-
     @GetMapping("/assets")
     public ResponseEntity<Resource> getAssets(@RequestParam("name") final String name) {
         // Download sample files from the assets
@@ -411,9 +408,9 @@ public class FileController {
 
     @PostMapping(path = "${url.track}")
     public ResponseEntity<?> trackFileChanges(final HttpServletRequest request,
-                                              @RequestParam("fileName") final String fileName,
-                                              @RequestParam("userAddress") final String userAddress,
-                                              @RequestBody final Track body) {
+            @RequestParam("fileName") final String fileName,
+            @RequestParam("userAddress") final String userAddress,
+            @RequestBody final Track body) {
         Track track;
 
         try {
@@ -569,7 +566,7 @@ public class FileController {
             data.put("fileType", fileUtility.getFileExtension(fileName));
             data.put("key", serviceConverter.generateRevisionId(
                     storagePathBuilder.getStorageLocation() + "/" + fileName + "/"
-                            + new File(storagePathBuilder.getFileLocation(fileName)).lastModified()));
+                    + new File(storagePathBuilder.getFileLocation(fileName)).lastModified()));
             data.put("url", documentManager.getDownloadUrl(fileName, true));
             data.put("directUrl", body.getDirectUrl() ? documentManager.getDownloadUrl(fileName, false) : null);
             data.put("referenceData", referenceData);
@@ -588,6 +585,7 @@ public class FileController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}");
         }
     }
+
     @GetMapping("/history")
     @ResponseBody
     public String getHistory(@RequestParam("fileName") final String fileName) {
@@ -597,8 +595,8 @@ public class FileController {
     @GetMapping("/historydata")
     @ResponseBody
     public String history(@RequestParam("fileName") final String fileName,
-                          @RequestParam("version") final String version,
-                          @RequestParam(value = "directUrl", defaultValue = "false") final Boolean directUrl) {
+            @RequestParam("version") final String version,
+            @RequestParam(value = "directUrl", defaultValue = "false") final Boolean directUrl) {
         return historyManager.getHistoryData(fileName, version, directUrl);
     }
 
@@ -623,7 +621,7 @@ public class FileController {
             File bumpedKeyFile = new File(bumpedKeyStringFile);
             String bumpedKey = serviceConverter.generateRevisionId(
                     storagePathBuilder.getStorageLocation()
-                            + "/" + body.getFileName() + "/" + Long.toString(sourceFile.lastModified())
+                    + "/" + body.getFileName() + "/" + Long.toString(sourceFile.lastModified())
             );
             FileWriter bumpedKeyFileWriter = new FileWriter(bumpedKeyFile);
             bumpedKeyFileWriter.write(bumpedKey);

@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.controller;
 
 import java.util.ArrayList;
@@ -140,9 +139,9 @@ public ResponseEntity<Map<String, Object>> index(
                 .body(Collections.singletonMap("message", "User not found"));
     }
 
-    DocumentEditUser documentEditUser = optionalUser.get();
-    documentEditUser.setImage(documentEditUser.getAvatar() ?
-            storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
+        DocumentEditUser documentEditUser = optionalUser.get();
+        documentEditUser.setImage(documentEditUser.getAvatar()
+                ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
 
     FileModel fileModel = fileConfigurer.getFileModel(
             DefaultFileWrapper.builder()
@@ -171,7 +170,6 @@ public ResponseEntity<Map<String, Object>> index(
     }
 
     // All other methods remain unchanged
-
     private List<Mentions> getUserMentions(final String uid) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (uid != null && !uid.equals("4")) {

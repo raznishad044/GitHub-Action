@@ -1,6 +1,7 @@
 package com.mct.dms.AdminServices;
 
-
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -8,8 +9,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,14 +22,14 @@ import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.AdminRepository;
 import com.mct.dms.repositories.UserRepository;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 
 @Service
 public class RegistrationEmailService {
 
-
     private static final Logger log = LoggerFactory.getLogger(RegistrationEmailService.class);
-
 
     @Autowired
     private UserRepository userRepository;
@@ -36,7 +37,6 @@ public class RegistrationEmailService {
     private JavaMailSender javaMailSender;
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
-
 
     @Autowired
     private AdminRepository adminRepository;
@@ -46,7 +46,7 @@ public class RegistrationEmailService {
         // Check if the email already exists
         if (userRepository.existsByEmail(registrationRequestDTO.getEmail())) {
             throw new IllegalArgumentException("Error: Email is already in use!");
-        }   
+        }
 
         AdminRegistration adminEntity = new AdminRegistration();
         adminEntity.setFullName(registrationRequestDTO.getFullName());
@@ -63,23 +63,14 @@ public class RegistrationEmailService {
         // Save to admin table
         adminRepository.save(adminEntity);
 
-
         // Create new User entity based on the DTO
         User registrationEntity = new User();
         registrationEntity.setFullName(registrationRequestDTO.getFullName());
-      //  registrationEntity.setDisplayName(registrationRequestDTO.getDisplayName());
         registrationEntity.setEmail(registrationRequestDTO.getEmail());
-     //   registrationEntity.setOrganizationName(registrationRequestDTO.getOrganizationName());
-      //  registrationEntity.setOrganizationDomain(registrationRequestDTO.getOrganizationDomain());
-      //  registrationEntity.setOrganizationSize(registrationRequestDTO.getOrganizationSize());
-          registrationEntity.setActive(false);
+        registrationEntity.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+        registrationEntity.setActive(false);
         // Set the user role to SUPER_ADMIN from the backend (since you don't want to provide it dynamically)
         registrationEntity.setRole(ERole.SUPER_ADMIN);
-
-
-
-
-
 
         // Attempt to send the password-setting email
         boolean emailSent = sendSetPasswordEmail(registrationEntity);
@@ -92,27 +83,41 @@ public class RegistrationEmailService {
         return userRepository.save(registrationEntity);
     }
 
-    private boolean sendSetPasswordEmail(User registrationEntity) {
-        // Generate a token for the password reset link
-        String token = UUID.randomUUID().toString();
-        registrationEntity.setToken(token);
-        userRepository.save(registrationEntity);  // Save token to DB
-
-        // Construct the set-password link
-        String setPasswordLink = "http://192.168.100.167:3000/set_password?token=" + token;
-
-        // Prepare the email
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(registrationEntity.getEmail());
-        message.setSubject("Set Your Password");
-        message.setText("To set your password, please click the following link: " + setPasswordLink);
-
+  
+    public boolean sendSetPasswordEmail(User registrationEntity) {
         try {
-            javaMailSender.send(message);  // Send the email
-            return true;  // Email sent successfully
-        } catch (MailSendException e) {
+            // Generate a token for the password reset link
+            String token = UUID.randomUUID().toString();
+            registrationEntity.setToken(token);
+            userRepository.save(registrationEntity); // Save token to the database
+
+            // Construct the set-password link
+            String setPasswordLink = "http://192.168.100.167:3000/set_password?token=" + token;
+
+            // Prepare the email content
+            String subject = "Set Your Password";
+            String senderName = "DMS";
+            String senderEmail = "lms@maplecloudtechnologies.com";
+
+            String mailContent = "<p>Dear User,</p>";
+            mailContent += "<p>To set your password, please click the following link:</p>";
+            mailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
+            mailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
+
+            // Create and configure the MIME message
+            MimeMessage message = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message);
+
+            helper.setFrom(senderEmail, senderName); // Sender's email and name
+            helper.setTo(registrationEntity.getEmail()); // Recipient's email
+            helper.setSubject(subject); // Email subject
+            helper.setText(mailContent, true); // Enable HTML content
+
+            javaMailSender.send(message); // Send the email
+            return true; // Email sent successfully
+        } catch (UnsupportedEncodingException | MessagingException | MailSendException e) {
             System.out.println("Failed to send email: " + e.getMessage());
-            return false;  // Email sending failed
+            return false; // Email sending failed
         }
     }
 
@@ -136,6 +141,7 @@ public class RegistrationEmailService {
 
                 // Clear the token after password reset is complete
                 registrationEntity.setToken(null);
+                registrationEntity.setSetTokenExpiryDate(null);
 
                 // Save the updated entity
                 userRepository.save(registrationEntity);

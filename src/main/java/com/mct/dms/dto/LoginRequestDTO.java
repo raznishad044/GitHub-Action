@@ -3,8 +3,6 @@ package com.mct.dms.dto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.mct.dms.controller.UserController;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +18,5 @@ public class LoginRequestDTO {
 
     private String email;
     private String password;
-
 
 }

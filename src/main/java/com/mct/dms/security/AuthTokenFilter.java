@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Component
-public class AuthTokenFilter  extends OncePerRequestFilter {
+public class AuthTokenFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtils jwtUtils;
@@ -30,62 +30,53 @@ public class AuthTokenFilter  extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
 
-
     @Override
-protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-        throws ServletException, IOException {
-    try {
-        // Extract JWT from the request
-        String jwt = jwtUtils.getJwtFromCookies(request);
-        if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-            String username = jwtUtils.getUserNameFromJwtToken(jwt);
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        try {
+            // Extract JWT from the request
+            String jwt = jwtUtils.getJwtFromCookies(request);
+            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
+                String username = jwtUtils.getUserNameFromJwtToken(jwt);
 
-            // Load user details and set authentication
-            UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                // Load user details and set authentication
+                UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
+                UsernamePasswordAuthenticationToken authentication
+                        = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
+        } catch (Exception e) {
+            logger.error("Cannot set user authentication: {}", e.getMessage());
         }
-    } catch (Exception e) {
-        logger.error("Cannot set user authentication: {}", e.getMessage());
-    }
 
-    // Continue with the filter chain
-    filterChain.doFilter(request, response);
-}
+        // Continue with the filter chain
+        filterChain.doFilter(request, response);
+    }
 
 //     @Override
 //     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-
 //         String requestUri=request.getRequestURI();
 //         if ( requestUri.startsWith("/")) {
 //             filterChain.doFilter(request, response);
 //             return;
 //         }
-
 //         try {
 //             // Parse JWT from Authorization header
 // //            String jwt = parseJwt(request);
-
 //             String jwt = jwtUtils.getJwtFromCookies(request);
-
 //             // Debug log for the token being processed
 //             logger.debug("Extracted token: {}", jwt);
-
 //             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
 //                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
-
 //                 // Load user details by username
 //                 UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
 //                 if (userDetails != null) { // Check if userDetails is not null
 //                     // Create Authentication token
 //                     UsernamePasswordAuthenticationToken authentication =
 //                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
 //                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
 //                     // Set Authentication in the SecurityContext
 //                     SecurityContextHolder.getContext().setAuthentication(authentication);
 //                 } else {
@@ -97,11 +88,9 @@ protected void doFilterInternal(HttpServletRequest request, HttpServletResponse 
 //         } catch (Exception e) {
 //             logger.error("Cannot set user authentication: {}", e.getMessage());
 //         }
-
 //         // Continue with the request
 //         filterChain.doFilter(request, response);
 //     }
-
 //    private String parseJwt(HttpServletRequest request) {
 //        // Get JWT token from the Authorization header
 //        String headerAuth = request.getHeader("Authorization");
@@ -112,10 +101,8 @@ protected void doFilterInternal(HttpServletRequest request, HttpServletResponse 
 //
 //        return null;
 //    }
-
 //    private String parseJwt(HttpServletRequest request) {
 //        String jwt = jwtUtils.getJwtFromCookies(request);
 //        return jwt;
 //    }
-
 }

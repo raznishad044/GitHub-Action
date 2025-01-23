@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.mappers;
 
 import java.util.stream.Collectors;
@@ -32,8 +31,8 @@ import jakarta.annotation.PostConstruct;
 
 @Component
 @Primary
-public class PermissionsMapper extends AbstractMapper<Permission,
-        com.mct.dms.documentserver.models.filemodel.Permission> {
+public class PermissionsMapper extends AbstractMapper<Permission, com.mct.dms.documentserver.models.filemodel.Permission> {
+
     @Autowired
     private ModelMapper mapper;
 
@@ -43,15 +42,13 @@ public class PermissionsMapper extends AbstractMapper<Permission,
 
     @PostConstruct
     public void configure() {  // configure the permission mapper
-        mapper.createTypeMap(Permission.class, com.mct.dms.documentserver.models.filemodel
-                        .Permission.class)  // create the type map
+        mapper.createTypeMap(Permission.class, com.mct.dms.documentserver.models.filemodel.Permission.class) // create the type map
                 .setPostConverter(modelConverter());  // and apply the post converter to it
     }
 
     @Override
     void handleSpecificFields(final Permission source,
-                              final com.mct.dms.documentserver.models.filemodel
-                                      .Permission destination) {  // handle specific permission fields
+            final com.mct.dms.documentserver.models.filemodel.Permission destination) {  // handle specific permission fields
         destination.setReviewGroups(source.getReviewGroups().stream()
                 .map(g -> g.getName())
                 .collect(Collectors.toList()));  // set the reviewGroups parameter

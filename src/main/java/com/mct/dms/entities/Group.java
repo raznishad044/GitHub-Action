@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.entities;
 
 import java.util.List;
@@ -31,7 +30,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "`group`", schema="dmsStream")
+@Table(name = "`group`", schema = "dmsStream")
 @Getter
 @Setter
 public class Group extends AbstractEntity {

@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.entities;
 
 import java.util.List;
@@ -30,7 +29,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "`permission`", schema="dmsStream")
+@Table(name = "`permission`", schema = "dmsStream")
 @Getter
 @Setter
 public class Permission extends AbstractEntity {

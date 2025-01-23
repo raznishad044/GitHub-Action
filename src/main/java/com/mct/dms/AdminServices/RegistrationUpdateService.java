@@ -1,6 +1,5 @@
 package com.mct.dms.AdminServices;
 
-
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -16,9 +15,6 @@ import com.mct.dms.repositories.AdminRepository;
 public class RegistrationUpdateService {
 
     private static final Logger log = LoggerFactory.getLogger(RegistrationUpdateService.class);
-
-    
-
 
     @Autowired
     private AdminRepository adminRepository;
@@ -54,18 +50,6 @@ public class RegistrationUpdateService {
         }
         return null;
 
-
     }
-
-    // Get user by ID
-    // public User getUserById(Long id) {
-    //     return adminRepository.findById(id).orElse(null);
-    // }
-
-    // // Update password
-    // public void updatePassword(User user, String newPassword) {
-    //     user.setPassword(passwordEncoder.encode(newPassword));
-    //     adminRepository.save(user);
-    //    }
 
 }

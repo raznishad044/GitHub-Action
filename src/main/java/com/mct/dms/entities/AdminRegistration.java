@@ -1,6 +1,5 @@
 package com.mct.dms.entities;
 
-
 import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
@@ -28,14 +27,14 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 
-@Setter
 @Getter
-@AllArgsConstructor
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Data
-@Table(name="admin", schema="dmsStream")
-public class AdminRegistration{
+@Table(name = "admin", schema = "dmsStream")
+public class AdminRegistration {
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 
@@ -43,60 +42,53 @@ public class AdminRegistration{
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")
-    // @Size(min = 2, max = 100, message = "full name must be between 2 and 100 characters")
+    // @Size(min = 2, max = 100, message = "full name must be between 2 and 100
+    // characters")
     private String fullName;
 
     @NotBlank(message = "Display name cannot be empty")
     private String displayName;
 
     @NonNull
-   // @Email(message = "Email should be valid")
+    // @Email(message = "Email should be valid")
     @NotBlank(message = "Email cannot be empty")
     @Column(unique = true)
     private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
     private String organizationName;
-    
-    private boolean isActive=false;
+
+    @Column(name = "active")
+    private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
-    // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Organization domain should be a valid email format")
+    // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+    // message = "Organization domain should be a valid email format")
     private String organizationDomain;
 
     @Min(value = 1, message = "Organization size must be at least 1")
     @Max(value = 10000, message = "Organization size cannot exceed 10,000")
     private int organizationSize;
 
-    private String  token;
+    private String token;
 
     private String password;
 
     @Transient
     private String confirmPassword;
 
-
-     @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private ERole role;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 
-
-
-
-
-
     // public <E> User(String email, String password, ArrayList<E> es) {
     // }
-
     // public User(String email, String displayName, String fullName) {
     // }
-
     // public User(AdminRole providedRole) {
     // }
-
 }

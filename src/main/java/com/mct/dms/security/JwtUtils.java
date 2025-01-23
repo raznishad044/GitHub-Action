@@ -27,13 +27,10 @@ import jakarta.servlet.http.HttpServletRequest;
 @Component
 public class JwtUtils {
 
-
-
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
 //    @Value("${bezkoder.app.jwtSecret}")
 //    private String jwtSecret;
-
     private SecretKey secretKey;
 
     @Value("${bezkoder.app.jwtExpirationMs}")
@@ -41,7 +38,6 @@ public class JwtUtils {
 
     @Value("${bezkoder.app.jwtCookieName}")
     private String jwtCookie;
-
 
     @PostConstruct
     public void init() {
@@ -69,8 +65,8 @@ public class JwtUtils {
                 .path("/")
                 .maxAge(24 * 60 * 60) // 1 day
                 .httpOnly(true)
-              // .secure(false)
-              // .sameSite("None")
+                // .secure(false)
+                // .sameSite("None")
                 .build();
     }
 
@@ -78,9 +74,9 @@ public class JwtUtils {
     public ResponseCookie getCleanJwtCookie() {
         return ResponseCookie.from(jwtCookie, null)
                 .path("/")
-                .httpOnly(true)                 // Mark the cookie as HttpOnly
-            // .secure(false)                   // Mark the cookie as Secure (only send over HTTPS)
-              // .sameSite("None")             // Prevent cross-site request usage
+                .httpOnly(true) // Mark the cookie as HttpOnly
+                // .secure(false)                   // Mark the cookie as Secure (only send over HTTPS)
+                // .sameSite("None")             // Prevent cross-site request usage
                 .maxAge(0)
                 .build();
     }
@@ -119,9 +115,7 @@ public class JwtUtils {
                 .compact();
     }
 
-
 // Optionally, add a method to generate a JWT with additional claims, if needed
-
 //    public String generateTokenWithClaims(String username, Map<String, Object> claims) {
 //        return Jwts.builder()
 //                .setClaims(claims)
@@ -131,7 +125,6 @@ public class JwtUtils {
 //                .signWith(secretKey, SignatureAlgorithm.HS512)
 //                .compact();
 //    }
-
 //    @PostConstruct
 //    public void init() {
 //        // Generate a secure key for the HS512 algorithm

@@ -15,7 +15,6 @@
  * limitations under the License.
  *
  */
-
 package com.mct.dms.controller;
 
 import java.util.ArrayList;
@@ -104,9 +103,9 @@ public class IndexController {
 
         List<DocumentEditUser> users = userService.findAll();  // get a list of all the users
 
-        String tooltip = users.stream()  // get the tooltip with the user descriptions
+        String tooltip = users.stream() // get the tooltip with the user descriptions
                 .map(user -> mistUtility.convertUserDescriptions(user.getName(),
-                        user.getDescriptions()))  // convert user descriptions to the specified format
+                user.getDescriptions())) // convert user descriptions to the specified format
                 .collect(Collectors.joining());
 
         for (java.io.File file : files) {  // run through all the files

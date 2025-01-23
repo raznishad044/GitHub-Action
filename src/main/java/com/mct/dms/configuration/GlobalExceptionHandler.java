@@ -28,5 +28,4 @@ public class GlobalExceptionHandler {
                 .body(new ApiResponse(false, "An unexpected error occurred: " + ex.getMessage()));
     }
 
-
 }

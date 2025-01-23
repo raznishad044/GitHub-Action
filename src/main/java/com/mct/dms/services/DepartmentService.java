@@ -4,17 +4,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.DepartmentDto;
 import com.mct.dms.dto.DepartmentDtoList;
-import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.dto.UserDto;
 import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
@@ -28,8 +33,16 @@ public class DepartmentService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @Autowired
+    private PermissionRepo permissionRepo;
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+
     /**
-     * Add a new department
+     * Add a single department
      */
     public Department addDepartment(DepartmentDto departmentDto) {
         // Create a new Department instance
@@ -43,7 +56,7 @@ public class DepartmentService {
         // Retrieve the department head by ID
         if (departmentDto.getDepartmentHead() != null) {
             User departmentHeadUser = userRepository.findById(departmentDto.getDepartmentHead())
-                .orElseThrow(() -> new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found."));
+                    .orElseThrow(() -> new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found."));
             department.setDepartmentHead(departmentHeadUser);
         }
 
@@ -51,7 +64,6 @@ public class DepartmentService {
         return departmentRepository.save(department);
     }
 
-    
     public List<DepartmentDtoList> getAllDepartments() {
         return departmentRepository.findAll().stream().map(department -> {
             DepartmentDtoList dto = new DepartmentDtoList();
@@ -59,39 +71,71 @@ public class DepartmentService {
             dto.setDepartmentName(department.getDepartmentName());
             dto.setDepartmentHead(department.getDepartmentHead());
             dto.setCreatedBy(department.getCreatedBy());
-    
+
             // Initialize and map users explicitly
-            List<UserDto> userDtos = department.getUsers() != null ? 
-                department.getUsers().stream().map(user -> {
-                    UserDto userDto = new UserDto();
-                    userDto.setId(user.getId());
-                    userDto.setFullName(user.getFullName());
-                    userDto.setEmail(user.getEmail());
-                    return userDto;
-                }).collect(Collectors.toList()) : 
-                List.of();
-    
+            List<UserDto> userDtos = department.getUsers() != null
+                    ? department.getUsers().stream().map(user -> {
+                        UserDto userDto = new UserDto();
+                        userDto.setId(user.getId());
+                        userDto.setFullName(user.getFullName());
+                        userDto.setEmail(user.getEmail());
+                        return userDto;
+                    }).collect(Collectors.toList())
+                    : List.of();
+
             dto.setUsers(userDtos);
-    
+
             return dto;
         }).collect(Collectors.toList());
     }
-    
-
-        
-    
 
     /**
      * Delete a department by department name
      */
+    // @Transactional
+    // public void deleteDepartmentDetails(String departmentName) {
+    //     Optional<Department> departmentOpt = departmentRepository.findByDepartmentName(departmentName);
+    //     if (departmentOpt.isPresent()) {
+    //         Department department = departmentOpt.get();
+    //         departmentRepository.updateDepartmentHeadToNull(department.getId());
+    //         departmentRepository.updateDepartmentNameToNull(department.getId());
+    //         departmentRepository.deleteById(department.getId());
+    //     } else {
+    //         throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
+    //     }
+    // }
     @Transactional
     public void deleteDepartmentDetails(String departmentName) {
         Optional<Department> departmentOpt = departmentRepository.findByDepartmentName(departmentName);
+
         if (departmentOpt.isPresent()) {
             Department department = departmentOpt.get();
+
+            // Handle documents associated with the department
+            List<DocumentEntity> documents = documentRepository.findByAssignToDepartments(department);
+            for (DocumentEntity document : documents) {
+                // Remove the department from the document's assigned departments
+                document.getAssignToDepartments().remove(department);
+                documentRepository.save(document);
+                log.info("Removed department from document ID {}", document.getId());
+            }
+
+            // Handle permissions associated with the department
+            List<PermissionForDocument> permissions = permissionRepo.findByDepartment(department);
+            for (PermissionForDocument permission : permissions) {
+                // Remove the department from the permissions
+                permission.setDepartment(null);
+                permissionRepo.save(permission);
+                log.info("Removed department from permission ID {}", permission.getId());
+            }
+
+            // Now, update the department head and name to null before deleting
             departmentRepository.updateDepartmentHeadToNull(department.getId());
             departmentRepository.updateDepartmentNameToNull(department.getId());
+
+            // Finally, delete the department
             departmentRepository.deleteById(department.getId());
+            log.info("Department with name {} has been successfully deleted.", departmentName);
         } else {
             throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
         }
@@ -128,5 +172,29 @@ public class DepartmentService {
         // Save the updated department
         return departmentRepository.save(department);
     }
-}
 
+    /**
+     * Add multiple departments in bulk
+     */
+    @Transactional
+    public List<Department> addDepartmentsInBulk(List<DepartmentDto> departmentDtos) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        List<Department> departments = departmentDtos.stream().map(departmentDto -> {
+            Department department = new Department();
+            department.setDepartmentName(departmentDto.getDepartmentName());
+            department.setCreatedBy(email);
+
+            if (departmentDto.getDepartmentHead() != null) {
+                User departmentHeadUser = userRepository.findById(departmentDto.getDepartmentHead())
+                        .orElseThrow(() -> new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found."));
+                department.setDepartmentHead(departmentHeadUser);
+            }
+
+            return department;
+        }).collect(Collectors.toList());
+
+        return departmentRepository.saveAll(departments);
+    }
+
+}

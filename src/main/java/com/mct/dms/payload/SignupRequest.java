@@ -1,6 +1,10 @@
 package com.mct.dms.payload;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
@@ -8,7 +12,6 @@ import lombok.Setter;
 @Setter
 @Getter
 public class SignupRequest {
-
 
     @NotBlank
     @Size(max = 50)
@@ -38,8 +41,10 @@ public class SignupRequest {
     @Setter
     private String token;
 
-
-    public @NotBlank @Size(max = 50) @Email String getEmail() {
+    public @NotBlank
+    @Size(max = 50)
+    @Email
+    String getEmail() {
         return email;
     }
 
@@ -47,7 +52,8 @@ public class SignupRequest {
         this.email = email;
     }
 
-    public @NotBlank(message = "Organization domain cannot be empty") String getOrganizationDomain() {
+    public @NotBlank(message = "Organization domain cannot be empty")
+    String getOrganizationDomain() {
         return organizationDomain;
     }
 
@@ -65,7 +71,9 @@ public class SignupRequest {
         this.organizationSize = organizationSize;
     }
 
-    public @NonNull @NotBlank(message = "First and last name cannot be empty") String getFullName() {
+    public @NonNull
+    @NotBlank(message = "First and last name cannot be empty")
+    String getFullName() {
         return fullName;
     }
 
@@ -73,7 +81,8 @@ public class SignupRequest {
         this.fullName = fullName;
     }
 
-    public @NotBlank(message = "Display name cannot be empty") String getDisplayName() {
+    public @NotBlank(message = "Display name cannot be empty")
+    String getDisplayName() {
         return displayName;
     }
 
