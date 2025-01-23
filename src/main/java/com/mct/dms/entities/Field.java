@@ -22,7 +22,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "field", schema = "db")
+@Table(name = "field", schema = "dmsStream")
 public class Field {
 
     @Id

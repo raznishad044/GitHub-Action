@@ -17,11 +17,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
-@Table(name = "documentEditUser", schema = "db")
-=======
-@Table(name="documentEditUser", schema="dmsStream")
->>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
+@Table(name = "documentEditUser", schema = "dmsStream")
 public class DocumentEditUser extends AbstractEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEditUser.class);
@@ -33,7 +29,7 @@ public class DocumentEditUser extends AbstractEntity {
     private Group group;
     @OneToOne
     private Permission permissions;
-    //    @Column(columnDefinition = "CLOB")
+    // @Column(columnDefinition = "CLOB")
     @ElementCollection
     @CollectionTable(name = "user_descriptions")
     private List<String> descriptions;

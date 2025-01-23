@@ -23,7 +23,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
-@Table(name = "section", schema = "db")
+@Table(name = "section", schema = "dmsStream")
 public class SectionEntity {
 
     @Id

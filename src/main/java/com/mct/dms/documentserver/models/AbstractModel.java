@@ -20,5 +20,9 @@ package com.mct.dms.documentserver.models;
 
 import java.io.Serializable;
 
+import jakarta.persistence.MappedSuperclass;
+
+@MappedSuperclass
 public abstract class AbstractModel implements Serializable {
+
 }
