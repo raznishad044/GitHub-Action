@@ -33,13 +33,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Data
-<<<<<<< 7cafdb6645c0f62ef64110f6a2268c76a5a95b33
-@Table(name = "admin", schema = "db")
+@Table(name = "admin", schema = "dmsStream")
 public class AdminRegistration {
-=======
-@Table(name="admin", schema="dmsStream")
-public class AdminRegistration{
->>>>>>> 618e08716f5cb227a31a42e7499da0287d753094
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 
@@ -49,7 +44,8 @@ public class AdminRegistration{
 
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")
-    // @Size(min = 2, max = 100, message = "full name must be between 2 and 100 characters")
+    // @Size(min = 2, max = 100, message = "full name must be between 2 and 100
+    // characters")
     private String fullName;
 
     @NotBlank(message = "Display name cannot be empty")
@@ -68,7 +64,8 @@ public class AdminRegistration{
     private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
-    // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "Organization domain should be a valid email format")
+    // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+    // message = "Organization domain should be a valid email format")
     private String organizationDomain;
 
     @Min(value = 1, message = "Organization size must be at least 1")

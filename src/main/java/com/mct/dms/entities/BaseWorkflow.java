@@ -11,7 +11,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "baseWorkflow", schema = "db")
+@Table(name = "baseWorkflow", schema = "dmsStream")
 public class BaseWorkflow {
 
      @Id

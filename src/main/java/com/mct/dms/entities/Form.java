@@ -22,7 +22,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name = "form", schema = "db")
+@Table(name = "form", schema = "dmsStream")
 public class Form {
 
     @Id

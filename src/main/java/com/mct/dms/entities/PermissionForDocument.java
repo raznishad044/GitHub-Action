@@ -20,7 +20,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "permissions", schema = "db")
+@Table(name = "permissions", schema = "dmsStream")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -35,18 +35,17 @@ public class PermissionForDocument {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonBackReference
     @JoinColumn(name = "document_id", referencedColumnName = "id", nullable = false)
-    private DocumentEntity document; // The document this permission is for
+    private DocumentEntity document;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
-
     @JsonBackReference
-    private Department department; // Department associated with the permission
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    private Department department;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true)
     @JsonBackReference
-    private User user; // User associated with the permission
+    private User user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "roles", nullable = false)

@@ -38,14 +38,15 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name = "users", schema = "db")
-public class User {
+@Table(name = "users", schema = "dmsStream")
+public class User extends AbstractModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String fullName;
+
     @Column(name = "active")
     private boolean active;
 
@@ -55,9 +56,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private ERole role;
 
-    // Department Reference for Normal Users
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true) // This side owns the relationship
     @JsonBackReference
     private Department department;
 
@@ -71,7 +71,7 @@ public class User {
     private Long otp;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
-    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+    @JsonManagedReference
     private Set<PermissionForDocument> permissions;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
@@ -79,17 +79,17 @@ public class User {
 
     @Transient
     private FileStoragePathBuilder storagePathBuilder;
+
+    @Column(name = "user_group")
     private String group;
+
     private String image;
     private String name;
 
-
     public void configure(final long idParam, final String nameParam, final String groupParam) {
-        this.id =  idParam;  // the user id
-        this.name = nameParam;  // the user name
-        this.group = groupParam;  // the group the user belongs to
-         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
+        this.id = idParam;
+        this.name = nameParam;
+        this.group = groupParam;
+        this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
     }
 }
-
-
