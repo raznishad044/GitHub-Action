@@ -21,8 +21,8 @@ public class WorkflowUnifiedController {
     @PostMapping("/process")
     public void processWorkflow(@RequestParam WorkflowType workflowType, @RequestParam boolean isSerial,
                                 @RequestParam Long initiatorId, @RequestParam Long documentId, 
-                                @RequestParam List<Long> userIds) {
-        unifiedWorkflowService.processWorkflow(workflowType, isSerial, initiatorId, documentId, userIds);
+                                @RequestParam List<Long> userIds,@RequestParam String comments) {
+        unifiedWorkflowService.processWorkflow(workflowType, isSerial, initiatorId, documentId, userIds,comments);
     }
 
     @PostMapping("/status-update")

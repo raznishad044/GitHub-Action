@@ -37,4 +37,6 @@ public class Acknowledge {
 
     @Column(name = "comments")
     private String comments; // Comments provided by the acknowledger
+
+    private String statusComments;
 }

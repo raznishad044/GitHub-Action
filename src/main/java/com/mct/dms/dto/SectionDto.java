@@ -18,5 +18,6 @@ public class SectionDto {
     private String heading;
     private List<FieldDto> fields;
     private String description;
+    private List<ImageDto> images;
 
 }

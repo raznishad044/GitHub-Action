@@ -36,7 +36,9 @@ public class Approval {
     @Column(name = "approval_status", nullable = false)
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
-    @Lob
+   // @Lob
     private String comments; // Approval comments
+
+    private String statusComments;
 
 }

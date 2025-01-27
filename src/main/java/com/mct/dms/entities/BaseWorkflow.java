@@ -36,4 +36,6 @@ public class BaseWorkflow {
     @Column(name = "table_name", nullable = false)
     private String tableName;
 
+    private String comments;
+
 }

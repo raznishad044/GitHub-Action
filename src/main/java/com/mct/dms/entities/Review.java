@@ -39,5 +39,7 @@ public class Review {
     @Lob
     private String comments; // Review comments
 
+    private String statusComments;
+
 
 }

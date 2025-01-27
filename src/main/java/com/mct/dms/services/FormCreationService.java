@@ -1,5 +1,10 @@
 package com.mct.dms.services;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
@@ -11,18 +16,24 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.FieldDto;
 import com.mct.dms.dto.FormDto;
+import com.mct.dms.dto.ImageDto;
 import com.mct.dms.dto.SectionDto;
 import com.mct.dms.entities.Field;
 import com.mct.dms.entities.Form;
+import com.mct.dms.entities.Image;
 import com.mct.dms.entities.SectionEntity;
 import com.mct.dms.repositories.FormRepository;
+import com.mct.dms.repositories.ImageRepository;
+import com.mct.dms.repositories.SectionRepository;
 
 @Service
 public class FormCreationService {
@@ -34,7 +45,16 @@ public class FormCreationService {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
+    private SectionRepository sectionRepository;
+
+    @Autowired
+    private ImageRepository imageRepository;
+
+    @Autowired
     private Environment env;
+
+    @Value("${dms.base-folder-path}")
+    private String uploadPath;
 
     public FormDto createFormWithSections(String formName, List<SectionEntity> sections) {
         // Log the form creation
@@ -44,15 +64,32 @@ public class FormCreationService {
         Form form = new Form();
         form.setFormName(formName);
 
+         // Save the form first
+          formRepository.save(form);
+
         // Associate sections with the form
         if (sections != null) {
             for (SectionEntity section : sections) {
-                section.setForm(form); // Link section to the form
+                section.setForm(form); 
+                sectionRepository.save(section);// Link section to the form
+                
                 if (section.getFields() != null) {
-                    for (Field field : section.getFields()) {}
-     
-                   }}
-         }
+                    for (Field field : section.getFields()) {
+                        field.setSection(section);
+                    }
+                }
+                if (section.getImages() != null) {
+                    for (Image image : section.getImages()) {
+                        // Save the image to the filesystem
+                        saveImageToFileSystem(image);
+
+                        // Save image metadata to the database
+                        image.setSection(section);
+                        imageRepository.save(image);
+                    }
+                }
+            }
+        }
         form.setSections(sections);
 
         // Save the form along with its sections and fields
@@ -64,7 +101,39 @@ public class FormCreationService {
         // Convert the saved Form entity to FormDTO and return
         return toFormDto(form);
     }
-        
+
+    
+    private void saveImageToFileSystem(Image image) {
+        // Ensure the base folder path exists
+        File baseFolder = new File(uploadPath);
+        if (!baseFolder.exists()) {
+            baseFolder.mkdirs(); // Create directories if they do not exist
+        }
+
+        // Get the MultipartFile (image file) from the Image entity
+        List<MultipartFile> imageFile = image.getImageFile(); // Assuming Image entity has an imageFile field
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                // Get the original file name
+                String originalFileName = imageFile.get(0).getOriginalFilename();
+                Path filePath = Paths.get(uploadPath, originalFileName);
+
+                // Save the file to the specified path
+                Files.write(filePath, imageFile.get(0).getBytes());
+
+                // Set the file path in the Image entity
+                image.setFilePath(filePath.toString());
+                image.setOriginalFileName(originalFileName);
+            } catch (IOException e) {
+                throw new RuntimeException("Error saving image to file system: " + e.getMessage(), e);
+            }
+        } else {
+            throw new RuntimeException("Uploaded image is empty or null");
+        }
+    }
+
+         
     private void createDynamicTable(Form form) {
         String schemaName = env.getProperty("spring.datasource.schema", "public"); // Replace with your schema name
         String formName = form.getFormName();
@@ -92,10 +161,8 @@ public class FormCreationService {
                     case "number":
                         createTableSql.append("INT");
                         break;
-                    case "boolean":
-                        createTableSql.append("BOOLEAN");
-                        break;
-                    case "radio":
+
+                        case "radio":
                          createTableSql.append("VARCHAR(255)");
                          break;
                     case "checkbox":
@@ -132,9 +199,16 @@ public class FormCreationService {
         sectionDto.setTitle(section.getTitle());
         sectionDto.setHeading(section.getHeading());
         sectionDto.setDescription(section.getDescription());
+        
         sectionDto.setFields(section.getFields().stream()
                 .map(this::toFieldDto)
                 .collect(Collectors.toList()));
+
+                 // Map images
+        sectionDto.setImages(section.getImages().stream()
+        .map(this::toImageDto)
+        .collect(Collectors.toList()));
+     
         return sectionDto;
     }
 
@@ -147,6 +221,18 @@ public class FormCreationService {
         fieldDto.setOptions(field.getOptions());
         return fieldDto;
     }
+
+    private ImageDto toImageDto(Image image) {
+        ImageDto imageDto = new ImageDto();
+        imageDto.setImageKey(image.getImageKey()); // Assuming Image entity has a field `imageKey`
+        imageDto.setImageTitle(image.getImageTitle());
+        imageDto.setFilePath(image.getFilePath()); // Assuming Image entity has a field `imageTitle`
+        imageDto.setOriginalFileName(image.getOriginalFileName());
+        return imageDto;
+    }
+
+    
+    
 
     public void saveUserAnswers(Form form, Map<String, String> answers, String userEmail) {
         String tableName = form.getFormName().replaceAll("\\s+", "_").toUpperCase();
