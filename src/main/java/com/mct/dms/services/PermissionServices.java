@@ -19,6 +19,7 @@ package com.mct.dms.services;
 
 import java.util.List;
 
+import com.mct.dms.entities.FolderSubPermission;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,5 +67,8 @@ public class PermissionServices {
         permissionRepository.save(newPermission);  // save new permissions
 
         return newPermission;
+    }
+
+    public void saveAll(List<FolderSubPermission> permissions) {
     }
 }
