@@ -29,7 +29,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "`permission`", schema = "dmsStream")
+@Table(name = "`permission`")
 @Getter
 @Setter
 public class Permission extends AbstractEntity {

@@ -2,14 +2,9 @@ package com.mct.dms.entities;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
@@ -19,7 +14,7 @@ import lombok.*;
 @AllArgsConstructor
 @ToString
 @Data
-@Table(name = "form", schema = "dmsStream")
+@Table(name = "form")
 public class Form {
 
     @Id
@@ -29,12 +24,26 @@ public class Form {
     //  @Column(unique=true)
     private String formName;
 
-    @OneToMany(mappedBy = "form", cascade = CascadeType.ALL)
+    @Column(unique = true)
+    private String uuid;
+
+    @Column(unique = true)
+    private String formLink;
+
+    @OneToMany(mappedBy = "form")
     private List<SectionEntity> sections = new ArrayList<>();
 
-    // public void addSection(SectionEntity section) {
-    //     sections.add(section);
-    //     section.setForm(this); // Ensure the section is linked to this form
-    // }
+//    @PrePersist
+//    public void generateId() {
+//        if (id == null) {
+//            id = UUID.randomUUID().toString();
+//        }
+//    }
 
+    public void setUuid() {
+        if (uuid == null) {
+            uuid = UUID.randomUUID().toString();
+        }
+
+    }
 }

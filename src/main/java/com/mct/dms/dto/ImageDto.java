@@ -13,6 +13,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ImageDto {
 
+    private Long id;
     private String imageKey;
     private String imageTitle;
     private String filePath;

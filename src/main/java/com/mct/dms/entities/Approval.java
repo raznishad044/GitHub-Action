@@ -17,7 +17,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "approval", schema = "dmsStream")
+@Table(name = "approval")
 public class Approval {
 
      @Id
