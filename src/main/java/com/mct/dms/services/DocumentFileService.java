@@ -21,7 +21,7 @@ import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validator.FileFormatValidator;
+import com.mct.dms.validators.FileFormatValidator;
 
 @Service
 public class DocumentFileService {

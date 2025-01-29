@@ -84,7 +84,7 @@ import com.mct.dms.dto.Rename;
 import com.mct.dms.dto.Restore;
 import com.mct.dms.dto.SaveAs;
 import com.mct.dms.dto.Track;
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
 import com.mct.dms.services.DocumentEditUserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -143,11 +143,13 @@ public class FileController {
     /**
      * Create user metadata and return it in JSON format.
      */
+
+
     private String createUserMetadata(final String uid, final String fullFileName) {
-        Optional<DocumentEditUser> optionalUser = userService.findUserById(Integer.parseInt(uid)); // find a user by ID
+        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid)); // find a user by ID
         String documentType = fileUtility.getDocumentType(fullFileName).toString().toLowerCase();  // get document type
         if (optionalUser.isPresent()) {
-            DocumentEditUser user = optionalUser.get();
+            User user = optionalUser.get();
             storageMutator.createMeta(fullFileName, String.valueOf(user.getId()), user.getName());  // create meta
         }
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\" }";
@@ -343,7 +345,7 @@ public class FileController {
 
         if (fileExt != null) {
             try {
-                Optional<DocumentEditUser> documentEditUser = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
+                Optional<User> documentEditUser = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
 
                 if (!documentEditUser.isPresent()) {
                     // if the user with the specified ID doesn't exist, return a bad request response
@@ -627,7 +629,7 @@ public class FileController {
             bumpedKeyFileWriter.write(bumpedKey);
             bumpedKeyFileWriter.close();
 
-            DocumentEditUser documentEditUser = userService.findUserById(uid).get();
+            User documentEditUser = userService.findUserById(uid).get();
             createChangeLog(bumpedVersionStringDirectory, documentEditUser);
 
             String previousBasename = "prev." + fileUtility.getFileExtension(body.getFileName());
@@ -647,7 +649,7 @@ public class FileController {
         }
     }
 
-    private void createChangeLog(String versionDir, DocumentEditUser user) throws IOException {
+    private void createChangeLog(String versionDir, User user) throws IOException {
         Path changeLogPath = Paths.get(versionDir, "changes.json");
         File changeLogFile = new File(changeLogPath.toString());
         JSONObject changeLog = new JSONObject();

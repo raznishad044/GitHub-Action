@@ -41,5 +41,5 @@ public abstract class AbstractEntity implements Serializable {
     private static final Logger log = LoggerFactory.getLogger(AbstractEntity.class);
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 }

@@ -116,14 +116,15 @@ public class AuthController {
                     .toList();
 
             // Create the authentication response
-            AuthResponseDTO authResponse = new AuthResponseDTO(
-                    userDetails.getId(),
-                    userDetails.getEmail(),
-                    userDetails.getDisplayName(),
-                    roles,
-                    jwtCookie.getValue(),
-                    userDetails.isActive() // Get the active status from the user details
-            );
+            AuthResponseDTO authResponse =AuthResponseDTO.builder()
+                    .id(userDetails.getId())
+                    .uid(String.format("uid-%d", userDetails.getId())) // Add UID in format uid-{id}
+                    .email(userDetails.getEmail())
+                    .displayName(userDetails.getDisplayName())
+                    .roles(roles)
+                    .token(jwtCookie.getValue())
+                    .active(userDetails.isActive())
+                    .build();
 
             // Return success response
             return ResponseEntity.ok(Map.of(

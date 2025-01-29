@@ -39,5 +39,5 @@ public class Group extends AbstractEntity {
     @Column(unique = true)
     private String name;
     @OneToMany(mappedBy = "group")
-    private List<DocumentEditUser> users;
+    private List<User> users;
 }

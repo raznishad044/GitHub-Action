@@ -55,7 +55,6 @@ public class EditorConfig {  /* the parameters pertaining to the editor interfac
      the behavior of the buttons in the embedded mode */
     private String lang;  // the editor interface language
     private Mode mode;  // the editor opening mode
-    @Autowired
     private User user;  // the user currently viewing or editing the document
     private List<Template> templates;  /* the presence or absence
      of the templates in the <b>Create New...</b> menu option */

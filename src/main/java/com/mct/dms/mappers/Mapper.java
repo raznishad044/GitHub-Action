@@ -18,6 +18,7 @@
 package com.mct.dms.mappers;
 
 import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
 import com.mct.dms.entities.AbstractEntity;
 
 // specify the model mapper functions
@@ -26,6 +27,6 @@ import com.mct.dms.entities.AbstractEntity;
 
 
 public interface Mapper<E extends AbstractEntity, M extends AbstractModel> {
-
-    M toModel(E entity);  // convert the entity to the model
+    M toModel(E entity);  // Convert the entity to the model
 }
+

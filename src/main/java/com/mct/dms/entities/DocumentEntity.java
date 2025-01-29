@@ -84,7 +84,7 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data")
+    @Column(name = "file_data",columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
@@ -114,5 +114,9 @@ public class DocumentEntity {
     private List<Acknowledge> acknowleder;
 
     private String status;
+
+
+    @ManyToOne()
+    private MetadataGroup metadataGroup;
 }
 

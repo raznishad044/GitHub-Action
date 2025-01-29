@@ -1,39 +1,29 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.dto.DocumentEditPermissionDto;
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.exceptions.DocumentNotFoundException;
+import com.mct.dms.exceptions.FileStorageException;
+import com.mct.dms.exceptions.InvalidPermissionException;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestBody;
-
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.dto.DocumentEditPermissionDto;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.services.DocumentDataWithPermissionService;
-
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
@@ -43,10 +33,8 @@ public class DocumentPermissionWithDataController {
     @Autowired
     private DocumentDataWithPermissionService documentFileService;
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
-
     @PostMapping("/save")
-    public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
+    public ResponseEntity<?> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
             @RequestParam("assignToOwnerId") Long assignToOwnerId,
             @RequestParam("keyword") String keyword,
@@ -57,76 +45,82 @@ public class DocumentPermissionWithDataController {
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
     ) {
+        log.debug("Starting document save process with file: {}", file.getOriginalFilename());
 
-        log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
-        log.debug("Received assignToOwnerId: {}", assignToOwnerId);
-        log.debug("Received notifyUsers: {}", notifyUsers);
         try {
-            // Automatically set the fields
-            String createdBy = getLoggedInUsername(); // Get the current logged-in user
-            LocalDate createdDate = LocalDate.now(); // Set current date
-            Double version = 1.0; // Set initial version for new documents
+            DocumentRequestDto documentRequestDto = createDocumentRequestDto(
+                    assignToDepartmentIds, assignToOwnerId, keyword, comment,
+                    notifyUsers, description, departmentRoles, notifiedUserRoles
+            );
 
-            // Create the DTO and set values from user input
-            DocumentRequestDto documentRequestDto = new DocumentRequestDto();
-            documentRequestDto.setId(null); // Create a new document, so id is null
-            documentRequestDto.setAssignToDepartmentIds(assignToDepartmentIds);
-            documentRequestDto.setCreatedBy(createdBy);
-            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate)); // Convert LocalDate to Date
-            documentRequestDto.setAssignToOwnerId(assignToOwnerId);
-            documentRequestDto.setKeyword(keyword);
-            documentRequestDto.setComment(comment);
-            documentRequestDto.setVersion(version); // Initial version
-            documentRequestDto.setNotifyUsers(notifyUsers);
-            documentRequestDto.setDescription(description);
-            documentRequestDto.setDepartmentRoles(departmentRoles);
-            documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
-
-            // Call the service to save the document
             DocumentEntity savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            log.info("Successfully saved document: {}", savedDocument.getFileName());
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
-        } catch (IllegalArgumentException e) {
-            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
-        } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
 
-    private String getLoggedInUsername() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName(); // Get the logged-in user name
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid input parameters: {}", e.getMessage());
+            return ResponseEntity
+                    .badRequest()
+                    .body(new ErrorResponse("Invalid input parameters", e.getMessage()));
+
+        } catch (FileStorageException e) {
+            log.error("File storage error: {}", e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("File storage error", e.getMessage()));
+
+        } catch (Exception e) {
+            log.error("Unexpected error while saving document", e);
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Internal server error", "An unexpected error occurred"));
+        }
     }
 
     @GetMapping("/download/{id}")
-    public ResponseEntity<FileSystemResource> downloadFile(@PathVariable("id") Long documentId) throws IOException {
-        // Fetch the file from the service based on the document ID
-        File file = documentFileService.downloadFile(documentId);
+    public ResponseEntity<?> downloadFile(@PathVariable("id") Long documentId) {
+        try {
+            File file = documentFileService.downloadFile(documentId);
+            FileSystemResource resource = new FileSystemResource(file);
 
-        if (file == null) {
-            return ResponseEntity.notFound().build(); // Return 404 if file not found
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")
+                    .body(resource);
+
+        } catch (DocumentNotFoundException e) {
+            log.error("Document not found: {}", documentId);
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("Document not found", e.getMessage()));
+
+        } catch (IOException e) {
+            log.error("Error while downloading file: {}", e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Download error", "Could not download the requested file"));
         }
-
-        // Set the content type and headers for the response
-        FileSystemResource resource = new FileSystemResource(file);
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM) // Generic binary content type
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"") // Suggest filename for download
-                .body(resource);
     }
 
     @GetMapping("/searchFiles")
-    public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
-        List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
-        return ResponseEntity.ok(results);
+    public ResponseEntity<?> searchFilesByName(@RequestParam String searchTerm) {
+        try {
+            List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
+            return ResponseEntity.ok(results);
+
+        } catch (Exception e) {
+            log.error("Error while searching files: {}", e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Search error", "Could not complete the search operation"));
+        }
     }
 
     @PutMapping("/{documentId}/permissions")
-    public ResponseEntity<String> editDocumentPermissions(
+    public ResponseEntity<?> editDocumentPermissions(
             @PathVariable Long documentId,
             @RequestBody DocumentEditPermissionDto request) {
-
         try {
-            // Call the service to edit document permissions
             documentFileService.editDocumentPermissions(
                     documentId,
                     request.getDepartmentIds(),
@@ -134,30 +128,86 @@ public class DocumentPermissionWithDataController {
                     request.getNotifyUserIds(),
                     request.getNotifyUserRoles()
             );
-            return ResponseEntity.ok("Document permissions updated successfully.");
-        } catch (IllegalArgumentException e) {
-            // Handle invalid arguments
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            // Handle other errors
-            return ResponseEntity.status(500).body("An error occurred while updating permissions.");
-        }
+            return ResponseEntity.ok("Document permissions updated successfully");
 
+        } catch (DocumentNotFoundException e) {
+            log.error("Document not found for permission update: {}", documentId);
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("Document not found", e.getMessage()));
+
+        } catch (InvalidPermissionException e) {
+            log.error("Invalid permission request: {}", e.getMessage());
+            return ResponseEntity
+                    .badRequest()
+                    .body(new ErrorResponse("Invalid permission", e.getMessage()));
+
+        } catch (Exception e) {
+            log.error("Error while updating permissions: {}", e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Permission update error", "Could not update document permissions"));
+        }
     }
 
     @PutMapping("/edit/{id}")
-    public ResponseEntity<DocumentEntity> editDocument(
+    public ResponseEntity<?> editDocument(
             @PathVariable Long id,
             @RequestParam String fileName,
             @RequestParam String keyword,
             @RequestParam String comment,
             @RequestParam String description) {
         try {
-            DocumentEntity updatedDocument = documentFileService.editDocument(id, fileName, keyword, comment, description);
+            DocumentEntity updatedDocument = documentFileService.editDocument(
+                    id, fileName, keyword, comment, description
+            );
             return ResponseEntity.ok(updatedDocument);
+
+        } catch (DocumentNotFoundException e) {
+            log.error("Document not found for editing: {}", id);
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(new ErrorResponse("Document not found", e.getMessage()));
+
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(null);
+            log.error("Error while editing document: {}", e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse("Edit error", "Could not edit the document"));
         }
+    }
+
+    private DocumentRequestDto createDocumentRequestDto(
+            List<Long> assignToDepartmentIds, Long assignToOwnerId,
+            String keyword, String comment, List<Long> notifyUsers,
+            String description, List<String> departmentRoles,
+            List<String> notifiedUserRoles) {
+
+        DocumentRequestDto dto = new DocumentRequestDto();
+        dto.setId(null);
+        dto.setAssignToDepartmentIds(assignToDepartmentIds);
+        dto.setCreatedBy(getLoggedInUsername());
+        dto.setCreatedDate(java.sql.Date.valueOf(LocalDate.now()));
+        dto.setAssignToOwnerId(assignToOwnerId);
+        dto.setKeyword(keyword);
+        dto.setComment(comment);
+        dto.setVersion(1.0);
+        dto.setNotifyUsers(notifyUsers);
+        dto.setDescription(description);
+        dto.setDepartmentRoles(departmentRoles);
+        dto.setNotifiedUserRoles(notifiedUserRoles);
+
+        return dto;
+    }
+
+    private String getLoggedInUsername() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
+    }
+
+    @lombok.Data
+    private static class ErrorResponse {
+        private final String error;
+        private final String message;
     }
 }

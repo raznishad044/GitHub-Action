@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 
 import com.mct.dms.documentserver.models.configurations.Customization;
 import com.mct.dms.documentserver.models.enums.Action;
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
 import com.mct.dms.services.configurers.CustomizationConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultCustomizationWrapper;
 
@@ -34,6 +34,6 @@ public class DefaultCustomizationConfigurer implements CustomizationConfigurer<D
     // define the customization configurer
     public void configure(final Customization customization, final DefaultCustomizationWrapper wrapper) {
         Action action = wrapper.getAction();  // get the action parameter from the customization wrapper
-        DocumentEditUser documentEditUser = wrapper.getUser();
+        User documentEditUser = wrapper.getUser();
     }
 }

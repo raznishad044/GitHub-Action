@@ -1,5 +1,23 @@
 package com.mct.dms.services;
 
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.*;
+import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.validators.FileFormatValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -9,38 +27,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.util.FileCopyUtils;
-import org.springframework.web.multipart.MultipartFile;
-
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.Roles;
-import com.mct.dms.entities.User;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validator.FileFormatValidator;
-
-import lombok.extern.slf4j.Slf4j;
-
 @Service
 @Slf4j
 public class DocumentDataWithPermissionService {
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
+
 
     @Autowired
     private DocumentRepository documentRepository;
@@ -66,8 +57,8 @@ public class DocumentDataWithPermissionService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
+//    @Autowired
+//    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
 
     private void assignPermissions(DocumentEntity savedDocument, User owner, DocumentRequestDto documentRequestDto) {
         // Retrieve department IDs and roles from the document request DTO
@@ -126,9 +117,9 @@ public class DocumentDataWithPermissionService {
             for (User user : usersInDepartment) {
                 assignPermissionToUser(savedDocument, user, departmentRole);
 
-                // Cache the permission in Redis
+//                // Cache the permission in Redis
                 String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
-                redisTemplate.opsForValue().set(permissionKey, departmentRole);
+              //  redisTemplate.opsForValue().set(permissionKey, departmentRole);
 
                 log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
             }
@@ -148,8 +139,13 @@ public class DocumentDataWithPermissionService {
 
     public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
-        if (!fileFormatValidator.isSupportedFileType(file)) {
-            throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
+
+        // Validate file size before processing
+        fileFormatValidator.validateFileSize(file);
+
+        // Validate file format using existing validator
+        if (!FileFormatValidator.isSupportedFileType(file)) {
+            throw new RuntimeException("Unsupported file format"+ file.getOriginalFilename());
         }
 
         DocumentEntity documentEntity;

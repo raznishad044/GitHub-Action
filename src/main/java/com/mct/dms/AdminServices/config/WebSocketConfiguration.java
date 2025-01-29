@@ -18,7 +18,7 @@ public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer{
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws-notifications").setAllowedOrigins("*").withSockJS();
+        registry.addEndpoint("/ws-notifications").setAllowedOrigins("http://192.168.100.167:3000").withSockJS();
     }
 
 }

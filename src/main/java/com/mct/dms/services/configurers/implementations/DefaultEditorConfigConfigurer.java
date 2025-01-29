@@ -17,6 +17,7 @@
  */
 package com.mct.dms.services.configurers.implementations;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.reflect.TypeToken;
@@ -27,7 +28,8 @@ import com.mct.dms.documentserver.models.enums.Mode;
 import com.mct.dms.documentserver.models.filemodel.EditorConfig;
 
 import com.mct.dms.documentserver.util.file.FileUtility;
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.dto.UserDto;
+import com.mct.dms.entities.User;
 import com.mct.dms.mappers.Mapper;
 import com.mct.dms.services.configurers.EditorConfigConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultCustomizationWrapper;
@@ -50,7 +52,7 @@ import com.mct.dms.entities.User;
 public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<DefaultFileWrapper> {
 
     @Autowired
-    private Mapper<DocumentEditUser, User> mapper;
+    private Mapper<User, UserDto> mapper;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -72,29 +74,23 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
     private FileUtility fileUtility;
 
     @SneakyThrows
-    public void configure(final EditorConfig config,
-            final DefaultFileWrapper wrapper) { // define the editorConfig configurer
-        if (wrapper.getActionData() != null) { // check if the actionData is not empty in the editorConfig wrapper
-
-            // set actionLink to the editorConfig
+    public void configure(final EditorConfig config, final DefaultFileWrapper wrapper) {
+        if (wrapper.getActionData() != null) {
             config.setActionLink(objectMapper.readValue(wrapper.getActionData(),
-                    (JavaType) new TypeToken<HashMap<String, Object>>() {
-                    }.getType()));
+                    new TypeReference<HashMap<String, Object>>() {
+                    }));
         }
-        String fileName = wrapper.getFileName(); // set the fileName parameter from the editorConfig wrapper
-        boolean userIsAnon = wrapper.getUser()
-                .getName().equals("Anonymous"); // check if the user from the editorConfig wrapper is anonymous or not
 
-        // set a template to the editorConfig if the user is not anonymous
+        String fileName = wrapper.getFileName();
+        boolean userIsAnon = "Anonymous".equals(wrapper.getUser().getName());
+
         config.setTemplates(userIsAnon ? null : templateManager.createTemplates(fileName));
-        config.setCallbackUrl(documentManager.getCallback(fileName)); // set the callback URL to the editorConfig
-
-        // set the document URL where it will be created to the editorConfig if the user
-        // is not anonymous
+        config.setCallbackUrl(documentManager.getCallback(fileName));
         config.setCreateUrl(userIsAnon ? null : documentManager.getCreateUrl(fileName, false));
-        config.setLang(wrapper.getLang()); // set the language to the editorConfig
-        Boolean canEdit = wrapper.getCanEdit(); // check if the file of the specified type can be edited or not
-        Action action = wrapper.getAction(); // get the action parameter from the editorConfig wrapper
+        config.setLang(wrapper.getLang());
+        Boolean canEdit = wrapper.getCanEdit();
+        Action action = wrapper.getAction();
+
         config.setCoEditing(action.equals(Action.view) && userIsAnon ? new HashMap<String, Object>() {
             {
                 put("mode", "strict");
@@ -103,12 +99,16 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
         } : null);
 
         defaultCustomizationConfigurer.configure(config.getCustomization(),
-                DefaultCustomizationWrapper.builder() // define the customization configurer
+                DefaultCustomizationWrapper.builder()
                         .action(action)
                         .user(userIsAnon ? null : wrapper.getUser())
                         .build());
+
         config.setMode(canEdit && !action.equals(Action.view) ? Mode.edit : Mode.view);
-        config.setUser(mapper.toModel(wrapper.getUser()));
+
+        // Correct the mapper logic to set the appropriate user type
+        config.setUser(userIsAnon ? null : wrapper.getUser()); // Use the existing User object
+
         defaultEmbeddedConfigurer.configure(config.getEmbedded(), DefaultEmbeddedWrapper.builder()
                 .type(wrapper.getType())
                 .fileName(fileName)

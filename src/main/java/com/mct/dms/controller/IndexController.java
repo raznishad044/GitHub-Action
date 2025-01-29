@@ -42,7 +42,7 @@ import com.mct.dms.documentserver.storage.FileStorageMutator;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.Misc;
 import com.mct.dms.documentserver.util.file.FileUtility;
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
 import com.mct.dms.services.DocumentEditUserService;
 
 // @CrossOrigin(origins = "*", maxAge = 3600)
@@ -101,7 +101,7 @@ public class IndexController {
             languages.put(couple[0], couple[1]);
         });
 
-        List<DocumentEditUser> users = userService.findAll();  // get a list of all the users
+        List<User> users = userService.findAll();  // get a list of all the users
 
         String tooltip = users.stream() // get the tooltip with the user descriptions
                 .map(user -> mistUtility.convertUserDescriptions(user.getName(),

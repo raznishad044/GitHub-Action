@@ -17,40 +17,56 @@
  */
 package com.mct.dms.mappers;
 
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
+import com.mct.dms.dto.UserDto;
+import com.mct.dms.entities.Permission;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-import com.mct.dms.entities.DocumentEditUser;
 import com.mct.dms.entities.User;
 
 import jakarta.annotation.PostConstruct;
 
+import java.util.Objects;
+
 @Component
 @Primary
-public class UsersMapper extends AbstractMapper<DocumentEditUser, User> {
+public class UsersMapper extends AbstractMapper<User, UserDto> {
 
     @Autowired
-    private ModelMapper mapper;
+    private PermissionsMapper permissionsMapper;
 
     public UsersMapper() {
-        super(User.class);
+        super(UserDto.class);
     }
 
     @PostConstruct
-    public void configure() { // configure the users mapper
-        mapper.createTypeMap(DocumentEditUser.class, User.class) // create
-                                                                 // the type
-                                                                 // map
-                .setPostConverter(modelConverter()); // and apply the post converter to it
+    public void configure() {
+        mapper.createTypeMap(User.class, UserDto.class)
+                .setPostConverter(modelConverter());
     }
 
     @Override
-    public void handleSpecificFields(final DocumentEditUser source,
-            final User destination) { // handle specific users fields
-        destination.setGroup(source.getGroup() != null
-                ? source.getGroup().getName()
-                : null); // set the Group parameter
+    protected void handleSpecificFields(final User source, final UserDto destination) {
+        if (source == null) {
+            return;
+        }
+
+        destination.setId(source.getId());
+        destination.setFullName(source.getFullName());
+        destination.setEmail(source.getEmail());
+        destination.setGroup(source.getGroup());
+
+        if (source.getDepartment() != null) {
+            destination.setDepartment(source.getDepartment().getDepartmentName());
+        }
+
+        Permission sourcePermission = source.getPermission();
+        if (sourcePermission != null) {
+            PermissionModel permissionModel = permissionsMapper.toModel(sourcePermission);
+            // Add additional permission mapping if necessary
+        }
     }
 }

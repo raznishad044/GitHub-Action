@@ -11,6 +11,7 @@ import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import org.springframework.web.bind.annotation.RequestBody;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> {
 
@@ -60,4 +61,15 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByAssignToDepartments(Department department);
 
+
+    @Query("SELECT DISTINCT mv.document FROM MetadataValue mv " +
+            "JOIN mv.label l " +
+            "JOIN l.group g " +
+            "WHERE g.groupName = :groupName " +
+            "AND l.labelName = :labelName " +
+            "AND mv.value = :value")
+    List<DocumentEntity> findDocumentsByMetadata( @RequestBody String groupName,String labelName,String value);
+
 }
+
+

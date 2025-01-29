@@ -26,12 +26,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,7 +51,7 @@ import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
 import com.mct.dms.services.DocumentEditUserService;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
@@ -57,11 +59,10 @@ import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
 import lombok.SneakyThrows;
 
 // @CrossOrigin(origins = "*", maxAge = 3600)
+@Slf4j
 @RestController
 @RequestMapping("/fileEditor") // Define a base path for the API
 public class EditorController {
-
-    private static final Logger log = LoggerFactory.getLogger(EditorController.class);
 
     @Value("${files.docservice.url.site}")
     private String docserviceSite;
@@ -86,122 +87,257 @@ public class EditorController {
 
     @Autowired
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
-
+    
     @GetMapping("/open")
-public ResponseEntity<Map<String, Object>> index(
-        @RequestParam("fileName") final String fileName,
-        @RequestParam(value = "action", required = false) final String actionParam,
-        @RequestParam(value = "type", required = false) final String typeParam,
-        @RequestParam(value = "actionLink", required = false) final String actionLink,
-        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-        @CookieValue(name = "uid", required = false) String uid,
-        @CookieValue(value = "ulang", required = false) final String lang) throws JsonProcessingException {
+    public ResponseEntity<Map<String, Object>> index(
+            @RequestParam("fileName") final String fileName,
+            @RequestParam(value = "action", required = false) final String actionParam,
+            @RequestParam(value = "type", required = false) final String typeParam,
+            @RequestParam(value = "actionLink", required = false) final String actionLink,
+            @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+            @CookieValue(value = "ulang", required = false) final String lang) {
 
-    if (uid == null || uid.isEmpty()) {
-        log.error("UID is null or empty");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Collections.singletonMap("message", "UID is missing in the request"));
-    }
+        Map<String, Object> response = new HashMap<>();
 
-    Action action = Action.edit;
-    Type type = Type.desktop;
-    Locale locale = new Locale("en");
+        try {
+            // Validate authentication
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication == null || !authentication.isAuthenticated()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Collections.singletonMap("error", "User not authenticated"));
+            }
 
-    if (actionParam != null) {
-        action = Action.valueOf(actionParam);
-    }
-    if (typeParam != null) {
-        type = Type.valueOf(typeParam);
-    }
+            // Get current user
+            String userEmail = authentication.getName();
+            User documentEditUser = userService.findUserByEmail(userEmail)
+                    .orElseThrow(() -> new RuntimeException("User not found: " + userEmail));
 
-    List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
-    for (String langAndKey : langsAndKeys) {
-        String[] couple = langAndKey.split(":");
-        if (couple[0].equals(lang)) {
-            String[] langAndCountry = couple[0].split("-");
-            locale = new Locale(langAndCountry[0], langAndCountry.length > 1 ? langAndCountry[1] : "");
+            // Determine action and type
+            Action action = Optional.ofNullable(actionParam)
+                    .map(param -> {
+                        try {
+                            return Action.valueOf(param.toLowerCase());
+                        } catch (IllegalArgumentException e) {
+                            log.warn("Invalid action parameter: {}. Using default: edit", param);
+                            return Action.edit;
+                        }
+                    })
+                    .orElse(Action.edit);
+
+            Type type = Optional.ofNullable(typeParam)
+                    .map(param -> {
+                        try {
+                            return Type.valueOf(param.toLowerCase());
+                        } catch (IllegalArgumentException e) {
+                            log.warn("Invalid type parameter: {}. Using default: desktop", param);
+                            return Type.desktop;
+                        }
+                    })
+                    .orElse(Type.desktop);
+
+            // Configure file model
+            FileModel fileModel = fileConfigurer.getFileModel(
+                    DefaultFileWrapper.builder()
+                            .fileName(fileName)
+                            .type(type)
+                            .lang(lang != null ? lang : "en")
+                            .action(action)
+                            .user(documentEditUser)
+                            .actionData(actionLink)
+                            .isEnableDirectUrl(directUrl)
+                            .build()
+            );
+
+            // Set permissions
+            if (fileModel != null) {
+                PermissionModel permissions = new PermissionModel();
+                permissions.setComment(true);
+                fileModel.setPermission(permissions);
+            }
+
+            // Build response
+            response.put("model", fileModel);
+            response.put("docserviceApiUrl", docserviceSite + docserviceApiUrl);
+
+            // Add user-specific data
+            String uid = documentEditUser.getId().toString();
+            response.put("usersForMentions", getUserMentions(uid));
+            response.put("usersInfo", getUsersInfo(uid));
+            response.put("usersForProtect", getUserProtect(uid));
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            log.error("Error processing file editor request", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error",
+                            "Failed to initialize editor: " + e.getMessage()));
         }
     }
 
-    int userId;
-    try {
-        userId = Integer.parseInt(uid);
-    } catch (NumberFormatException e) {
-        log.error("Invalid UID format: {}", uid, e);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Collections.singletonMap("message", "Invalid UID format"));
-    }
 
-    Optional<DocumentEditUser> optionalUser = userService.findUserById(userId);
 
-    if (!optionalUser.isPresent()) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Collections.singletonMap("message", "User not found"));
-    }
 
-        DocumentEditUser documentEditUser = optionalUser.get();
-        documentEditUser.setImage(documentEditUser.getAvatar()
-                ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + documentEditUser.getId() + ".png" : null);
-
-    FileModel fileModel = fileConfigurer.getFileModel(
-            DefaultFileWrapper.builder()
-                    .fileName(fileName)
-                    .type(type)
-                    .lang(locale.toLanguageTag())
-                    .action(action)
-                    .user(documentEditUser)
-                    .actionData(actionLink)
-                    .isEnableDirectUrl(directUrl)
-                    .build()
-    );
-
-        // Create a response map
-        Map<String, Object> response = new HashMap<>();
-        response.put("model", fileModel);
-        response.put("docserviceApiUrl", docserviceSite + docserviceApiUrl);
-        response.put("dataInsertImage", getInsertImage(directUrl));
-        response.put("dataDocument", getCompareFile(directUrl));
-        response.put("dataSpreadsheet", getSpreadsheet(directUrl));
-        response.put("usersForMentions", getUserMentions(uid));
-        response.put("usersInfo", getUsersInfo(uid));
-        response.put("usersForProtect", getUserProtect(uid));
-
-        return ResponseEntity.ok(response);
-    }
-
-    // All other methods remain unchanged
-    private List<Mentions> getUserMentions(final String uid) {
+    //    @GetMapping("/open")
+//    public ResponseEntity<Map<String, Object>> index(
+//            @RequestParam("fileName") final String fileName,
+//            @RequestParam(value = "action", required = false) final String actionParam,
+//            @RequestParam(value = "type", required = false) final String typeParam,
+//            @RequestParam(value = "actionLink", required = false) final String actionLink,
+//            @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+//            @CookieValue(value = "ulang", required = false) final String lang) throws JsonProcessingException {
+//
+//        // Get authenticated user
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication == null || !authentication.isAuthenticated()) {
+//            log.error("No authenticated user found");
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(Collections.singletonMap("message", "User not authenticated"));
+//        }
+//
+//        String userEmail = authentication.getName();
+//        log.info("Loading user by email: {}", userEmail);
+//
+//        // Find user by email
+//        Optional<User> optionalUser = userService.findUserByEmail(userEmail);
+//        if (!optionalUser.isPresent()) {
+//            log.error("User not found for email: {}", userEmail);
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+//                    .body(Collections.singletonMap("message", "User not found"));
+//        }
+//
+//        User documentEditUser = optionalUser.get();
+//        String uid = documentEditUser.getId().toString();
+//
+//        // Set default values
+//        Action action = Action.edit;
+//        Type type = Type.desktop;
+//        Locale locale = new Locale("en");
+//
+//        // Process action parameter
+//        if (actionParam != null) {
+//            try {
+//                action = Action.valueOf(actionParam);
+//            } catch (IllegalArgumentException e) {
+//                log.warn("Invalid action parameter: {}", actionParam);
+//            }
+//        }
+//
+//        // Process type parameter
+//        if (typeParam != null) {
+//            try {
+//                type = Type.valueOf(typeParam);
+//            } catch (IllegalArgumentException e) {
+//                log.warn("Invalid type parameter: {}", typeParam);
+//            }
+//        }
+//
+//        // Process language
+//        if (lang != null) {
+//            List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+//            for (String langAndKey : langsAndKeys) {
+//                String[] couple = langAndKey.split(":");
+//                if (couple[0].equals(lang)) {
+//                    String[] langAndCountry = couple[0].split("-");
+//                    locale = new Locale(langAndCountry[0], langAndCountry.length > 1 ? langAndCountry[1] : "");
+//                }
+//            }
+//        }
+//
+//        // Create response
+//        Map<String, Object> response = new HashMap<>();
+//        try {
+//            FileModel fileModel = fileConfigurer.getFileModel(
+//                    DefaultFileWrapper.builder()
+//                            .fileName(fileName)
+//                            .type(type)
+//                            .lang(locale.toLanguageTag())
+//                            .action(action)
+//                            .user(documentEditUser)
+//                            .actionData(actionLink)
+//                            .isEnableDirectUrl(directUrl)
+//                            .build()
+//            );
+//
+//            response.put("model", fileModel);
+//            response.put("docserviceApiUrl", docserviceSite + docserviceApiUrl);
+//            response.put("dataInsertImage", getInsertImage(directUrl));
+//            response.put("dataDocument", getCompareFile(directUrl));
+//            response.put("dataSpreadsheet", getSpreadsheet(directUrl));
+//            response.put("usersForMentions", getUserMentions(uid));
+//            response.put("usersInfo", getUsersInfo(uid));
+//            response.put("usersForProtect", getUserProtect(uid));
+//
+//            return ResponseEntity.ok(response);
+//        } catch (Exception e) {
+//            log.error("Error processing file editor request", e);
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(Collections.singletonMap("message", "Error processing request"));
+//        }
+//    }
+//
+//
+//
+//
+//    // All other methods remain unchanged
+    public List<Mentions> getUserMentions(final String uid) {
         List<Mentions> usersForMentions = new ArrayList<>();
-        if (uid != null && !uid.equals("4")) {
-            List<DocumentEditUser> list = userService.findAll();
-            for (DocumentEditUser u : list) {
-                if (u.getId() != Integer.parseInt(uid) && u.getId() != ANONYMOUS_USER_ID) {
-                    usersForMentions.add(new Mentions(u.getName(), u.getEmail()));
+
+        try {
+            if (uid != null && !uid.equals(ANONYMOUS_USER_ID.toString())) {
+                Long userId = Long.parseLong(uid);
+                List<User> users = userService.findAll();
+
+                for (User user : users) {
+                    if (!user.getId().equals(userId) && !user.getId().equals(ANONYMOUS_USER_ID)) {
+                        usersForMentions.add(new Mentions(
+                                user.getFullName() != null ? user.getFullName() : user.getName(),
+                                user.getEmail()
+                        ));
+                    }
                 }
             }
+        } catch (NumberFormatException e) {
+            log.error("Invalid user ID format: {}", uid);
+        } catch (Exception e) {
+            log.error("Error while fetching user mentions for user ID: {}", uid, e);
         }
+
         return usersForMentions;
     }
 
     private List<UserInfo> getUsersInfo(final String uid) {
         List<UserInfo> usersInfo = new ArrayList<>();
+
         if (uid != null && !uid.equals("4")) {
-            List<DocumentEditUser> list = userService.findAll();
-            for (DocumentEditUser u : list) {
-                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
+            List<User> users = userService.findAll();
+
+            for (User user : users) {
+                String imageUrl = null;
+                if (user.getStoragePathBuilder() != null) {
+                    imageUrl = user.getStoragePathBuilder().getServerUrl(true) +
+                            "/css/img/uid-" + user.getId() + ".png";
+                }
+
+                usersInfo.add(new UserInfo(
+                        user.getId().intValue(),  // Convert Long to Integer for UserInfo
+                        user.getName(),
+                        user.getEmail(),
+                        user.getImage() != null ? user.getImage() : imageUrl
+                ));
             }
         }
+
         return usersInfo;
     }
 
     private List<Protect> getUserProtect(final String uid) {
         List<Protect> usersForProtect = new ArrayList<>();
         if (uid != null && !uid.equals("4")) {
-            List<DocumentEditUser> list = userService.findAll();
-            for (DocumentEditUser u : list) {
+            List<User> list = userService.findAll();
+            for (User u : list) {
                 if (u.getId() != Integer.parseInt(uid) && u.getId() != ANONYMOUS_USER_ID) {
-                    usersForProtect.add(new Protect(u.getId(), u.getName(), u.getEmail()));
+                    usersForProtect.add(new Protect(Math.toIntExact(u.getId()), u.getName(), u.getEmail()));
                 }
             }
         }
@@ -256,3 +392,4 @@ public ResponseEntity<Map<String, Object>> index(
         return objectMapper.writeValueAsString(dataSpreadsheet);
     }
 }
+

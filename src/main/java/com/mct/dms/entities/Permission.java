@@ -19,12 +19,12 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
+import com.mct.dms.documentserver.converters.CommentGroupConverter;
+import com.mct.dms.documentserver.models.filemodel.CommentGroup;
+import jakarta.persistence.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,26 +35,51 @@ import lombok.Setter;
 public class Permission extends AbstractEntity {
 
     private static final Logger log = LoggerFactory.getLogger(Permission.class);
-    private Boolean comment = true;
-    private Boolean copy = true;
-    private Boolean download = true;
-    private Boolean edit = true;
-    private Boolean print = true;
-    private Boolean fillForms = true;
-    private Boolean modifyFilter = true;
-    private Boolean modifyContentControl = true;
-    private Boolean review = true;
-    private Boolean chat = true;
-    private Boolean templates = true;
-    @ManyToMany
-    private List<Group> reviewGroups;
-    @ManyToMany
-    private List<Group> commentsViewGroups;
-    @ManyToMany
-    private List<Group> commentsEditGroups;
-    @ManyToMany
-    private List<Group> commentsRemoveGroups;
-    @ManyToMany
-    private List<Group> userInfoGroups;
-    private Boolean protect = true;
-}
+//    private Boolean comment = true;
+//    private Boolean copy = true;
+//    private Boolean download = true;
+//    private Boolean edit = true;
+//    private Boolean print = true;
+//    private Boolean fillForms = true;
+//    private Boolean modifyFilter = true;
+//    private Boolean modifyContentControl = true;
+//    private Boolean review = true;
+//    private Boolean chat = true;
+//    private Boolean templates = true;
+//    @ManyToMany
+//    private List<Group> reviewGroups;
+//    @ManyToMany
+//    private List<Group> commentsViewGroups;
+//    @ManyToMany
+//    private List<Group> commentsEditGroups;
+//    @ManyToMany
+//    private List<Group> commentsRemoveGroups;
+//    @ManyToMany
+//    private List<Group> userInfoGroups;
+//    private Boolean protect = true;
+        private Boolean comment = true;
+        private Boolean copy = true;
+        private Boolean download = true;
+        private Boolean edit = true;
+        private Boolean print = true;
+        private Boolean fillForms = true;
+        private Boolean modifyFilter = true;
+        private Boolean modifyContentControl = true;
+        private Boolean review = true;
+        private Boolean chat = true;
+
+        @ElementCollection
+        @CollectionTable(name="permission_review_groups", schema = "dmsStream")
+        @Column(name = "group_name")
+        private List<String> reviewGroups;
+        @Convert(converter = CommentGroupConverter.class)
+        @Column(columnDefinition = "TEXT")
+        private CommentGroup commentGroups;  // Using CommentGroup instead of separate lists
+        @ElementCollection
+        @CollectionTable(name = "permission_user_info_groups", schema = "dmsStream")
+        @Column(name = "group_name")
+        private List<String> userInfoGroups;
+        private Boolean protect = true;
+    }
+
+

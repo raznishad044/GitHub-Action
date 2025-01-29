@@ -41,4 +41,7 @@ public class FileModel {
      editor interface: opening mode (viewer or editor), interface language, additional buttons, etc. */
     private String token;  // the encrypted signature added to the Document Server config
     private Type type;  // the platform type used to access the document
+
+    private PermissionModel permission;
+
 }

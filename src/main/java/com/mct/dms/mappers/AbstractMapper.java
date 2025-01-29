@@ -19,6 +19,9 @@ package com.mct.dms.mappers;
 
 import java.util.Objects;
 
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
+import com.mct.dms.dto.UserDto;
+import com.mct.dms.entities.User;
 import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
 import org.slf4j.Logger;
@@ -31,32 +34,31 @@ import com.mct.dms.entities.AbstractEntity;
 
 public abstract class AbstractMapper<E extends AbstractEntity, M extends AbstractModel> implements Mapper<E, M> {
 
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger log = LoggerFactory.getLogger(AbstractMapper.class);
+
     @Autowired
-    private ModelMapper mapper;
+    protected ModelMapper mapper;
 
-    private Class<M> modelClass;
+    private final Class<M> modelClass;
 
-    AbstractMapper(final Class<M> modelClassParam) {
+    protected AbstractMapper(final Class<M> modelClassParam) {
         this.modelClass = modelClassParam;
     }
 
     @Override
-    public M toModel(final E entity) {  // convert the entity to the model
-        return Objects.isNull(entity) // check if an entity is not empty
-                ? null
-                : mapper.map(entity, modelClass);  // and add it to the model mapper
+    public M toModel(final E entity) {
+        return Objects.isNull(entity) ? null : mapper.map(entity, modelClass);
     }
 
-    Converter<E, M> modelConverter() {  // specify the model converter
+    protected Converter<E, M> modelConverter() {
         return context -> {
-            E source = context.getSource();  // get the source entity
-            M destination = context.getDestination();  // get the destination model
-            handleSpecificFields(source, destination);  // map the entity to the model
-            return context.getDestination();
+            E source = context.getSource();
+            M destination = context.getDestination();
+            handleSpecificFields(source, destination);
+            return destination;
         };
     }
 
-    void handleSpecificFields(final E source, final M destination) {
-    }
+    protected abstract void handleSpecificFields(E source, M destination);
 }
+

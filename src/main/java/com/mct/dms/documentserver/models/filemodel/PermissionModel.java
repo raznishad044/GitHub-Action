@@ -33,7 +33,7 @@ import java.util.List;
 @Scope("prototype")
 @Getter
 @Setter
-public class Permission extends AbstractModel {  // the permission for the document to be edited and downloaded or not
+public class PermissionModel extends AbstractModel {  // the permission for the document to be edited and downloaded or not
     private Boolean comment = true;  // if the document can be commented or not
     private Boolean copy = true;  // if the content can be copied to the clipboard or not
     private Boolean download = true;  // if the document can be downloaded or only viewed or edited online

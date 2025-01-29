@@ -94,11 +94,13 @@ public class SecurityConfig {
                                 "/permission/**", "/workflow/**")
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
-                                "/swagger-ui/index.html")
+                                "/swagger-ui/index.html","openEditor.html","login.html","/css/**", "/js/**", "/favicon.ico")
+                        .permitAll()
+                        .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**")
                         .permitAll()
                         .requestMatchers("/details/**").permitAll()
                         .requestMatchers("/editor/**", "/converter/**", "/track/**",
-                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**", "/uploadFiles/**",
+                                "/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
                                 "/permission/**")
                         .authenticated()
                         .anyRequest().authenticated())
