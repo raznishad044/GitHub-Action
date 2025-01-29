@@ -80,6 +80,15 @@ public class Permission extends AbstractEntity {
         @Column(name = "group_name")
         private List<String> userInfoGroups;
         private Boolean protect = true;
-    }
+
+        public void setCommentsViewGroups(List<Group> commentViewGroups) {
+        }
+
+        public void setCommentsEditGroups(List<Group> commentEditGroups) {
+        }
+
+        public void setCommentsRemoveGroups(List<Group> commentRemoveGroups) {
+        }
+}
 
 
