@@ -457,10 +457,23 @@ public class FormService {
             for (TableEntity tableEntity : section.getTableEntities()) {
                 String sectionTableName = tableEntity.getTableName();
                 dropTableIfExists(sectionTableName);
-            }
-        }
 
-        // Delete related entities
+                tableQuestionRepository.deleteAll(tableEntity.getTableQuestions());
+
+            }   // Delete table entities
+                tableEntityRepository.deleteAll(section.getTableEntities());
+
+                // Delete fields
+                fieldRepository.deleteAll(section.getFields());
+
+                // Delete images
+                imageRepository.deleteAll(section.getImages());
+            }
+
+            // Delete sections
+            sectionRepository.deleteAll(form.getSections());
+
+            // Delete related entities
         formRepository.delete(form);
     }
 
