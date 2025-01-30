@@ -2,15 +2,9 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,7 +17,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
-@Table(name = "section", schema = "dmsStream")
+@Table(name = "section")
 public class SectionEntity {
 
     @Id
@@ -36,14 +30,22 @@ public class SectionEntity {
 
     @ManyToOne
     @JoinColumn(name = "form_id")  // Foreign key to Form entity
+  //  @JsonBackReference
     private Form form;
 
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "section")
+    @OneToMany( mappedBy = "section")
+  //  @JsonManagedReference
     private List<Field> fields;
 
-    // public void addField(Field field) {
-    //     fields.add(field);
-    //     field.setSection(this); // Ensure the field is linked to this section
-    // }
+
+    @OneToMany(mappedBy = "section")
+    private List<Image> images;
+
+    @OneToMany(mappedBy = "sectionEntity")
+  //  @JsonManagedReference
+    private List<TableEntity> tableEntities;
+
+
+
 
 }

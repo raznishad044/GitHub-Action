@@ -30,7 +30,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "`group`", schema = "dmsStream")
+@Table(name = "`group`")
 @Getter
 @Setter
 public class Group extends AbstractEntity {

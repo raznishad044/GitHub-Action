@@ -17,7 +17,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "documentEditUser", schema = "dmsStream")
+@Table(name = "documentEditUser")
 public class DocumentEditUser extends AbstractEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEditUser.class);

@@ -19,6 +19,8 @@ public class NotificationService {
 
      private final SimpMessagingTemplate messagingTemplate;
 
+
+
     @Autowired
     private NotificationRepository notificationRepository;
 
@@ -28,7 +30,9 @@ public class NotificationService {
     @Autowired
     private DocumentRepository documentRepository;
 
+    @Autowired
     public NotificationService(SimpMessagingTemplate messagingTemplate) {
+
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -55,7 +59,7 @@ public class NotificationService {
                 notificationRepository.save(notification);
 
                 // Send WebSocket notification
-                messagingTemplate.convertAndSend("/topic/user/" + userId, notification);
+                messagingTemplate.convertAndSend("/topic/user/" + userId, message);
             }
         } catch (Exception e) {
             // Log the error and rethrow if necessary
