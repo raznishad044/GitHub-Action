@@ -32,7 +32,7 @@ public class FolderService {
 //    private FolderSubPermissionRepository folderSubPermissionRepository;
 
     @Autowired
-    private PermissionServices permissionService;
+    private FolderPermissionService permissionService;
 
     private static final String LOCAL_DIRECTORY = "D:/Folders"; // Set your local directory path
 
@@ -74,7 +74,7 @@ public class FolderService {
             for (FolderSubPermission folderSubPermission : folder.getPermissions()) {
                 folderSubPermission.setFolder(folder);
             }
-            permissionService.saveAll(folder.getPermissions());
+            folderSubPermissionRepository.saveAll(folder.getPermissions());
         }
 
         return folder;
