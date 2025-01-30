@@ -74,8 +74,8 @@ public class PermissionsMapper extends AbstractMapper<Permission, PermissionMode
         destination.setReviewGroups(source.getReviewGroups());
 
         // Map comment groups
-        if (source.getCommentGroups() != null) {
-            destination.setCommentGroups(source.getCommentGroups());
+        if (source.getCommentsViewGroups()!= null) {
+            destination.setCommentGroups((CommentGroup) source.getCommentsViewGroups());
         } else {
             destination.setCommentGroups(new CommentGroup(
                     new ArrayList<>(),

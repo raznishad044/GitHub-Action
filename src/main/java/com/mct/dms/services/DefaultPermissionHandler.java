@@ -2,6 +2,7 @@ package com.mct.dms.services;
 
 import com.mct.dms.documentserver.models.filemodel.CommentGroup;
 import com.mct.dms.documentserver.models.filemodel.PermissionModel;
+import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.PermissionRepository;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class DefaultPermissionHandler {
@@ -39,7 +41,7 @@ public class DefaultPermissionHandler {
 
         // Set default comment groups
         CommentGroup commentGroup = new CommentGroup();
-        permission.setCommentGroups(commentGroup);
+        permission.setCommentsViewGroups((List<Group>) commentGroup);
 
         return permissionRepository.save(permission);
     }
@@ -66,7 +68,7 @@ public class DefaultPermissionHandler {
 
         // Map groups
         permissionModel.setReviewGroups(permission.getReviewGroups());
-        permissionModel.setCommentGroups(permission.getCommentGroups());
+        permissionModel.setCommentGroups((CommentGroup) permission.getCommentsViewGroups());
         permissionModel.setUserInfoGroups(permission.getUserInfoGroups());
 
         return permissionModel;

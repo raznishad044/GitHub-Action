@@ -46,7 +46,7 @@ public class DocumentEditUserService {
             final List<String> description,
             final String group,
             final List<String> reviewGroups,
-            final CommentGroup commentGroups,
+            final List<Group> commentGroups,
             final List<String> userInfoGroups,
             final Boolean favoriteDoc,
             final Boolean chat,
@@ -66,12 +66,15 @@ public class DocumentEditUserService {
 
         // Create permission with proper group handling
         Permission permission = permissionService.createPermission(
-                reviewGroups,
-                commentGroups,
+                reviewGroups,      // Missing parameter
+                commentGroups,     // commentViewGroups
+                commentGroups,     // commentEditGroups
+                commentGroups,     // commentRemoveGroups
                 userInfoGroups,
                 chat,
                 protect
         );
+
         newUser.setPermission(permission);
 
         // Save and return the new user

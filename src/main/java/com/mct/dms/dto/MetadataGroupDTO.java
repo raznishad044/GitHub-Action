@@ -7,6 +7,7 @@ import java.util.List;
 
 @Setter
 @Getter
+
 @Data@AllArgsConstructor@NoArgsConstructor
 public class MetadataGroupDTO {
 
@@ -14,4 +15,6 @@ public class MetadataGroupDTO {
     private String description;
     private List<MetadataLabelDTO> labels;
 
+    public void setId(Long id) {
+    }
 }

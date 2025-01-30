@@ -1,11 +1,13 @@
 package com.mct.dms.repositories;
 
+import com.mct.dms.entities.MetadataLabel;
 import com.mct.dms.entities.MetadataValue;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface MetadataValueRepo extends JpaRepository<MetadataValue,Long> {
 
@@ -19,4 +21,5 @@ public interface MetadataValueRepo extends JpaRepository<MetadataValue,Long> {
             "AND g.groupName = :groupName")
     List<MetadataValue> findByGroupAndLabelAndValue(@RequestBody String groupName, String labelName, String value);
 
+    Optional<MetadataValue> findByLabelAndValue(MetadataLabel label, String valueStr);
 }

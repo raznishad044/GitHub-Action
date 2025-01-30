@@ -15,5 +15,7 @@ public class MetadataLabelDTO {
     private List<MetadataValueDTO> values;
 
 
+    public void setId(Long id) {
 
+    }
 }

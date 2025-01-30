@@ -1,5 +1,6 @@
 package com.mct.dms.entities;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -116,7 +117,7 @@ public class DocumentEntity {
     private String status;
 
 
-    @ManyToOne()
-    private MetadataGroup metadataGroup;
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues =new ArrayList<>();
 }
 

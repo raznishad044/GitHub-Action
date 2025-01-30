@@ -57,6 +57,7 @@ public class Permission extends AbstractEntity {
 //    @ManyToMany
 //    private List<Group> userInfoGroups;
 //    private Boolean protect = true;
+
         private Boolean comment = true;
         private Boolean copy = true;
         private Boolean download = true;
@@ -67,28 +68,20 @@ public class Permission extends AbstractEntity {
         private Boolean modifyContentControl = true;
         private Boolean review = true;
         private Boolean chat = true;
-
-        @ElementCollection
-        @CollectionTable(name="permission_review_groups", schema = "dmsStream")
-        @Column(name = "group_name")
+        private Boolean templates = true;
+        @ManyToMany
         private List<String> reviewGroups;
-        @Convert(converter = CommentGroupConverter.class)
-        @Column(columnDefinition = "TEXT")
-        private CommentGroup commentGroups;  // Using CommentGroup instead of separate lists
-        @ElementCollection
-        @CollectionTable(name = "permission_user_info_groups", schema = "dmsStream")
-        @Column(name = "group_name")
+        @ManyToMany
+        private List<Group> commentsViewGroups;
+        @ManyToMany
+        private List<Group> commentsEditGroups;
+        @ManyToMany
+        private List<Group> commentsRemoveGroups;
+        @ManyToMany
         private List<String> userInfoGroups;
         private Boolean protect = true;
 
-        public void setCommentsViewGroups(List<Group> commentViewGroups) {
-        }
 
-        public void setCommentsEditGroups(List<Group> commentEditGroups) {
-        }
-
-        public void setCommentsRemoveGroups(List<Group> commentRemoveGroups) {
-        }
 }
 
 
