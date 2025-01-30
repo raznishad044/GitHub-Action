@@ -16,7 +16,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "acknowledge", schema = "dmsStream")
+@Table(name = "acknowledge")
 public class Acknowledge {
 
      @Id
@@ -37,4 +37,6 @@ public class Acknowledge {
 
     @Column(name = "comments")
     private String comments; // Comments provided by the acknowledger
+
+    private String statusComments;
 }

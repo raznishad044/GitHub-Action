@@ -4,12 +4,14 @@ import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.FolderSubPermission;
+import com.mct.dms.entities.Permission;
 import com.mct.dms.entities.Subfolder;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.repositories.FolderSubPermissionRepository;
 import com.mct.dms.repositories.SubfolderRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -26,10 +28,8 @@ public class FolderService {
     @Autowired
     private SubfolderRepository subfolderRepository;
 
-
-
-//    @Autowired
-//    private PermissionServices permissionService;
+    @Autowired
+    private PermissionServices permissionService;
 
     private static final String LOCAL_DIRECTORY = "D:/Folders"; // Set your local directory path
 
@@ -71,7 +71,7 @@ public class FolderService {
             for (FolderSubPermission folderSubPermission : folder.getPermissions()) {
                 folderSubPermission.setFolder(folder);
             }
-            folderSubPermissionRepository .saveAll(folder.getPermissions());
+            folderSubPermissionRepository.saveAll(folder.getPermissions());
         }
 
         return folder;

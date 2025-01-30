@@ -45,14 +45,16 @@ public class UnifiedWorkflowService {
     @Autowired
     private BaseWorkflowRepository baseWorkflowRepository;
 
-    public void processWorkflow(WorkflowType workflowType, boolean isSerial, Long initiatorId, Long documentId, List<Long> userIds) {
+    public void processWorkflow(WorkflowType workflowType, boolean isSerial, Long initiatorId, Long documentId, List<Long> userIds,String comments) {
 
         BaseWorkflow baseWorkflow = new BaseWorkflow();
         baseWorkflow.setDocumentId(documentId);
         baseWorkflow.setInitiatorId(initiatorId);
+        baseWorkflow.setComments(comments);
         baseWorkflow.setWorkflowType(workflowType.name());
         baseWorkflow.setProcessType(isSerial ? "SERIAL" : "PARALLEL");
         baseWorkflow.setStatus("Initiated");
+        
 
         String tableName;
         switch (workflowType) {
@@ -75,23 +77,23 @@ public class UnifiedWorkflowService {
         switch (workflowType) {
             case ACKNOWLEDGER:
                 if (isSerial) {
-                    processAcknowledgerSerial(initiatorId, documentId, userIds);
+                    processAcknowledgerSerial(initiatorId, documentId, userIds,comments);
                 } else {
-                    processAcknowledgerParallel(initiatorId, documentId, userIds);
+                    processAcknowledgerParallel(initiatorId, documentId, userIds,comments);
                 }
                 break;
             case REVIEWER:
                 if (isSerial) {
-                    processReviewerSerial(initiatorId, documentId, userIds);
+                    processReviewerSerial(initiatorId, documentId, userIds,comments);
                 } else {
-                    processReviewerParallel(initiatorId, documentId, userIds);
+                    processReviewerParallel(initiatorId, documentId, userIds,comments);
                 }
                 break;
             case APPROVAL:
                 if (isSerial) {
-                    processApprovalSerial(initiatorId, documentId, userIds);
+                    processApprovalSerial(initiatorId, documentId, userIds,comments);
                 } else {
-                    processApprovalParallel(initiatorId, documentId, userIds);
+                    processApprovalParallel(initiatorId, documentId, userIds,comments);
                 }
                 break;
             default:
@@ -99,7 +101,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    private void processAcknowledgerSerial(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processAcknowledgerSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
@@ -126,6 +128,7 @@ public class UnifiedWorkflowService {
             acknowledge.setDocument(document);
             acknowledge.setAcknowledger(firstUser);
             acknowledge.setAcknowledgeStatus("pending");
+            acknowledge.setComments(comments);
             acknowledgerRepository.save(acknowledge);
         }
 
@@ -136,7 +139,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    private void processAcknowledgerParallel(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processAcknowledgerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Acknowledger
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
@@ -154,6 +157,7 @@ public class UnifiedWorkflowService {
             Acknowledge acknowledge = new Acknowledge();
             acknowledge.setAcknowledger(acknowledger);
             acknowledge.setDocument(document);
+            acknowledge.setComments(comments);
             acknowledge.setAcknowledgeStatus("Pending"); // Default status
             acknowledgerRepository.save(acknowledge);
 
@@ -167,7 +171,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    private void processReviewerSerial(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processReviewerSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement serial workflow processing logic for Reviewer
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
@@ -187,6 +191,7 @@ public class UnifiedWorkflowService {
                 Review review = new Review();
                 review.setReviewer(reviewer);
                 review.setDocument(document);
+                review.setComments(comments);
                 review.setReviewStatus("Pending");
                 reviewerRepository.save(review);
             }
@@ -207,7 +212,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    private void processReviewerParallel(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processReviewerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Reviewer
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
@@ -227,7 +232,8 @@ public class UnifiedWorkflowService {
             Review review = new Review();
             review.setReviewer(reviewer);
             review.setDocument(document);
-            review.setReviewStatus("Pending"); // Set initial review status to "Pending"
+            review.setReviewStatus("Pending");
+            review.setComments(comments); // Set initial review status to "Pending"
             reviewerRepository.save(review); // Save the review
 
             // Notify the reviewer
@@ -243,7 +249,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    private void processApprovalSerial(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processApprovalSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement serial workflow processing logic for Approval
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
@@ -264,6 +270,7 @@ public class UnifiedWorkflowService {
                 approval.setApprover(approver);
                 approval.setDocument(document);
                 approval.setApprovalStatus("Pending");
+                approval.setComments(comments);
                 approvalRepository.save(approval);
             }
 
@@ -283,7 +290,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    private void processApprovalParallel(Long initiatorId, Long documentId, List<Long> userIds) {
+    private void processApprovalParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Approval
         User initiator = userRepository.findById(initiatorId)
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
@@ -302,6 +309,7 @@ public class UnifiedWorkflowService {
             approval.setApprover(approver);
             approval.setDocument(document);
             approval.setApprovalStatus("Pending"); // Default status
+            approval.setComments(comments);
             approvalRepository.save(approval);
 
             String notificationMessage = "Document '" + document.getFileName() + "' is pending for your approval.";
@@ -314,7 +322,7 @@ public class UnifiedWorkflowService {
         documentRepository.save(document);
     }
 
-    public void processStatusUpdate(Long documentId, Long userId, String status, String comments) {
+    public void processStatusUpdate(Long documentId, Long userId, String status, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -332,23 +340,23 @@ public class UnifiedWorkflowService {
         switch (workflowType) {
             case ACKNOWLEDGER:
                 if (isSerial) {
-                    processAcknowledgerSerialStatus(documentId, userId, status, comments);
+                    processAcknowledgerSerialStatus(documentId, userId, status, statusComments);
                 } else {
-                    processAcknowledgerParallelStatus(documentId, userId, status, comments);
+                    processAcknowledgerParallelStatus(documentId, userId, status, statusComments);
                 }
                 break;
             case REVIEWER:
                 if (isSerial) {
-                    processReviewerSerialStatus(documentId, userId, status, comments);
+                    processReviewerSerialStatus(documentId, userId, status, statusComments);
                 } else {
-                    processReviewerParallelStatus(documentId, userId, status, comments);
+                    processReviewerParallelStatus(documentId, userId, status, statusComments);
                 }
                 break;
             case APPROVAL:
                 if (isSerial) {
-                    processApprovalSerialStatus(documentId, userId, status, comments);
+                    processApprovalSerialStatus(documentId, userId, status, statusComments);
                 } else {
-                    processApprovalParallelStatus(documentId, userId, status, comments);
+                    processApprovalParallelStatus(documentId, userId, status, statusComments);
                 }
                 break;
             default:
@@ -356,7 +364,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processAcknowledgerSerialStatus(Long documentId, Long userId, String acknowledgmentStatus, String comments) {
+    public void processAcknowledgerSerialStatus(Long documentId, Long userId, String acknowledgmentStatus, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -367,7 +375,7 @@ public class UnifiedWorkflowService {
                 .orElseThrow(() -> new RuntimeException("Acknowledge record not found"));
 
         acknowledge.setAcknowledgeStatus(acknowledgmentStatus);
-        acknowledge.setComments(comments);
+        acknowledge.setStatusComments(statusComments);
         acknowledgerRepository.save(acknowledge);
 
         // Handle Rejection: Stop workflow immediately
@@ -422,7 +430,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processAcknowledgerParallelStatus(Long documentId, Long userId, String status, String comments) {
+    public void processAcknowledgerParallelStatus(Long documentId, Long userId, String status, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -435,7 +443,7 @@ public class UnifiedWorkflowService {
         User initiator = document.getInitiator();
 
         acknowledge.setAcknowledgeStatus(status);
-        acknowledge.setComments(comments);
+        acknowledge.setStatusComments(statusComments);
 
         if ("Rejected".equalsIgnoreCase(status)) {
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
@@ -486,7 +494,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processReviewerSerialStatus(Long documentId, Long userId, String reviewStatus, String comments) {
+    public void processReviewerSerialStatus(Long documentId, Long userId, String reviewStatus, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -498,7 +506,7 @@ public class UnifiedWorkflowService {
 
         // Update the review status instead of saving it in comments
         review.setReviewStatus(reviewStatus);  // This is where the review status should be updated
-        review.setComments(comments);  // Optional: Save the comments as well
+        review.setStatusComments(statusComments);// Optional: Save the comments as well
         reviewerRepository.save(review);
 
         // Handle Rejection: Stop workflow immediately
@@ -566,7 +574,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processReviewerParallelStatus(Long documentId, Long reviewerId, String approvalStatus, String comments) {
+    public void processReviewerParallelStatus(Long documentId, Long reviewerId, String approvalStatus, String statusComments) {
         // Find the document
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
@@ -584,12 +592,12 @@ public class UnifiedWorkflowService {
         // Mark review as approved or rejected based on the string approval status
         if ("Reviewed".equalsIgnoreCase(approvalStatus)) {
             review.setReviewStatus("Reviewed");
-            review.setComments(comments); // Optional: Set comments if required
+            review.setStatusComments(statusComments);// Optional: Set comments if required
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                     reviewer.getFullName() + " has reviewed  document: " + document.getFileName());
         } else if ("Rejected".equalsIgnoreCase(approvalStatus)) {
             review.setReviewStatus("Rejected");
-            review.setComments(comments); // Set comments for rejection
+            review.setStatusComments(statusComments); // Set comments for rejection
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                     reviewer.getFullName()+ " has rejected the review for document: " + document.getFileName());
         } else {
@@ -644,7 +652,7 @@ public class UnifiedWorkflowService {
                 .toList();
     }
 
-    public void processApprovalSerialStatus(Long documentId, Long userId, String approvalStatus, String comments) {
+    public void processApprovalSerialStatus(Long documentId, Long userId, String approvalStatus, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -656,7 +664,7 @@ public class UnifiedWorkflowService {
 
         // Update the approval status instead of saving it in comments
         approval.setApprovalStatus(approvalStatus);  // This is where the approval status should be updated
-        approval.setComments(comments);  // Optional: Save the comments as well
+        approval.setStatusComments(statusComments); // Optional: Save the comments as well
         approvalRepository.save(approval);
 
         // Handle Rejection: Stop workflow immediately
@@ -724,7 +732,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processApprovalParallelStatus(Long documentId, Long userId, String status, String comments) {
+    public void processApprovalParallelStatus(Long documentId, Long userId, String status, String statusComments) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
@@ -737,10 +745,11 @@ public class UnifiedWorkflowService {
         User initiator = document.getInitiator();
 
         approval.setApprovalStatus(status);
-        approval.setComments(comments);
+        approval.setStatusComments(statusComments);
+        
 
         if ("Rejected".equalsIgnoreCase(status)) {
-            approval.setComments(comments);
+            approval.setStatusComments(statusComments);
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                     approver.getFullName() + " has rejected the document: " + document.getFileName());
         } else if ("Approved".equalsIgnoreCase(status)) {

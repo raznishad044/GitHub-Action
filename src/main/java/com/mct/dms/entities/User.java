@@ -1,7 +1,6 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -12,7 +11,21 @@ import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.enumerator.ERole;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,10 +39,11 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 @Table(name = "users", schema = "dmsStream")
-public class User extends AbstractEntity {
+public class User extends AbstractModel {
 
-    @Column(name = "user_id")
-    private Long userId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String fullName;
 
@@ -43,7 +57,7 @@ public class User extends AbstractEntity {
     private ERole role;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true) // This side owns the relationship
     @JsonBackReference
     private Department department;
 
@@ -60,47 +74,22 @@ public class User extends AbstractEntity {
     @JsonManagedReference
     private Set<PermissionForDocument> permissions;
 
-    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JoinColumn(name = "permission_id", referencedColumnName = "id")
-    private Permission permission;
-
-
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private UserProfileEntity profileImage;
-
-    @ElementCollection
-    @CollectionTable(name = "user_favorite_documents", joinColumns = @JoinColumn(name = "user_id"))
-    private Set<Long> favoriteDocuments;
-
-    @ElementCollection
-    @CollectionTable(name = "user_descriptions", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(columnDefinition = "TEXT")
-    private List<String> descriptions;
-
-    @Column(name = "can_chat")
-    private Boolean canChat = false;
-
-    @Column(name = "can_protect_documents")
-    private Boolean canProtectDocuments = false;
 
     @Transient
     private FileStoragePathBuilder storagePathBuilder;
 
-    @JoinColumn(name = "user_group")
-    @ManyToOne
-    private Group group;
+    @Column(name = "user_group")
+    private String group;
+
     private String image;
     private String name;
-    private Boolean favorite;
-    private Boolean avatar;
 
-
-
-
-    public void configure(final long idParam, final String nameParam, final Group groupParam) {
-        this.userId = idParam;
+    public void configure(final long idParam, final String nameParam, final String groupParam) {
+        this.id = idParam;
         this.name = nameParam;
         this.group = groupParam;
-        this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.userId + ".png";
+        this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
     }
 }

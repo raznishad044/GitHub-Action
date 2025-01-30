@@ -35,6 +35,3 @@ build/
 # Ignore database files
 testdb.mv.db
 testdb.trace.db
-
-# ignore Properies Files
-application-local.properties
