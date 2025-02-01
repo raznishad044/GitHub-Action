@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.mct.dms.responseDto.DocumentResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,10 +44,10 @@ public class DocumentPermissionWithDataController {
     @Autowired
     private DocumentDataWithPermissionService documentFileService;
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
+
 
     @PostMapping("/save")
-    public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
+    public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
             @RequestParam("assignToOwnerId") Long assignToOwnerId,
             @RequestParam("keyword") String keyword,
@@ -57,37 +58,35 @@ public class DocumentPermissionWithDataController {
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
     ) {
-
         log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
         log.debug("Received assignToOwnerId: {}", assignToOwnerId);
         log.debug("Received notifyUsers: {}", notifyUsers);
         try {
-            // Automatically set the fields
-            String createdBy = getLoggedInUsername(); // Get the current logged-in user
-            LocalDate createdDate = LocalDate.now(); // Set current date
-            Double version = 1.0; // Set initial version for new documents
+            String createdBy = getLoggedInUsername();
+            LocalDate createdDate = LocalDate.now();
+            Double version = 1.0;
 
-            // Create the DTO and set values from user input
             DocumentRequestDto documentRequestDto = new DocumentRequestDto();
-            documentRequestDto.setId(null); // Create a new document, so id is null
+            documentRequestDto.setId(null);
             documentRequestDto.setAssignToDepartmentIds(assignToDepartmentIds);
             documentRequestDto.setCreatedBy(createdBy);
-            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate)); // Convert LocalDate to Date
+            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate));
             documentRequestDto.setAssignToOwnerId(assignToOwnerId);
             documentRequestDto.setKeyword(keyword);
             documentRequestDto.setComment(comment);
-            documentRequestDto.setVersion(version); // Initial version
+            documentRequestDto.setVersion(version);
             documentRequestDto.setNotifyUsers(notifyUsers);
             documentRequestDto.setDescription(description);
             documentRequestDto.setDepartmentRoles(departmentRoles);
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
 
-            // Call the service to save the document
-            DocumentEntity savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
-            return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
+            DocumentResponseDto responseDto = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
+            log.error("Invalid input: {}", e.getMessage());
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
+            log.error("Error saving document: ", e);
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

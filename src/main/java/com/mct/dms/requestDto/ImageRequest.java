@@ -1,4 +1,4 @@
-package com.mct.dms.request;
+package com.mct.dms.requestDto;
 
 import org.springframework.web.multipart.MultipartFile;
 

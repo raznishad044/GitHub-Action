@@ -3,12 +3,16 @@ package com.mct.dms.services;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.mct.dms.responseDto.DocumentResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,11 +40,13 @@ import com.mct.dms.validator.FileFormatValidator;
 
 import lombok.extern.slf4j.Slf4j;
 
+import static com.mct.dms.validator.FileFormatValidator.SUPPORTED_FILE_TYPES;
+
 @Service
 @Slf4j
 public class DocumentDataWithPermissionService {
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
+
 
     @Autowired
     private DocumentRepository documentRepository;
@@ -146,7 +152,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
+    public DocumentResponseDto saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
             throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
@@ -170,6 +176,7 @@ public class DocumentDataWithPermissionService {
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setComment(documentRequestDto.getComment());
+
         documentEntity.setDescription(documentRequestDto.getDescription());
 
         // Assign departments
@@ -189,9 +196,15 @@ public class DocumentDataWithPermissionService {
 
         // Save file content
         try {
-            documentEntity.setFileData(file.getBytes());
+            Path folderPath = Paths.get(baseFolderPath);
+            if (!Files.exists(folderPath)) {
+                Files.createDirectories(folderPath);
+            }
+            Path filePath = folderPath.resolve(file.getOriginalFilename());
+            Files.write(filePath, file.getBytes());
+            documentEntity.setFilePath(filePath.toString());
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read file: " + file.getOriginalFilename(), e);
+            throw new RuntimeException("Failed to save file: " + file.getOriginalFilename(), e);
         }
 
         // Save document and permissions
@@ -201,7 +214,45 @@ public class DocumentDataWithPermissionService {
         // Send notifications
         sendNotificationEmails(savedDocument);
 
-        return savedDocument;
+        return new DocumentResponseDto(
+                savedDocument.getId(),
+                savedDocument.getFileName(),
+                savedDocument.getFilePath(),
+                savedDocument.getCreatedBy(),
+                savedDocument.getCreatedDate(),
+                savedDocument.getVersion(),
+                "SUCCESS",
+                "Document saved successfully."
+        );
+    }
+
+    public static boolean isSupportedFileType(MultipartFile file) {
+        String fileName = file.getOriginalFilename();
+        if (fileName == null) {
+            return false;
+        }
+
+        String fileExtension = getFileExtension(fileName);
+        String mimeType = file.getContentType();
+
+        // Debug logs to check file extension and MIME type
+        System.out.println("File Extension: " + fileExtension);
+        System.out.println("File MIME Type: " + mimeType);
+
+        // Check if the file extension exists in the map and if the MIME type is supported for that extension
+        if (SUPPORTED_FILE_TYPES.containsKey(fileExtension)) {
+            for (String supportedMimeType : SUPPORTED_FILE_TYPES.get(fileExtension)) {
+                if (supportedMimeType.equals(mimeType)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static String getFileExtension(String fileName) {
+        int index = fileName.lastIndexOf(".");
+        return (index > 0) ? fileName.substring(index).toLowerCase() : "";
     }
 
     private void incrementVersion(DocumentEntity documentEntity) {
