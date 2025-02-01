@@ -20,6 +20,7 @@ package com.mct.dms.services;
 
 import com.mct.dms.entities.Group;
 import com.mct.dms.repositories.GroupRepository;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -34,32 +35,40 @@ public class GroupServices {
     private GroupRepository groupRepository;
 
     // create a new group with the specified name
-    public Group createGroup(final String name) {
-        if (name == null) {
-            return null; // check if a name is specified
-        }
-        Optional<Group> group = groupRepository
-                .findGroupByName(name); // check if group with such a name already exists
-        if (group.isPresent()) {
-            return group.get(); // if it exists, return it
-        }
-        Group newGroup = new Group();
-        newGroup.setName(name); // otherwise, create a new group with the specified name
+    // Predefined groups added on startup
+    private static final List<String> DEFAULT_GROUPS = List.of("group-1", "group-2", "group-3", "group-4");
 
-        groupRepository.save(newGroup); // save a new group
-
-        return newGroup;
+    @PostConstruct
+    public void initializeGroups() {
+        createGroupsIfNotExist(DEFAULT_GROUPS);
     }
 
-    // create a list of groups from the reviewGroups permission parameter
-    public List<Group> createGroups(final List<String> reviewGroups) {
-        if (reviewGroups == null) {
-            return null; // check if the reviewGroups permission exists
+    // Create a new group with the specified name
+    public Group createGroup(final String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Group name cannot be null or empty");
         }
-        // convert this parameter to a list of groups whose changes the user can
-        // accept/reject
+
+        return groupRepository.findGroupByName(name)
+                .orElseGet(() -> {
+                    Group newGroup = new Group();
+                    newGroup.setName(name);
+                    return groupRepository.save(newGroup);
+                });
+    }
+
+    // Create multiple groups if they don’t already exist
+    public void createGroupsIfNotExist(List<String> groupNames) {
+        groupNames.forEach(this::createGroup);
+    }
+
+    // Create a list of groups from the reviewGroups permission parameter
+    public List<Group> createGroups(final List<String> reviewGroups) {
+        if (reviewGroups == null || reviewGroups.isEmpty()) {
+            return List.of();
+        }
         return reviewGroups.stream()
-                .map(group -> createGroup(group))
+                .map(this::createGroup)
                 .collect(Collectors.toList());
     }
 }

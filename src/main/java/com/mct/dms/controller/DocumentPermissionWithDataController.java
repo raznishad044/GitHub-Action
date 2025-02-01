@@ -53,7 +53,7 @@ public class DocumentPermissionWithDataController {
     @Autowired
     private DocumentDataWithPermissionService documentFileService;
 
-    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
+
 
     @PostMapping("/save")
     public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(

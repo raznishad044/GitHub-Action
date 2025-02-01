@@ -50,4 +50,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findUserById(int i);
 
     Optional<User> findByToken(String token);
+
+
 }
