@@ -20,30 +20,22 @@ package com.mct.dms.documentserver.models.filemodel;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mct.dms.documentserver.serializers.SerializerFilter;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class CommentGroup {
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = SerializerFilter.class)
-    private List<String> view;  // define a list of groups whose comments the user can view
+    private List<String> view; // define a list of groups whose comments the user can view
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = SerializerFilter.class)
-    private List<String> edit;  // define a list of groups whose comments the user can edit
+    private List<String> edit; // define a list of groups whose comments the user can edit
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = SerializerFilter.class)
-    private List<String> remove;  // define a list of groups whose comments the user can remove
-
-
+    private List<String> remove; // define a list of groups whose comments the user can remove
 }

@@ -93,7 +93,7 @@ public class PermissionForDocumentService {
             // Assign permissions to users
             if (userIds != null && !userIds.isEmpty()) {
                 for (Long userId : userIds) {
-                    User user = userRepository.findById(userId)
+                    User user = userRepository.findById(Math.toIntExact(userId))
                             .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
                     String role = roles.get(roleIndex++);

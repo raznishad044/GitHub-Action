@@ -102,7 +102,7 @@ public class UnifiedWorkflowService {
     }
 
     private void processAcknowledgerSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -113,7 +113,7 @@ public class UnifiedWorkflowService {
 
         if (!userIds.isEmpty()) {
             Long firstUserId = userIds.get(0);
-            User firstUser = userRepository.findById(firstUserId)
+            User firstUser = userRepository.findById(Math.toIntExact(firstUserId))
                     .orElseThrow(() -> new RuntimeException("Acknowledger not found"));
 
             // Set the first acknowledger
@@ -141,7 +141,7 @@ public class UnifiedWorkflowService {
 
     private void processAcknowledgerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Acknowledger
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -151,7 +151,7 @@ public class UnifiedWorkflowService {
         document.setStatus("Pending acknowledgment");
 
         for (Long acknowledgerId : userIds) {
-            User acknowledger = userRepository.findById(acknowledgerId)
+            User acknowledger = userRepository.findById(Math.toIntExact(acknowledgerId))
                     .orElseThrow(() -> new RuntimeException("Acknowledger not found"));
 
             Acknowledge acknowledge = new Acknowledge();
@@ -173,7 +173,7 @@ public class UnifiedWorkflowService {
 
     private void processReviewerSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement serial workflow processing logic for Reviewer
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -185,7 +185,7 @@ public class UnifiedWorkflowService {
         // Save the review records for all reviewers
         if (!userIds.isEmpty()) {
             for (Long reviewerId : userIds) {
-                User reviewer = userRepository.findById(reviewerId)
+                User reviewer = userRepository.findById(Math.toIntExact(reviewerId))
                         .orElseThrow(() -> new RuntimeException("Reviewer not found"));
 
                 Review review = new Review();
@@ -198,7 +198,7 @@ public class UnifiedWorkflowService {
 
             // Notify the first reviewer only
             Long firstReviewerId = userIds.get(0);
-            User firstReviewer = userRepository.findById(firstReviewerId)
+            User firstReviewer = userRepository.findById(Math.toIntExact(firstReviewerId))
                     .orElseThrow(() -> new RuntimeException("First reviewer not found"));
 
             String notificationMessage = "Document '" + document.getFileName() + "' is pending for your review.";
@@ -214,7 +214,7 @@ public class UnifiedWorkflowService {
 
     private void processReviewerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Reviewer
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -225,7 +225,7 @@ public class UnifiedWorkflowService {
 
         // Notify each reviewer and create reviews
         for (Long reviewerId : userIds) {
-            User reviewer = userRepository.findById(reviewerId)
+            User reviewer = userRepository.findById(Math.toIntExact(reviewerId))
                     .orElseThrow(() -> new RuntimeException("Reviewer not found"));
 
             // Create a review for each reviewer
@@ -251,7 +251,7 @@ public class UnifiedWorkflowService {
 
     private void processApprovalSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement serial workflow processing logic for Approval
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -263,7 +263,7 @@ public class UnifiedWorkflowService {
         // Save the approval records for all approvers
         if (!userIds.isEmpty()) {
             for (Long approverId : userIds) {
-                User approver = userRepository.findById(approverId)
+                User approver = userRepository.findById(Math.toIntExact(approverId))
                         .orElseThrow(() -> new RuntimeException("Approver not found"));
 
                 Approval approval = new Approval();
@@ -276,7 +276,7 @@ public class UnifiedWorkflowService {
 
             // Notify the first approver only
             Long firstApproverId = userIds.get(0);
-            User firstApprover = userRepository.findById(firstApproverId)
+            User firstApprover = userRepository.findById(Math.toIntExact(firstApproverId))
                     .orElseThrow(() -> new RuntimeException("First approver not found"));
 
             String notificationMessage = "Document '" + document.getFileName() + "' is pending for your approval.";
@@ -292,7 +292,7 @@ public class UnifiedWorkflowService {
 
     private void processApprovalParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
         // Implement parallel workflow processing logic for Approval
-        User initiator = userRepository.findById(initiatorId)
+        User initiator = userRepository.findById(Math.toIntExact(initiatorId))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
 
         DocumentEntity document = documentRepository.findById(documentId)
@@ -302,7 +302,7 @@ public class UnifiedWorkflowService {
         document.setStatus("Pending for approval");
 
         for (Long approverId : userIds) {
-            User approver = userRepository.findById(approverId)
+            User approver = userRepository.findById(Math.toIntExact(approverId))
                     .orElseThrow(() -> new RuntimeException("Approver not found"));
 
             Approval approval = new Approval();
@@ -326,7 +326,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Retrieve the base workflow entry
@@ -368,7 +368,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User acknowledger = userRepository.findById(userId)
+        User acknowledger = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("Acknowledger not found"));
 
         Acknowledge acknowledge = acknowledgerRepository.findByDocumentIdAndAcknowledgerId(documentId, userId)
@@ -410,7 +410,7 @@ public class UnifiedWorkflowService {
 
             if (currentIndex + 1 < acknowledgerIds.size()) {
                 Long nextAcknowledgerId = acknowledgerIds.get(currentIndex + 1);
-                User nextAcknowledger = userRepository.findById(nextAcknowledgerId)
+                User nextAcknowledger = userRepository.findById(Math.toIntExact(nextAcknowledgerId))
                         .orElseThrow(() -> new RuntimeException("Next acknowledger not found"));
 
                 String notificationMessage = "Document '" + document.getFileName() + "' is pending for your acknowledgment.";
@@ -434,7 +434,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User acknowledger = userRepository.findById(userId)
+        User acknowledger = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("Acknowledger not found"));
 
         Acknowledge acknowledge = acknowledgerRepository.findByDocumentIdAndAcknowledgerId(documentId, userId)
@@ -498,7 +498,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User reviewer = userRepository.findById(userId)
+        User reviewer = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("Reviewer not found"));
 
         Review review = reviewerRepository.findByDocumentIdAndReviewerId(documentId, userId)
@@ -542,7 +542,7 @@ public class UnifiedWorkflowService {
             // Notify the next reviewer if any
             if (currentIndex + 1 < reviewerIds.size()) {
                 Long nextReviewerId = reviewerIds.get(currentIndex + 1);
-                User nextReviewer = userRepository.findById(nextReviewerId)
+                User nextReviewer = userRepository.findById(Math.toIntExact(nextReviewerId))
                         .orElseThrow(() -> new RuntimeException("Next reviewer not found"));
 
                 String notificationMessage = "Document '" + document.getFileName() + "' is pending for your review.";
@@ -580,7 +580,7 @@ public class UnifiedWorkflowService {
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
         // Find the reviewer (user)
-        User reviewer = userRepository.findById(reviewerId)
+        User reviewer = userRepository.findById(Math.toIntExact(reviewerId))
                 .orElseThrow(() -> new RuntimeException("Reviewer not found"));
 
         // Fetch the review record based on documentId and reviewerId
@@ -656,7 +656,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User approver = userRepository.findById(userId)
+        User approver = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("Approver not found"));
 
         Approval approval = approvalRepository.findByDocumentIdAndApproverId(documentId, userId)
@@ -700,7 +700,7 @@ public class UnifiedWorkflowService {
             // Notify the next approver if any
             if (currentIndex + 1 < approverIds.size()) {
                 Long nextApproverId = approverIds.get(currentIndex + 1);
-                User nextApprover = userRepository.findById(nextApproverId)
+                User nextApprover = userRepository.findById(Math.toIntExact(nextApproverId))
                         .orElseThrow(() -> new RuntimeException("Next approver not found"));
 
                 String notificationMessage = "Document '" + document.getFileName() + "' is pending for your approval.";
@@ -736,7 +736,7 @@ public class UnifiedWorkflowService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        User approver = userRepository.findById(userId)
+        User approver = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("Approver not found"));
 
         Approval approval = approvalRepository.findByDocumentIdAndApproverId(documentId, userId)

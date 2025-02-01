@@ -176,7 +176,7 @@ public class DocumentDataWithPermissionService {
         documentEntity.setAssignToDepartments(departments);
 
         // Assign owner
-        User owner = userRepository.findById(documentRequestDto.getAssignToOwnerId())
+        User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
                 .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
         documentEntity.setAssignToOwner(owner);
 
@@ -214,7 +214,7 @@ public class DocumentDataWithPermissionService {
         String senderName = "DMS"; // Replace "Admin" with your desired hardcoded name
 
         for (Long userId : documentEntity.getNotifyUserIds()) {
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
             String emailSubject = "Document Updated: " + documentEntity.getFileName();
@@ -296,7 +296,7 @@ public class DocumentDataWithPermissionService {
             Long userId = notifyUserIds.get(i);
             String role = notifyUserRoles.get(i);
 
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
             updatePermission(document, null, user, role);

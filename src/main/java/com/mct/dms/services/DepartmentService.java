@@ -55,7 +55,7 @@ public class DepartmentService {
 
         // Retrieve the department head by ID
         if (departmentDto.getDepartmentHead() != null) {
-            User departmentHeadUser = userRepository.findById(departmentDto.getDepartmentHead())
+            User departmentHeadUser = userRepository.findById(Math.toIntExact(departmentDto.getDepartmentHead()))
                     .orElseThrow(() -> new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found."));
             department.setDepartmentHead(departmentHeadUser);
         }
@@ -161,7 +161,7 @@ public class DepartmentService {
 
         // Update the department head if provided
         if (departmentDto.getDepartmentHead() != null) {
-            Optional<User> newDepartmentHead = userRepository.findById(departmentDto.getDepartmentHead());
+            Optional<User> newDepartmentHead = userRepository.findById(Math.toIntExact(departmentDto.getDepartmentHead()));
             if (newDepartmentHead.isPresent()) {
                 department.setDepartmentHead(newDepartmentHead.get());
             } else {
@@ -186,7 +186,7 @@ public class DepartmentService {
             department.setCreatedBy(email);
 
             if (departmentDto.getDepartmentHead() != null) {
-                User departmentHeadUser = userRepository.findById(departmentDto.getDepartmentHead())
+                User departmentHeadUser = userRepository.findById(Math.toIntExact(departmentDto.getDepartmentHead()))
                         .orElseThrow(() -> new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found."));
                 department.setDepartmentHead(departmentHeadUser);
             }

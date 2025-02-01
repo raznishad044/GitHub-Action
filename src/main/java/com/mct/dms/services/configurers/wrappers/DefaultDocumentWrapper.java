@@ -15,9 +15,10 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers.wrappers;
 
-import com.mct.dms.documentserver.models.filemodel.PermissionModel;
+import com.mct.dms.documentserver.models.filemodel.Permission;
 import com.mct.dms.documentserver.models.filemodel.ReferenceData;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,8 +26,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class DefaultDocumentWrapper {
-
-    private PermissionModel permission;
+    private Permission permission;
     private String fileName;
     private Boolean favorite;
     private Boolean isEnableDirectUrl;

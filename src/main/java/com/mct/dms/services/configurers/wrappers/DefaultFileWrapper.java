@@ -15,11 +15,12 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers.wrappers;
 
+import com.mct.dms.entities.User;
 import com.mct.dms.documentserver.models.enums.Action;
 import com.mct.dms.documentserver.models.enums.Type;
-import com.mct.dms.entities.User;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,7 +29,6 @@ import lombok.Setter;
 @Builder
 @Setter
 public class DefaultFileWrapper {
-
     private String fileName;
     private Type type;
     private User user;

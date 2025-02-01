@@ -17,40 +17,24 @@
  */
 package com.mct.dms.controller;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.mct.dms.documentserver.storage.FileStorageMutator;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.Misc;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.entities.User;
-import com.mct.dms.services.DocumentEditUserService;
+import com.mct.dms.services.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 // @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/indexApi")
 public class IndexController {
-
-    private static final Logger log = LoggerFactory.getLogger(IndexController.class);
 
     @Autowired
     private FileStorageMutator storageMutator;
@@ -65,7 +49,7 @@ public class IndexController {
     private Misc mistUtility;
 
     @Autowired
-    private DocumentEditUserService userService;
+    private UserService userService;
 
     @Value("${files.docservice.url.site}")
     private String docserviceSite;
@@ -86,7 +70,8 @@ public class IndexController {
     private String serverVersion;
 
     @GetMapping("${url.index}")
-    public ResponseEntity<Map<String, Object>> index(@RequestParam(value = "directUrl", required = false) final Boolean directUrl) {
+    public String index(@RequestParam(value = "directUrl", required = false) final Boolean directUrl,
+                        final Model model) {
         java.io.File[] files = storageMutator.getStoredFiles();  // get all the stored files from the storage
         List<String> docTypes = new ArrayList<>();
         List<Boolean> filesEditable = new ArrayList<>();
@@ -103,12 +88,12 @@ public class IndexController {
 
         List<User> users = userService.findAll();  // get a list of all the users
 
-        String tooltip = users.stream() // get the tooltip with the user descriptions
+        String tooltip = users.stream()  // get the tooltip with the user descriptions
                 .map(user -> mistUtility.convertUserDescriptions(user.getName(),
-                user.getDescriptions())) // convert user descriptions to the specified format
+                        user.getDescriptions()))  // convert user descriptions to the specified format
                 .collect(Collectors.joining());
 
-        for (java.io.File file : files) {  // run through all the files
+        for (java.io.File file:files) {  // run through all the files
             String fileName = file.getName();  // get file name
             docTypes.add(fileUtility
                     .getDocumentType(fileName)
@@ -116,38 +101,41 @@ public class IndexController {
                     .toLowerCase());  // add a document type of each file to the list
             filesEditable.add(fileUtility.getEditedExts()
                     .contains(fileUtility.getFileExtension(fileName)));  // specify if a file is editable or not
-            versions.add(" [" + storagePathBuilder.getFileVersion(fileName, true) + "]");  // add a file version to the list
+            versions.add(" [" + storagePathBuilder.
+                    getFileVersion(fileName, true) + "]");  // add a file version to the list
             isFillFormDoc.add(fileUtility.getFillExts().contains(fileUtility.getFileExtension(fileName)));
         }
 
-        // Prepare the response data
-        Map<String, Object> response = new HashMap<>();
-        response.put("isFillFormDoc", isFillFormDoc);
-        response.put("versions", versions);
-        response.put("files", files);
-        response.put("docTypes", docTypes);
-        response.put("filesEditable", filesEditable);
-        response.put("datadocs", docserviceSite + docservicePreloader);
-        response.put("tooltip", tooltip);
-        response.put("users", users);
-        response.put("languages", languages);
-        response.put("directUrl", directUrl);
-        response.put("serverVersion", serverVersion);
+        // add all the parameters to the model
+        model.addAttribute("isFillFormDoc", isFillFormDoc);
+        model.addAttribute("versions", versions);
+        model.addAttribute("files", files);
+        model.addAttribute("docTypes", docTypes);
+        model.addAttribute("filesEditable", filesEditable);
+        model.addAttribute("datadocs", docserviceSite + docservicePreloader);
+        model.addAttribute("tooltip", tooltip);
+        model.addAttribute("users", users);
+        model.addAttribute("languages", languages);
+        model.addAttribute("directUrl", directUrl);
+        model.addAttribute("serverVersion", serverVersion);
 
-        return new ResponseEntity<>(response, HttpStatus.OK); // Return the response
+        return "index.html";
     }
 
     @PostMapping("/config")
     @ResponseBody
-    public ResponseEntity<HashMap<String, String>> configParameters() {  // get configuration parameters
+    public HashMap<String, String> configParameters() {  // get configuration parameters
         HashMap<String, String> configuration = new HashMap<>();
 
-        configuration.put("FillExtList", String.join(",", fileUtility.getFillExts()));  // put a list of the extensions that can be filled to config
-        configuration.put("ConverExtList", String.join(",", fileUtility.getConvertExts()));  // put a list of the extensions that can be converted to config
-        configuration.put("EditedExtList", String.join(",", fileUtility.getEditedExts()));  // put a list of the extensions that can be edited to config
+        configuration.put("FillExtList", String.join(",", fileUtility
+                .getFillExts()));  // put a list of the extensions that can be filled to config
+        configuration.put("ConverExtList", String.join(",", fileUtility
+                .getConvertExts()));  // put a list of the extensions that can be converted to config
+        configuration.put("EditedExtList", String.join(",", fileUtility
+                .getEditedExts()));  // put a list of the extensions that can be edited to config
         configuration.put("UrlConverter", urlConverter);
         configuration.put("UrlEditor", urlEditor);
 
-        return new ResponseEntity<>(configuration, HttpStatus.OK); // Return the response
+        return configuration;
     }
 }

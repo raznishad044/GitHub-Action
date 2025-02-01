@@ -1,31 +1,37 @@
+/**
+ *
+ * (c) Copyright Ascensio System SIA 2024
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+
 package com.mct.dms.repositories;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.ERole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.ERole;
+import java.util.List;
+import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
-
-    User getByEmail(String email);
-
+public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByEmail(String email);
-
-    Optional<User> findByfullName(@Param("fullName") String fullName);
-
-    Optional<User> findByToken(@Param("token") String token);
 
     boolean existsByEmail(String email);
 
-    List<User> findByRole(ERole role);
-
-//    Optional<User> findBySetPasswordToken(String token);
-    List<User> findByRoleContaining(ERole role);
 
     @Query("SELECT u FROM User u WHERE u.department.id = :departmentId")
     List<User> findByDepartmentId(@Param("departmentId") Long departmentId);
@@ -33,7 +39,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.role IN :roles")
     List<User> findUsersWithRoles(@Param("roles") List<ERole> roles);
 
-    // Custom query method to find users by department ID
-    List<User> findAllByDepartmentId(Long departmentId);
+    User getByEmail(String email);
 
+// List<User> findUsersAllById(List<Long> ids);
+
+    @Query("SELECT u FROM User u WHERE u.id IN :ids")
+    List<User> findByIdIn(@Param("ids") List<Long> ids);
+
+
+    Optional<User> findUserById(int i);
+
+    Optional<User> findByToken(String token);
 }

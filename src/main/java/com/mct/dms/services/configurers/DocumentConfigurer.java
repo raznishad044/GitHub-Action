@@ -15,11 +15,11 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers;
 
 import com.mct.dms.documentserver.models.filemodel.Document;
 
 public interface DocumentConfigurer<W> extends Configurer<Document, W> {
-
     void configure(Document document, W wrapper);
 }

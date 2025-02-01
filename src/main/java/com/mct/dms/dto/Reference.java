@@ -15,13 +15,10 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.dto;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,8 +30,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Reference {
-
-    private static final Logger log = LoggerFactory.getLogger(Reference.class);
     private Boolean directUrl;
     private ReferenceData referenceData;
     private String path;

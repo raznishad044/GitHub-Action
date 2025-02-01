@@ -15,58 +15,39 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.mappers;
 
-import com.mct.dms.documentserver.models.filemodel.PermissionModel;
-import com.mct.dms.dto.UserDto;
-import com.mct.dms.entities.Permission;
+import com.mct.dms.entities.User;
+import jakarta.annotation.PostConstruct;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-import com.mct.dms.entities.User;
-
-import jakarta.annotation.PostConstruct;
-
-import java.util.Objects;
-
 @Component
 @Primary
-public class UsersMapper extends AbstractMapper<User, UserDto> {
-
+public class UsersMapper extends AbstractMapper<User, com.mct.dms.documentserver.models.filemodel.User> {
     @Autowired
-    private PermissionsMapper permissionsMapper;
+    private ModelMapper mapper;
 
     public UsersMapper() {
-        super(UserDto.class);
+        super(com.mct.dms.documentserver.models.filemodel.User.class);
     }
 
     @PostConstruct
-    public void configure() {
-        mapper.createTypeMap(User.class, UserDto.class)
-                .setPostConverter(modelConverter());
+    public void configure() {  // configure the users mapper
+        mapper.createTypeMap(User.class, com.mct.dms.documentserver.models.filemodel
+                        .User.class)  // create the type map
+                .setPostConverter(modelConverter());  // and apply the post converter to it
     }
 
     @Override
-    protected void handleSpecificFields(final User source, final UserDto destination) {
-        if (source == null) {
-            return;
-        }
-
-        destination.setId(source.getId());
-        destination.setFullName(source.getFullName());
-        destination.setEmail(source.getEmail());
-        destination.setGroup(source.getGroup());
-
-        if (source.getDepartment() != null) {
-            destination.setDepartment(source.getDepartment().getDepartmentName());
-        }
-
-        Permission sourcePermission = source.getPermission();
-        if (sourcePermission != null) {
-            PermissionModel permissionModel = permissionsMapper.toModel(sourcePermission);
-            // Add additional permission mapping if necessary
-        }
+    public void handleSpecificFields(final User source,
+                                     final com.mct.dms.documentserver.models.filemodel
+                                             .User destination) {  // handle specific users fields
+        destination.setGroup(source.getGroup() != null
+                ? source.getGroup().getName() : null);  // set the Group parameter
     }
 }
+

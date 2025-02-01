@@ -2,7 +2,7 @@ package com.mct.dms.AdminServices.config;
 
 import com.mct.dms.documentserver.models.filemodel.EditorConfig;
 import com.mct.dms.entities.User;
-import com.mct.dms.services.DocumentEditUserService;
+import com.mct.dms.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -25,25 +25,40 @@ public class EditorConfiguration {
     private String supportedLanguages;
 
     @Autowired
-    private DocumentEditUserService userService;
+    private UserService userService;
 
+    /**
+     * Fetches the currently authenticated user and converts it
+     * from `com.mct.dms.entities.User` to `com.mct.dms.documentserver.models.filemodel.User`
+     */
     @Bean
     @Scope("prototype")
-    public User currentUser() {
+    public com.mct.dms.documentserver.models.filemodel.User currentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
             String email = authentication.getName();
-            return userService.findUserByEmail(email)
+            com.mct.dms.entities.User entityUser = userService.findUserByEmail(email)
                     .orElseThrow(() -> new RuntimeException("User not found: " + email));
+
+            // Convert entityUser to file model User
+            com.mct.dms.documentserver.models.filemodel.User fileModelUser = new com.mct.dms.documentserver.models.filemodel.User();
+            fileModelUser.setId(String.valueOf(entityUser.getId()));
+            fileModelUser.setFullName(entityUser.getFullName());
+            fileModelUser.setEmail(entityUser.getEmail());
+
+            return fileModelUser;
         }
         throw new RuntimeException("No authenticated user found");
     }
 
+    /**
+     * Creates an `EditorConfig` instance and sets the required values.
+     */
     @Bean
     @Scope("prototype")
     public EditorConfig editorConfig() {
         EditorConfig config = new EditorConfig();
-        config.setUser(currentUser());
+        config.setUser(currentUser()); // Now returning the correct User type
         config.setCallbackUrl(docserviceSite + "/callback");
         return config;
     }

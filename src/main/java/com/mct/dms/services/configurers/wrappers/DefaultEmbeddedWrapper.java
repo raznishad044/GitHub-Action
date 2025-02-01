@@ -15,6 +15,7 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers.wrappers;
 
 import com.mct.dms.documentserver.models.enums.Type;
@@ -24,7 +25,6 @@ import lombok.Getter;
 @Getter
 @Builder
 public class DefaultEmbeddedWrapper {
-
     private Type type;
     private String fileName;
 }

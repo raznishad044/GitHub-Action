@@ -24,7 +24,6 @@ import com.mct.dms.documentserver.util.service.FormatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Files;
@@ -42,18 +41,12 @@ public class DefaultFileUtility implements FileUtility {
     @Value("${filename-max}")
     private String filenameMax;
 
-
-
-    private  final FormatService formatService;
-
     @Autowired
-    public DefaultFileUtility(@Lazy FormatService formatService){
-        this.formatService=formatService;
-    }
+    private FormatService formatService;
 
     // get the document type
     public DocumentType getDocumentType(final String fileName) {
-        String ext = getFileExtension(fileName).toLowerCase();  // get file extension from its name
+        String ext = getFileExtension(fileName).toLowerCase(); // get file extension from its name
 
         List<Format> formats = formatService.getFormats();
         for (Format format : formats) {
@@ -150,11 +143,11 @@ public class DefaultFileUtility implements FileUtility {
         if (fileName.length() > maxName) {
             fileName = fileName.substring(0, maxName) + "[...]";
         }
-        String fileExtension = getFileExtension(fullFileName);  // get file extension
+        String fileExtension = getFileExtension(fullFileName); // get file extension
         // get the path to the files with the specified name
         Path path = Paths.get(directory + fileName + "." + fileExtension);
 
-        for (int i = 1; Files.exists(path); i++) {  // run through all the files with the specified name
+        for (int i = 1; Files.exists(path); i++) { // run through all the files with the specified name
             // get a name of each file without extension and add an index to it
             fileName = fileName + "(" + i + ")";
 

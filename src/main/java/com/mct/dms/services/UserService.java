@@ -1,11 +1,16 @@
 package com.mct.dms.services;
 
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.*;
+import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,21 +20,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @Transactional
@@ -82,6 +75,35 @@ public class UserService {
         return invitedUsers;
     }
 
+//    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
+//        List<InviteUserDTO> invitedUsers = new ArrayList<>();
+//
+//        for (InviteUserDTO userInvitation : userInvitations) {
+//            String email = userInvitation.getEmail();
+//            String fullName = userInvitation.getFullName();
+//            String departmentName = userInvitation.getDepartmentName();
+//            ERole role = userInvitation.getRole();
+//
+//            validateInputs(email, fullName, role);
+//
+//            User user = createUser(email, fullName, role);
+//
+//            if (departmentName != null && !departmentName.isEmpty()) {
+//                Department department = departmentRepository.findByDepartmentName(departmentName)
+//                        .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
+//                user.setDepartment(department);
+//            }
+//
+//            userRepository.save(user);
+//            sendInvitationEmail(email, fullName, user.getToken());
+//
+//            invitedUsers.add(convertToDTO(user));
+//        }
+//
+//        return invitedUsers;
+//    }
+
+
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
 
@@ -90,16 +112,22 @@ public class UserService {
             String fullName = userInvitation.getFullName();
             String departmentName = userInvitation.getDepartmentName();
             ERole role = userInvitation.getRole();
+            String groupName = userInvitation.getGroupName();
 
             validateInputs(email, fullName, role);
 
+            // Create base user
             User user = createUser(email, fullName, role);
 
+            // Set department if provided
             if (departmentName != null && !departmentName.isEmpty()) {
                 Department department = departmentRepository.findByDepartmentName(departmentName)
                         .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
                 user.setDepartment(department);
             }
+
+            // Set group permissions based on group name
+            configureUserPermissions(user, groupName);
 
             userRepository.save(user);
             sendInvitationEmail(email, fullName, user.getToken());
@@ -110,31 +138,97 @@ public class UserService {
         return invitedUsers;
     }
 
-    private void validateInputs(String email, String fullName, ERole role) {
-        if (email == null || fullName == null || role == null) {
-            throw new IllegalArgumentException("Email, full name, and role must not be null.");
+    private void configureUserPermissions(User user, String groupName) {
+        List<String> descriptions = new ArrayList<>();
+
+        if (groupName == null || groupName.isEmpty()) {
+            // Default permissions for users without group
+            descriptions.addAll(Arrays.asList(
+                    "Doesn't belong to any group",
+                    "Can review all the changes",
+                    "Can perform all actions with comments",
+                    "The file favorite state is undefined"
+            ));
+            user.setFavorite(null);
+            user.setAvatar(false);
+        } else {
+            switch (groupName) {
+                case "group-2":
+                    descriptions.addAll(Arrays.asList(
+                            "Belongs to Group2",
+                            "Can review own changes and changes by users without groups",
+                            "Can view and edit comments from users without groups",
+                            "Can create files from editor"
+                    ));
+                    user.setFavorite(true);
+                    user.setAvatar(true);
+                    break;
+                case "group-3":
+                    descriptions.addAll(Arrays.asList(
+                            "Belongs to Group3",
+                            "Can review changes from Group2",
+                            "Can view comments from Group2 and Group3",
+                            "Cannot copy, download, or print files"
+                    ));
+                    user.setFavorite(false);
+                    user.setAvatar(true);
+                    break;
+            }
         }
 
-        if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Error: User with email " + email + " already exists.");
-        }
-    }
-
-    // Find User by Id
-    public List<User> findUsersByIds(List<Long> ids) {
-        return userRepository.findAllById(ids);
+        Group group = new Group();
+        group.setName(groupName);
+        user.setGroup(group);
+        user.setDescriptions(descriptions);
     }
 
     private User createUser(String email, String fullName, ERole role) {
         User user = new User();
         user.setEmail(email);
         user.setFullName(fullName);
-        user.setActive(false);
         user.setRole(role);
+        user.setActive(true);
         user.setToken(UUID.randomUUID().toString());
-        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         return user;
     }
+
+    private void validateInputs(String email, String fullName, ERole role) {
+        if (email == null || email.isEmpty()) {
+            throw new IllegalArgumentException("Email cannot be null or empty");
+        }
+        if (fullName == null || fullName.isEmpty()) {
+            throw new IllegalArgumentException("Full name cannot be null or empty");
+        }
+        if (role == null) {
+            throw new IllegalArgumentException("Role cannot be null");
+        }
+    }
+
+//    private void validateInputs(String email, String fullName, ERole role) {
+//        if (email == null || fullName == null || role == null) {
+//            throw new IllegalArgumentException("Email, full name, and role must not be null.");
+//        }
+//
+//        if (userRepository.existsByEmail(email)) {
+//            throw new IllegalArgumentException("Error: User with email " + email + " already exists.");
+//        }
+//    }
+//
+//    // Find User by Id
+//    public List<User> findUsersByIds(List<Long> ids) {
+//        return userRepository.findAllById(ids);
+//    }
+//
+//    private User createUser(String email, String fullName, ERole role) {
+//        User user = new User();
+//        user.setEmail(email);
+//        user.setFullName(fullName);
+//        user.setActive(false);
+//        user.setRole(role);
+//        user.setToken(UUID.randomUUID().toString());
+//        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+//        return user;
+//    }
 
     private void sendInvitationEmail(String email, String fullName, String token) {
         String resetLink = "http://192.168.100.167:3000/invite_user_pass?token=" + token;
@@ -172,7 +266,7 @@ public class UserService {
     @Transactional
     public User updateUserById(InviteUserDTO inviteUserDTO) {
         // Fetch the user by ID
-        User user = userRepository.findById(inviteUserDTO.getId())
+        User user = userRepository.findById(Math.toIntExact(inviteUserDTO.getId()))
                 .orElseThrow(() -> new RuntimeException("Error: User Not Found With Id " + inviteUserDTO.getId()));
 
         // Update the full name if provided
@@ -352,6 +446,12 @@ public class UserService {
         // Save the updated user and return it
         return userRepository.save(user);
     }
+    public List<User> findUsersByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return userRepository.findByIdIn(ids);
+    }
 
     public void resendPasswordToken(String email) {
         // Fetch the user by email
@@ -373,4 +473,16 @@ public class UserService {
         sendInvitationEmail(user.getEmail(), user.getFullName(), newToken);
     }
 
+    public Optional<User> findUserByEmail(final String email) {
+        return userRepository.findByEmail(email);
+    }
+
+
+    public Optional<User> findUserById(int i) {
+    return     userRepository.findUserById(i);
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
 }

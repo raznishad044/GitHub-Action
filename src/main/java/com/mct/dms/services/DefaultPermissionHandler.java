@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class DefaultPermissionHandler {
@@ -46,6 +47,7 @@ public class DefaultPermissionHandler {
         return permissionRepository.save(permission);
     }
 
+
     public PermissionModel convertToPermissionModel(Permission permission) {
         if (permission == null) {
             return createDefaultPermissionModel();
@@ -53,7 +55,7 @@ public class DefaultPermissionHandler {
 
         PermissionModel permissionModel = new PermissionModel();
 
-        // Map entity permissions to model
+        // Map basic permissions
         permissionModel.setComment(permission.getComment());
         permissionModel.setCopy(permission.getCopy());
         permissionModel.setDownload(permission.getDownload());
@@ -66,10 +68,39 @@ public class DefaultPermissionHandler {
         permissionModel.setChat(permission.getChat());
         permissionModel.setProtect(permission.getProtect());
 
-        // Map groups
-        permissionModel.setReviewGroups(permission.getReviewGroups());
-        permissionModel.setCommentGroups((CommentGroup) permission.getCommentsViewGroups());
-        permissionModel.setUserInfoGroups(permission.getUserInfoGroups());
+        // Convert Group objects to String names for the lists
+        if (permission.getReviewGroups() != null) {
+            permissionModel.setReviewGroups(
+                    permission.getReviewGroups().stream()
+                            .map(Group::getName)
+                            .collect(Collectors.toList())
+            );
+        }
+
+        // Handle CommentGroups conversion
+        if (permission.getCommentsViewGroups() != null) {
+            CommentGroup commentGroup = new CommentGroup(
+                    permission.getCommentsViewGroups().stream()
+                            .map(Group::getName)
+                            .collect(Collectors.toList()),
+                    permission.getCommentsEditGroups().stream()
+                            .map(Group::getName)
+                            .collect(Collectors.toList()),
+                    permission.getCommentsRemoveGroups().stream()
+                            .map(Group::getName)
+                            .collect(Collectors.toList())
+            );
+            permissionModel.setCommentGroups(commentGroup);
+        }
+
+        // Convert UserInfoGroups
+        if (permission.getUserInfoGroups() != null) {
+            permissionModel.setUserInfoGroups(
+                    permission.getUserInfoGroups().stream()
+                            .map(Group::getName)
+                            .collect(Collectors.toList())
+            );
+        }
 
         return permissionModel;
     }
