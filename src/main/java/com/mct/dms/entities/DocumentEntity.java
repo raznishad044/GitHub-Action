@@ -49,6 +49,8 @@ public class DocumentEntity {
     @Column(unique = true)
     private String fileName;
 
+    private String filePath;
+
     // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(

@@ -4,7 +4,8 @@ public enum WorkflowType {
 
     ACKNOWLEDGER,
     REVIEWER,
-    APPROVAL
+    APPROVAL,
+    ESIGN
 
 
 }

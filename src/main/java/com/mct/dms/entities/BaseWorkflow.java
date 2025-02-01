@@ -18,6 +18,7 @@ public class BaseWorkflow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+
     @Column(name = "document_id", nullable = false)
     private Long documentId;
 
