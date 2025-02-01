@@ -35,3 +35,11 @@ build/
 # Ignore database files
 testdb.mv.db
 testdb.trace.db
+
+.qodo
+
+.qodo
+# Application Properties
+application-local.properties
+
+.qodo

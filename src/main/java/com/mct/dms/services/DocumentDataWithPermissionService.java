@@ -10,6 +10,8 @@ import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -118,8 +120,8 @@ public class DocumentDataWithPermissionService {
                 assignPermissionToUser(savedDocument, user, departmentRole);
 
 //                // Cache the permission in Redis
-                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
-              //  redisTemplate.opsForValue().set(permissionKey, departmentRole);
+//                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
+//                redisTemplate.opsForValue().set(permissionKey, departmentRole);
 
                 log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
             }
@@ -139,13 +141,8 @@ public class DocumentDataWithPermissionService {
 
     public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
-
-        // Validate file size before processing
-        fileFormatValidator.validateFileSize(file);
-
-        // Validate file format using existing validator
-        if (!FileFormatValidator.isSupportedFileType(file)) {
-            throw new RuntimeException("Unsupported file format"+ file.getOriginalFilename());
+        if (!fileFormatValidator.isSupportedFileType(file)) {
+            throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
         }
 
         DocumentEntity documentEntity;
