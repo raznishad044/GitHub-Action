@@ -1,46 +1,33 @@
 package com.mct.dms.services;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import com.mct.dms.responseDto.DocumentResponseDto;
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.*;
+import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.validators.FileFormatValidator;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.Roles;
-import com.mct.dms.entities.User;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validator.FileFormatValidator;
-
-import lombok.extern.slf4j.Slf4j;
-
-import static com.mct.dms.validator.FileFormatValidator.SUPPORTED_FILE_TYPES;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -72,8 +59,8 @@ public class DocumentDataWithPermissionService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
+//    @Autowired
+//    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
 
     private void assignPermissions(DocumentEntity savedDocument, User owner, DocumentRequestDto documentRequestDto) {
         // Retrieve department IDs and roles from the document request DTO
@@ -132,9 +119,9 @@ public class DocumentDataWithPermissionService {
             for (User user : usersInDepartment) {
                 assignPermissionToUser(savedDocument, user, departmentRole);
 
-                // Cache the permission in Redis
-                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
-                redisTemplate.opsForValue().set(permissionKey, departmentRole);
+//                // Cache the permission in Redis
+//                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
+//                redisTemplate.opsForValue().set(permissionKey, departmentRole);
 
                 log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
             }
@@ -152,7 +139,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentResponseDto saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
+    public DocumentEntity saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
             throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
@@ -176,7 +163,6 @@ public class DocumentDataWithPermissionService {
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setComment(documentRequestDto.getComment());
-
         documentEntity.setDescription(documentRequestDto.getDescription());
 
         // Assign departments
@@ -187,7 +173,7 @@ public class DocumentDataWithPermissionService {
         documentEntity.setAssignToDepartments(departments);
 
         // Assign owner
-        User owner = userRepository.findById(documentRequestDto.getAssignToOwnerId())
+        User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
                 .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
         documentEntity.setAssignToOwner(owner);
 
@@ -196,15 +182,9 @@ public class DocumentDataWithPermissionService {
 
         // Save file content
         try {
-            Path folderPath = Paths.get(baseFolderPath);
-            if (!Files.exists(folderPath)) {
-                Files.createDirectories(folderPath);
-            }
-            Path filePath = folderPath.resolve(file.getOriginalFilename());
-            Files.write(filePath, file.getBytes());
-            documentEntity.setFilePath(filePath.toString());
+            documentEntity.setFileData(file.getBytes());
         } catch (IOException e) {
-            throw new RuntimeException("Failed to save file: " + file.getOriginalFilename(), e);
+            throw new RuntimeException("Failed to read file: " + file.getOriginalFilename(), e);
         }
 
         // Save document and permissions
@@ -214,45 +194,7 @@ public class DocumentDataWithPermissionService {
         // Send notifications
         sendNotificationEmails(savedDocument);
 
-        return new DocumentResponseDto(
-                savedDocument.getId(),
-                savedDocument.getFileName(),
-                savedDocument.getFilePath(),
-                savedDocument.getCreatedBy(),
-                savedDocument.getCreatedDate(),
-                savedDocument.getVersion(),
-                "SUCCESS",
-                "Document saved successfully."
-        );
-    }
-
-    public static boolean isSupportedFileType(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
-        if (fileName == null) {
-            return false;
-        }
-
-        String fileExtension = getFileExtension(fileName);
-        String mimeType = file.getContentType();
-
-        // Debug logs to check file extension and MIME type
-        System.out.println("File Extension: " + fileExtension);
-        System.out.println("File MIME Type: " + mimeType);
-
-        // Check if the file extension exists in the map and if the MIME type is supported for that extension
-        if (SUPPORTED_FILE_TYPES.containsKey(fileExtension)) {
-            for (String supportedMimeType : SUPPORTED_FILE_TYPES.get(fileExtension)) {
-                if (supportedMimeType.equals(mimeType)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static String getFileExtension(String fileName) {
-        int index = fileName.lastIndexOf(".");
-        return (index > 0) ? fileName.substring(index).toLowerCase() : "";
+        return savedDocument;
     }
 
     private void incrementVersion(DocumentEntity documentEntity) {
@@ -269,7 +211,7 @@ public class DocumentDataWithPermissionService {
         String senderName = "DMS"; // Replace "Admin" with your desired hardcoded name
 
         for (Long userId : documentEntity.getNotifyUserIds()) {
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
             String emailSubject = "Document Updated: " + documentEntity.getFileName();
@@ -351,7 +293,7 @@ public class DocumentDataWithPermissionService {
             Long userId = notifyUserIds.get(i);
             String role = notifyUserRoles.get(i);
 
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
             updatePermission(document, null, user, role);

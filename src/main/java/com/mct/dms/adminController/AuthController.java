@@ -2,7 +2,7 @@ package com.mct.dms.adminController;
 
 import java.util.List;
 import java.util.Map;
-
+import com.mct.dms.dto.AuthResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
-import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.dto.UserRequestDTO;
@@ -116,14 +115,15 @@ public class AuthController {
                     .toList();
 
             // Create the authentication response
-            AuthResponseDTO authResponse = new AuthResponseDTO(
-                    userDetails.getId(),
-                    userDetails.getEmail(),
-                    userDetails.getDisplayName(),
-                    roles,
-                    jwtCookie.getValue(),
-                    userDetails.isActive() // Get the active status from the user details
-            );
+            AuthResponseDTO authResponse =AuthResponseDTO.builder()
+                    .id(userDetails.getId())
+                    .uid(String.format("uid-%d", userDetails.getId())) // Add UID in format uid-{id}
+                    .email(userDetails.getEmail())
+                    .displayName(userDetails.getDisplayName())
+                    .roles(roles)
+                    .token(jwtCookie.getValue())
+                    .active(userDetails.isActive())
+                    .build();
 
             // Return success response
             return ResponseEntity.ok(Map.of(

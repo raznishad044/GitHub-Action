@@ -1,5 +1,6 @@
 package com.mct.dms.entities;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -86,7 +87,7 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data")
+    @Column(name = "file_data",columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
@@ -116,5 +117,16 @@ public class DocumentEntity {
     private List<Acknowledge> acknowleder;
 
     private String status;
+
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues =new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private Folder folder;
+
+    @Column(name = "folder_path")
+    private String folderPath;
 }
 

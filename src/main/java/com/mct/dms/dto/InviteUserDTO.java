@@ -16,6 +16,7 @@ public class InviteUserDTO {
     private String fullName;
 
     private ERole role;
+    private String groupName;
 
     private String departmentName; // Optional
 

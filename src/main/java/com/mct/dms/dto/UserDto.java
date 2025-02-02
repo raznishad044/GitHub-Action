@@ -1,5 +1,7 @@
 package com.mct.dms.dto;
 
+import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.entities.Group;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,11 +13,12 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-public class UserDto {
+public class UserDto extends AbstractModel {
 
     private Long id;
-    private String fullName; // Assuming you want to expose the full name
-    private String email;    // Example, you can add other fields like roles, etc.
+    private String fullName;
+    private String email;
     private String department;
+    private Group group;
 
 }

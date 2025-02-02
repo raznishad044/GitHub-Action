@@ -1,4 +1,4 @@
-package com.mct.dms.validator;
+package com.mct.dms.validators;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -63,6 +63,20 @@ public class FileFormatValidator {
     private static String getFileExtension(String fileName) {
         int index = fileName.lastIndexOf(".");
         return (index > 0) ? fileName.substring(index).toLowerCase() : "";
+    }
+
+    // Maximum file size (100MB in bytes)
+    private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
+
+    public boolean validateFileSize(MultipartFile file) {
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new RuntimeException("File size exceeds maximum limit of 100MB");
+        }
+        return true;
+    }
+
+    public static long getMaxFileSize() {
+        return MAX_FILE_SIZE;
     }
 
 }

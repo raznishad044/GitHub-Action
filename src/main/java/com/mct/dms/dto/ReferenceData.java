@@ -15,10 +15,8 @@
  * limitations under the License.
  *
  */
-package com.mct.dms.dto;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+package com.mct.dms.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -28,8 +26,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ReferenceData {
-
-    private static final Logger log = LoggerFactory.getLogger(ReferenceData.class);
     private String fileKey;
     private String instanceId;
 }
