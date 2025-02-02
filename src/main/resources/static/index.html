@@ -24,15 +24,15 @@
     <title>MapleDoc</title>
     <link rel="icon" type="image/ico" href="/favicon.ico"/>
     <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Open+Sans:900,800,700,600,500,400,300&subset=latin,cyrillic-ext,cyrillic,latin-ext" />
-    <link rel="stylesheet" type="text/css" href="css/stylesheet.css" />
-    <link rel="stylesheet" type="text/css" href="css/jquery-ui.css" />
-    <link rel="stylesheet" type="text/css"  href="css/media.css">
+    <link rel="stylesheet" type="text/css" href="../static/css/stylesheet.css" />
+    <link rel="stylesheet" type="text/css" href="../static/css/jquery-ui.css" />
+    <link rel="stylesheet" type="text/css"  href="../static/css/media.css">
 </head>
 <body>
 <header>
     <div class="center">
         <a href="">
-            <img src ="css/img/logo.svg" alt="ONLYOFFICE" />
+            <img src ="../static/css/img/logo.svg" alt="ONLYOFFICE" />
         </a>
     </div>
 </header>
@@ -76,7 +76,7 @@
                             <tr>
                                 <td valign="middle">
                                     <span class="select-user">Username</span>
-                                    <img id="info" class="info" src="css/img/info.svg"/>
+                                    <img id="info" class="info" src="../static/css/img/info.svg"/>
                                     <select class="select-user" id="user">
                                         <option th:each="user : ${users}"
                                                 th:value="${user.id}"
@@ -89,7 +89,7 @@
                                     <span class="select-user">Language</span>
                                     <img class="info info-tooltip" data-id="language"
                                          data-tooltip="Choose the language for ONLYOFFICE editors interface"
-                                         src="css/img/info.svg" />
+                                         src="../static/css/img/info.svg" />
                                     <select class="select-user" id="language">
                                         <option th:each="language: ${languages}"
                                                 th:value="${language.key}"
@@ -101,7 +101,7 @@
                                 <td valign="middle">
                                     <label class="side-option">
                                         <input id="directUrl" type="checkbox" class="checkbox" />Try opening on client
-                                        <img id="directUrlInfo" class="info info-tooltip" data-id="directUrlInfo" data-tooltip="Some files can be opened in the user's browser without connecting to the document server." src="css/img/info.svg" />
+                                        <img id="directUrlInfo" class="info info-tooltip" data-id="directUrlInfo" data-tooltip="Some files can be opened in the user's browser without connecting to the document server." src="../static/css/img/info.svg" />
                                     </label>
                                 </td>
                             </tr>
@@ -150,26 +150,26 @@
                                             <td class="contentCells contentCells-icon">
                                                 <a th:with="directUrl=${directUrl}"
                                                    th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='edit', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                    <img src="css/img/desktop.svg" alt="Open in editor for full size screens" title="Open in editor for full size screens"/>
+                                                    <img src="../static/css/img/desktop.svg" alt="Open in editor for full size screens" title="Open in editor for full size screens"/>
                                                 </a>
                                             </td>
                                             <td class="contentCells contentCells-icon">
                                                 <a th:with="directUrl=${directUrl}"
                                                    th:href="@{/editor(fileName=${files[iState.index].getName()},type='mobile',action='edit', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                    <img src="css/img/mobile.svg" alt="Open in editor for mobile devices" title="Open in editor for mobile devices"/>
+                                                    <img src="../static/css/img/mobile.svg" alt="Open in editor for mobile devices" title="Open in editor for mobile devices"/>
                                                 </a>
                                             </td>
                                             <td class="contentCells contentCells-icon">
                                                 <a th:with="directUrl=${directUrl}"
                                                    th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='comment', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                    <img src="css/img/comment.svg" alt="Open in editor for comment" title="Open in editor for comment"/>
+                                                    <img src="../static/css/img/comment.svg" alt="Open in editor for comment" title="Open in editor for comment"/>
                                                 </a>
                                             </td>
                                             <div th:if="${docTypes[iState.index]} eq 'word'">
                                                 <td class="contentCells contentCells-icon">
                                                     <a th:with="directUrl=${directUrl}"
                                                        th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='review', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                        <img src="css/img/review.svg" alt="Open in editor for review" title="Open in editor for review"/>
+                                                        <img src="../static/css/img/review.svg" alt="Open in editor for review" title="Open in editor for review"/>
                                                     </a>
                                                 </td>
                                             </div>
@@ -177,7 +177,7 @@
                                                 <td class="contentCells contentCells-icon">
                                                     <a th:with="directUrl=${directUrl}"
                                                        th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='filter', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                        <img src="css/img/filter.svg" alt="Open in editor without access to change the filter" title="Open in editor without access to change the filter" />
+                                                        <img src="../static/css/img/filter.svg" alt="Open in editor without access to change the filter" title="Open in editor without access to change the filter" />
                                                     </a>
                                                 </td>
                                             </div>
@@ -185,7 +185,7 @@
                                                 <td class="contentCells contentCells-icon">
                                                     <a th:with="directUrl=${directUrl}"
                                                        th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='blockcontent', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                        <img src="css/img/block-content.svg" alt="Open in editor without content control modification" title="Open in editor without content control modification"/>
+                                                        <img src="../static/css/img/block-content.svg" alt="Open in editor without content control modification" title="Open in editor without content control modification"/>
                                                     </a>
                                                 </td>
                                             </div>
@@ -199,7 +199,7 @@
                                                 <td class="contentCells contentCells-shift contentCells-icon firstContentCellShift">
                                                     <a th:with="directUrl=${directUrl}"
                                                        th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='fillForms', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                        <img src="css/img/fill-forms.svg" alt="Open in editor for filling in forms" title="Open in editor for filling in forms"/>
+                                                        <img src="../static/css/img/fill-forms.svg" alt="Open in editor for filling in forms" title="Open in editor for filling in forms"/>
                                                     </a>
                                                 </td>
                                             </div>
@@ -212,7 +212,7 @@
                                             <td class="contentCells contentCells-icon">
                                                 <a th:with="directUrl=${directUrl}"
                                                    th:href="@{/editor(fileName=${files[iState.index].getName()},type='mobile',action='fillForms', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                    <img src="css/img/mobile-fill-forms.svg" alt="Open in editor for filling in forms for mobile devices" title="Open in editor for filling in forms for mobile devices" />
+                                                    <img src="../static/css/img/mobile-fill-forms.svg" alt="Open in editor for filling in forms for mobile devices" title="Open in editor for filling in forms for mobile devices" />
                                                 </a>
                                             </td>
                                             <td class="contentCells contentCells-icon "></td>
@@ -221,7 +221,7 @@
                                             <td class="contentCells contentCells-shift contentCells-icon firstContentCellShift">
                                                 <a th:with="directUrl=${directUrl}"
                                                    th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='fillForms', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                    <img src="css/img/fill-forms.svg" alt="Open in editor for filling in forms" title="Open in editor for filling in forms"/>
+                                                    <img src="../static/css/img/fill-forms.svg" alt="Open in editor for filling in forms" title="Open in editor for filling in forms"/>
                                                 </a>
                                             </td>
                                         </th:block>
@@ -231,29 +231,29 @@
                                         <td class="contentCells contentCells-icon firstContentCellViewers">
                                             <a th:with="directUrl=${directUrl}"
                                                th:href="@{/editor(fileName=${files[iState.index].getName()},type='desktop',action='view', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                <img src="css/img/desktop.svg" alt="Open in viewer for full size screens" title="Open in viewer for full size screens"/>
+                                                <img src="../static/css/img/desktop.svg" alt="Open in viewer for full size screens" title="Open in viewer for full size screens"/>
                                             </a>
                                         </td>
                                         <td class="contentCells contentCells-icon">
                                             <a th:with="directUrl=${directUrl}"
                                                th:href="@{/editor(fileName=${files[iState.index].getName()},type='mobile',action='view', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                <img src="css/img/mobile.svg" alt="Open in viewer for mobile devices" title="Open in viewer for mobile devices"/>
+                                                <img src="../static/css/img/mobile.svg" alt="Open in viewer for mobile devices" title="Open in viewer for mobile devices"/>
                                             </a>
                                         </td>
                                         <td class="contentCells contentCells-icon contentCells-shift">
                                             <a th:with="directUrl=${directUrl}"
                                                th:href="@{/editor(fileName=${files[iState.index].getName()},type='embedded',action='embedded', __(${#strings.isEmpty(directUrl)} ? '' : ('directUrl=' + ${directUrl}))__)}" target="_blank">
-                                                <img src="css/img/embeded.svg" alt="Open in embedded mode" title="Open in embedded mode"/>
+                                                <img src="../static/css/img/embeded.svg" alt="Open in embedded mode" title="Open in embedded mode"/>
                                             </a>
                                         </td>
                                         <td class="contentCells contentCells-icon contentCells-shift downloadContentCellShift">
                                             <a th:href="@{/download(fileName=${files[iState.index].getName()})}" target="_blank">
-                                                <img class="icon-download" src="css/img/download.svg" alt="Download" title="Download" />
+                                                <img class="icon-download" src="../static/css/img/download.svg" alt="Download" title="Download" />
                                             </a>
                                         </td>
                                         <td class="contentCells contentCells-icon contentCells-shift">
                                             <a class="delete-file" th:attr="data-filename=${files[iState.index].getName()}">
-                                                <img class="icon-delete" src="css/img/delete.svg" alt="Delete" title="Delete" />
+                                                <img class="icon-delete" src="../static/css/img/delete.svg" alt="Delete" title="Delete" />
                                             </a>
                                         </td>
                                     </tr>
@@ -334,15 +334,15 @@
     </div>
 </footer>
 
-<script type="text/javascript" src="scripts/jquery-3.6.4.min.js"></script>
-<script type="text/javascript" src="scripts/jquery-migrate-3.4.1.min.js"></script>
-<script type="text/javascript" src="scripts/jquery-ui.js"></script>
-<script type="text/javascript" src="scripts/jquery.blockUI.js"></script>
-<script type="text/javascript" src="scripts/jquery.iframe-transport.js"></script>
-<script type="text/javascript" src="scripts/jquery.fileupload.js"></script>
-<script type="text/javascript" src="scripts/jquery.dropdownToggle.js"></script>
-<script type="text/javascript" src="scripts/jscript.js"></script>
-<script type="text/javascript" src="scripts/converter.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery-3.6.4.min.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery-migrate-3.4.1.min.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery-ui.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery.blockUI.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery.iframe-transport.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery.fileupload.js"></script>
+<script type="text/javascript" src="../static/scripts/jquery.dropdownToggle.js"></script>
+<script type="text/javascript" src="../static/scripts/jscript.js"></script>
+<script type="text/javascript" src="../static/scripts/converter.js"></script>
 <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function() {
         var lang = document.cookie
