@@ -8,12 +8,9 @@ import lombok.*;
 @Data
 public class MetadataValueDTO {
 
-//    private Long documentId;
+ private Long id;
     private String value;
-
-
-    public void setId(Long id) {
-
-    }
+    private String labelName;
+    private String groupName;
 }
 

@@ -29,6 +29,12 @@ public class Folder {
     @OneToMany(mappedBy = "parentFolder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Subfolder> subFolders;
 
+    @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL)
+    private List<DocumentEntity> documents;
+
+    @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues =new ArrayList<>();
+
 
 
 }

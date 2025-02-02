@@ -1,5 +1,6 @@
 package com.mct.dms.repositories;
 
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.MetadataLabel;
 import com.mct.dms.entities.MetadataValue;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,4 +23,5 @@ public interface MetadataValueRepo extends JpaRepository<MetadataValue,Long> {
     List<MetadataValue> findByGroupAndLabelAndValue(@RequestBody String groupName, String labelName, String value);
 
     Optional<MetadataValue> findByLabelAndValue(MetadataLabel label, String valueStr);
+    void deleteByDocumentAndLabel(DocumentEntity document, MetadataLabel label);
 }

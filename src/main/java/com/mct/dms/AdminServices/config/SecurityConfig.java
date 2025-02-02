@@ -109,7 +109,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**","/", "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico")
                         .permitAll()
-                        .requestMatchers("/details/**").permitAll()
+                        .requestMatchers("/details/**","/EnhancedMetadata/**","/metaSearch/**","/metadata/**").permitAll()
                         .requestMatchers("/editor/**", "/converter/**", "/track/**",
                                 "/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
                                 "/permission/**","/metadata/**")
