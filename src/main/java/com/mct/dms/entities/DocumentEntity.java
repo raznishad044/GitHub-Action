@@ -116,5 +116,10 @@ public class DocumentEntity {
     private List<Acknowledge> acknowleder;
 
     private String status;
+
+
+    @ManyToOne
+    @JoinColumn(name = "workflow_template_id")
+    private AutomationWorkflowTemplate workflowTemplate;
 }
 

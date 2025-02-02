@@ -3,6 +3,7 @@ package com.mct.dms.services;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -383,6 +384,93 @@ public class DocumentDataWithPermissionService {
         document.setDescription(description);
 
         return documentRepository.save(document);
+    }
+
+    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
+        List<DocumentEntity> savedDocuments = new ArrayList<>();
+
+        // Validate all files' formats and process them
+        for (MultipartFile file : files) {
+            // Validate file format
+            if (!FileFormatValidator.isSupportedFileType(file)) {
+                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
+            }
+
+            // Save file and add the document entity to the list
+            DocumentEntity documentEntity = saveFile(file);
+            savedDocuments.add(documentEntity);
+        }
+
+        return savedDocuments;
+    }
+
+    /**
+     * Saves a single file and returns the document details.
+     *
+     * @param file the file to be saved
+     * @return the saved DocumentEntity with file details
+     */
+    private DocumentEntity saveFile(MultipartFile file) {
+        // Check if file format is supported (optional, as already validated in saveFilesWithValidation)
+        if (!FileFormatValidator.isSupportedFileType(file)) {
+            throw new IllegalArgumentException("File type is not supported.");
+        }
+
+        DocumentEntity documentEntity = new DocumentEntity();
+        String fileName = file.getOriginalFilename();
+
+        // Check if the file already exists in the repository
+        if (documentRepository.existsByFileName(fileName)) {
+            Optional<DocumentEntity> existingFile = documentRepository.findByFileName(fileName);
+            if (existingFile.isPresent()) {
+                documentEntity = existingFile.get();
+                documentEntity.setVersion(incrementVersion(documentEntity.getVersion()));
+            }
+        } else {
+            documentEntity.setVersion(1.0);
+        }
+
+        // **Get the current logged-in user's username**
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUsername = authentication.getName();
+
+        // Set document details
+        documentEntity.setCreatedBy(loggedInUsername); // Automatically set the createdBy field
+        documentEntity.setFileName(fileName);
+        documentEntity.setCreatedDate(new Date());
+
+        try {
+            Path directoryPath = Paths.get(baseFolderPath);
+            if (!Files.exists(directoryPath)) {
+                Files.createDirectories(directoryPath);
+            }
+
+            // Save the file to the specified directory
+            Path filePath = Paths.get(baseFolderPath, fileName);
+            Files.write(filePath, file.getBytes());
+
+            // Set the file path in the document entity
+            documentEntity.setFilePath(filePath.toString());
+
+
+            // documentEntity.setFileData(filePath.toString());
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to read file content: " + fileName, e);
+        }
+
+        // Save the document in the repository and return the saved document
+        return documentRepository.save(documentEntity);
+    }
+
+    /**
+     * Increments the version of a document.
+     *
+     * @param currentVersion the current version of the document
+     * @return the incremented version
+     */
+    private Double incrementVersion(Double currentVersion) {
+        BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
+        return newVersion.doubleValue();
     }
 
 }
