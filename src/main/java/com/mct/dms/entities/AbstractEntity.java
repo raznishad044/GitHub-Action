@@ -15,12 +15,8 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.entities;
-
-import java.io.Serializable;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,15 +27,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 @MappedSuperclass
 @NoArgsConstructor
 @AllArgsConstructor
 @Setter
 @Getter
 public abstract class AbstractEntity implements Serializable {
-
-    private static final Logger log = LoggerFactory.getLogger(AbstractEntity.class);
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 }

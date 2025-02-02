@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -11,21 +12,7 @@ import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.enumerator.ERole;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,8 +25,8 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name = "users")
-public class User extends AbstractModel {
+@Table(name = "users", schema = "dmsStream")
+public class User extends AbstractEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -80,16 +67,33 @@ public class User extends AbstractModel {
     @Transient
     private FileStoragePathBuilder storagePathBuilder;
 
-    @Column(name = "user_group")
-    private String group;
+    @ManyToOne
+    @JoinColumn(name = "user_group")
+    private Group group;
 
     private String image;
     private String name;
 
-    public void configure(final long idParam, final String nameParam, final String groupParam) {
+
+
+    private Boolean favorite;
+    @OneToOne
+    private Permission permissionForEditor;
+    // @Column(columnDefinition = "CLOB")
+    @ElementCollection
+    @CollectionTable(name = "user_descriptions")
+    private List<String> descriptions;
+    private Boolean avatar;
+
+
+
+
+    public void configure(final long idParam, final String nameParam, final Group groupParam) {
         this.id = idParam;
         this.name = nameParam;
         this.group = groupParam;
         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
     }
+
+
 }

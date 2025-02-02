@@ -96,7 +96,7 @@ public class EncryptionFileController {
 						: new EncryptedFileDetail();
 
 				// Retrieve user details
-				User user = userRepository.findById(userId)
+				User user = userRepository.findById((int) userId)
 						.orElseThrow(() -> new RuntimeException("User not found for ID: " + userId));
 
 				encryptedFileDetail.setUserId(user.getId());

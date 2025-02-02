@@ -38,17 +38,17 @@ public class LanguageTranslationService {
     private DocumentRepository documentRepository;
 
     @Value("${tesseract.datapath}")
-    private static String tesseractDatapath;
+    private  String tesseractDatapath;
 
     @Value("${python.scriptPath}")
     private String scriptPath;
 
-    private static final Map<String, Function<byte[], String>> fileExtractors = createFileExtractors();
+    private final Map<String, Function<byte[], String>> fileExtractors = createFileExtractors();
 
     private static final Logger log = LoggerFactory.getLogger(LanguageTranslationService.class);
 
     // Map to handle file extensions and their corresponding text extraction methods
-    private static Map<String, Function<byte[], String>> createFileExtractors() {
+    private Map<String, Function<byte[], String>> createFileExtractors() {
         Map<String, Function<byte[], String>> extractors = new HashMap<>();
         extractors.put("pdf", fileData -> extractTextFromPdf(fileData));
         extractors.put("docx", fileData -> extractTextFromDocx(fileData));
@@ -85,7 +85,7 @@ public class LanguageTranslationService {
     }
 
     // Extract text from image (JPG, PNG, etc.) using Tesseract OCR
-    private static String extractTextFromImage(byte[] fileData) {
+    private String extractTextFromImage(byte[] fileData) {
         try {
             File tempFile = File.createTempFile("temp", ".jpg");
             Files.write(tempFile.toPath(), fileData);
@@ -99,7 +99,7 @@ public class LanguageTranslationService {
     }
 
     // Extract text from TIFF image file
-    private static String extractTextFromTiff(byte[] fileData) {
+    private String extractTextFromTiff(byte[] fileData) {
         try {
             // Convert TIFF byte data to a buffered image
             BufferedImage bufferedImage = Imaging.getBufferedImage(new ByteArrayInputStream(fileData));

@@ -24,7 +24,7 @@ public class RegistrationService {
         return userRepository.findByEmail(email);
     }
 
-    public void deleteByid(Long id) {
+    public void deleteByid(Integer id) {
         userRepository.deleteById(id);
     }
 

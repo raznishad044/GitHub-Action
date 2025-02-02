@@ -28,11 +28,8 @@ public class FolderService {
     @Autowired
     private SubfolderRepository subfolderRepository;
 
-//    @Autowired
-//    private FolderSubPermissionRepository folderSubPermissionRepository;
-
     @Autowired
-    private FolderPermissionService permissionService;
+    private PermissionServices permissionService;
 
     private static final String LOCAL_DIRECTORY = "D:/Folders"; // Set your local directory path
 

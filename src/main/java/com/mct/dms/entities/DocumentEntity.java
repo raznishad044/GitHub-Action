@@ -1,5 +1,6 @@
 package com.mct.dms.entities;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
@@ -116,10 +117,5 @@ public class DocumentEntity {
     private List<Acknowledge> acknowleder;
 
     private String status;
-
-
-    @ManyToOne
-    @JoinColumn(name = "workflow_template_id")
-    private AutomationWorkflowTemplate workflowTemplate;
 }
 

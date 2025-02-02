@@ -20,16 +20,17 @@ package com.mct.dms.documentserver.util.service;
 
 import com.mct.dms.dto.ConvertedData;
 import org.json.simple.JSONObject;
-
 import java.io.InputStream;
-
 
 // specify the converter service functions
 public interface ServiceConverter {
-    ConvertedData getConvertedData(String documentUri, String fromExtension,  // get the URL to the converted file
-                                   String toExtension, String documentRevisionId,
-                                   String filePass, Boolean isAsync, String lang);
-    String generateRevisionId(String expectedKey);  // generate document key
-    String convertStreamToString(InputStream stream);  // convert stream to string
-    JSONObject convertStringToJSON(String jsonString);  // convert string to json
+    ConvertedData getConvertedData(String documentUri, String fromExtension, // get the URL to the converted file
+            String toExtension, String documentRevisionId,
+            String filePass, Boolean isAsync, String lang);
+
+    String generateRevisionId(String expectedKey); // generate document key
+
+    String convertStreamToString(InputStream stream); // convert stream to string
+
+    JSONObject convertStringToJSON(String jsonString); // convert string to json
 }

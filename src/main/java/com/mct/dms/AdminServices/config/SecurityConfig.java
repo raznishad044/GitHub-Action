@@ -2,6 +2,8 @@ package com.mct.dms.AdminServices.config;
 
 import java.util.List;
 
+import com.mct.dms.security.JwtUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.context.annotation.RequestScope;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -77,6 +80,14 @@ public class SecurityConfig {
         return daoAuthenticationProvider;
     }
 
+//    @Bean
+//    @RequestScope
+//    public HttpServletRequest httpServletRequest(HttpServletRequest request) {
+//        return request;
+//    }
+
+
+
     // SecurityFilterChain bean
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -94,12 +105,14 @@ public class SecurityConfig {
                                 
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
-                                "/swagger-ui/index.html")
+                                "/swagger-ui/index.html","openEditor.html","login.html","/css/**", "/js/**", "/favicon.ico")
                         .permitAll()
-                        .requestMatchers("/details/**").permitAll()
+                        .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**","/", "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico")
+                        .permitAll()
+                        .requestMatchers("/details/**","/EnhancedMetadata/**","/metaSearch/**","/metadata/**").permitAll()
                         .requestMatchers("/editor/**", "/converter/**", "/track/**",
-                                "/fileUploadApi/**", "download/**", "/fileEditor/**", "/indexApi/**", "/uploadFiles/**",
-                                "/permission/**")
+                                "/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
+                                "/permission/**","/metadata/**")
                         .authenticated()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))

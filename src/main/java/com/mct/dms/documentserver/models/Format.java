@@ -17,12 +17,12 @@
  */
 package com.mct.dms.documentserver.models;
 
+import java.util.List;
+
 import com.mct.dms.documentserver.models.enums.DocumentType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-
-import java.util.List;
 
 @Getter
 @Setter

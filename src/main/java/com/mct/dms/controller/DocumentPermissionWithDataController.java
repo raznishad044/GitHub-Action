@@ -12,6 +12,15 @@ import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.mct.dms.dto.DocumentEditPermissionDto;
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.exceptions.DocumentNotFoundException;
+import com.mct.dms.exceptions.FileStorageException;
+import com.mct.dms.exceptions.InvalidPermissionException;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -53,7 +62,7 @@ public class DocumentPermissionWithDataController {
 
 
     @PostMapping("/save")
-    public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
+    public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
             @RequestParam("assignToOwnerId") Long assignToOwnerId,
             @RequestParam("keyword") String keyword,
@@ -64,35 +73,37 @@ public class DocumentPermissionWithDataController {
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
     ) {
+
         log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
         log.debug("Received assignToOwnerId: {}", assignToOwnerId);
         log.debug("Received notifyUsers: {}", notifyUsers);
         try {
-            String createdBy = getLoggedInUsername();
-            LocalDate createdDate = LocalDate.now();
-            Double version = 1.0;
+            // Automatically set the fields
+            String createdBy = getLoggedInUsername(); // Get the current logged-in user
+            LocalDate createdDate = LocalDate.now(); // Set current date
+            Double version = 1.0; // Set initial version for new documents
 
+            // Create the DTO and set values from user input
             DocumentRequestDto documentRequestDto = new DocumentRequestDto();
-            documentRequestDto.setId(null);
+            documentRequestDto.setId(null); // Create a new document, so id is null
             documentRequestDto.setAssignToDepartmentIds(assignToDepartmentIds);
             documentRequestDto.setCreatedBy(createdBy);
-            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate));
+            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate)); // Convert LocalDate to Date
             documentRequestDto.setAssignToOwnerId(assignToOwnerId);
             documentRequestDto.setKeyword(keyword);
             documentRequestDto.setComment(comment);
-            documentRequestDto.setVersion(version);
+            documentRequestDto.setVersion(version); // Initial version
             documentRequestDto.setNotifyUsers(notifyUsers);
             documentRequestDto.setDescription(description);
             documentRequestDto.setDepartmentRoles(departmentRoles);
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
 
-            DocumentResponseDto responseDto = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
-            return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
+            // Call the service to save the document
+            DocumentEntity savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
-            log.error("Invalid input: {}", e.getMessage());
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
-            log.error("Error saving document: ", e);
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

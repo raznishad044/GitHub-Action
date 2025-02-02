@@ -1,8 +1,10 @@
 package com.mct.dms.repositories;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import com.mct.dms.entities.Folder;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -11,6 +13,7 @@ import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import org.springframework.web.bind.annotation.RequestBody;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> {
 
@@ -60,4 +63,27 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByAssignToDepartments(Department department);
 
+
+    @Query("SELECT DISTINCT mv.document FROM MetadataValue mv " +
+            "JOIN mv.label l " +
+            "JOIN l.group g " +
+            "WHERE g.groupName = :groupName " +
+            "AND l.labelName = :labelName " +
+            "AND mv.value = :value")
+    List<DocumentEntity> findDocumentsByMetadata( @RequestBody String groupName,String labelName,String value);
+
+    Collection<? extends DocumentEntity> findByFolderId(Long folderId);
+
+    Collection<? extends DocumentEntity> findByFolderPath(String path);
+
+    Collection<? extends DocumentEntity> findByFolder(Folder folder);
+
+    @Query("SELECT d FROM DocumentEntity d " +
+            "JOIN MetadataValue v ON v.document = d " +
+            "JOIN MetadataLabel l ON v.label = l " +
+            "WHERE l.labelName = :labelName AND v.value = :value")
+    List<DocumentEntity> findByMetadataLabelAndValue(@Param("labelName") String labelName,
+                                                     @Param("value") String value);
 }
+
+

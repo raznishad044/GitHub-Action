@@ -99,7 +99,7 @@ public class AutomationWorkflowService {
             throw new RuntimeException("Workflow template not associated with document");
         }
 
-        User initiator = userRepository.findById(request.getInitiatorUserId())
+        User initiator = userRepository.findById(Math.toIntExact(request.getInitiatorUserId()))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
         document.setInitiator(initiator);
         document.setWorkflowTemplate(template);

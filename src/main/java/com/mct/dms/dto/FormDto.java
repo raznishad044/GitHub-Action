@@ -16,5 +16,9 @@ public class FormDto {
     private Long id;
     private String formName;
     private List<SectionDto> sections;
+    private String name;
+    private String description;
+    private String localPath;
+
 
 }

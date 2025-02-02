@@ -44,7 +44,7 @@ public class NotificationService {
 
             for (Long userId : userIds) {
                 // Fetch the user object
-                User user = userRepository.findById(userId)
+                User user = userRepository.findById(Math.toIntExact(userId))
                         .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
                 // Create a new Notification
