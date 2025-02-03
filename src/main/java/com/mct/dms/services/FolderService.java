@@ -3,15 +3,11 @@ package com.mct.dms.services;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.FolderSubPermission;
-import com.mct.dms.entities.Permission;
 import com.mct.dms.entities.Subfolder;
 import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.FolderSubPermissionRepository;
 import com.mct.dms.repositories.SubfolderRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;

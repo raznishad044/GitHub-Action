@@ -1,9 +1,7 @@
 package com.mct.dms.services;
 
 import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.FolderSubPermission;
 import com.mct.dms.entities.Subfolder;
-import com.mct.dms.repositories.FolderSubPermissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
