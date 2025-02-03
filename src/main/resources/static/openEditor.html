@@ -3,118 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open ONLYOFFICE Editor</title>
+    <title>ONLYOFFICE Document Editor</title>
     <style>
         body {
+            margin: 0;
+            padding: 0;
             font-family: Arial, sans-serif;
-            margin: 20px;
-            padding: 20px;
         }
-        form {
-            display: flex;
-            flex-direction: column;
-            width: 300px;
-        }
-        label {
-            margin-bottom: 5px;
-        }
-        input, select, button {
-            margin-bottom: 15px;
-            padding: 8px;
-            font-size: 16px;
-        }
-        .output {
-            margin-top: 20px;
-        }
-        iframe {
-            border: none;
+        .editor-container {
             width: 100%;
-            height: 500px;
-            margin-top: 20px;
+            height: 100vh;
+            position: relative;
+        }
+        #placeholder {
+            position: absolute;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+        }
+        .error-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff1f0;
+            border: 1px solid #ffa39e;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
     </style>
+    <!-- ONLYOFFICE API Script -->
+    <script type="text/javascript" src="http://localhost:8000/web-apps/apps/api/documents/api.js"></script>
 </head>
 <body>
-    <h1>Open ONLYOFFICE Editor</h1>
-    <form id="openEditorForm">
-        <label for="fileName">File Name:</label>
-        <input type="text" id="fileName" name="fileName" placeholder="Enter file name" required>
+<div class="editor-container">
+    <div id="placeholder"></div>
+</div>
 
-        <label for="action">Action:</label>
-        <select id="action" name="action">
-            <option value="edit">Edit</option>
-            <option value="view">View</option>
-        </select>
+<script>
+    window.onload = function() {
+        // Function to get URL parameters
+        const getQueryParam = (param) => {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        };
 
-        <label for="type">Type:</label>
-        <select id="type" name="type">
-            <option value="desktop">Desktop</option>
-            <option value="mobile">Mobile</option>
-        </select>
+        // Function to handle editor errors
+        const handleEditorError = (error) => {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `
+                <h3>Error Loading Editor</h3>
+                <p>${error.message}</p>
+                <button onclick="window.location.reload()">Retry</button>
+            `;
+            document.body.appendChild(errorDiv);
+        };
 
-        <label for="uid">User ID:</label>
-        <input type="number" id="uid" name="uid" placeholder="Enter user ID" required>
-
-        <label for="ulang">Language:</label>
-        <input type="text" id="ulang" name="ulang" placeholder="e.g., en-US" required>
-
-        <label for="directUrl">Enable Direct URL:</label>
-        <select id="directUrl" name="directUrl">
-            <option value="false">No</option>
-            <option value="true">Yes</option>
-        </select>
-
-        <button type="submit">Open Editor</button>
-    </form>
-
-    <div class="output">
-        <h2>Response</h2>
-        <pre id="response"></pre>
-    </div>
-
-    <iframe id="editorFrame" src="" hidden></iframe>
-
-    <script>
-        const form = document.getElementById('openEditorForm');
-        const responseElement = document.getElementById('response');
-        const editorFrame = document.getElementById('editorFrame');
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            // Collect input values
-            const formData = new FormData(form);
-            const params = new URLSearchParams();
-            formData.forEach((value, key) => params.append(key, value));
-
+        // Initialize the editor
+        const initEditor = async () => {
             try {
-                // Call backend API
-                const response = await fetch(`/fileEditor/open?${params.toString()}`, {
+                // Fetch configuration from server
+                const response = await fetch('/fileEditor/open', {
                     method: 'GET',
+                    credentials: 'include',
                     headers: {
-                        'Content-Type': 'application/json',
-                    },
+                        'Content-Type': 'application/json'
+                    }
                 });
 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
+                    throw new Error(`Failed to fetch editor configuration: ${response.statusText}`);
                 }
 
-                const data = await response.json();
-                responseElement.textContent = JSON.stringify(data, null, 2);
+                const config = await response.json();
 
-                // If the editor URL is returned, display it in the iframe
-                if (data.model && data.model.url) {
-                    editorFrame.src = data.model.url;
-                    editorFrame.hidden = false;
-                } else {
-                    editorFrame.hidden = true;
-                }
+                // Basic configuration for the editor
+                const docEditor = new DocsAPI.DocEditor("placeholder", {
+                    width: "100%",
+                    height: "100%",
+                    token: config.model.token,
+                    documentType: config.model.documentType,
+                    document: {
+                        title: config.model.document.title,
+                        url: config.model.document.url,
+                        fileType: config.model.document.fileType,
+                        key: config.model.document.key,
+                        permissions: config.model.document.permissions
+                    },
+                    editorConfig: {
+                        mode: config.model.editorConfig.mode,
+                        lang: config.model.editorConfig.lang,
+                        callbackUrl: config.model.editorConfig.callbackUrl,
+                        customization: config.model.editorConfig.customization,
+                        user: config.model.editorConfig.user
+                    },
+                    events: {
+                        onAppReady: () => {
+                            console.log('Editor is ready');
+                        },
+                        onDocumentStateChange: (event) => {
+                            console.log('Document State Changed:', event);
+                        },
+                        onError: (event) => {
+                            console.error('Editor Error:', event);
+                            handleEditorError(event);
+                        }
+                    }
+                });
             } catch (error) {
-                responseElement.textContent = `Error: ${error.message}`;
-                editorFrame.hidden = true;
+                console.error('Editor initialization failed:', error);
+                handleEditorError(error);
             }
-        });
-    </script>
+        };
+
+        // Start the editor initialization
+        initEditor();
+    };
+</script>
 </body>
 </html>

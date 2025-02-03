@@ -15,23 +15,18 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.mappers;
+
+import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.entities.AbstractEntity;
+import org.modelmapper.Converter;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
 
-import org.modelmapper.Converter;
-import org.modelmapper.ModelMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import com.mct.dms.controller.UserController;
-import com.mct.dms.documentserver.models.AbstractModel;
-import com.mct.dms.entities.AbstractEntity;
-
 public abstract class AbstractMapper<E extends AbstractEntity, M extends AbstractModel> implements Mapper<E, M> {
-
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     @Autowired
     private ModelMapper mapper;
 
@@ -42,17 +37,17 @@ public abstract class AbstractMapper<E extends AbstractEntity, M extends Abstrac
     }
 
     @Override
-    public M toModel(final E entity) {  // convert the entity to the model
+    public M toModel(final E entity) { // convert the entity to the model
         return Objects.isNull(entity) // check if an entity is not empty
                 ? null
-                : mapper.map(entity, modelClass);  // and add it to the model mapper
+                : mapper.map(entity, modelClass); // and add it to the model mapper
     }
 
-    Converter<E, M> modelConverter() {  // specify the model converter
+    Converter<E, M> modelConverter() { // specify the model converter
         return context -> {
-            E source = context.getSource();  // get the source entity
-            M destination = context.getDestination();  // get the destination model
-            handleSpecificFields(source, destination);  // map the entity to the model
+            E source = context.getSource(); // get the source entity
+            M destination = context.getDestination(); // get the destination model
+            handleSpecificFields(source, destination); // map the entity to the model
             return context.getDestination();
         };
     }

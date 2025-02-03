@@ -17,8 +17,6 @@ public class ResetPasswordController {
 
     @Autowired
     private ResetPasswordService forgotPasswordService;
-
-//-----------------------------------------------------------------------------------------
 // Endpoint to generate OTP and send it to email
     @PostMapping("/send-otp")
     public String forgotPassword(@RequestBody ResetPasswordRequestDto emailRequest) {

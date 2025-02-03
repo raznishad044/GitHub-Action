@@ -15,10 +15,8 @@
  * limitations under the License.
  *
  */
-package com.mct.dms.dto;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+package com.mct.dms.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -30,8 +28,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ConvertedData {
-
-    private static final Logger log = LoggerFactory.getLogger(ConvertedData.class);
     private String uri;
     private String fileType;
 }

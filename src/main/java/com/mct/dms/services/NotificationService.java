@@ -19,6 +19,8 @@ public class NotificationService {
 
      private final SimpMessagingTemplate messagingTemplate;
 
+
+
     @Autowired
     private NotificationRepository notificationRepository;
 
@@ -28,7 +30,9 @@ public class NotificationService {
     @Autowired
     private DocumentRepository documentRepository;
 
+    @Autowired
     public NotificationService(SimpMessagingTemplate messagingTemplate) {
+
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -40,7 +44,7 @@ public class NotificationService {
 
             for (Long userId : userIds) {
                 // Fetch the user object
-                User user = userRepository.findById(userId)
+                User user = userRepository.findById(Math.toIntExact(userId))
                         .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
                 // Create a new Notification
@@ -55,7 +59,7 @@ public class NotificationService {
                 notificationRepository.save(notification);
 
                 // Send WebSocket notification
-                messagingTemplate.convertAndSend("/topic/user/" + userId, notification);
+                messagingTemplate.convertAndSend("/topic/user/" + userId, message);
             }
         } catch (Exception e) {
             // Log the error and rethrow if necessary
@@ -65,4 +69,13 @@ public class NotificationService {
         }
     }
 
+    public List<Notification> getAllNotifications() {
+        return notificationRepository.findAll();
+    }
+
+    public List<Notification> getByUserId(Long userId) {
+        return notificationRepository.findByUserId(userId);
+    }
 }
+
+

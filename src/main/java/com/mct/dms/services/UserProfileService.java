@@ -34,7 +34,7 @@ public class UserProfileService {
 
     public UserProfileEntity uploadOrUpdateProfileImage(MultipartFile file, Long userId, String uploadPath) throws IOException {
         // Check if the user exists
-        User user = userRepository.findById(userId)
+        User user = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Generate file path for the new image

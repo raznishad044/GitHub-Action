@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Controller UI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;<script>
+    document.getElementById('createForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData();
+        formData.append('formName', document.getElementById('formName').value);
+
+        // Parse the sections JSON
+        try {
+            const sectionsJson = JSON.parse(document.getElementById('sections').value);
+            formData.append('sections', JSON.stringify(sectionsJson));
+
+            // Append images with their corresponding imageKey
+            sectionsJson.forEach(section => {
+                section.images
+            margin: 20px;
+        }
+        .form-section {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .file-list {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+<h1>Form Controller UI</h1>
+
+<div class="form-section">
+    <h2>Create Form</h2>
+    <form id="createForm" enctype="multipart/form-data">
+        <label for="formName">Form Name:</label>
+        <input type="text" id="formName" name="formName" required>
+
+        <label for="sections">Sections (JSON format):</label>
+        <textarea id="sections" name="sections" rows="5" required></textarea>
+
+        <label for="images">Images:</label>
+        <input type="file" id="images" name="images" multiple>
+        <div id="fileList" class="file-list"></div>
+
+        <button type="submit">Create Form</button>
+    </form>
+</div>
+
+<div id="response"></div>
+
+<script>
+    const selectedFiles = new Map();
+
+    document.getElementById('images').addEventListener('change', function(event) {
+        const fileList = document.getElementById('fileList');
+        const files = event.target.files;
+        for (let i = 0; i < files.length; i++) {
+            const fileName = files[i].name;
+            if (!selectedFiles.has(fileName)) {
+                selectedFiles.set(fileName, files[i]);
+                const listItem = document.createElement('div');
+                listItem.textContent = fileName;
+                fileList.appendChild(listItem);
+            }
+        }
+    });
+
+    document.getElementById('createForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData();
+        formData.append('formName', document.getElementById('formName').value);
+
+        // Parse the sections JSON
+        try {
+            const sectionsJson = JSON.parse(document.getElementById('sections').value);
+            formData.append('sections', JSON.stringify(sectionsJson));
+
+            // Append images with their corresponding imageKey
+            sectionsJson.forEach(section => {
+                section.images.forEach(image => {
+                    const file = selectedFiles.get(image.imageKey);
+                    if (file) {
+                        formData.append(image.imageKey, file);
+                    }
+                });
+            });
+
+            fetch('/forms/create', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('response').innerText = JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('response').innerText = 'An error occurred: ' + error.message;
+            });
+        } catch (error) {
+            console.error('Error parsing sections JSON:', error);
+            document.getElementById('response').innerText = 'Invalid JSON format in sections.';
+        }
+    });
+</script>
+</body>
+</html>

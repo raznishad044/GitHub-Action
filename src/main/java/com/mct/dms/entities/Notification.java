@@ -21,7 +21,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Table(name="notification",schema = "dmsStream")
+@Table(name="notification")
 public class Notification {
 
       @Id

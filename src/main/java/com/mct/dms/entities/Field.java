@@ -3,15 +3,8 @@ package com.mct.dms.entities;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,30 +15,25 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "field", schema = "dmsStream")
+@Table(name = "field")
 public class Field {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-  //  @Column(length = 255)
-  //  private String subtitle;
-    
-    // Optional field
-  //  @Column(columnDefinition = "TEXT")
-  //  private String description; // Optional field
     private String question;  // Name of the field
     private String type;  // Field type (textbox, radio, checkbox)
 
-    // @ManyToOne
-    // @JoinColumn(name = "form_id")
-    // private Form form;
+
     @ElementCollection
-    private List<String> options = new ArrayList<>();
+    @CollectionTable(name = "field_options", joinColumns = @JoinColumn(name = "field_id"))
+    @Column(name = "option_value")
+    private List<String> options; // Handles multiple options for a field
 
     @ManyToOne
     @JoinColumn(name = "section_id")
+  //  @JsonBackReference
     private SectionEntity section;
 
 }

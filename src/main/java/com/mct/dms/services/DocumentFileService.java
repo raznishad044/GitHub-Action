@@ -1,6 +1,9 @@
 package com.mct.dms.services;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -8,6 +11,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -21,7 +25,7 @@ import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validator.FileFormatValidator;
+import com.mct.dms.validators.FileFormatValidator;
 
 @Service
 public class DocumentFileService {
@@ -47,6 +51,10 @@ public class DocumentFileService {
      * @param files list of files to save
      * @return list of saved DocumentEntity objects
      */
+
+
+    @Value("${dms.base-folder-path}")
+    private String baseFolderPath;
     public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
         List<DocumentEntity> savedDocuments = new ArrayList<>();
 
@@ -101,8 +109,20 @@ public class DocumentFileService {
         documentEntity.setCreatedDate(new Date());
 
         try {
-            byte[] fileByte = file.getBytes();
-            documentEntity.setFileData(fileByte);
+            Path directoryPath = Paths.get(baseFolderPath);
+            if (!Files.exists(directoryPath)) {
+                Files.createDirectories(directoryPath);
+            }
+
+            // Save the file to the specified directory
+            Path filePath = Paths.get(baseFolderPath, fileName);
+            Files.write(filePath, file.getBytes());
+
+            // Set the file path in the document entity
+            documentEntity.setFilePath(filePath.toString());
+
+
+           // documentEntity.setFileData(filePath.toString());
         } catch (Exception e) {
             throw new RuntimeException("Failed to read file content: " + fileName, e);
         }

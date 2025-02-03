@@ -15,12 +15,8 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.dto;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.mct.dms.controller.UserController;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -30,8 +26,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ChangesUser {
-
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     private String id;
     private String name;
 }

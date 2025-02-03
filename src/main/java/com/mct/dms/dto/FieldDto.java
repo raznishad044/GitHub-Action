@@ -14,8 +14,6 @@ import lombok.Setter;
 public class FieldDto {
 
     private Long id;
-   // private String subtitle;
-  //  private String description;
     private String question;
     private String type;
     private List<String> options;
