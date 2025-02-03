@@ -2,9 +2,13 @@ package com.mct.dms.controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +23,8 @@ import com.mct.dms.services.DocumentDataWithPermissionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -56,7 +62,7 @@ public class DocumentPermissionWithDataController {
 
 
     @PostMapping("/save")
-    public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
+    public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
             @RequestParam("assignToOwnerId") Long assignToOwnerId,
             @RequestParam("keyword") String keyword,
@@ -93,7 +99,7 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
 
             // Call the service to save the document
-            DocumentEntity savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            DocumentResponseDto savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
@@ -169,5 +175,23 @@ public class DocumentPermissionWithDataController {
             e.printStackTrace();
             return ResponseEntity.status(500).body(null);
         }
+    }
+
+    @PostMapping("/bulkUpload")
+    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
+        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
+        List<DocumentBulkUploadResponse> responseDtos = savedDocuments.stream().map(document -> {
+            DocumentBulkUploadResponse dto = new DocumentBulkUploadResponse();
+            dto.setId(document.getId());
+            dto.setFileName(document.getFileName());
+            dto.setFilePath(document.getFilePath());
+            dto.setCreatedBy(document.getCreatedBy());
+            dto.setCreatedDate(document.getCreatedDate());
+            dto.setVersion(document.getVersion());
+            dto.setStatus("SUCCESS");
+            dto.setMessage("Document uploaded successfully.");
+            return dto;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(responseDtos);
     }
 }

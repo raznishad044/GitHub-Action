@@ -1,14 +1,13 @@
 package com.mct.dms.controller;
 
-import java.util.List;
-
+import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
+import com.mct.dms.requestDto.UnifiedWorkflowRequest;
+import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import com.mct.dms.responseDto.ManualWorkflowResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-import com.mct.dms.enumerator.WorkflowType;
 import com.mct.dms.services.UnifiedWorkflowService;
 
 @RestController
@@ -18,17 +17,18 @@ public class WorkflowUnifiedController {
      @Autowired
     private UnifiedWorkflowService unifiedWorkflowService;
 
+
+
     @PostMapping("/process")
-    public void processWorkflow(@RequestParam WorkflowType workflowType, @RequestParam boolean isSerial,
-                                @RequestParam Long initiatorId, @RequestParam Long documentId, 
-                                @RequestParam List<Long> userIds,@RequestParam String comments) {
-        unifiedWorkflowService.processWorkflow(workflowType, isSerial, initiatorId, documentId, userIds,comments);
+    public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
+        ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
+        return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/status-update")
-    public void processStatusUpdate(@RequestParam Long documentId, @RequestParam Long userId, 
-                                    @RequestParam String status, @RequestParam String comments) {
-        unifiedWorkflowService.processStatusUpdate(documentId, userId, status, comments);
+    @PostMapping("/update-status")
+    public ResponseEntity<ManualWorkflowResponse> updateStatus(@RequestBody UnifiedStatusUpdateRequest request) {
+        ManualWorkflowResponse response = unifiedWorkflowService.processStatusUpdate(request);
+        return ResponseEntity.ok(response);
     }
 
 }
