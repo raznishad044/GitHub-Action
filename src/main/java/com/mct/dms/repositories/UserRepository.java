@@ -24,6 +24,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +45,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 // List<User> findUsersAllById(List<Long> ids);
 
     @Query("SELECT u FROM User u WHERE u.id IN :ids")
-    List<User> findByIdIn(@Param("ids") List<Long> ids);
+    List<User> findByIdIn( List<Long> ids);
 
 
     Optional<User> findUserById(int i);
@@ -52,4 +53,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByToken(String token);
 
 
+//    List<User> findAllById(List<Long> userIds);
+
+ //   List<Long> userIds = Arrays.asList(1L, 2L, 3L);
+  //  List<User> users = userRepository.findByIdIn(userIds);
 }

@@ -1,43 +1,54 @@
-//package com.mct.dms.controller;
-//
-//import com.mct.dms.requestDto.AutomationWorkflowRequest;
-//import com.mct.dms.services.AutomationWorkflowService;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.*;
-//
-//@RestController
-//@RequestMapping("/automationWorkflow")
-//public class AutomationWorkflowController {
-//
-//
-//    @Autowired
-//    private AutomationWorkflowService service;
-//
-//
-//    @PostMapping("/create")
-//    public ResponseEntity<String> createWorkflowTemplate(@RequestBody AutomationWorkflowRequest request) {
-//        try {
-//            service.createWorkflowTemplate(
-//                    request.getRuleName(),
-//                    request.getWorkflowType(),
-//                    request.getWorkflowProcessType(),
-//                    request.getUserIds()
-//            );
-//            return ResponseEntity.ok("Workflow template created successfully.");
-//        } catch (RuntimeException e) {
-//            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
-//        }
+package com.mct.dms.controller;
+
+import com.mct.dms.entities.AutomationWorkflowTemplate;
+import com.mct.dms.repositories.AutomationWorkflowTemplateRepository;
+import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
+import com.mct.dms.requestDto.AutomationWorkflowRequest;
+import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
+import com.mct.dms.responseDto.AutomaticUserHandleResponse;
+import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import com.mct.dms.services.AutomationWorkflowService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/automationWorkflow")
+public class AutomationWorkflowController {
+
+    @Autowired
+    private AutomationWorkflowService service;
+
+
+    @GetMapping("/getTemplate")
+    public ResponseEntity<List<AutomationWorkflowTemplate>> getAllWorkflowTemplates() {
+        List<AutomationWorkflowTemplate> templates = service.getAllWorkflowTemplates();
+        return ResponseEntity.ok(templates);
+    }
+
+    @PostMapping("/createTemplate")
+    public ResponseEntity<AutomationWorkflowResponse> createWorkflowTemplate(@RequestBody AutomationWorkflowRequest request) {
+        AutomationWorkflowResponse response = service.createWorkflowTemplate(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/assignToDocument")
+    public ResponseEntity<AutomationWorkflowResponse> assignWorkflowToDocument(@RequestBody AutomationAssignWorkflowRequest request) {
+        AutomationWorkflowResponse response = service.assignWorkflowToDocument(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/handleUserAction")
+    public ResponseEntity<AutomaticUserHandleResponse> handleUserAction(@RequestBody AutomationHandleUserActionRequest request) {
+        AutomaticUserHandleResponse response = service.handleUserAction(request);
+        return ResponseEntity.ok(response);
+    }
+
+//    @GetMapping("/getTemplate")
+//    public ResponseEntity<List<AutomationWorkflowTemplate>> getAllWorkflowTemplates() {
+//        List<AutomationWorkflowTemplate> templates = service.getAllWorkflowTemplates();
+//        return ResponseEntity.ok(templates);
 //    }
-//    @PostMapping("/assign")
-//    public ResponseEntity<String> assignWorkflowToDocument(
-//            @RequestParam Long documentId,
-//            @RequestParam String ruleName) {
-//        try {
-//            service.assignWorkflowToDocument(documentId, ruleName);
-//            return ResponseEntity.ok("Workflow assigned successfully.");
-//        } catch (RuntimeException e) {
-//            return ResponseEntity.badRequest().body("Error: " + e.getMessage());
-//        }
-//    }
-//}
+}

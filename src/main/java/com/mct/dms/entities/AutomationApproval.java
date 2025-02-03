@@ -18,6 +18,10 @@ public class AutomationApproval {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "document_id")
+    private DocumentEntity document;
+
+    @ManyToOne
     @JoinColumn(name = "approver_id", nullable = false)
     private User approver; // Approver details
 
