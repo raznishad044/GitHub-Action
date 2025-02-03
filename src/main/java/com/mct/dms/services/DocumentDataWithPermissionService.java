@@ -228,29 +228,6 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-//    public static boolean isSupportedFileType(MultipartFile file) {
-//        String fileName = file.getOriginalFilename();
-//        if (fileName == null) {
-//            return false;
-//        }
-//
-//        String fileExtension = getFileExtension(fileName);
-//        String mimeType = file.getContentType();
-//
-//        // Debug logs to check file extension and MIME type
-//        System.out.println("File Extension: " + fileExtension);
-//        System.out.println("File MIME Type: " + mimeType);
-//
-//        // Check if the file extension exists in the map and if the MIME type is supported for that extension
-//        if (SUPPORTED_FILE_TYPES.containsKey(fileExtension)) {
-//            for (String supportedMimeType : SUPPORTED_FILE_TYPES.get(fileExtension)) {
-//                if (supportedMimeType.equals(mimeType)) {
-//                    return true;
-//                }
-//            }
-//        }
-//        return false;
-//    }
 
     private static String getFileExtension(String fileName) {
         int index = fileName.lastIndexOf(".");

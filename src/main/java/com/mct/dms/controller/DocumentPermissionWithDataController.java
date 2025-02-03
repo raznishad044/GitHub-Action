@@ -68,7 +68,7 @@ public class DocumentPermissionWithDataController {
             @RequestParam("keyword") String keyword,
             @RequestParam("comment") String comment,
             @RequestParam("notifyUsers") List<Long> notifyUsers,
-            @RequestPart("file") MultipartFile file,
+            @RequestParam("file") MultipartFile file,
             @RequestParam("description") String description,
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles

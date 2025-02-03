@@ -40,6 +40,6 @@ testdb.trace.db
 
 .qodo
 # Application Properties
-application-local.properties
 
 .qodo
+application-local.properties
