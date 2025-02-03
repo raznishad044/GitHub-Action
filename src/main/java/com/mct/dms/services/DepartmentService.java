@@ -92,18 +92,7 @@ public class DepartmentService {
     /**
      * Delete a department by department name
      */
-    // @Transactional
-    // public void deleteDepartmentDetails(String departmentName) {
-    //     Optional<Department> departmentOpt = departmentRepository.findByDepartmentName(departmentName);
-    //     if (departmentOpt.isPresent()) {
-    //         Department department = departmentOpt.get();
-    //         departmentRepository.updateDepartmentHeadToNull(department.getId());
-    //         departmentRepository.updateDepartmentNameToNull(department.getId());
-    //         departmentRepository.deleteById(department.getId());
-    //     } else {
-    //         throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
-    //     }
-    // }
+  
     @Transactional
     public void deleteDepartmentDetails(String departmentName) {
         Optional<Department> departmentOpt = departmentRepository.findByDepartmentName(departmentName);

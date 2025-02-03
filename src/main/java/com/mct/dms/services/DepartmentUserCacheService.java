@@ -1,5 +1,5 @@
-package com.mct.dms.services;
-
+//package com.mct.dms.services;
+//
 //import java.util.List;
 //
 //import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +9,8 @@ package com.mct.dms.services;
 //@Service
 //public class DepartmentUserCacheService {
 //
-////    @Autowired
-////    private RedisTemplate<String, Object> redisTemplate;
+//    @Autowired
+//    private RedisTemplate<String, Object> redisTemplate;
 //
 //    private static final String DEPARTMENT_USER_CACHE_KEY = "department_users";
 //

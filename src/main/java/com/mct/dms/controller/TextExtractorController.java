@@ -36,7 +36,6 @@ public class TextExtractorController {
     }
 
 
-
     @PostMapping("/upload")
     public String uploadFile(@RequestParam("documentId") Long documentId) {
        try{
