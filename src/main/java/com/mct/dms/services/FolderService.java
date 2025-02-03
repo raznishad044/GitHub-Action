@@ -28,9 +28,6 @@ public class FolderService {
     @Autowired
     private SubfolderRepository subfolderRepository;
 
-//    @Autowired
-//    private FolderSubPermissionRepository folderSubPermissionRepository;
-
     @Autowired
     private PermissionServices permissionService;
 
@@ -74,7 +71,7 @@ public class FolderService {
             for (FolderSubPermission folderSubPermission : folder.getPermissions()) {
                 folderSubPermission.setFolder(folder);
             }
-            permissionService.saveAll(folder.getPermissions());
+            folderSubPermissionRepository.saveAll(folder.getPermissions());
         }
 
         return folder;

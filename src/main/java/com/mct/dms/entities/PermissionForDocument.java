@@ -20,7 +20,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "permissions", schema = "dmsStream")
+@Table(name = "permissions")
 @Getter
 @Setter
 @NoArgsConstructor

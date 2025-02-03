@@ -15,11 +15,11 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers;
 
 import com.mct.dms.documentserver.models.filemodel.EditorConfig;
 
 public interface EditorConfigConfigurer<W> extends Configurer<EditorConfig, W> {
-
     void configure(EditorConfig editorConfig, W wrapper);
 }

@@ -15,9 +15,9 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.services.configurers;
 
 public interface Configurer<O, W> {
-
     void configure(O instance, W wrapper);
 }

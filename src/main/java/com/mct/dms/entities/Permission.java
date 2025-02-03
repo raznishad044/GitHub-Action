@@ -15,12 +15,8 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.entities;
-
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
@@ -28,13 +24,13 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
-@Table(name = "`permission`", schema = "dmsStream")
+@Table(name = "`permission`")
 @Getter
 @Setter
 public class Permission extends AbstractEntity {
-
-    private static final Logger log = LoggerFactory.getLogger(Permission.class);
     private Boolean comment = true;
     private Boolean copy = true;
     private Boolean download = true;

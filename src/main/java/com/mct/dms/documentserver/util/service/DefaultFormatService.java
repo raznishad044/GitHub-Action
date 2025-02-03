@@ -21,11 +21,14 @@ package com.mct.dms.documentserver.util.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.mct.dms.documentserver.models.Format;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+
+import java.io.File;
 import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,20 +37,18 @@ import java.util.stream.Stream;
 @Service
 public class DefaultFormatService implements FormatService {
     private List<Format> formats;
+
     @Autowired
-     public DefaultFormatService(
+    public DefaultFormatService(
             @Value("classpath:assets/document-formats/onlyoffice-docs-formats.json") final Resource resourceFile,
-            final ObjectMapper objectMapper
-    ) {
+            final ObjectMapper objectMapper) {
         try {
             objectMapper.configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
-            
-            // Use InputStream instead of File to load the resource
             try (InputStream inputStream = resourceFile.getInputStream()) {
                 this.formats = objectMapper.readValue(inputStream, new TypeReference<List<Format>>() {});
             }
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load formats from JSON file", e);
+            throw new RuntimeException("Failed to load document formats", e);
         }
     }
 
@@ -56,25 +57,31 @@ public class DefaultFormatService implements FormatService {
     }
 
     public List<Format> getFormatsByAction(final String action) {
-        return this.formats.stream()
+        return this.formats
+                .stream()
                 .filter(format -> format.getActions().contains(action))
                 .collect(Collectors.toList());
     }
 
     public List<String> allExtensions() {
-        return this.formats.stream()
+        return this.formats
+                .stream()
                 .map(Format::getName)
                 .collect(Collectors.toList());
     }
 
     public List<String> fillableExtensions() {
-        return this.getFormatsByAction("fill").stream()
+        return this
+                .getFormatsByAction("fill")
+                .stream()
                 .map(Format::getName)
                 .collect(Collectors.toList());
     }
 
     public List<String> viewableExtensions() {
-        return this.getFormatsByAction("view").stream()
+        return this
+                .getFormatsByAction("view")
+                .stream()
                 .map(Format::getName)
                 .collect(Collectors.toList());
     }
@@ -88,7 +95,9 @@ public class DefaultFormatService implements FormatService {
     }
 
     public List<String> autoConvertExtensions() {
-        return this.getFormatsByAction("auto-convert").stream()
+        return this
+                .getFormatsByAction("auto-convert")
+                .stream()
                 .map(Format::getName)
                 .collect(Collectors.toList());
     }

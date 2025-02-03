@@ -1,10 +1,15 @@
+
 package com.mct.dms.controller;
 
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.DocumentDataWithPermissionService;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,18 +25,26 @@ import net.sourceforge.tess4j.TesseractException;
 public class TextExtractorController {
 
     private final ITesseract tesseract;
+    private final DocumentDataWithPermissionService documentService;
 
-    public TextExtractorController() {
+    @Autowired
+    public TextExtractorController(DocumentDataWithPermissionService documentService) {
+        this.documentService = documentService;
         tesseract = new Tesseract();
         tesseract.setDatapath("/usr/share/tesseract-ocr/4.00/tessdata"); // Path to tessdata directory
-
-        // Configure Tesseract to use multiple languages
         tesseract.setLanguage("asm+ben+bod+dog+guj+hin+eng+kan+kas+kok+mai+mal+mni+mar+nep+ori+pan+san+sat+snd+tam+kha+lus+tel+urd");
     }
 
+
+
     @PostMapping("/upload")
-    public String uploadFile(@RequestParam("file") MultipartFile file) {
-        try (PDDocument document = PDDocument.load(file.getInputStream())) {
+    public String uploadFile(@RequestParam("documentId") Long documentId) {
+       try{
+           String filePath =documentService.getFilePathByDocumentId(documentId);
+           File file=new File(filePath);
+
+
+        try (PDDocument document = PDDocument.load(file)) {
             PDFRenderer pdfRenderer = new PDFRenderer(document);
             StringBuilder extractedText = new StringBuilder();
 
@@ -43,6 +56,7 @@ public class TextExtractorController {
             }
 
             return extractedText.toString(); // Return combined extracted text
+        }
         } catch (TesseractException | IOException e) {
             return "Error: " + e.getMessage();
         }

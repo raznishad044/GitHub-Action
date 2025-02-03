@@ -1,34 +1,25 @@
 package com.mct.dms.services;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.Roles;
-import com.mct.dms.entities.User;
+import com.mct.dms.entities.*;
 import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
-
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Slf4j
 public class PermissionForDocumentService {
 
-    private static final Logger logger = LoggerFactory.getLogger(PermissionForDocumentService.class);
+
 
     @Autowired
     private PermissionRepo permissionForDocumentRepository;
@@ -42,8 +33,8 @@ public class PermissionForDocumentService {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+//    @Autowired
+//    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * Assigns individual permissions for multiple departments and users for a
@@ -102,7 +93,7 @@ public class PermissionForDocumentService {
             // Assign permissions to users
             if (userIds != null && !userIds.isEmpty()) {
                 for (Long userId : userIds) {
-                    User user = userRepository.findById(userId)
+                    User user = userRepository.findById(Math.toIntExact(userId))
                             .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
                     String role = roles.get(roleIndex++);
@@ -122,7 +113,7 @@ public class PermissionForDocumentService {
                     for (User user : usersInDepartment) {
                         assignPermissionToUser(document, user, departmentRole);
                         String permissionKey = "permission:" + document.getId() + ":" + user.getId();
-                        redisTemplate.opsForValue().set(permissionKey, departmentRole);
+//                        redisTemplate.opsForValue().set(permissionKey, departmentRole);
                         log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
                     }
                 }
@@ -132,10 +123,10 @@ public class PermissionForDocumentService {
             return permissions;
 
         } catch (IllegalArgumentException e) {
-            logger.error("Error assigning permissions: {}", e.getMessage());
+            log.error("Error assigning permissions: {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         } catch (Exception e) {
-            logger.error("Unexpected error occurred: {}", e.getMessage(), e);
+            log.error("Unexpected error occurred: {}", e.getMessage(), e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", e);
         }
     }

@@ -11,12 +11,13 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "baseWorkflow", schema = "dmsStream")
+@Table(name = "baseWorkflow")
 public class BaseWorkflow {
 
      @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
 
     @Column(name = "document_id", nullable = false)
     private Long documentId;
@@ -35,5 +36,7 @@ public class BaseWorkflow {
 
     @Column(name = "table_name", nullable = false)
     private String tableName;
+
+    private String comments;
 
 }

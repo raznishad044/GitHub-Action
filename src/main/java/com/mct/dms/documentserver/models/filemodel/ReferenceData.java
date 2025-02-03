@@ -15,20 +15,20 @@
  * limitations under the License.
  *
  */
+
 package com.mct.dms.documentserver.models.filemodel;
+
 import java.util.HashMap;
 import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Autowired;
-
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
-import com.mct.dms.entities.User;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class ReferenceData {
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
     private final String instanceId;
     private final Map<String, String> fileKey;
+
     public ReferenceData(final String fileName, final String curUserHostAddress, final User user) {
         instanceId = storagePathBuilder.getServerUrl(true);
         Map<String, String> fileKeyList = new HashMap<>();

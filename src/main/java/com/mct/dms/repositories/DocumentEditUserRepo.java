@@ -2,8 +2,12 @@ package com.mct.dms.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.mct.dms.entities.DocumentEditUser;
+import com.mct.dms.entities.User;
 
-public interface DocumentEditUserRepo extends JpaRepository<DocumentEditUser, Integer> {
+import java.util.Optional;
+
+public interface DocumentEditUserRepo extends JpaRepository<User, Integer> {
+    Optional<User> findByEmail(String email);
+
 
 }
