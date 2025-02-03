@@ -12,8 +12,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RestController
@@ -61,6 +63,21 @@ public class FormController {
         Form form = formService.getFormById(formId);
         FormDto formDto = toFormDto(form); // Convert Form to FormDto
         return ResponseEntity.ok(formDto);
+    }
+
+    @GetMapping("/getAll")
+    public ResponseEntity<List<FormDto>> getAll() {
+        List<Form> forms = formService.getAll();
+        if (forms == null || forms.isEmpty()) {
+            return ResponseEntity.ok(Collections.emptyList());
+        }
+
+        List<FormDto> formDtos = forms.stream()
+                .filter(Objects::nonNull) // Filter out null entries
+                .map(this::toFormDto)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(formDtos);
     }
 
     private FormDto toFormDto(Form form) {

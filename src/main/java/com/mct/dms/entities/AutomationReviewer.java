@@ -18,6 +18,10 @@ public class AutomationReviewer {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "document_id")
+    private DocumentEntity document;
+
+    @ManyToOne
     @JoinColumn(name = "reviewer_id", nullable = false)
     private User reviewer; // Reviewer details
 
