@@ -32,13 +32,14 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-@Entity
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
 @Table(name = "document")
+@Entity
 public class DocumentEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
@@ -117,5 +118,21 @@ public class DocumentEntity {
     private List<Acknowledge> acknowleder;
 
     private String status;
+
+    // New field to store the ID of the AutomationWorkflowTemplate
+    @ManyToOne
+    @JoinColumn(name = "workflow_template_id", nullable = true)
+    private AutomationWorkflowTemplate workflowTemplate;
+
+    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues =new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private Folder folder;
+
+    @Column(name = "folder_path")
+    private String folderPath;
+
 }
 

@@ -42,16 +42,7 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.Roles;
 import com.mct.dms.entities.User;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validator.FileFormatValidator;
 
-import lombok.extern.slf4j.Slf4j;
-
-import static com.mct.dms.validator.FileFormatValidator.SUPPORTED_FILE_TYPES;
 
 @Service
 @Slf4j
@@ -198,7 +189,7 @@ public class DocumentDataWithPermissionService {
         documentEntity.setAssignToDepartments(departments);
 
         // Assign owner
-        User owner = userRepository.findById(documentRequestDto.getAssignToOwnerId())
+        User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
                 .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
         documentEntity.setAssignToOwner(owner);
 
@@ -237,29 +228,29 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-    public static boolean isSupportedFileType(MultipartFile file) {
-        String fileName = file.getOriginalFilename();
-        if (fileName == null) {
-            return false;
-        }
-
-        String fileExtension = getFileExtension(fileName);
-        String mimeType = file.getContentType();
-
-        // Debug logs to check file extension and MIME type
-        System.out.println("File Extension: " + fileExtension);
-        System.out.println("File MIME Type: " + mimeType);
-
-        // Check if the file extension exists in the map and if the MIME type is supported for that extension
-        if (SUPPORTED_FILE_TYPES.containsKey(fileExtension)) {
-            for (String supportedMimeType : SUPPORTED_FILE_TYPES.get(fileExtension)) {
-                if (supportedMimeType.equals(mimeType)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
+//    public static boolean isSupportedFileType(MultipartFile file) {
+//        String fileName = file.getOriginalFilename();
+//        if (fileName == null) {
+//            return false;
+//        }
+//
+//        String fileExtension = getFileExtension(fileName);
+//        String mimeType = file.getContentType();
+//
+//        // Debug logs to check file extension and MIME type
+//        System.out.println("File Extension: " + fileExtension);
+//        System.out.println("File MIME Type: " + mimeType);
+//
+//        // Check if the file extension exists in the map and if the MIME type is supported for that extension
+//        if (SUPPORTED_FILE_TYPES.containsKey(fileExtension)) {
+//            for (String supportedMimeType : SUPPORTED_FILE_TYPES.get(fileExtension)) {
+//                if (supportedMimeType.equals(mimeType)) {
+//                    return true;
+//                }
+//            }
+//        }
+//        return false;
+//    }
 
     private static String getFileExtension(String fileName) {
         int index = fileName.lastIndexOf(".");
@@ -280,7 +271,7 @@ public class DocumentDataWithPermissionService {
         String senderName = "DMS"; // Replace "Admin" with your desired hardcoded name
 
         for (Long userId : documentEntity.getNotifyUserIds()) {
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
             String emailSubject = "Document Updated: " + documentEntity.getFileName();
@@ -362,7 +353,7 @@ public class DocumentDataWithPermissionService {
             Long userId = notifyUserIds.get(i);
             String role = notifyUserRoles.get(i);
 
-            User user = userRepository.findById(userId)
+            User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
             updatePermission(document, null, user, role);
@@ -394,6 +385,99 @@ public class DocumentDataWithPermissionService {
         document.setDescription(description);
 
         return documentRepository.save(document);
+    }
+
+    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
+        List<DocumentEntity> savedDocuments = new ArrayList<>();
+
+        // Validate all files' formats and process them
+        for (MultipartFile file : files) {
+            // Validate file format
+            if (!FileFormatValidator.isSupportedFileType(file)) {
+                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
+            }
+
+            // Save file and add the document entity to the list
+            DocumentEntity documentEntity = saveFile(file);
+            savedDocuments.add(documentEntity);
+        }
+
+        return savedDocuments;
+    }
+
+    /**
+     * Saves a single file and returns the document details.
+     *
+     * @param file the file to be saved
+     * @return the saved DocumentEntity with file details
+     */
+    private DocumentEntity saveFile(MultipartFile file) {
+        // Check if file format is supported (optional, as already validated in saveFilesWithValidation)
+        if (!FileFormatValidator.isSupportedFileType(file)) {
+            throw new IllegalArgumentException("File type is not supported.");
+        }
+
+        DocumentEntity documentEntity = new DocumentEntity();
+        String fileName = file.getOriginalFilename();
+
+        // Check if the file already exists in the repository
+        if (documentRepository.existsByFileName(fileName)) {
+            Optional<DocumentEntity> existingFile = documentRepository.findByFileName(fileName);
+            if (existingFile.isPresent()) {
+                documentEntity = existingFile.get();
+                documentEntity.setVersion(incrementVersion(documentEntity.getVersion()));
+            }
+        } else {
+            documentEntity.setVersion(1.0);
+        }
+
+        // **Get the current logged-in user's username**
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUsername = authentication.getName();
+
+        // Set document details
+        documentEntity.setCreatedBy(loggedInUsername); // Automatically set the createdBy field
+        documentEntity.setFileName(fileName);
+        documentEntity.setCreatedDate(new Date());
+
+        try {
+            Path directoryPath = Paths.get(baseFolderPath);
+            if (!Files.exists(directoryPath)) {
+                Files.createDirectories(directoryPath);
+            }
+
+            // Save the file to the specified directory
+            Path filePath = Paths.get(baseFolderPath, fileName);
+            Files.write(filePath, file.getBytes());
+
+            // Set the file path in the document entity
+            documentEntity.setFilePath(filePath.toString());
+
+
+            // documentEntity.setFileData(filePath.toString());
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to read file content: " + fileName, e);
+        }
+
+        // Save the document in the repository and return the saved document
+        return documentRepository.save(documentEntity);
+    }
+
+    /**
+     * Increments the version of a document.
+     *
+     * @param currentVersion the current version of the document
+     * @return the incremented version
+     */
+    private Double incrementVersion(Double currentVersion) {
+        BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
+        return newVersion.doubleValue();
+    }
+
+    public String getFilePathByDocumentId(Long documentId) {
+        return documentRepository.findById(documentId)
+                .map(document -> document.getFilePath())
+                .orElseThrow(() -> new IllegalArgumentException("Document ID not found: " + documentId));
     }
 
 }

@@ -62,7 +62,7 @@ public class DocumentPermissionWithDataController {
 
 
     @PostMapping("/save")
-    public ResponseEntity<DocumentEntity> saveDocumentWithFileAndData(
+    public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
             @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
             @RequestParam("assignToOwnerId") Long assignToOwnerId,
             @RequestParam("keyword") String keyword,
@@ -99,7 +99,7 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
 
             // Call the service to save the document
-            DocumentEntity savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            DocumentResponseDto savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);

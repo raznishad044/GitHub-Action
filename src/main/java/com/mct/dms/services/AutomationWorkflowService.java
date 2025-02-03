@@ -64,7 +64,7 @@ public class AutomationWorkflowService {
         template.setWorkflowType(request.getWorkflowType());
         template.setWorkflowProcessType(request.getWorkflowProcessType());
         // Fetch User entities based on userIds
-        List<User> users = userRepository.findAllById(request.getUserIds());
+        List<User> users = userRepository.findByIdIn(request.getUserIds());
         template.setUsers(users);
 
         workflowTemplateRepository.save(template);
@@ -158,7 +158,7 @@ public class AutomationWorkflowService {
             AutomationApproval approval = new AutomationApproval();
             approval.setDocument(document);
           //  approval.setApprover(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
-            approval.setApprover(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+            approval.setApprover(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             approval.setApprovalStatus("Pending");
             approvalRepository.save(approval);
         }
@@ -168,7 +168,7 @@ public class AutomationWorkflowService {
         for (Long userId : userIds) {
             AutomationReviewer reviewer = new AutomationReviewer();
             reviewer.setDocument(document);
-            reviewer.setReviewer(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+            reviewer.setReviewer(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             reviewer.setReviewStatus("Pending");
             reviewerRepository.save(reviewer);
         }
@@ -178,7 +178,7 @@ public class AutomationWorkflowService {
         for (Long userId : userIds) {
             AutomationAcknowledge acknowledge = new AutomationAcknowledge();
             acknowledge.setDocument(document);
-            acknowledge.setAcknowledger(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+            acknowledge.setAcknowledger(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             acknowledge.setAcknowledgeStatus("Pending");
             acknowledgerRepository.save(acknowledge);
         }
@@ -295,7 +295,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleSerialApproval(DocumentEntity document, Long userId, String action) {
-        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         approval.setApprovalStatus(action);
         approvalRepository.save(approval);
 
@@ -333,7 +333,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleParallelApproval(DocumentEntity document, Long userId, String action) {
-        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         approval.setApprovalStatus(action);
         approvalRepository.save(approval);
 
@@ -360,7 +360,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleSerialReview(DocumentEntity document, Long userId, String action) {
-        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         reviewer.setReviewStatus(action);
         reviewerRepository.save(reviewer);
 
@@ -397,7 +397,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleParallelReview(DocumentEntity document, Long userId, String action) {
-        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         reviewer.setReviewStatus(action);
         reviewerRepository.save(reviewer);
 
@@ -424,7 +424,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleSerialAcknowledgment(DocumentEntity document, Long userId, String action) {
-        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         acknowledge.setAcknowledgeStatus(action);
         acknowledgerRepository.save(acknowledge);
 
@@ -461,7 +461,7 @@ public class AutomationWorkflowService {
     }
 
     private void handleParallelAcknowledgment(DocumentEntity document, Long userId, String action) {
-        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
+        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         acknowledge.setAcknowledgeStatus(action);
         acknowledgerRepository.save(acknowledge);
 
