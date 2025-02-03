@@ -25,7 +25,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByKeyword(String keyword);
 
-      List<DocumentEntity> findByDepartment_Name(String departmentName);
+     // List<DocumentEntity> findByDepartment_Name(String departmentName);
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.fileName, f.createdBy, f.createdDate, f.version) "
             + "FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ")
