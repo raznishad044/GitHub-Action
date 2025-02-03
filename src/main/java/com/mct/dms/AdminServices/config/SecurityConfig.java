@@ -105,13 +105,12 @@ public class SecurityConfig {
                                 
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
-                                "/swagger-ui/index.html","openEditor.html","login.html","/css/**", "/js/**", "/favicon.ico")
+                                "/swagger-ui/index.html","openEditor.html","login.html","/css/**", "/js/**", "/favicon.ico","/config")
                         .permitAll()
-                        .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**","/", "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico")
+                        .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**","/", "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico","/editor/**", "/converter/**", "/track/**","/scripts/**","/create/**","/track/**","/download/**","/converter/**","/upload/**")
                         .permitAll()
                         .requestMatchers("/details/**","/EnhancedMetadata/**","/metaSearch/**","/metadata/**").permitAll()
-                        .requestMatchers("/editor/**", "/converter/**", "/track/**",
-                                "/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
+                        .requestMatchers("/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
                                 "/permission/**","/metadata/**")
                         .authenticated()
                         .anyRequest().authenticated())

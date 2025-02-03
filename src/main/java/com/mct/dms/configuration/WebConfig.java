@@ -8,6 +8,7 @@ import org.springframework.web.servlet.config.annotation.ContentNegotiationConfi
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
+import org.springframework.web.servlet.resource.VersionResourceResolver;
 
 import java.util.concurrent.TimeUnit;
 
@@ -17,36 +18,24 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Configure resource handler for static resources
-        registry.addResourceHandler("/static/**")
-                .addResourceLocations("classpath:/static/")
-                .setCachePeriod(3600)
-                .resourceChain(true);
-
-        // Configure resource handler specifically for the editor page
-        registry.addResourceHandler("/*.html")
-                .addResourceLocations("classpath:/static/")
-                .setCachePeriod(3600)
-                .resourceChain(true);
-
-        // Configure resource handler for web-apps (ONLYOFFICE specific)
-        registry.addResourceHandler("/web-apps/**")
-                .addResourceLocations("classpath:/static/web-apps/")
-                .setCachePeriod(3600)
-                .resourceChain(true);
-
-        // Add MIME type mappings if needed
-        registry.addResourceHandler("/**")
-                .addResourceLocations("classpath:/static/")
+        registry.addResourceHandler("/scripts/**")
+                .addResourceLocations("classpath:/static/scripts/")
                 .setCachePeriod(3600)
                 .resourceChain(true)
-                .addResolver(new PathResourceResolver())
-                .addTransformer(new AppCacheManifestTransformer());
-    }
+                .addResolver(new VersionResourceResolver());
 
+        registry.addResourceHandler("/css/**")
+                .addResourceLocations("classpath:/static/css/")
+                .setCachePeriod(3600);
+    }
 
     @Override
     public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
-        configurer.mediaType("js", MediaType.valueOf("application/javascript"));
+        configurer
+                .defaultContentType(MediaType.APPLICATION_JSON)
+                .mediaType("js", MediaType.valueOf("application/javascript"))
+                .mediaType("css", MediaType.valueOf("text/css"))
+                .mediaType("html", MediaType.TEXT_HTML)
+                .mediaType("svg", MediaType.valueOf("image/svg+xml"));
     }
 }
