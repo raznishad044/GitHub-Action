@@ -18,17 +18,22 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/scripts/**")
-                .addResourceLocations("classpath:/static/scripts/")
-                .setCachePeriod(3600)
-                .resourceChain(true)
-                .addResolver(new VersionResourceResolver());
+        registry.addResourceHandler("/static/**")
+                .addResourceLocations("classpath:/static/")
+                .setCachePeriod(3600);
 
         registry.addResourceHandler("/css/**")
                 .addResourceLocations("classpath:/static/css/")
                 .setCachePeriod(3600);
-    }
 
+        registry.addResourceHandler("/js/**")
+                .addResourceLocations("classpath:/static/js/")
+                .setCachePeriod(3600);
+
+        registry.addResourceHandler("/config")
+                .addResourceLocations("classpath:/static/")
+                .setCachePeriod(0);
+    }
     @Override
     public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
         configurer

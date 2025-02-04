@@ -49,8 +49,7 @@ import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 // @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
 //@RequestMapping("/fileEditor") // Define a base path for the API
-@RestController
-@RequestMapping("/fileEditor")
+@Controller
 @CrossOrigin("*")
 public class EditorController {
 
@@ -100,8 +99,8 @@ public class EditorController {
         Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
         Locale locale = resolveLocale(lang);
 
-        currentUser.setImage(currentUser.getAvatar() ? storagePathBuilder.getServerUrl(true) +
-                "/css/img/uid-" + currentUser.getId() + ".png" : null);
+        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
@@ -134,8 +133,8 @@ public class EditorController {
         List<UserInfo> usersInfo = new ArrayList<>();
         if (currentUser != null) {
             userService.findAll().forEach(u -> {
-                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(true) +
-                        "/css/img/uid-" + u.getId() + ".png" : null;
+                String image = (u.getAvatar() != null && u.getAvatar()) ?
+                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
                 usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
             });
         }

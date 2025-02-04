@@ -88,7 +88,7 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data")
+    @Column(name = "file_data",columnDefinition = "LONGBLOB" )
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)

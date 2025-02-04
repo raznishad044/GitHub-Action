@@ -17,6 +17,7 @@
  */
 package com.mct.dms.controller;
 
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -44,6 +45,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -62,9 +64,8 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-// @CrossOrigin(origins = "*", maxAge = 3600)
-@RestController
-@RequestMapping("/fileUploadApi")
+@CrossOrigin("*")
+@Controller
 public class FileController {
 
     @Value("${files.docservice.header}")

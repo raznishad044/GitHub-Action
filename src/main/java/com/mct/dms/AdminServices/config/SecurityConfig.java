@@ -1,9 +1,8 @@
 package com.mct.dms.AdminServices.config;
 
-import java.util.List;
-
-import com.mct.dms.security.JwtUtils;
-import jakarta.servlet.http.HttpServletRequest;
+import com.mct.dms.AdminServices.UserDetailsServiceImpl;
+import com.mct.dms.security.AuthEntryPointJwt;
+import com.mct.dms.security.AuthTokenFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,18 +14,16 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.context.annotation.RequestScope;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import com.mct.dms.AdminServices.UserDetailsServiceImpl;
-import com.mct.dms.security.AuthEntryPointJwt;
-import com.mct.dms.security.AuthTokenFilter;
+import java.util.Arrays;
+import java.util.List;
 
 @EnableWebSecurity
 @Configuration
@@ -43,13 +40,11 @@ public class SecurityConfig {
     @Autowired
     private UserDetailsServiceImpl userDetailsServiceImpl;
 
-    // Password encoder
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // AuthenticationManager bean
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
@@ -59,71 +54,90 @@ public class SecurityConfig {
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000")); // Specific
-                                                                                                              // frontend
-                                                                                                              // origin
+        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000"));
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
-        corsConfiguration.setAllowCredentials(true); // Allow credentials (cookies, authorization headers)
+        corsConfiguration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfiguration);
         return new CorsFilter(source);
     }
 
-    // AuthenticationProvider bean
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
-        daoAuthenticationProvider.setUserDetailsService(userDetailsServiceImpl); // Inject UserDetailsServiceImpl
-        daoAuthenticationProvider.setPasswordEncoder(passwordEncoder()); // Inject password encoder
-        return daoAuthenticationProvider;
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsServiceImpl);
+        provider.setPasswordEncoder(passwordEncoder());
+        return provider;
     }
 
-//    @Bean
-//    @RequestScope
-//    public HttpServletRequest httpServletRequest(HttpServletRequest request) {
-//        return request;
-//    }
-
-
-
-    // SecurityFilterChain bean
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+        List<String> publicEndpoints = Arrays.asList(
+                "/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
+                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**", "/login.html/**"
+        );
 
-        // Disable CSRF, configure authorized requests, exception handling, and session
-        // management
+        List<String> swaggerEndpoints = Arrays.asList(
+                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+                "/swagger-ui/index.html"
+        );
+
+        List<String> editorEndpoints = Arrays.asList(
+                "/editor.html", "/fileEditor/**", "/documents/**", "/web-apps/**", "/error",
+                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
+                "/editor", "/", "/track/**", "/scripts/**", "/create/**", "/track/**",
+                "/download", "/convert", "/upload", "/converter",
+                "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
+                "/files", "/saveas", "/rename", "/reference", "/history", "/historydata", "/restore",
+                "openEditor.html", "login.html"
+        );
+
+        List<String> thymeleafEndpoints = Arrays.asList(
+                "/templates/**", "/webjars/**", "/css/**", "/js/**", "/images/**",
+                "/*.html", "/*.css", "/*.js", "/*.png", "/*.jpg", "/*.jpeg", "/*.gif", "/*.svg"
+        );
+
+        List<String> metadataEndpoints = Arrays.asList(
+                "/details/**", "/EnhancedMetadata/**", "/metaSearch/**", "/metadata/**"
+        );
+
+        List<String> authenticatedEndpoints = Arrays.asList(
+                "/uploadFiles/**", "/permission/**", "/metadata/**"
+        );
+
         httpSecurity
                 .csrf(csrf -> csrf.disable())
                 .cors()
                 .and()
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
-                                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
-                                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**","/permission/**", "/workflow/**","/forms/**","/watermark/**","/automationWorkflow/**","/notify/**")
-                                
-                        .permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
-                                "/swagger-ui/index.html","openEditor.html","login.html","/css/**", "/js/**", "/favicon.ico","/config")
-                        .permitAll()
-                        .requestMatchers("/editor.html","/fileEditor/**","/documents/**", "/web-apps/**","/", "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico","/editor/**", "/converter/**", "/track/**","/scripts/**","/create/**","/track/**","/download/**","/converter/**","/upload/**")
-                        .permitAll()
-                        .requestMatchers("/details/**","/EnhancedMetadata/**","/metaSearch/**","/metadata/**").permitAll()
-                        .requestMatchers("/fileUploadApi/**", "download/**", "/indexApi/**", "/uploadFiles/**",
-                                "/permission/**","/metadata/**")
-                        .authenticated()
-                        .anyRequest().authenticated())
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPointJwt))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
-        // Allow the H2 console to be embedded in an iframe by setting frameOptions to
-        // sameOrigin
-        httpSecurity.headers(headers -> headers.frameOptions().sameOrigin());
-
-        // Add JWT Token filter before UsernamePasswordAuthenticationFilter
-        httpSecurity.addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class);
-        httpSecurity.authenticationProvider(authenticationProvider());
+                        .requestMatchers(publicEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                        .requestMatchers(swaggerEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                        .requestMatchers(editorEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                        .requestMatchers(thymeleafEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                        .requestMatchers(metadataEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                        .requestMatchers(authenticatedEndpoints.stream()
+                                .map(AntPathRequestMatcher::new)
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+                        .anyRequest().authenticated()
+                )
+                .headers(headers -> headers.frameOptions().sameOrigin())
+                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .authenticationProvider(authenticationProvider());
 
         return httpSecurity.build();
     }

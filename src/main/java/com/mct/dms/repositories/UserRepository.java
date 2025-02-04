@@ -25,6 +25,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,6 +52,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findUserById(int i);
 
     Optional<User> findByToken(String token);
+
+    Collection<Object> findAllByDepartmentId(Long id);
 
 
 //    List<User> findAllById(List<Long> userIds);
