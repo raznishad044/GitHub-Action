@@ -41,9 +41,9 @@ public class DepartmentService {
 
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
-    /**
-     * Add a single department
-     */
+    @Autowired
+    private AuditLogService auditLogService;
+
     public Department addDepartment(DepartmentDto departmentDto) {
         // Create a new Department instance
         Department department = new Department();
@@ -60,8 +60,9 @@ public class DepartmentService {
             department.setDepartmentHead(departmentHeadUser);
         }
 
-        // Save the department and return
-        return departmentRepository.save(department);
+        Department savedDepartment = departmentRepository.save(department);
+        auditLogService.logAction("Department added", "Department", savedDepartment.getId(), email);
+        return savedDepartment;
     }
 
     public List<DepartmentDtoList> getAllDepartments() {
@@ -125,6 +126,7 @@ public class DepartmentService {
             // Finally, delete the department
             departmentRepository.deleteById(department.getId());
             log.info("Department with name {} has been successfully deleted.", departmentName);
+            auditLogService.logAction("Department deleted", "Department", department.getId(), department.getCreatedBy());
         } else {
             throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
         }
@@ -157,9 +159,13 @@ public class DepartmentService {
                 throw new IllegalArgumentException("User with ID " + departmentDto.getDepartmentHead() + " not found.");
             }
         }
+        // Retrieve the logged-in user's email and set it as modifiedBy
+        String loggedInUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        department.setModifiedBy(loggedInUserEmail);
 
-        // Save the updated department
-        return departmentRepository.save(department);
+        Department updatedDepartment = departmentRepository.save(department);
+        auditLogService.logAction("Department updated", "Department", updatedDepartment.getId(), loggedInUserEmail);
+        return updatedDepartment;
     }
 
     /**
@@ -183,7 +189,9 @@ public class DepartmentService {
             return department;
         }).collect(Collectors.toList());
 
-        return departmentRepository.saveAll(departments);
+        List<Department> savedDepartments = departmentRepository.saveAll(departments);
+        savedDepartments.forEach(department -> auditLogService.logAction("Department added in bulk", "Department", department.getId(), email));
+        return savedDepartments;
     }
 
 }

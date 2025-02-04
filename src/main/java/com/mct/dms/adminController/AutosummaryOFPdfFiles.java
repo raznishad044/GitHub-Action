@@ -3,11 +3,14 @@ package com.mct.dms.adminController;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mct.dms.services.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -35,12 +38,10 @@ public class AutosummaryOFPdfFiles {
     @Autowired
     private  SummarizationService summarizationService;
 
-    /**
-     * Endpoint to extract and summarize the text of a document.
-     *
-     * @param id ID of the document to summarize.
-     * @return A response containing the summary of the document.
-     */
+
+    @Autowired
+    private AuditLogService auditLogService;
+
     @GetMapping("/autosummary/{id}")
     public ResponseEntity<Map<String, String>> getDocumentSummary(@PathVariable Long id) {
         try {
@@ -52,12 +53,22 @@ public class AutosummaryOFPdfFiles {
                 log.error("Document not found with ID: {}", id);
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found with ID: " + id);
             }
+            DocumentEntity document = optionalDocument.get();
+            String filePath = document.getFilePath();
+
 
             // Extract text from the document
-            String extractedText = textExtractorService.extractTextFromDocument(optionalDocument);
+            String extractedText = textExtractorService.extractTextFromFilePath(filePath);
 
             // Generate summary
             String summary = summarizationService.summarize(extractedText);
+
+            // Retrieve the logged-in user's email
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
+
+            // Log the action
+            auditLogService.logAction("SUMMARIZE_DOCUMENT", "Document", id, loggedInUserEmail);
 
             // Respond with the summary
             return ResponseEntity.ok(Map.of(

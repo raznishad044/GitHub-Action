@@ -2,10 +2,13 @@ package com.mct.dms.controller;
 
 import java.io.IOException;
 
+import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +31,9 @@ public class UserProfileController {
     @Value("${dms.base-folder-path}") // Path to save images
     private String uploadPath;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     @PostMapping("/{userId}/upload")
     public ResponseEntity<String> uploadProfileImageUpdate(
             @PathVariable Long userId,
@@ -35,6 +41,13 @@ public class UserProfileController {
 
         try {
             UserProfileEntity profileImage = profileImageService.uploadOrUpdateProfileImage(file, userId, uploadPath);
+            // Retrieve the logged-in user's email
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUserEmail = authentication.getName();
+
+            // Log the upload action
+            auditLogService.logAction("UPLOAD_PROFILE_IMAGE", "UserProfile", userId, loggedInUserEmail);
+
             return ResponseEntity.ok("Profile image uploaded successfully. Path: " + profileImage.getImagePath());
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -50,6 +63,12 @@ public class UserProfileController {
     // DELETE API for deleting profile image
     @DeleteMapping("/{userId}/image")
     public ResponseEntity<String> deleteProfileImage(@PathVariable Long userId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = authentication.getName();
+
+        // Log the deletion action
+        auditLogService.logAction("DELETE_PROFILE_IMAGE", "UserProfile", userId, loggedInUserEmail);
+
         return profileImageService.deleteProfileImage(userId);
     }
 

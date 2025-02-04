@@ -9,6 +9,8 @@ import com.mct.dms.requestDto.UnifiedWorkflowRequest;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.entities.Acknowledge;
@@ -49,6 +51,9 @@ public class UnifiedWorkflowService {
     @Autowired
     private BaseWorkflowRepository baseWorkflowRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
 
     private String generateDocumentUrl(DocumentEntity document) {
         return "http://192.168.100.167:8000/documents/" + document.getFilePath();
@@ -64,7 +69,11 @@ public class UnifiedWorkflowService {
         baseWorkflow.setWorkflowType(request.getWorkflowType().name());
         baseWorkflow.setProcessType(request.getProcessType());
         baseWorkflow.setStatus("Initiated");
-        
+        // Set initiatedBy to the logged-in user's email
+        String loggedInUserEmail = getLoggedInUserEmail();
+        baseWorkflow.setInitiatedBy(loggedInUserEmail);
+
+
 
         String tableName;
         switch (request.getWorkflowType()) {
@@ -83,6 +92,7 @@ public class UnifiedWorkflowService {
         baseWorkflow.setTableName(tableName);
 
         baseWorkflowRepository.save(baseWorkflow);
+        auditLogService.logAction("Workflow initiated", "Document", request.getDocumentId(), loggedInUserEmail);
 
         switch (request.getWorkflowType()) {
             case ACKNOWLEDGER:
@@ -355,6 +365,8 @@ public class UnifiedWorkflowService {
         WorkflowType workflowType = WorkflowType.valueOf(baseWorkflow.getWorkflowType());
         boolean isSerial = "SERIAL".equalsIgnoreCase(baseWorkflow.getProcessType());
 
+        String loggedInUserEmail = getLoggedInUserEmail();
+
         switch (workflowType) {
             case ACKNOWLEDGER:
                 if (isSerial) {
@@ -380,6 +392,7 @@ public class UnifiedWorkflowService {
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
         }
+        auditLogService.logAction("Status updated", "Document", request.getDocumentId(), loggedInUserEmail);
         return new ManualWorkflowResponse(true, "Status updated successfully", document.getStatus());
     }
 
@@ -395,6 +408,8 @@ public class UnifiedWorkflowService {
 
         acknowledge.setAcknowledgeStatus(acknowledgmentStatus);
         acknowledge.setStatusComments(statusComments);
+        String loggedInUserEmail = getLoggedInUserEmail();
+        acknowledge.setAcknowledgedBy(loggedInUserEmail);
         acknowledgerRepository.save(acknowledge);
 
         // Handle Rejection: Stop workflow immediately
@@ -462,6 +477,8 @@ public class UnifiedWorkflowService {
         User initiator = document.getInitiator();
 
         acknowledge.setAcknowledgeStatus(status);
+        String loggedInUserEmail = getLoggedInUserEmail();
+        acknowledge.setAcknowledgedBy(loggedInUserEmail);
         acknowledge.setStatusComments(statusComments);
 
         if ("Rejected".equalsIgnoreCase(status)) {
@@ -526,6 +543,8 @@ public class UnifiedWorkflowService {
         // Update the review status instead of saving it in comments
         review.setReviewStatus(reviewStatus);  // This is where the review status should be updated
         review.setStatusComments(statusComments);// Optional: Save the comments as well
+        String loggedInUserEmail = getLoggedInUserEmail();
+        review.setReviewedBy(loggedInUserEmail);
         reviewerRepository.save(review);
 
         // Handle Rejection: Stop workflow immediately
@@ -593,7 +612,7 @@ public class UnifiedWorkflowService {
         }
     }
 
-    public void processReviewerParallelStatus(Long documentId, Long reviewerId, String approvalStatus, String statusComments) {
+    public void processReviewerParallelStatus(Long documentId, Long reviewerId, String reviewStatus, String statusComments) {
         // Find the document
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
@@ -607,14 +626,19 @@ public class UnifiedWorkflowService {
                 .orElseThrow(() -> new RuntimeException("Review record not found"));
 
         User initiator = document.getInitiator();
+        review.setReviewStatus(reviewStatus);
+        review.setStatusComments(statusComments);
+        String loggedInUserEmail = getLoggedInUserEmail();
+        review.setReviewedBy(loggedInUserEmail); // Set reviewedBy
+        reviewerRepository.save(review);
 
         // Mark review as approved or rejected based on the string approval status
-        if ("Reviewed".equalsIgnoreCase(approvalStatus)) {
+        if ("Reviewed".equalsIgnoreCase(reviewStatus)) {
             review.setReviewStatus("Reviewed");
             review.setStatusComments(statusComments);// Optional: Set comments if required
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                     reviewer.getFullName() + " has reviewed  document: " + document.getFileName());
-        } else if ("Rejected".equalsIgnoreCase(approvalStatus)) {
+        } else if ("Rejected".equalsIgnoreCase(reviewStatus)) {
             review.setReviewStatus("Rejected");
             review.setStatusComments(statusComments); // Set comments for rejection
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
@@ -684,6 +708,8 @@ public class UnifiedWorkflowService {
         // Update the approval status instead of saving it in comments
         approval.setApprovalStatus(approvalStatus);  // This is where the approval status should be updated
         approval.setStatusComments(statusComments); // Optional: Save the comments as well
+        String loggedInUserEmail = getLoggedInUserEmail();
+        approval.setApprovedBy(loggedInUserEmail);
         approvalRepository.save(approval);
 
         // Handle Rejection: Stop workflow immediately
@@ -765,6 +791,9 @@ public class UnifiedWorkflowService {
 
         approval.setApprovalStatus(status);
         approval.setStatusComments(statusComments);
+        String loggedInUserEmail = getLoggedInUserEmail();
+        approval.setApprovedBy(loggedInUserEmail); // Set approvedBy
+        approvalRepository.save(approval);
         
 
         if ("Rejected".equalsIgnoreCase(status)) {
@@ -818,5 +847,9 @@ public class UnifiedWorkflowService {
     }
 
 
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName(); // Assuming the username is the email
+    }
 
 }

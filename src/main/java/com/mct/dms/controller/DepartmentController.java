@@ -1,7 +1,10 @@
 package com.mct.dms.controller;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
+import com.mct.dms.responseDto.DepartmentResponseDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +33,15 @@ public class DepartmentController {
      * Add a new department
      */
     @PostMapping("/add")
-    public ResponseEntity<Department> addDepartment(@RequestBody DepartmentDto departmentDto) {
+    public ResponseEntity<DepartmentResponseDto> addDepartment(@RequestBody DepartmentDto departmentDto) {
         Department department = departmentService.addDepartment(departmentDto);
-        return new ResponseEntity<>(department, HttpStatus.OK);
+        DepartmentResponseDto responseDto = new DepartmentResponseDto(
+                department.getId(),
+                department.getDepartmentName(),
+                "Department added successfully",
+                department.getCreatedBy()
+        );
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
     }
 
     @GetMapping("/getAll")
@@ -44,9 +53,15 @@ public class DepartmentController {
      * Update department
      */
     @PutMapping("/update/{departmentId}")
-    public ResponseEntity<Department> updateDepartment(@PathVariable Long departmentId, @RequestBody DepartmentDto departmentDto) {
+    public ResponseEntity<DepartmentResponseDto> updateDepartment(@PathVariable Long departmentId, @RequestBody DepartmentDto departmentDto) {
         Department updatedDepartment = departmentService.updateDepartment(departmentId, departmentDto);
-        return new ResponseEntity<>(updatedDepartment, HttpStatus.OK);
+        DepartmentResponseDto responseDto = new DepartmentResponseDto(
+                updatedDepartment.getId(),
+                updatedDepartment.getDepartmentName(),
+                "Department updated successfully",
+                updatedDepartment.getCreatedBy()
+        );
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
     }
 
     /**
@@ -62,9 +77,16 @@ public class DepartmentController {
      * Add multiple departments in bulk
      */
     @PostMapping("/create")
-    public ResponseEntity<List<Department>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
+    public ResponseEntity<List<DepartmentResponseDto>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
         List<Department> departments = departmentService.addDepartmentsInBulk(departmentDtos);
-        return new ResponseEntity<>(departments, HttpStatus.OK);
+        List<DepartmentResponseDto> responseDtos = departments.stream().map(department -> new DepartmentResponseDto(
+                department.getId(),
+                department.getDepartmentName(),
+                "Department added successfully",
+                department.getCreatedBy()
+
+        )).collect(Collectors.toList());
+        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
     }
 
 }

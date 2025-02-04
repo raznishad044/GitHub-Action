@@ -2,7 +2,6 @@ package com.mct.dms.controller;
 
 import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
 import com.mct.dms.requestDto.UnifiedWorkflowRequest;
-import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +11,7 @@ import com.mct.dms.services.UnifiedWorkflowService;
 
 @RestController
 @RequestMapping("/workflow")
-public class WorkflowUnifiedController {
+public class UnifiedWorkflowController {
 
      @Autowired
     private UnifiedWorkflowService unifiedWorkflowService;
