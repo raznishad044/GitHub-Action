@@ -45,4 +45,8 @@ public class AutomationWorkflowTemplate {
     public List<Long> getUserIds() {
         return users.stream().map(User::getId).collect(Collectors.toList());
     }
+
+    private String createdBy;
+    private String assignedBy;
+
 }

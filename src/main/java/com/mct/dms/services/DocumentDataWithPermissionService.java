@@ -7,12 +7,10 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.dto.DocumentRequestDto;
 import com.mct.dms.dto.DocumentSearchDto;
@@ -73,6 +71,9 @@ public class DocumentDataWithPermissionService {
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
@@ -154,7 +155,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentResponseDto saveOrUpdateDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
+    public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
             throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
@@ -174,11 +175,16 @@ public class DocumentDataWithPermissionService {
             documentEntity.setVersion(1.0);
         }
 
+
+        // Generate a unique identifier for the file
+//        String uniqueId = UUID.randomUUID().toString();
+//        String originalFileName = file.getOriginalFilename();
+//        String uniqueFileName = uniqueId + "_" + originalFileName;
+
         // Populate document fields
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setComment(documentRequestDto.getComment());
-
         documentEntity.setDescription(documentRequestDto.getDescription());
 
         // Assign departments
@@ -192,8 +198,6 @@ public class DocumentDataWithPermissionService {
         User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
                 .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
         documentEntity.setAssignToOwner(owner);
-
-        // Set notify user IDs
         documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
 
         // Save file content
@@ -213,6 +217,7 @@ public class DocumentDataWithPermissionService {
         DocumentEntity savedDocument = documentRepository.save(documentEntity);
         assignPermissions(savedDocument, owner, documentRequestDto);
 
+        auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
         // Send notifications
         sendNotificationEmails(savedDocument);
 
@@ -269,21 +274,26 @@ public class DocumentDataWithPermissionService {
 
         if (documentOptional.isPresent()) {
             DocumentEntity document = documentOptional.get();
-            byte[] fileData = document.getFileData(); // Get the file data (BLOB)
+             String filePath = document.getFilePath(); // Use the file path stored in the entity
 
-            if (fileData == null || fileData.length == 0) {
-                throw new IOException("File data is empty or not found.");
+            if (filePath == null || filePath.isEmpty()) {
+                throw new IOException("File path is empty or not found.");
             }
 
-            // Generate the file name (you can customize this logic as per your requirements)
-            String fileName = document.getFileName();
-            String filePath = baseFolderPath + File.separator + fileName; // Full path to save the file
+            String loggedInUserEmail = getLoggedInUserEmail();
+            document.setDownloadedBy(loggedInUserEmail);
 
-            // Create the file object
+            // Save the updated document entity
+            documentRepository.save(document);
+
+            // Create the file object from the file path
             File file = new File(filePath);
-            FileCopyUtils.copy(fileData, new FileOutputStream(file)); // Write the file data to the filesystem
+            if (!file.exists()) {
+                throw new IOException("File not found at path: " + filePath);
+            }
 
-            // Return the file to be downloaded
+            auditLogService.logAction("Downloaded file", "Document", documentId, loggedInUserEmail);
+
             return file;
         } else {
             throw new IOException("Document not found with ID: " + documentId);
@@ -314,6 +324,9 @@ public class DocumentDataWithPermissionService {
             throw new IllegalArgumentException("The number of roles must match the number of departments and notify users.");
         }
 
+        // Get the logged-in user's email
+        String loggedInUserEmail = getLoggedInUserEmail();
+
         // Update permissions for departments
         for (int i = 0; i < departmentIds.size(); i++) {
             Long departmentId = departmentIds.get(i);
@@ -322,7 +335,7 @@ public class DocumentDataWithPermissionService {
             Department department = departmentRepository.findById(departmentId)
                     .orElseThrow(() -> new IllegalArgumentException("Department not found with ID: " + departmentId));
 
-            updatePermission(document, department, null, role);
+            updatePermission(document, department, null, role, loggedInUserEmail);
         }
 
         // Update permissions for notify users
@@ -333,11 +346,14 @@ public class DocumentDataWithPermissionService {
             User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
-            updatePermission(document, null, user, role);
+            updatePermission(document, null, user, role, loggedInUserEmail);
         }
+        // Log the permission change
+        auditLogService.logAction("Updated permissions", "Document", documentId, loggedInUserEmail);
     }
 
-    private void updatePermission(DocumentEntity document, Department department, User user, String role) {
+
+    private void updatePermission(DocumentEntity document, Department department, User user, String role, String modifiedBy) {
         // Convert the String role to the Roles enum
         Roles roleEnum = Roles.fromString(role);
 
@@ -348,40 +364,75 @@ public class DocumentDataWithPermissionService {
         permission.setUser(user);
         permission.setRoles(roleEnum);// Set the enum value
 
+        permission.setModifiedBy(modifiedBy);
         // Save or update the permission in the database
         permissionRepo.save(permission);
     }
 
-    public DocumentEntity editDocument(Long id, String fileName, String keyword, String comment, String description) {
+    public DocumentResponseDto editDocument(Long id, String fileName, String keyword, String comment, String description) {
         DocumentEntity document = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found with ID: " + id));
 
+        String loggedInUserEmail = getLoggedInUserEmail();
         document.setFileName(fileName);
         document.setKeyword(keyword);
         document.setComment(comment);
         document.setDescription(description);
+        document.setLastModifiedBy(loggedInUserEmail);
 
-        return documentRepository.save(document);
+        // Save the updated document
+        DocumentEntity updatedDocument = documentRepository.save(document);
+
+        // Log the modification action
+        auditLogService.logAction("Document modified", "Document", updatedDocument.getId(), updatedDocument.getLastModifiedBy());
+
+        // Convert the updated document entity to a DocumentResponseDto
+        return new DocumentResponseDto(
+                updatedDocument.getId(),
+                updatedDocument.getFileName(),
+                updatedDocument.getFilePath(),
+                updatedDocument.getCreatedBy(),
+                updatedDocument.getCreatedDate(),
+                updatedDocument.getVersion(),
+                "SUCCESS",
+                "Document updated successfully."
+        );
     }
 
-    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
-        List<DocumentEntity> savedDocuments = new ArrayList<>();
+    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files) {
+        List<DocumentBulkUploadResponse> responseDtos = new ArrayList<>();
 
-        // Validate all files' formats and process them
         for (MultipartFile file : files) {
-            // Validate file format
-            if (!FileFormatValidator.isSupportedFileType(file)) {
-                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
-            }
+            try {
+                if (!fileFormatValidator.isSupportedFileType(file)) {
+                    throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
+                }
 
-            // Save file and add the document entity to the list
-            DocumentEntity documentEntity = saveFile(file);
-            savedDocuments.add(documentEntity);
+                DocumentEntity documentEntity = saveFile(file);
+
+                // Create a successful response DTO
+                DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
+                        documentEntity.getId(),
+                        documentEntity.getFileName(),
+                        "SUCCESS",
+                        "Document uploaded successfully."
+                );
+                responseDtos.add(responseDto);
+
+            } catch (Exception e) {
+                // Create a failure response DTO
+                DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
+                        null,
+                        file.getOriginalFilename(),
+                        "FAILURE",
+                        e.getMessage()
+                );
+                responseDtos.add(responseDto);
+            }
         }
 
-        return savedDocuments;
+        return responseDtos;
     }
-
     /**
      * Saves a single file and returns the document details.
      *
@@ -436,6 +487,11 @@ public class DocumentDataWithPermissionService {
             throw new RuntimeException("Failed to read file content: " + fileName, e);
         }
 
+        DocumentEntity savedDocument = documentRepository.save(documentEntity);
+
+        // Log the document upload action
+        auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
+
         // Save the document in the repository and return the saved document
         return documentRepository.save(documentEntity);
     }
@@ -455,6 +511,14 @@ public class DocumentDataWithPermissionService {
         return documentRepository.findById(documentId)
                 .map(document -> document.getFilePath())
                 .orElseThrow(() -> new IllegalArgumentException("Document ID not found: " + documentId));
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        User user = userRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("User not found with email: " + username));
+        return user.getEmail();
     }
 
 }

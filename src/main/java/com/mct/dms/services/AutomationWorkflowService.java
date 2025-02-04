@@ -10,6 +10,8 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -44,6 +46,10 @@ public class AutomationWorkflowService {
     @Autowired
     private AutomationWorkflowTemplateRepository workflowTemplateRepository;
 
+
+    @Autowired
+    private AuditLogService auditLogService;
+
     private String generateDocumentUrl(DocumentEntity document) {
         return "http://192.168.100.167:8080/documents/" + document.getFilePath();
     }
@@ -66,8 +72,11 @@ public class AutomationWorkflowService {
         // Fetch User entities based on userIds
         List<User> users = userRepository.findByIdIn(request.getUserIds());
         template.setUsers(users);
+        String loggedInUserEmail = getLoggedInUserEmail();
+        template.setCreatedBy(loggedInUserEmail);
 
         workflowTemplateRepository.save(template);
+        auditLogService.logAction("Workflow assigned to document", "Document",null, template.getCreatedBy());
         return new AutomationWorkflowResponse("Workflow template created successfully", "Pending");
 
     }
@@ -103,7 +112,17 @@ public class AutomationWorkflowService {
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
         document.setInitiator(initiator);
         document.setWorkflowTemplate(template);
+        // Set assignedBy to the logged-in user's email
+        String loggedInUserEmail = getLoggedInUserEmail();
+        template.setAssignedBy(loggedInUserEmail);
+
+
         documentRepository.save(document);
+        workflowTemplateRepository.save(template);
+
+        // Log the assignment action
+        auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
+
 
         String documentUrl = generateDocumentUrl(document);
 
@@ -123,6 +142,7 @@ public class AutomationWorkflowService {
         WorkflowType workflowType = template.getWorkflowType();
         WorkflowProcessType processType = template.getWorkflowProcessType();
 
+        String loggedInUserEmail = getLoggedInUserEmail();
         switch (workflowType) {
             case APPROVAL:
                 saveApprovalWorkflow(document, userIds);
@@ -151,6 +171,7 @@ public class AutomationWorkflowService {
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
         }
+        auditLogService.logAction("Workflow processed", "Document", document.getId(), loggedInUserEmail);
     }
 
     private void saveApprovalWorkflow(DocumentEntity document, List<Long> userIds) {
@@ -160,6 +181,7 @@ public class AutomationWorkflowService {
           //  approval.setApprover(userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found")));
             approval.setApprover(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             approval.setApprovalStatus("Pending");
+            approval.setApprovedBy(getLoggedInUserEmail());
             approvalRepository.save(approval);
         }
     }
@@ -170,6 +192,7 @@ public class AutomationWorkflowService {
             reviewer.setDocument(document);
             reviewer.setReviewer(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             reviewer.setReviewStatus("Pending");
+            reviewer.setReviewedBy(getLoggedInUserEmail());
             reviewerRepository.save(reviewer);
         }
     }
@@ -180,6 +203,7 @@ public class AutomationWorkflowService {
             acknowledge.setDocument(document);
             acknowledge.setAcknowledger(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
             acknowledge.setAcknowledgeStatus("Pending");
+            acknowledge.setAcknowledgedBy(getLoggedInUserEmail());
             acknowledgerRepository.save(acknowledge);
         }
     }
@@ -484,6 +508,12 @@ public class AutomationWorkflowService {
         // Directly return the list of templates without validating the enum values
         return workflowTemplateRepository.findAllTemplates();
     }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName(); // Assuming the username is the email
+    }
+
 }
 
 

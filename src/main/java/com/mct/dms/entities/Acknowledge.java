@@ -12,11 +12,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Getter
 @Setter
 @Table(name = "acknowledge")
+@Audited
 public class Acknowledge {
 
      @Id
@@ -39,4 +41,6 @@ public class Acknowledge {
     private String comments; // Comments provided by the acknowledger
 
     private String statusComments;
+
+    private String acknowledgedBy;
 }

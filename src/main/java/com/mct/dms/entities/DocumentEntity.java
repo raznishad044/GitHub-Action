@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import org.hibernate.envers.Audited;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +33,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
+
 
 @Getter
 @Setter
@@ -39,6 +42,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 @Table(name = "document")
+@Audited(targetAuditMode = NOT_AUDITED)
 @Entity
 public class DocumentEntity {
 
@@ -88,7 +92,7 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data")
+    @Column(name = "file_data",columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
@@ -133,6 +137,10 @@ public class DocumentEntity {
 
     @Column(name = "folder_path")
     private String folderPath;
+
+    private String lastModifiedBy;
+
+    private String downloadedBy;
 
 }
 

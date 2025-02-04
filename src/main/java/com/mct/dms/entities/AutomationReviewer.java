@@ -5,12 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+//@Audited
 public class AutomationReviewer {
 
     @Id
@@ -30,6 +32,8 @@ public class AutomationReviewer {
 
     @Lob
     private String comments; // Review comments
+
+    private String reviewedBy;
 
 
 }
