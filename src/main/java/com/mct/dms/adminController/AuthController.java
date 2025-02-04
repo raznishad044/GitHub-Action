@@ -3,6 +3,7 @@ package com.mct.dms.adminController;
 import java.util.List;
 import java.util.Map;
 import com.mct.dms.dto.AuthResponseDTO;
+import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -54,6 +55,9 @@ public class AuthController {
 
     @Autowired
     private UserRepository UserRepository;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody UserRequestDTO UserRequestDTO) {
@@ -125,6 +129,8 @@ public class AuthController {
                     .active(userDetails.isActive())
                     .build();
 
+            auditLogService.logAction("AUTHENTICATE_USER_SUCCESS", "User", userDetails.getId(), userDetails.getEmail());
+
             // Return success response
             return ResponseEntity.ok(Map.of(
                     "message", "User authenticated successfully",
@@ -135,6 +141,8 @@ public class AuthController {
             // Handle bad credentials (wrong email or password)
             boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
             String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
+
+            auditLogService.logAction("AUTHENTICATE_USER_FAILURE", "User", null, loginRequest.getEmail());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new MessageResponse(errorMessage));
         } catch (Exception e) {
@@ -148,6 +156,14 @@ public class AuthController {
     @PostMapping("/signout")
     public ResponseEntity<?> logoutUser() {
         // Clean the JWT token from the cookie
+
+        // Retrieve the logged-in user's email
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
+
+        // Log the sign-out action
+        auditLogService.logAction("SIGNOUT_USER", "User", null, loggedInUserEmail);
+
         ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
                 .body(new MessageResponse("You've been signed out!"));

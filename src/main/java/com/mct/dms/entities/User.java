@@ -18,6 +18,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.envers.Audited;
+
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Entity
 @Getter
@@ -26,6 +29,7 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 @Table(name = "users", schema = "dmsStream")
+@Audited(targetAuditMode = NOT_AUDITED)
 public class User extends AbstractEntity {
 
     @Id
@@ -42,6 +46,10 @@ public class User extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
     private ERole role;
+
+    private String createdBy;
+
+    private String modifiedBy;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true) // This side owns the relationship

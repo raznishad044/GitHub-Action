@@ -8,9 +8,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
+
 @Entity
 @Getter
 @Setter
+@Audited
 @Table(name = "baseWorkflow")
 public class BaseWorkflow {
 
@@ -18,6 +21,7 @@ public class BaseWorkflow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+     private String initiatedBy;
 
     @Column(name = "document_id", nullable = false)
     private Long documentId;

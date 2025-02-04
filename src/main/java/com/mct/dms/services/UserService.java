@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.UnsupportedEncodingException;
@@ -49,14 +51,19 @@ public class UserService {
     @Autowired
     private GroupRepository groupRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
     }
 
+
     public List<InviteUserDTO> inviteUsers(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
+        String loggedInUserEmail = getLoggedInUserEmail();
 
         for (InviteUserDTO userInvitation : userInvitations) {
             if (userInvitation.getEmail() == null || userInvitation.getFullName() == null || userInvitation.getRole() == null) {
@@ -67,46 +74,22 @@ public class UserService {
             user.setFullName(userInvitation.getFullName());
             user.setRole(userInvitation.getRole());
             user.setActive(false); // Default inactive
+            user.setCreatedBy(loggedInUserEmail);
 
             userRepository.save(user);
 
+            auditLogService.logAction("INVITE_USER", "User", user.getId(), loggedInUserEmail);
             invitedUsers.add(userInvitation);
         }
 
         return invitedUsers;
     }
 
-//    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
-//        List<InviteUserDTO> invitedUsers = new ArrayList<>();
-//
-//        for (InviteUserDTO userInvitation : userInvitations) {
-//            String email = userInvitation.getEmail();
-//            String fullName = userInvitation.getFullName();
-//            String departmentName = userInvitation.getDepartmentName();
-//            ERole role = userInvitation.getRole();
-//
-//            validateInputs(email, fullName, role);
-//
-//            User user = createUser(email, fullName, role);
-//
-//            if (departmentName != null && !departmentName.isEmpty()) {
-//                Department department = departmentRepository.findByDepartmentName(departmentName)
-//                        .orElseThrow(() -> new IllegalArgumentException("Department with name " + departmentName + " not found."));
-//                user.setDepartment(department);
-//            }
-//
-//            userRepository.save(user);
-//            sendInvitationEmail(email, fullName, user.getToken());
-//
-//            invitedUsers.add(convertToDTO(user));
-//        }
-//
-//        return invitedUsers;
-//    }
-
 
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
+        String loggedInUserEmail = getLoggedInUserEmail();
+
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
@@ -123,6 +106,7 @@ public class UserService {
 
                 User user = processUserInvitation(invitation, userGroup);
                 invitedUsers.add(convertToDTO(user));
+                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
             } catch (Exception e) {
                 log.error("Failed to process invitation for user: {} - {}",
                         invitation.getEmail(), e.getMessage());
@@ -316,7 +300,17 @@ public class UserService {
             user.setDepartment(department);
         }
 
-        return userRepository.save(user);
+        String loggedInUserEmail = getLoggedInUserEmail();
+
+        user.setModifiedBy(loggedInUserEmail);
+
+        // Save the updated user
+        User updatedUser = userRepository.save(user);
+
+        // Log the update action
+        auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), loggedInUserEmail);
+
+        return updatedUser;
     }
 
 
@@ -451,6 +445,12 @@ public class UserService {
         // Delete the user
         userRepository.delete(user);
         logger.info("User with email {} has been successfully deleted.", email);
+        // Retrieve the logged-in user's email
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
+
+        // Log the deletion action
+        auditLogService.logAction("DELETE_USER", "User", null, loggedInUserEmail);
     }
 
     @Transactional
@@ -501,4 +501,10 @@ public class UserService {
     public List<User> findAll() {
         return userRepository.findAll();
     }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null ? authentication.getName() : "Anonymous";
+    }
+
 }

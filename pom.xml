@@ -46,15 +46,18 @@
 		<!-- https://mvnrepository.com/artifact/io.jsonwebtoken/jjwt-api -->
 
 
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-envers</artifactId>
+			<version>6.6.6.Final</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.hibernate.orm</groupId>
+					<artifactId>hibernate-core</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
 
-		
-<!--		<dependency>-->
-<!--		<groupId>org.projectlombok</groupId>-->
-<!--		<artifactId>lombok</artifactId>-->
-<!--		<version>1.18.36</version>-->
-<!--		<scope>provided</scope>-->
-<!--	</dependency>-->
-		
 
 		<dependency>
 			<groupId>net.sourceforge.tess4j</groupId>

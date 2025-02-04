@@ -4,12 +4,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+//@Audited
 public class AutomationAcknowledge {
 
     @Id
@@ -29,5 +31,7 @@ public class AutomationAcknowledge {
 
     @Column(name = "comments")
     private String comments; // Comments provided by the acknowledger
+
+    private String acknowledgedBy;
 
 }

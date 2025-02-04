@@ -6,10 +6,13 @@ import java.io.File;
 import java.io.IOException;
 
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +38,9 @@ public class TextExtractorController {
         tesseract.setLanguage("asm+ben+bod+dog+guj+hin+eng+kan+kas+kok+mai+mal+mni+mar+nep+ori+pan+san+sat+snd+tam+kha+lus+tel+urd");
     }
 
+    @Autowired
+    private AuditLogService auditLogService;
+
 
     @PostMapping("/upload")
     public String uploadFile(@RequestParam("documentId") Long documentId) {
@@ -54,7 +60,14 @@ public class TextExtractorController {
                 extractedText.append(pageText).append("\n");
             }
 
-            return extractedText.toString(); // Return combined extracted text
+            // Retrieve the logged-in user's email
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUserEmail = authentication.getName();
+
+            // Log the action
+            auditLogService.logAction("EXTRACT_TEXT", "Document", documentId, loggedInUserEmail);
+
+            return extractedText.toString(); // Return combined extracted text// Return combined extracted text
         }
         } catch (TesseractException | IOException e) {
             return "Error: " + e.getMessage();

@@ -1,10 +1,12 @@
 package com.mct.dms.entities;
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.extern.java.Log;
+import org.hibernate.envers.Audited;
 
 @Data
 @Entity
@@ -12,6 +14,7 @@ import lombok.extern.java.Log;
 @NoArgsConstructor
 @Setter
 @Getter
+@Audited(targetAuditMode = NOT_AUDITED)
 public class MetadataValue {
 
 

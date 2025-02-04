@@ -23,6 +23,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.envers.Audited;
+
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Entity
 @Setter
@@ -30,6 +33,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "department")
+@Audited(targetAuditMode = NOT_AUDITED)
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -52,4 +56,6 @@ public class Department {
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
     @JsonManagedReference
     private Set<PermissionForDocument> permissions;
+
+    private String modifiedBy;
 }

@@ -57,6 +57,10 @@ public class FormService {
     @Autowired
     private TableQuestionRepository tableQuestionRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
+
     private static final String BASE_FORM_LINK = "http://192.168.100.167:3000/form/";
 
 
@@ -67,6 +71,10 @@ public class FormService {
         String uuid = UUID.randomUUID().toString();
         form.setUuid(uuid);
         form.setFormLink(BASE_FORM_LINK + uuid);
+
+        // Set createdBy to the logged-in user's email
+        String loggedInUserEmail = getLoggedInUserEmail();
+        form.setCreatedBy(loggedInUserEmail);
         formRepository.save(form);
 
         // Map images by imageKey (from their filenames)
@@ -125,6 +133,7 @@ public class FormService {
         form.setSections(sections);
         formRepository.save(form);
          createDynamicTable(form);
+        auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
         return toFormDto(form);
     }
 
@@ -449,6 +458,8 @@ public class FormService {
             throw new IllegalArgumentException("Form not found with ID: " + formId);
         }
 
+        String loggedInUserEmail = getLoggedInUserEmail();
+
         // Delete dynamic tables
         String mainTableName = form.getFormName().replaceAll("\\s+", "_").toLowerCase();
         dropTableIfExists(mainTableName);
@@ -475,6 +486,9 @@ public class FormService {
 
             // Delete related entities
         formRepository.delete(form);
+
+        auditLogService.logAction("DELETE_FORM", "Form", formId, loggedInUserEmail);
+
     }
 
     private void dropTableIfExists(String tableName) {
@@ -492,5 +506,6 @@ public class FormService {
     {
          return formRepository.findAll();
     }
+
 
 }
