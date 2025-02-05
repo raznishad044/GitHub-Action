@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/folder")
@@ -22,27 +24,38 @@ public class CreateFolderController {
 
 
 
-
     @PostMapping("/create")
-    public ResponseEntity<Folder> createFolder(@RequestBody FolderRequest folderRequest) {
-        try {
-            Folder folder = folderService.createFolder(folderRequest);
-            return new ResponseEntity<>(folder, HttpStatus.CREATED); // Return created folder
-        } catch (IOException e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR); // Handle error if folder creation fails
-        }
+    public ResponseEntity<Folder> createFolder(@RequestBody FolderRequest folderRequest) throws IOException {
+        return ResponseEntity.ok(folderService.createFolder(folderRequest));
     }
 
-    // Endpoint to create a subfolder under an existing folder
-    @PostMapping("/{folderName}/create")
-    public ResponseEntity<Subfolder> createSubfolder(@PathVariable String folderName, @RequestBody SubfolderRequest subfolderRequest) {
-        try {
-            folderService.createSubfolder(folderName, subfolderRequest);
-            return new ResponseEntity<>(HttpStatus.CREATED); // Return HTTP 201 status after subfolder creation
-        } catch (IOException e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR); // Handle error if subfolder creation fails
-        }
+    @PostMapping("/{folderId}/subfolder/create")
+    public ResponseEntity<SubfolderRequest> createSubfolder(@PathVariable Long folderId,
+                                                            @RequestBody SubfolderRequest subfolderRequest) throws IOException {
+        subfolderRequest.setParentFolderId(folderId); // ✅ Ensuring parent folder ID is set
+        return ResponseEntity.ok(folderService.createSubfolder(subfolderRequest));
+    }
 
+    @GetMapping("/GetById&ByFolderName")
+    public Optional<Folder> getFolder(@RequestParam(required = false) Long id,
+                                      @RequestParam(required = false) String name) {
+        return folderService.getFolder(id, name);
+    }
+
+    @GetMapping("/all")
+    public List<Folder> getAllFolder()
+    {
+        return folderService.getAllFolders();
+    }
+
+    @PutMapping("/{folderId}")
+    public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestBody FolderRequest request) {
+        return ResponseEntity.ok(folderService.updateFolder(folderId, request));
+    }
+
+    @PutMapping("/subfolder/{subfolderId}")
+    public ResponseEntity<Subfolder> updateSubfolder(@PathVariable Long subfolderId, @RequestBody SubfolderRequest request) {
+        return ResponseEntity.ok(folderService.updateSubfolder(subfolderId, request));
     }
 
 }

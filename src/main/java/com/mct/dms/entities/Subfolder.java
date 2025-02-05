@@ -9,10 +9,6 @@ import java.util.List;
 
 @Data
 @Entity
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
 public class Subfolder {
 
     @Id
@@ -23,14 +19,64 @@ public class Subfolder {
     private String localPath;  // Local path field
 
 
-    @JsonBackReference
-    @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "parent_folder_id")
-    private Folder parentFolder; // Parent folder
+    @JsonBackReference
+    @JoinColumn(name = "parent_folder_id", nullable = false)
+    private Folder parentFolder;
 
-    @OneToMany(mappedBy = "subfolder", cascade = CascadeType.ALL)
-    private List<FolderSubPermission> permissions ;
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getLocalPath() {
+        return localPath;
+    }
+
+    public void setLocalPath(String localPath) {
+        this.localPath = localPath;
+    }
+
+    public Folder getParentFolder() {
+        return parentFolder;
+    }
+
+    public void setParentFolder(Folder parentFolder) {
+        this.parentFolder = parentFolder;
+    }
+
+    public Subfolder(Long id, String name, String description, String localPath, Folder parentFolder) {
+        super();
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.localPath = localPath;
+        this.parentFolder = parentFolder;
+
+    }
+
+    public Subfolder() {
+    }
+
 
 
 }
