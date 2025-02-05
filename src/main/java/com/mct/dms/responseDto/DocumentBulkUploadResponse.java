@@ -23,4 +23,7 @@ public class DocumentBulkUploadResponse {
     private double version;
     private String status;
     private String message;
+
+    public DocumentBulkUploadResponse(Long id, String fileName, String success, String s) {
+    }
 }

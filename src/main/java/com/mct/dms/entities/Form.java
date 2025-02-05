@@ -33,17 +33,11 @@ public class Form {
     @OneToMany(mappedBy = "form")
     private List<SectionEntity> sections = new ArrayList<>();
 
-//    @PrePersist
-//    public void generateId() {
-//        if (id == null) {
-//            id = UUID.randomUUID().toString();
-//        }
-//    }
-
     public void setUuid() {
         if (uuid == null) {
             uuid = UUID.randomUUID().toString();
         }
-
     }
+
+    private String createdBy;
 }

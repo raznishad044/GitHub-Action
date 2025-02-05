@@ -38,27 +38,19 @@ public class TextExtractorService {
         tesseract.setLanguage(config.getTesseractLanguage());
     }
 
-    // Overloaded method that takes DocumentEntity and extracts text based on the file
-    public String extractTextFromDocument(Optional<DocumentEntity> documentOpt) {
-        DocumentEntity document = documentOpt.orElseThrow(() -> new IllegalArgumentException("Document not found"));
-
-        // String filePath = document.getFilePath();
-        // File file = new File(filePath);
-        byte[] fileData = document.getFileData();
-
-        if (fileData == null || fileData.length == 0) {
-
-            throw new IllegalArgumentException("No file Data found for id :" + document.getId());
+    // New method to extract text from a file path
+    public String extractTextFromFilePath(String filePath) {
+        File file = new File(filePath);
+        if (!file.exists()) {
+            throw new IllegalArgumentException("File not found at path: " + filePath);
         }
 
-        // Extract file type based on file name or mime type
-        String fileName = document.getFileName();
-        String fileType = getFileExtension(fileName);  // Extract the file extension
+        String fileType = getFileExtension(file.getName());
 
         try {
-            return extractText(fileData, fileType);  // Pass the correct file type to extractText
+            return extractText(file, fileType);
         } catch (IOException | TesseractException e) {
-            log.error("Error extracting text from document ID {}: {}", document.getId(), e.getMessage());
+            log.error("Error extracting text from file {}: {}", file.getName(), e.getMessage());
             return "Error extracting text: " + e.getMessage();
         }
     }
@@ -72,20 +64,13 @@ public class TextExtractorService {
         return fileExtension;
     }
 
-    private String extractText(byte[] fileData, String fileType) throws IOException, TesseractException {
-        // Create a temporary file to process the data
-        File tempFile = File.createTempFile("tempFile", "." + fileType);
-
-        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
-            fos.write(fileData);
-        }
-
+    private String extractText(File file, String fileType) throws IOException, TesseractException {
         if (fileType.equalsIgnoreCase("pdf")) {
-            return extractTextFromPdf(tempFile);
+            return extractTextFromPdf(file);
         } else if (fileType.equalsIgnoreCase("txt")) {
-            return new String(java.nio.file.Files.readAllBytes(tempFile.toPath()));
+            return new String(java.nio.file.Files.readAllBytes(file.toPath()));
         } else if (fileType.equalsIgnoreCase("jpg") || fileType.equalsIgnoreCase("jpeg") || fileType.equalsIgnoreCase("png")) {
-            return extractTextFromImage(tempFile);
+            return extractTextFromImage(file);
         } else {
             throw new UnsupportedOperationException("Unsupported file type: " + fileType);
         }
@@ -109,6 +94,82 @@ public class TextExtractorService {
         BufferedImage image = ImageIO.read(file);
         return tesseract.doOCR(image);
     }
+
+
+
+    // Overloaded method that takes DocumentEntity and extracts text based on the file
+//    public String extractTextFromDocument(Optional<DocumentEntity> documentOpt) {
+//        DocumentEntity document = documentOpt.orElseThrow(() -> new IllegalArgumentException("Document not found"));
+//
+//        // String filePath = document.getFilePath();
+//        // File file = new File(filePath);
+//        byte[] fileData = document.getFileData();
+//
+//        if (fileData == null || fileData.length == 0) {
+//
+//            throw new IllegalArgumentException("No file Data found for id :" + document.getId());
+//        }
+//
+//        // Extract file type based on file name or mime type
+//        String fileName = document.getFileName();
+//        String fileType = getFileExtension(fileName);  // Extract the file extension
+//
+//        try {
+//            return extractText(fileData, fileType);  // Pass the correct file type to extractText
+//        } catch (IOException | TesseractException e) {
+//            log.error("Error extracting text from document ID {}: {}", document.getId(), e.getMessage());
+//            return "Error extracting text: " + e.getMessage();
+//        }
+//    }
+//
+//
+//
+//    private String getFileExtension(String fileName) {
+//        String fileExtension = "";
+//        int i = fileName.lastIndexOf('.');
+//        if (i > 0) {
+//            fileExtension = fileName.substring(i + 1).toLowerCase();
+//        }
+//        return fileExtension;
+//    }
+//
+//    private String extractText(byte[] fileData, String fileType) throws IOException, TesseractException {
+//        // Create a temporary file to process the data
+//        File tempFile = File.createTempFile("tempFile", "." + fileType);
+//
+//        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+//            fos.write(fileData);
+//        }
+//
+//        if (fileType.equalsIgnoreCase("pdf")) {
+//            return extractTextFromPdf(tempFile);
+//        } else if (fileType.equalsIgnoreCase("txt")) {
+//            return new String(java.nio.file.Files.readAllBytes(tempFile.toPath()));
+//        } else if (fileType.equalsIgnoreCase("jpg") || fileType.equalsIgnoreCase("jpeg") || fileType.equalsIgnoreCase("png")) {
+//            return extractTextFromImage(tempFile);
+//        } else {
+//            throw new UnsupportedOperationException("Unsupported file type: " + fileType);
+//        }
+//    }
+//
+//    private String extractTextFromPdf(File file) throws IOException, TesseractException {
+//        PDDocument document = PDDocument.load(file);
+//        PDFTextStripper pdfStripper = new PDFTextStripper();
+//        String extractedText = pdfStripper.getText(document);
+//        document.close();
+//
+//        if (extractedText.trim().isEmpty()) {
+//            log.debug("Fallback to OCR for file: {}", file.getName());
+//            return tesseract.doOCR(file);
+//        }
+//
+//        return extractedText;
+//    }
+//
+//    private String extractTextFromImage(File file) throws IOException, TesseractException {
+//        BufferedImage image = ImageIO.read(file);
+//        return tesseract.doOCR(image);
+//    }
 //     private static final Logger log = LoggerFactory.getLogger(TextExtractorService.class);
 
 //     private final Tesseract tesseract;

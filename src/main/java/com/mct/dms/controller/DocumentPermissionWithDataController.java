@@ -68,7 +68,7 @@ public class DocumentPermissionWithDataController {
             @RequestParam("keyword") String keyword,
             @RequestParam("comment") String comment,
             @RequestParam("notifyUsers") List<Long> notifyUsers,
-            @RequestPart("file") MultipartFile file,
+            @RequestParam("file") MultipartFile file,
             @RequestParam("description") String description,
             @RequestParam("departmentRoles") List<String> departmentRoles,
             @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
@@ -99,7 +99,7 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
 
             // Call the service to save the document
-            DocumentResponseDto savedDocument = documentFileService.saveOrUpdateDocument(documentRequestDto, file);
+            DocumentResponseDto savedDocument = documentFileService.saveDocument(documentRequestDto, file);
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
@@ -162,36 +162,27 @@ public class DocumentPermissionWithDataController {
     }
 
     @PutMapping("/edit/{id}")
-    public ResponseEntity<DocumentEntity> editDocument(
+    public ResponseEntity<DocumentResponseDto> editDocument(
             @PathVariable Long id,
             @RequestParam String fileName,
             @RequestParam String keyword,
             @RequestParam String comment,
             @RequestParam String description) {
         try {
-            DocumentEntity updatedDocument = documentFileService.editDocument(id, fileName, keyword, comment, description);
+            // Call the service to edit the document and get the response DTO
+            DocumentResponseDto updatedDocument = documentFileService.editDocument(id, fileName, keyword, comment, description);
             return ResponseEntity.ok(updatedDocument);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(500).body(null);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
 
-    @PostMapping("/bulkUpload")
-    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
-        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
-        List<DocumentBulkUploadResponse> responseDtos = savedDocuments.stream().map(document -> {
-            DocumentBulkUploadResponse dto = new DocumentBulkUploadResponse();
-            dto.setId(document.getId());
-            dto.setFileName(document.getFileName());
-            dto.setFilePath(document.getFilePath());
-            dto.setCreatedBy(document.getCreatedBy());
-            dto.setCreatedDate(document.getCreatedDate());
-            dto.setVersion(document.getVersion());
-            dto.setStatus("SUCCESS");
-            dto.setMessage("Document uploaded successfully.");
-            return dto;
-        }).collect(Collectors.toList());
+    @PostMapping("/upload")
+    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadDocuments(@RequestParam("files") List<MultipartFile> files) {
+        List<DocumentBulkUploadResponse> responseDtos = documentFileService.saveFilesWithValidation(files);
         return ResponseEntity.ok(responseDtos);
     }
 }

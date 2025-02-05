@@ -5,10 +5,13 @@ import java.nio.file.Paths;
 
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,6 +33,12 @@ public class WatermarkController {
     @Autowired
     private DocumentRepository documentRepository;
 
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+
+
     @PostMapping("/add")
     public ResponseEntity<String> addWatermark(@RequestParam("documentId") Long documentId,
                                                @RequestParam("watermarkText") String watermarkText) {
@@ -42,11 +51,13 @@ public class WatermarkController {
         String watermarkedFilePath = Paths.get(baseFolderPath, "watermarked_" + document.getFileName()).toString();
 
         try {
-            // Save the uploaded file to the specified location
-          //  file.transferTo(new File(originalFilePath));
-
             // Add watermark to the PDF
             pdfWatermarkUtil.addWatermark(originalFilePath, watermarkedFilePath, watermarkText);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUserEmail = authentication.getName();
+
+            // Log the action
+            auditLogService.logAction("ADD_WATERMARK", "Document", documentId, loggedInUserEmail);
 
             return ResponseEntity.ok("Watermarked PDF created successfully: " + watermarkedFilePath);
         } catch (Exception e) {

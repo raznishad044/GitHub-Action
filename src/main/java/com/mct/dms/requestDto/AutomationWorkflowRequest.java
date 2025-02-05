@@ -25,4 +25,5 @@ public class AutomationWorkflowRequest {
    private WorkflowProcessType workflowProcessType;
     private String ruleName;
     private List<Long> userIds;
+    private String createdBy;
 }

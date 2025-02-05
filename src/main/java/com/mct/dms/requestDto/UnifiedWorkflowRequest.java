@@ -20,4 +20,5 @@ public class UnifiedWorkflowRequest {
     private Long documentId;
     private List<Long> userIds;
     private String comments;
+    private String initiatedBy;
 }
