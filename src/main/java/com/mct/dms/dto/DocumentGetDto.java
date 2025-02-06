@@ -22,7 +22,6 @@ public class DocumentGetDto {
 
     private String fileName;
 
-    // List of department IDs
     private List<Long> assignToDepartmentIds;
 
     private String createdBy;
@@ -30,7 +29,6 @@ public class DocumentGetDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date createdDate;
 
-    // Owner user ID
     private Long assignToOwnerId;
 
     private String keyword;
@@ -40,6 +38,8 @@ public class DocumentGetDto {
     private double version;
 
     private List<Long> notifyUser;
+
+    private String filePath;
 
     // private List<User> users;
 }

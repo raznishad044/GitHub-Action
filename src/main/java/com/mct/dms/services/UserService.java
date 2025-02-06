@@ -303,6 +303,7 @@ public class UserService {
         String loggedInUserEmail = getLoggedInUserEmail();
 
         user.setModifiedBy(loggedInUserEmail);
+        user.setModifiedDate(LocalDateTime.now());
 
         // Save the updated user
         User updatedUser = userRepository.save(user);

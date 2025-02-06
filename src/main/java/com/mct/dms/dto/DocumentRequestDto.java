@@ -48,6 +48,8 @@ public class DocumentRequestDto {
     private List<String> departmentRoles; // Roles for each department
     private List<String> notifiedUserRoles; // Roles for each notified user
 
+    private Long folderId;
+
     // Permissions for the document
     // private Set<PermissionForDocumentDTO> permissions;
 }

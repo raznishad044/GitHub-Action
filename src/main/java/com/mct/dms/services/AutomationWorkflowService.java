@@ -10,11 +10,21 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -50,6 +60,16 @@ public class AutomationWorkflowService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String baseFolderPath;
+
+    @Value("${dms.base-downloaded-file-path}")
+    private String baseDownloadedFilePath;
+
+    @Autowired
+    private FolderRepository folderRepository;
+
+
     private String generateDocumentUrl(DocumentEntity document) {
         return "http://192.168.100.167:8080/documents/" + document.getFilePath();
     }
@@ -74,11 +94,11 @@ public class AutomationWorkflowService {
         template.setUsers(users);
         String loggedInUserEmail = getLoggedInUserEmail();
         template.setCreatedBy(loggedInUserEmail);
+        template.setCreateDate(LocalDateTime.now()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
-        auditLogService.logAction("Workflow assigned to document", "Document",null, template.getCreatedBy());
+        auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
         return new AutomationWorkflowResponse("Workflow template created successfully", "Pending");
-
     }
 
     private boolean isValidWorkflowType(WorkflowType workflowType) {
@@ -99,40 +119,71 @@ public class AutomationWorkflowService {
         return false;
     }
 
-    public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request){
-        DocumentEntity document = documentRepository.findById(request.getDocumentId())
-                .orElseThrow(() -> new RuntimeException("Document not found"));
+    public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
+        DocumentEntity document;
 
-        AutomationWorkflowTemplate template = workflowTemplateRepository.getByRuleName(request.getRuleName());
-        if (template == null) {
-            throw new RuntimeException("Workflow template not associated with document");
+        if (request.getDocumentId() != null) {
+            // Use existing document
+            document = documentRepository.findById(request.getDocumentId())
+                    .orElseThrow(() -> new RuntimeException("Document not found"));
+        } else if (request.getFile() != null && !request.getFile().isEmpty()) {
+            // Upload new document
+            document = new DocumentEntity();
+            String fileName = request.getFile().getOriginalFilename();
+            String filePath = saveFile(request.getFile(),request.getFolderId());
+            document.setFileName(fileName);
+            document.setFilePath(filePath);
+            document.setCreatedBy(getLoggedInUserEmail());
+            document.setCreatedDate(new Date());
+            documentRepository.save(document);
+
+            auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
+        } else {
+            throw new IllegalArgumentException("Either documentId or file must be provided");
         }
+
+        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(request.getWorkflowTemplateId())
+                .orElseThrow(() -> new RuntimeException("Workflow template not found"));
 
         User initiator = userRepository.findById(Math.toIntExact(request.getInitiatorUserId()))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
         document.setInitiator(initiator);
         document.setWorkflowTemplate(template);
-        // Set assignedBy to the logged-in user's email
+
         String loggedInUserEmail = getLoggedInUserEmail();
         template.setAssignedBy(loggedInUserEmail);
-
 
         documentRepository.save(document);
         workflowTemplateRepository.save(template);
 
-        // Log the assignment action
         auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
-
 
         String documentUrl = generateDocumentUrl(document);
 
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                 "You have initiated the workflow for approval of document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
 
-
-        // Process the workflow using the template
         processWorkflow(document, template);
         return new AutomationWorkflowResponse("Workflow assigned to document successfully", document.getStatus());
+    }
+
+    private String saveFile(MultipartFile file,Long folderId) throws IOException {
+        String fileName = file.getOriginalFilename();
+        String folderPath = baseFolderPath;
+        if (folderId != null) {
+            // Retrieve the folder path from the database using folderId
+            Folder folder = folderRepository.findById(folderId)
+                    .orElseThrow(() -> new RuntimeException("Folder not found"));
+            folderPath = folder.getLocalPath(); // Assuming Folder entity has a getPath() method
+        } else {
+            throw new IllegalArgumentException("Folder ID must be provided");
+        }
+            Files.createDirectories(Paths.get(folderPath));
+
+
+        Path filePath = Paths.get(folderPath, fileName);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        return filePath.toString();
     }
 
 
@@ -513,6 +564,29 @@ public class AutomationWorkflowService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName(); // Assuming the username is the email
     }
+
+    public AutomationWorkflowResponse editWorkflowTemplate(Long templateId, AutomationWorkflowRequest request) {
+        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(templateId)
+                .orElseThrow(() -> new RuntimeException("Template not found"));
+
+        template.setRuleName(request.getRuleName());
+        template.setLastModifiedby(getLoggedInUserEmail());
+        template.setModifiedDate(LocalDateTime.now());
+
+        workflowTemplateRepository.save(template);
+        auditLogService.logAction("Workflow template edited", "Template", template.getId(), template.getLastModifiedby());
+        return new AutomationWorkflowResponse("Workflow template updated successfully", "Updated");
+    }
+
+    public AutomationWorkflowResponse deleteWorkflowTemplate(Long templateId) {
+        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(templateId)
+                .orElseThrow(() -> new RuntimeException("Template not found"));
+
+        workflowTemplateRepository.delete(template);
+        auditLogService.logAction("Workflow template deleted", "Template", templateId, getLoggedInUserEmail());
+        return new AutomationWorkflowResponse("Workflow template deleted successfully", "Deleted");
+    }
+
 
 }
 

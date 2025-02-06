@@ -7,19 +7,17 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.repositories.*;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.dto.DocumentRequestDto;
 import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -72,11 +70,17 @@ public class DocumentDataWithPermissionService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
+    @Value("${dms.base-downloaded-file-path}")
+    private String baseDownloadedFilePath;
+
     @Autowired
     private AuditLogService auditLogService;
 
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
+
+    @Autowired
+    private FolderRepository folderRepository;
 
     private void assignPermissions(DocumentEntity savedDocument, User owner, DocumentRequestDto documentRequestDto) {
         // Retrieve department IDs and roles from the document request DTO
@@ -175,13 +179,6 @@ public class DocumentDataWithPermissionService {
             documentEntity.setVersion(1.0);
         }
 
-
-        // Generate a unique identifier for the file
-//        String uniqueId = UUID.randomUUID().toString();
-//        String originalFileName = file.getOriginalFilename();
-//        String uniqueFileName = uniqueId + "_" + originalFileName;
-
-        // Populate document fields
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setComment(documentRequestDto.getComment());
@@ -202,11 +199,9 @@ public class DocumentDataWithPermissionService {
 
         // Save file content
         try {
-            Path folderPath = Paths.get(baseFolderPath);
-            if (!Files.exists(folderPath)) {
-                Files.createDirectories(folderPath);
-            }
-            Path filePath = folderPath.resolve(file.getOriginalFilename());
+            String folderPath = getFolderPathById(documentRequestDto.getFolderId());
+            Path filePath = Paths.get(folderPath, file.getOriginalFilename());
+            Files.createDirectories(filePath.getParent());
             Files.write(filePath, file.getBytes());
             documentEntity.setFilePath(filePath.toString());
         } catch (IOException e) {
@@ -231,6 +226,15 @@ public class DocumentDataWithPermissionService {
                 "SUCCESS",
                 "Document saved successfully."
         );
+    }
+
+    private String getFolderPathById(Long folderId) {
+        if (folderId == null) {
+            throw new IllegalArgumentException("Folder ID must be provided");
+        }
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
+        return folder.getLocalPath(); // Assuming Folder entity has a getLocalPath() method
     }
 
 
@@ -269,7 +273,7 @@ public class DocumentDataWithPermissionService {
         }
     }
 
-    public File downloadFile(Long documentId) throws IOException {
+    public String  downloadFile(Long documentId) throws IOException {
         Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
 
         if (documentOptional.isPresent()) {
@@ -285,16 +289,24 @@ public class DocumentDataWithPermissionService {
 
             // Save the updated document entity
             documentRepository.save(document);
-
-            // Create the file object from the file path
-            File file = new File(filePath);
-            if (!file.exists()) {
+            File originalFile = new File(filePath);
+            if (!originalFile.exists()) {
                 throw new IOException("File not found at path: " + filePath);
             }
 
+            // Define the new download path
+            Path downloadDirectory = Paths.get(baseDownloadedFilePath);
+            if (!Files.exists(downloadDirectory)) {
+                Files.createDirectories(downloadDirectory);
+            }
+
+            // Define the new file path in the download directory
+            Path newFilePath = downloadDirectory.resolve(originalFile.getName());
+            Files.copy(originalFile.toPath(), newFilePath);
+
             auditLogService.logAction("Downloaded file", "Document", documentId, loggedInUserEmail);
 
-            return file;
+            return newFilePath.toString();
         } else {
             throw new IOException("Document not found with ID: " + documentId);
         }
@@ -379,6 +391,8 @@ public class DocumentDataWithPermissionService {
         document.setComment(comment);
         document.setDescription(description);
         document.setLastModifiedBy(loggedInUserEmail);
+        document.setModifiedDate(LocalDateTime.now());
+
 
         // Save the updated document
         DocumentEntity updatedDocument = documentRepository.save(document);
@@ -399,27 +413,33 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files) {
+    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files,Long folderId) {
         List<DocumentBulkUploadResponse> responseDtos = new ArrayList<>();
 
         for (MultipartFile file : files) {
             try {
+                log.info("Validating file: {}", file.getOriginalFilename());
                 if (!fileFormatValidator.isSupportedFileType(file)) {
                     throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
                 }
 
-                DocumentEntity documentEntity = saveFile(file);
-
+                DocumentResponseDto documentResponseDto = saveFile(file,folderId);
+                log.info("Document saved with ID: {}", documentResponseDto.getId());
                 // Create a successful response DTO
                 DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
-                        documentEntity.getId(),
-                        documentEntity.getFileName(),
+                        documentResponseDto.getId(),
+                        documentResponseDto.getFileName(),
+                        documentResponseDto.getFilePath(),
+                        documentResponseDto.getCreatedBy(),
+                        documentResponseDto.getCreatedDate(),
+                        documentResponseDto.getVersion(),
                         "SUCCESS",
                         "Document uploaded successfully."
                 );
                 responseDtos.add(responseDto);
 
             } catch (Exception e) {
+                log.error("Failed to upload file '{}': {}", file.getOriginalFilename(), e.getMessage());
                 // Create a failure response DTO
                 DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
                         null,
@@ -433,13 +453,9 @@ public class DocumentDataWithPermissionService {
 
         return responseDtos;
     }
-    /**
-     * Saves a single file and returns the document details.
-     *
-     * @param file the file to be saved
-     * @return the saved DocumentEntity with file details
-     */
-    private DocumentEntity saveFile(MultipartFile file) {
+
+    private DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
+        log.info("Starting to save file: {}", file.getOriginalFilename());
         // Check if file format is supported (optional, as already validated in saveFilesWithValidation)
         if (!FileFormatValidator.isSupportedFileType(file)) {
             throw new IllegalArgumentException("File type is not supported.");
@@ -474,11 +490,11 @@ public class DocumentDataWithPermissionService {
                 Files.createDirectories(directoryPath);
             }
 
-            // Save the file to the specified directory
-            Path filePath = Paths.get(baseFolderPath, fileName);
+            String folderPath = getFolderPathById(folderId);
+            Path filePath = Paths.get(folderPath, fileName);
+            Files.createDirectories(filePath.getParent());
             Files.write(filePath, file.getBytes());
 
-            // Set the file path in the document entity
             documentEntity.setFilePath(filePath.toString());
 
 
@@ -492,8 +508,16 @@ public class DocumentDataWithPermissionService {
         // Log the document upload action
         auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
 
-        // Save the document in the repository and return the saved document
-        return documentRepository.save(documentEntity);
+         return new DocumentResponseDto(
+                savedDocument.getId(),
+                savedDocument.getFileName(),
+                savedDocument.getFilePath(),
+                savedDocument.getCreatedBy(),
+                savedDocument.getCreatedDate(),
+                savedDocument.getVersion(),
+                "SUCCESS",
+                "Document uploaded successfully."
+        );
     }
 
     /**
