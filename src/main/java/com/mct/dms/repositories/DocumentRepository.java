@@ -27,6 +27,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
      // List<DocumentEntity> findByDepartment_Name(String departmentName);
 
+
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.fileName, f.createdBy, f.createdDate, f.version) "
             + "FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ")
 //            + "OR LOWER(f.keyword) LIKE LOWER(CONCAT('%', :searchTerm, '%')) "
@@ -61,8 +62,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
             "JOIN MetadataValue v ON v.document = d " +
             "JOIN MetadataLabel l ON v.label = l " +
             "WHERE l.labelName = :labelName AND v.value = :value")
-    List<DocumentEntity> findByMetadataLabelAndValue(@Param("labelName") String labelName,
-                                                     @Param("value") String value);
+    List<DocumentEntity> findByMetadataLabelAndValue(@Param("labelName") String labelName, @Param("value") String value);
 }
 
 
