@@ -42,7 +42,7 @@ public class AutomationWorkflowController {
             @RequestParam Long workflowTemplateId,
             @RequestParam Long initiatorUserId,
             @RequestParam(required = false) MultipartFile file,
-            Long folderId) {
+            @RequestParam Long folderId) {
         try {
             AutomationAssignWorkflowRequest request = new AutomationAssignWorkflowRequest(
                     documentId, workflowTemplateId, initiatorUserId, file,folderId);
