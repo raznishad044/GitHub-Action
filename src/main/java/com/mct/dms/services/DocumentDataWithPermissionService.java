@@ -46,8 +46,6 @@ import com.mct.dms.entities.User;
 @Slf4j
 public class DocumentDataWithPermissionService {
 
-
-
     @Autowired
     private DocumentRepository documentRepository;
 
