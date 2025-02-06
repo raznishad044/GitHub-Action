@@ -17,5 +17,6 @@ public class AutomationAssignWorkflowRequest {
     private Long workflowTemplateId;
     private Long initiatorUserId;
     private MultipartFile file;
+    private Long folderId;
 
 }

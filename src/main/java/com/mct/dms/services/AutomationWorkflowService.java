@@ -63,6 +63,13 @@ public class AutomationWorkflowService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
+    @Value("${dms.base-downloaded-file-path}")
+    private String baseDownloadedFilePath;
+
+    @Autowired
+    private FolderRepository folderRepository;
+
+
     private String generateDocumentUrl(DocumentEntity document) {
         return "http://192.168.100.167:8080/documents/" + document.getFilePath();
     }
@@ -123,12 +130,14 @@ public class AutomationWorkflowService {
             // Upload new document
             document = new DocumentEntity();
             String fileName = request.getFile().getOriginalFilename();
-            String filePath = saveFile(request.getFile());
+            String filePath = saveFile(request.getFile(),request.getFolderId());
             document.setFileName(fileName);
             document.setFilePath(filePath);
             document.setCreatedBy(getLoggedInUserEmail());
             document.setCreatedDate(new Date());
             documentRepository.save(document);
+
+            auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
         } else {
             throw new IllegalArgumentException("Either documentId or file must be provided");
         }
@@ -158,9 +167,21 @@ public class AutomationWorkflowService {
         return new AutomationWorkflowResponse("Workflow assigned to document successfully", document.getStatus());
     }
 
-    private String saveFile(MultipartFile file) throws IOException {
+    private String saveFile(MultipartFile file,Long folderId) throws IOException {
         String fileName = file.getOriginalFilename();
-        Path filePath = Paths.get(baseFolderPath, fileName);
+        String folderPath = baseFolderPath;
+        if (folderId != null) {
+            // Retrieve the folder path from the database using folderId
+            Folder folder = folderRepository.findById(folderId)
+                    .orElseThrow(() -> new RuntimeException("Folder not found"));
+            folderPath = folder.getLocalPath(); // Assuming Folder entity has a getPath() method
+        } else {
+            throw new IllegalArgumentException("Folder ID must be provided");
+        }
+            Files.createDirectories(Paths.get(folderPath));
+
+
+        Path filePath = Paths.get(folderPath, fileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         return filePath.toString();
     }

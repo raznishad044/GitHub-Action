@@ -72,7 +72,8 @@ public class DocumentPermissionWithDataController {
             @RequestParam("file") MultipartFile file,
             @RequestParam("description") String description,
             @RequestParam("departmentRoles") List<String> departmentRoles,
-            @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles
+            @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles,
+            @RequestParam("folderId") Long folderId
     ) {
 
         log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
@@ -98,6 +99,7 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setDescription(description);
             documentRequestDto.setDepartmentRoles(departmentRoles);
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
+            documentRequestDto.setFolderId(folderId);
 
             // Call the service to save the document
             DocumentResponseDto savedDocument = documentFileService.saveDocument(documentRequestDto, file);
@@ -185,8 +187,8 @@ public class DocumentPermissionWithDataController {
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadDocuments(@RequestParam("files") List<MultipartFile> files) {
-        List<DocumentBulkUploadResponse> responseDtos = documentFileService.saveFilesWithValidation(files);
+    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadDocuments(@RequestParam("files") List<MultipartFile> files,@RequestParam Long folderId) {
+        List<DocumentBulkUploadResponse> responseDtos = documentFileService.saveFilesWithValidation(files,folderId);
         return ResponseEntity.ok(responseDtos);
     }
 }

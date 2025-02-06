@@ -29,5 +29,6 @@ public class DocumentRequestDto {
     private List<Long> notifyUsers;
     private List<String> departmentRoles;
     private List<String> notifiedUserRoles;
+    private Long folderId;
 }
 

@@ -9,12 +9,12 @@ import com.mct.dms.repositories.SubfolderRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,16 +27,35 @@ public class FolderService {
     @Autowired
     private SubfolderRepository subfolderRepository;
 
-    private static final String LOCAL_DIRECTORY = "D:/Folders"; // Set your local directory path
 
+
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String baseFolderPath;
 
     @Transactional
-    public Folder createFolder(FolderRequest folderRequest) throws IOException {
+    public Folder createFolder(FolderRequest folderRequest, Long parentId) throws IOException {
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
-        folder.setDescription(folderRequest.getDescription());
+        folder.setCreateDate(LocalDateTime.now());
 
-        File folderDir = new File(LOCAL_DIRECTORY, folderRequest.getName());
+        File folderDir;
+        if (parentId != null) {
+            // Create a subfolder under the specified parent folder
+            Folder parentFolder = folderRepository.findById(parentId)
+                    .orElseThrow(() -> new IOException("Parent folder not found in the database."));
+
+            File parentFolderDir = new File(baseFolderPath, parentFolder.getName());
+            if (!parentFolderDir.exists()) {
+                throw new IOException("Parent folder not found in local storage: " + parentFolder.getName());
+            }
+
+            folderDir = new File(parentFolderDir, folderRequest.getName());
+            folder.setParentFolder(parentFolder);
+        } else {
+            // Create a top-level folder
+            folderDir = new File(baseFolderPath, folderRequest.getName());
+        }
+
         if (!folderDir.exists() && !folderDir.mkdirs()) {
             throw new IOException("Failed to create folder: " + folderRequest.getName());
         }
@@ -45,104 +64,37 @@ public class FolderService {
         return folderRepository.save(folder);
     }
 
-    @Transactional
-    public SubfolderRequest createSubfolder(SubfolderRequest subfolderRequest) throws IOException {
-        Folder parentFolder = folderRepository.findById(subfolderRequest.getParentFolderId())
-                .orElseThrow(() -> new IOException("Parent folder not found in the database."));
 
-        File parentFolderDir = new File(LOCAL_DIRECTORY + "/" + parentFolder.getName());
-        if (!parentFolderDir.exists()) {
-            throw new IOException("Parent folder not found in local storage: " + parentFolder.getName());
-        }
 
-        File subfolderDir = new File(parentFolderDir, subfolderRequest.getName());
-        if (!subfolderDir.exists() && !subfolderDir.mkdirs()) {
-            throw new IOException("Failed to create subfolder: " + subfolderRequest.getName());
-        }
-
-        Subfolder subfolder = new Subfolder();
-        subfolder.setName(subfolderRequest.getName());
-        subfolder.setDescription(subfolderRequest.getDescription());
-        subfolder.setLocalPath(subfolderDir.getAbsolutePath());
-
-        subfolder.setParentFolder(parentFolder);
-
-        subfolder = subfolderRepository.save(subfolder);
-
-        parentFolder.getSubFolders().add(subfolder);
-        folderRepository.save(parentFolder);
-
-        return new SubfolderRequest(
-                subfolder.getName(),
-                subfolder.getDescription(),
-                parentFolder.getId());
-    }
-
-    public FolderRequest getFolder(Long folderId) {
-        Folder folder = folderRepository.findById(folderId)
-                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
-
-        List<Subfolder> subfolders = subfolderRepository.findByParentFolder(folder);
-
-        return new FolderRequest(
-                folder.getId(),
-                folder.getName(),
-                folder.getDescription(),
-                folder.getLocalPath(),
-                subfolders);
-    }
-
-    public Optional<Folder> getFolder(Long id, String name) {
+    public Optional<Folder> findById(Long id) {
         if (id != null) {
             return folderRepository.findById(id);
-        } else if (name != null) {
-            return folderRepository.findByName(name);
         }
         return Optional.empty();  // Return empty if both id and name are null
     }
 
 
     public List<Folder> getAllFolders() {
+
         return folderRepository.findAll();
     }
 
     @Transactional
-    public Folder updateFolder(Long folderId, FolderRequest folderRequest) {
+    public Folder updateFolder(Long folderId, String name) {
         Folder folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
 
-        folder.setName(folderRequest.getName());
-        folder.setDescription(folderRequest.getDescription());
+        folder.setName(name);
         return folderRepository.save(folder);
     }
 
 
     @Transactional
-    public Subfolder updateSubfolder(Long subfolderId, SubfolderRequest subfolderRequest) {
-        Subfolder subfolder = subfolderRepository.findById(subfolderId)
-                .orElseThrow(() -> new IllegalArgumentException("Subfolder not found"));
+    public void deleteFolder(Long id) {
+        Folder folder = folderRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + id));
 
-        subfolder.setName(subfolderRequest.getName());
-        subfolder.setDescription(subfolderRequest.getDescription());
-        return subfolderRepository.save(subfolder);
-    }
-
-
-    @Transactional
-    public void deleteFolder(Long folderId) {
-        Folder folder = folderRepository.findById(folderId)
-                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
-
-
-        List<Subfolder> subfolders = subfolderRepository.findByParentFolder(folder);
-        subfolderRepository.deleteAll(subfolders);
         folderRepository.delete(folder);
-    }
-
-
-    @Transactional
-    public void deleteSubfolder(Long subfolderId) {
-        subfolderRepository.deleteById(subfolderId);
     }
 
 }
