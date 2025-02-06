@@ -88,7 +88,7 @@ public class SecurityConfig {
         );
 
         List<String> editorEndpoints = Arrays.asList(
-                "/editor.html", "/fileEditor/**", "/documents/**", "/web-apps/**", "/error",
+                "/editor.html", "/documents/**", "/web-apps/**", "/error",
                 "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
                 "/editor", "/", "/track/**", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",

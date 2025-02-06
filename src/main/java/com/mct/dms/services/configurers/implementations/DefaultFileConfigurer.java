@@ -22,7 +22,7 @@ import com.mct.dms.documentserver.managers.jwt.JwtManager;
 import com.mct.dms.documentserver.models.enums.Action;
 import com.mct.dms.documentserver.models.enums.DocumentType;
 import com.mct.dms.documentserver.models.filemodel.FileModel;
-import com.mct.dms.documentserver.models.filemodel.Permission;
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.mappers.Mapper;
 import com.mct.dms.services.configurers.FileConfigurer;
@@ -49,7 +49,7 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
         private JwtManager jwtManager;
 
         @Autowired
-        private Mapper<com.mct.dms.entities.Permission, Permission> mapper;
+        private Mapper<com.mct.dms.entities.Permission, PermissionModel> mapper;
 
         @Autowired
         private com.mct.dms.services.configurers.implementations.DefaultDocumentConfigurer defaultDocumentConfigurer;
@@ -68,7 +68,7 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
                         fileModel.setDocumentType(documentType); // set the document type to the file model
                         fileModel.setType(wrapper.getType()); // set the platform type to the file model
 
-                        Permission userPermissions = mapper.toModel(wrapper.getUser()
+                        PermissionModel userPermissions = mapper.toModel(wrapper.getUser()
                                         .getPermissionForEditor()); // convert the permission entity to the model
 
                         String fileExt = fileUtility.getFileExtension(wrapper.getFileName());
@@ -112,27 +112,31 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
                 return fileModel;
         }
 
-        private Permission updatePermissions(final Permission userPermissions, final Action action,
-                        final Boolean canEdit) {
+        private PermissionModel updatePermissions(final PermissionModel userPermissions, final Action action, final Boolean canEdit) {
+                if (userPermissions == null) {
+                        throw new IllegalArgumentException("userPermissions cannot be null");
+                }
+
+
                 userPermissions.setComment(
-                                !action.equals(Action.view)
-                                                && !action.equals(Action.fillForms)
-                                                && !action.equals(Action.embedded)
-                                                && !action.equals(Action.blockcontent));
+                        !action.equals(Action.view)
+                                && !action.equals(Action.fillForms)
+                                && !action.equals(Action.embedded)
+                                && !action.equals(Action.blockcontent));
 
                 userPermissions.setFillForms(
-                                !action.equals(Action.view)
-                                                && !action.equals(Action.comment)
-                                                && !action.equals(Action.blockcontent));
+                        !action.equals(Action.view)
+                                && !action.equals(Action.comment)
+                                && !action.equals(Action.blockcontent));
 
                 userPermissions.setReview(canEdit
-                                && (action.equals(Action.review) || action.equals(Action.edit)));
+                        && (action.equals(Action.review) || action.equals(Action.edit)));
 
                 userPermissions.setEdit(canEdit
-                                && (action.equals(Action.view)
-                                                || action.equals(Action.edit)
-                                                || action.equals(Action.filter)
-                                                || action.equals(Action.blockcontent)));
+                        && (action.equals(Action.view)
+                        || action.equals(Action.edit)
+                        || action.equals(Action.filter)
+                        || action.equals(Action.blockcontent)));
 
                 return userPermissions;
         }

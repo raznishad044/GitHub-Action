@@ -80,7 +80,7 @@ public class User extends AbstractEntity {
     private Group group;
 
     private String image;
-    private String name;
+//    private String name;
 
 
 
@@ -96,9 +96,9 @@ public class User extends AbstractEntity {
 
 
 
-    public void configure(final long idParam, final String nameParam, final Group groupParam) {
+    public void configure(final long idParam, final String fullNameParam, final Group groupParam) {
         this.id = idParam;
-        this.name = nameParam;
+        this.fullName = fullNameParam;
         this.group = groupParam;
         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
     }

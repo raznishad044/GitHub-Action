@@ -110,7 +110,7 @@ public class FileController {
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
             storageMutator.createMeta(fullFileName,  // create meta information with the user ID and name specified
-                    String.valueOf(user.getId()), user.getName());
+                    String.valueOf(user.getId()), user.getFullName());
         }
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\" }";
     }
@@ -358,7 +358,7 @@ public class FileController {
                 String fileName = documentManager.createDemo(fileExt,
                         sampleData,
                         uid,
-                        user.get().getName());  // create a demo document with the sample data
+                        user.get().getFullName());  // create a demo document with the sample data
                 if (fileName.isBlank() || fileName == null) {
                     throw new RuntimeException("You must have forgotten to add asset files");
                 }
@@ -605,7 +605,7 @@ public class FileController {
             // Don't add the `uid-` prefix.
             // https://github.com/ONLYOFFICE/document-server-integration/issues/437#issuecomment-1663526562
             bumpedChangesUser.put("id", user.getId());
-            bumpedChangesUser.put("name", user.getName());
+            bumpedChangesUser.put("name", user.getFullName());
             JSONObject bumpedChangesChangesItem = new JSONObject();
             bumpedChangesChangesItem.put("created", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
             bumpedChangesChangesItem.put("user", bumpedChangesUser);

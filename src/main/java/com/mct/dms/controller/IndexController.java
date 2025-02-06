@@ -90,7 +90,7 @@ public class IndexController {
         List<User> users = userService.findAll();
 
         String tooltip = users.stream()
-                .map(user -> mistUtility.convertUserDescriptions(user.getName(),
+                .map(user -> mistUtility.convertUserDescriptions(user.getFullName(),
                         user.getDescriptions()))
                 .collect(Collectors.joining());
 

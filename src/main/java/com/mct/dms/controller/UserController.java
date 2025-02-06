@@ -3,6 +3,7 @@ package com.mct.dms.controller;
 import java.util.List;
 import java.util.Map;
 
+import com.mct.dms.services.InviteUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,10 @@ public class UserController {
 
     private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
-    private final UserService userService;
+   private final UserService userService;
+
+    @Autowired
+    private InviteUserService inviteUserService;
 
     @Autowired
     private RegistrationEmailService emailService;
@@ -63,7 +67,7 @@ public class UserController {
     @PostMapping("/invite-with-department")
     public ResponseEntity<?> inviteMultipleUsersWithDepartment(@RequestBody List<InviteUserDTO> userInvitations) {
         try {
-            List<InviteUserDTO> invitedUsers = userService.inviteUsersWithDepartment(userInvitations);
+            List<InviteUserDTO> invitedUsers = inviteUserService.inviteUsersWithDepartment(userInvitations);
             return ResponseEntity.ok(invitedUsers);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));

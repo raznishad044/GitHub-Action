@@ -23,7 +23,7 @@ import com.mct.dms.services.configurers.DocumentConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
 import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.models.filemodel.Document;
-import com.mct.dms.documentserver.models.filemodel.Permission;
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
@@ -54,7 +54,7 @@ public class DefaultDocumentConfigurer implements DocumentConfigurer<DefaultDocu
         public void configure(final Document document,
                         final DefaultDocumentWrapper wrapper) { // define the document configurer
                 String fileName = wrapper.getFileName(); // get the fileName parameter from the document wrapper
-                Permission permission = wrapper.getPermission(); // get the permission parameter from the document
+                PermissionModel permission = wrapper.getPermission(); // get the permission parameter from the document
                                                                  // wrapper
 
                 document.setTitle(fileName); // set the title to the document config

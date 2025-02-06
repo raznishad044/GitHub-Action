@@ -124,7 +124,7 @@ public class EditorController {
             userService.findAll().stream()
                     .filter(u -> !u.getId().equals(currentUser.getId()) &&
                             !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getName(), u.getEmail())));
+                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
         }
         return usersForMentions;
     }
@@ -135,7 +135,7 @@ public class EditorController {
             userService.findAll().forEach(u -> {
                 String image = (u.getAvatar() != null && u.getAvatar()) ?
                         storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
+                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
             });
         }
         return usersInfo;
@@ -148,7 +148,7 @@ public class EditorController {
                     .filter(u -> !u.getId().equals(currentUser.getId()) &&
                             !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
                     .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getName(), u.getEmail())));
+                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
         }
         return usersForProtect;
     }

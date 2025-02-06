@@ -21,18 +21,28 @@ package com.mct.dms.documentserver.models.configurations;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import jakarta.annotation.PostConstruct;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @Scope("prototype")
 public class Goback { // the settings for the Open file location menu button and upper right corner
                       // button
 
+//    @Autowired
+//    private FileStoragePathBuilder storagePathBuilder;
+
+    private final FileStoragePathBuilder fileStoragePathBuilder;
+
+    // Constructor-based Dependency Injection
     @Autowired
-    private FileStoragePathBuilder storagePathBuilder;
+    public Goback(FileStoragePathBuilder fileStoragePathBuilder) {
+        this.fileStoragePathBuilder = fileStoragePathBuilder;
+    }
 
     @Value("${url.index}")
     private String indexMapping;
@@ -43,8 +53,22 @@ public class Goback { // the settings for the Open file location menu button and
                          * when clicking the Open file location menu button
                          */
 
-    @PostConstruct
-    private void init() {
-        this.url = storagePathBuilder.getServerUrl(false) + indexMapping;
+//    @PostConstruct
+//    private void init() {
+//        this.url = storagePathBuilder.getServerUrl(false) + indexMapping;
+//    }
+@PostConstruct
+private void init() {
+    log.debug("Initializing Goback bean");
+    if (fileStoragePathBuilder == null) {
+        log.error("FileStoragePathBuilder is not initialized");
+        throw new IllegalStateException("FileStoragePathBuilder is not initialized");
     }
+    if (indexMapping == null) {
+        log.error("indexMapping is not set");
+        throw new IllegalStateException("indexMapping is not set");
+    }
+    this.url = fileStoragePathBuilder.getServerUrl(false) + indexMapping;
+    log.info("Goback URL initialized: {}", this.url);
+}
 }
