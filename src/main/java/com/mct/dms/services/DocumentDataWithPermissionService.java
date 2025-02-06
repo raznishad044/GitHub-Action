@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -71,6 +72,9 @@ public class DocumentDataWithPermissionService {
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
+
+    @Value("${dms.base-downloaded-file-path}")
+    private String baseDownloadedFilePath;
 
     @Autowired
     private AuditLogService auditLogService;
@@ -269,7 +273,7 @@ public class DocumentDataWithPermissionService {
         }
     }
 
-    public File downloadFile(Long documentId) throws IOException {
+    public String  downloadFile(Long documentId) throws IOException {
         Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
 
         if (documentOptional.isPresent()) {
@@ -285,16 +289,24 @@ public class DocumentDataWithPermissionService {
 
             // Save the updated document entity
             documentRepository.save(document);
-
-            // Create the file object from the file path
-            File file = new File(filePath);
-            if (!file.exists()) {
+            File originalFile = new File(filePath);
+            if (!originalFile.exists()) {
                 throw new IOException("File not found at path: " + filePath);
             }
 
+            // Define the new download path
+            Path downloadDirectory = Paths.get(baseDownloadedFilePath);
+            if (!Files.exists(downloadDirectory)) {
+                Files.createDirectories(downloadDirectory);
+            }
+
+            // Define the new file path in the download directory
+            Path newFilePath = downloadDirectory.resolve(originalFile.getName());
+            Files.copy(originalFile.toPath(), newFilePath);
+
             auditLogService.logAction("Downloaded file", "Document", documentId, loggedInUserEmail);
 
-            return file;
+            return newFilePath.toString();
         } else {
             throw new IOException("Document not found with ID: " + documentId);
         }
@@ -379,6 +391,8 @@ public class DocumentDataWithPermissionService {
         document.setComment(comment);
         document.setDescription(description);
         document.setLastModifiedBy(loggedInUserEmail);
+        document.setModifiedDate(LocalDateTime.now());
+
 
         // Save the updated document
         DocumentEntity updatedDocument = documentRepository.save(document);

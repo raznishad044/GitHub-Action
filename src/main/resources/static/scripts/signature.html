@@ -1,0 +1,34 @@
+<form id="signatureForm">
+    <label for="name">Full Name:</label>
+    <input type="text" id="name" name="name" required><br>
+
+    <label for="signatureUpload">Upload Signature:</label>
+    <input type="file" id="signatureUpload" accept="image/*" required><br>
+
+    <!-- Signature Preview -->
+    <img id="signaturePreview" alt="Extracted Signature" style="display:none; width:200px;"><br>
+
+    <input type="hidden" id="base64Signature" name="base64Signature">
+
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+    document.getElementById("signatureUpload").addEventListener("change", function(event) {
+        let file = event.target.files[0];
+        let formData = new FormData();
+        formData.append("file", file);
+
+        // Send File to Backend for Signature Extraction
+        fetch("/signature/signature/extract", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("signaturePreview").src = "data:image/png;base64," + data.base64Signature;
+            document.getElementById("signaturePreview").style.display = "block";
+            document.getElementById("base64Signature").value = data.base64Signature;
+        });
+    });
+</script>

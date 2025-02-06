@@ -82,6 +82,14 @@ public class User extends AbstractEntity {
     private String image;
     private String name;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime createDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
+
 
 
     private Boolean favorite;

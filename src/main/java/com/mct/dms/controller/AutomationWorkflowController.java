@@ -46,9 +46,17 @@ public class AutomationWorkflowController {
         return ResponseEntity.ok(response);
     }
 
-//    @GetMapping("/getTemplate")
-//    public ResponseEntity<List<AutomationWorkflowTemplate>> getAllWorkflowTemplates() {
-//        List<AutomationWorkflowTemplate> templates = service.getAllWorkflowTemplates();
-//        return ResponseEntity.ok(templates);
-//    }
+ @PutMapping("/edit/{templateId}")
+    public ResponseEntity<AutomationWorkflowResponse> editWorkflowTemplate(
+            @PathVariable Long templateId,
+            @RequestBody AutomationWorkflowRequest request) {
+        AutomationWorkflowResponse response = service.editWorkflowTemplate(templateId, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/delete/{templateId}")
+    public ResponseEntity<AutomationWorkflowResponse> deleteWorkflowTemplate(@PathVariable Long templateId) {
+        AutomationWorkflowResponse response = service.deleteWorkflowTemplate(templateId);
+        return ResponseEntity.ok(response);
+    }
 }

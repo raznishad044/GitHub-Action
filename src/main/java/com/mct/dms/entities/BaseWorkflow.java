@@ -1,5 +1,7 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,6 +11,8 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -22,6 +26,10 @@ public class BaseWorkflow {
     private Long id;
 
      private String initiatedBy;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime createDate;
 
     @Column(name = "document_id", nullable = false)
     private Long documentId;

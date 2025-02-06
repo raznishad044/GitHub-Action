@@ -1,10 +1,12 @@
 package com.mct.dms.entities;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.envers.Audited;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,10 +75,6 @@ public class DocumentEntity {
     //@JsonIgnore
     private Date createdDate;
 
-    //ManyToOne relationship with User for the owner of the document
-    // @ManyToOne(fetch = FetchType.EAGER) 
-    // @JoinColumn(name = "assign_to_owner_id")
-    // private User assignToOwner;
     @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
@@ -141,6 +139,10 @@ public class DocumentEntity {
     private String lastModifiedBy;
 
     private String downloadedBy;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
 
 }
 
