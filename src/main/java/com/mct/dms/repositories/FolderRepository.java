@@ -4,7 +4,11 @@ import com.mct.dms.entities.Folder;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface FolderRepository extends JpaRepository<Folder,Long> {
-    Folder findByName(String folderName);
+
+
+    Optional<Folder> findByName(String name);
 }

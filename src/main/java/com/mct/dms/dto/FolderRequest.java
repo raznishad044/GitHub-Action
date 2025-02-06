@@ -1,15 +1,16 @@
 package com.mct.dms.dto;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.mct.dms.entities.Subfolder;
 import lombok.Data;
 import org.springframework.stereotype.Component;
 
-@Data
-@Component
-public class FolderRequest {
+import java.util.List;
 
+
+public class FolderRequest {
     private String name;
     private String description;
-    private String permissions; // Example: ["READ", "WRITE"]
 
 
     public String getName() {
@@ -24,12 +25,20 @@ public class FolderRequest {
     public void setDescription(String description) {
         this.description = description;
     }
-    public String getPermissions() {
-        return permissions;
+    @JsonCreator
+    public FolderRequest(String name, String description) {
+        super();
+        this.name = name;
+        this.description = description;
     }
-    public void setPermissions(String permissions) {
-        this.permissions = permissions;
+    public FolderRequest(Long id, String name2) {
+        // TODO Auto-generated constructor stub
     }
-
+    public FolderRequest(Long id) {
+        // TODO Auto-generated constructor stub
+    }
+    public FolderRequest(Long id, String name2, String description2, String localPath, List<Subfolder> subfolders) {
+        // TODO Auto-generated constructor stub
+    }
 
 }
