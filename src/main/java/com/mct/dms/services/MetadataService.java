@@ -39,8 +39,6 @@ public class MetadataService {
     private EntityManager entityManager;
 
 
-
-
     @Transactional
     public MetadataGroupDTO createMetadataGroup(MetadataGroupDTO requestDTO) {
         MetadataGroup group = new MetadataGroup();
@@ -99,56 +97,16 @@ public class MetadataService {
 
 
 
-    @Transactional
-    public void addMetadataToDocument(Long documentId, MetadataAssignmentDTO requestDTO) {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
-
-        MetadataGroup group = groupRepository.findById(requestDTO.getMetadataGroupId())
-                .orElseThrow(() -> new RuntimeException("Metadata group not found"));
-
-        for (MetadataSelectionDTO selection : requestDTO.getSelections()) {
-            MetadataLabel label = labelRepository.findByGroupAndLabelName(group, selection.getLabelName())
-                    .orElseThrow(() -> new RuntimeException("Label not found in metadata group"));
-
-            for (String valueStr : selection.getValues()) {
-                MetadataValue value = valueRepository.findByLabelAndValue(label, valueStr)
-                        .orElseThrow(() -> new RuntimeException("Value not found for label"));
-
-                value.setDocument(document); // Associate the value with the document
-                valueRepository.save(value);
-            }
-        }
-    }
-
-    public List<DocumentEntity> searchDocumentsByMetadata(MetadataSearchDTO searchDTO) {
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<DocumentEntity> query = cb.createQuery(DocumentEntity.class);
-        Root<DocumentEntity> documentRoot = query.from(DocumentEntity.class);
-        Join<DocumentEntity, MetadataValue> valueJoin = documentRoot.join("metadataValues");
-        Join<MetadataValue, MetadataLabel> labelJoin = valueJoin.join("label");
-
-        List<Predicate> predicates = new ArrayList<>();
-        for (MetadataSearchFilterDTO filter : searchDTO.getFilters()) {
-            predicates.add(cb.and(
-                    cb.equal(labelJoin.get("labelName"), filter.getLabelName()),
-                    cb.equal(valueJoin.get("value"), filter.getValue())
-            ));
-        }
-
-        query.select(documentRoot).where(cb.and(predicates.toArray(new Predicate[0])));
-        return entityManager.createQuery(query).getResultList();
-    }
 
 
-    @Transactional
-    public void updateDocumentMetadata(Long documentId, MetadataAssignmentDTO updatedMetadata) {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
-
-        // Update existing metadata or create new ones
-        addMetadataToDocument(documentId, updatedMetadata);
-    }
+//    @Transactional
+//    public void updateDocumentMetadata(Long documentId, MetadataAssignmentDTO updatedMetadata) {
+//        DocumentEntity document = documentRepository.findById(documentId)
+//                .orElseThrow(() -> new RuntimeException("Document not found"));
+//
+//        // Update existing metadata or create new ones
+//        addMetadataToDocument(documentId, updatedMetadata);
+//    }
 
     public List<MetadataGroup> getAllMetadataGroups() {
         return groupRepository.findAll();

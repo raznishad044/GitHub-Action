@@ -30,23 +30,23 @@ public class MetadataController {
         return ResponseEntity.ok(createdGroup);
     }
 
-    @PostMapping("/assign/{documentId}")
-    public ResponseEntity<Void> addMetadataToDocument(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO requestDTO) {
-        metadataService.addMetadataToDocument(documentId, requestDTO);
-        return ResponseEntity.ok().build();
-    }
+//    @PostMapping("/assign/{documentId}")
+//    public ResponseEntity<Void> addMetadataToDocument(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO requestDTO) {
+//        metadataService.addMetadataToDocument(documentId, requestDTO);
+//        return ResponseEntity.ok().build();
+//    }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<DocumentEntity>> searchDocumentsByMetadata(@RequestBody MetadataSearchDTO searchDTO) {
-        List<DocumentEntity> documents = metadataService.searchDocumentsByMetadata(searchDTO);
-        return ResponseEntity.ok(documents);
-    }
+//    @GetMapping("/search")
+//    public ResponseEntity<List<DocumentEntity>> searchDocumentsByMetadata(@RequestBody MetadataSearchDTO searchDTO) {
+//        List<DocumentEntity> documents = metadataService.searchDocumentsByMetadata(searchDTO);
+//        return ResponseEntity.ok(documents);
+//    }
 
-    @PutMapping("/update/{documentId}")
-    public ResponseEntity<Void> updateDocumentMetadata(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO updatedMetadata) {
-        metadataService.updateDocumentMetadata(documentId, updatedMetadata);
-        return ResponseEntity.ok().build();
-    }
+//    @PutMapping("/update/{documentId}")
+//    public ResponseEntity<Void> updateDocumentMetadata(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO updatedMetadata) {
+//        metadataService.updateDocumentMetadata(documentId, updatedMetadata);
+//        return ResponseEntity.ok().build();
+//    }
 
     @GetMapping("/groups")
     public ResponseEntity<List<MetadataGroup>> getAllMetadataGroups() {
