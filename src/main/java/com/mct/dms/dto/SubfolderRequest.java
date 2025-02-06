@@ -1,11 +1,18 @@
 package com.mct.dms.dto;
 
 public class SubfolderRequest {
-
     private String name;
     private String description;
-    private String permission;
+    private Long parentFolderId;
 
+
+
+    public Long getParentFolderId() {
+        return parentFolderId;
+    }
+    public void setParentFolderId(Long parentFolderId) {
+        this.parentFolderId = parentFolderId;
+    }
     public String getName() {
         return name;
     }
@@ -18,11 +25,12 @@ public class SubfolderRequest {
     public void setDescription(String description) {
         this.description = description;
     }
-    public String getPermission() {
-        return permission;
+    public SubfolderRequest(String name, String description, Long parentFolderId) {
+        super();
+        this.name = name;
+        this.description = description;
+        this.parentFolderId = parentFolderId;
     }
-    public void setPermission(String permission) {
-        this.permission = permission;
-    }
+
 
 }
