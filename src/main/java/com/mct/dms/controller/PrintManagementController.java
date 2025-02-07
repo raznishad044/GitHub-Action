@@ -16,11 +16,11 @@ public class PrintManagementController {
 //    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
 //        return printManagementService.getDocumentDetails(documentId);
 //    }
-//
-////    @GetMapping("/document/{documentId}")
-////    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
-////        return printManagementService.getDocumentDetails(documentId);
-////    }
+
+    @GetMapping("/document/{documentId}")
+    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
+        return printManagementService.getDocumentDetails(documentId);
+    }
 
     @GetMapping("/bluetooth-printers")
     public ResponseEntity<?> listBluetoothPrinters() {
@@ -37,8 +37,8 @@ public class PrintManagementController {
         return printManagementService.printDocumentToSelectedPrinter(documentId, printerName);
     }
 
-    @PostMapping("/document/{documentId}")
-    public ResponseEntity<?> printDocument(@PathVariable Long documentId) {
-        return printManagementService.printDocument(documentId);
-    }
+//    @PostMapping("/document/{documentId}")
+//    public ResponseEntity<?> printDocument(@PathVariable Long documentId) {
+//        return printManagementService.printDocument(documentId);
+//    }
 }
