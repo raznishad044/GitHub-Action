@@ -6,14 +6,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.*;
 import org.hibernate.envers.Audited;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -47,6 +43,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Table(name = "document")
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class DocumentEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);

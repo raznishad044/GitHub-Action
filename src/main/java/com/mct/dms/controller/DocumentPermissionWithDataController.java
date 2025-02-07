@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -190,5 +191,20 @@ public class DocumentPermissionWithDataController {
     public ResponseEntity<List<DocumentBulkUploadResponse>> uploadDocuments(@RequestParam("files") List<MultipartFile> files,@RequestParam Long folderId) {
         List<DocumentBulkUploadResponse> responseDtos = documentFileService.saveFilesWithValidation(files,folderId);
         return ResponseEntity.ok(responseDtos);
+    }
+
+    @GetMapping("/by-folder/{folderId}")
+    public ResponseEntity<List<DocumentResponseDto>> getDocumentsByFolderId(@PathVariable Long folderId) {
+        log.debug("Received request to get documents by folderId: {}", folderId);
+        try {
+            List<DocumentResponseDto> documents = documentFileService.getDocumentsByFolderId(folderId);
+            if (documents.isEmpty()) {
+                log.warn("No documents found for folderId: {}", folderId);
+            }
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            log.error("Error fetching documents for folderId: {}", folderId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 }

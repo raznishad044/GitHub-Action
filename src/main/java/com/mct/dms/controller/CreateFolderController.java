@@ -76,4 +76,27 @@ public class CreateFolderController {
         }
     }
 
+    @GetMapping("/getAllWithDocuments")
+    public List<Folder> getAllFolders()
+    {
+        return folderService.getAllfolderWithDocument();
+    }
+
+    @GetMapping("/getWithDocuments")
+    public ResponseEntity<?> getFolderByIdWithDocument(@RequestParam Long id) {
+        try {
+            Optional<Folder> folderOptional = folderService.findByIdWithDocument(id);
+            if (folderOptional.isPresent()) {
+                return ResponseEntity.ok(folderOptional.get());
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Folder not found");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+
+
 }

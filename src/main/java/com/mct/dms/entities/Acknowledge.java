@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -19,6 +20,8 @@ import org.hibernate.envers.Audited;
 @Setter
 @Table(name = "acknowledge")
 @Audited
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class Acknowledge {
 
      @Id

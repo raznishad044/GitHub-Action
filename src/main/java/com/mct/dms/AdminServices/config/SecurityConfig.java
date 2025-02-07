@@ -100,8 +100,8 @@ public class SecurityConfig {
                 .and()
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
-                                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
-                                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**","/permission/**", "/workflow/**","/forms/**","/watermark/**","/automationWorkflow/**","/notify/**","/audit/**","/print/**")
+                                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**","/static/**",
+                                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**","/permission/**", "/workflow/**","/forms/**","/watermark/**","/automationWorkflow/**","/notify/**","/audit/**","/print/**","/print.html")
                                 
                         .permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",

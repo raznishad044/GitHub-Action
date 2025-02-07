@@ -184,6 +184,10 @@ public class DocumentDataWithPermissionService {
         documentEntity.setComment(documentRequestDto.getComment());
         documentEntity.setDescription(documentRequestDto.getDescription());
 
+        // Retrieve and set the folder
+        Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + documentRequestDto.getFolderId()));
+        documentEntity.setFolder(folder);
         // Assign departments
         List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
         if (departments.isEmpty()) {
@@ -484,6 +488,11 @@ public class DocumentDataWithPermissionService {
         documentEntity.setFileName(fileName);
         documentEntity.setCreatedDate(new Date());
 
+
+        // Retrieve and set the folder
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
+        documentEntity.setFolder(folder);
         try {
             Path directoryPath = Paths.get(baseFolderPath);
             if (!Files.exists(directoryPath)) {
@@ -543,6 +552,26 @@ public class DocumentDataWithPermissionService {
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + username));
         return user.getEmail();
+    }
+
+    public List<DocumentResponseDto> getDocumentsByFolderId(Long folderId) {
+        log.debug("Fetching documents for folderId: {}", folderId);
+        List<DocumentEntity> documents = documentRepository.findByFolderId(folderId);
+        if (documents.isEmpty()) {
+            log.warn("No documents found for folderId: {}", folderId);
+        }
+        return documents.stream()
+                .map(document -> new DocumentResponseDto(
+                        document.getId(),
+                        document.getFileName(),
+                        document.getFilePath(),
+                        document.getCreatedBy(),
+                        document.getCreatedDate(),
+                        document.getVersion(),
+                        "SUCCESS",
+                        "Document retrieved successfully."
+                ))
+                .collect(Collectors.toList());
     }
 
 }

@@ -33,6 +33,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @AllArgsConstructor
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 

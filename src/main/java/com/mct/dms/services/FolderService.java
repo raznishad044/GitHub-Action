@@ -28,7 +28,6 @@ public class FolderService {
     private SubfolderRepository subfolderRepository;
 
 
-
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
@@ -65,7 +64,6 @@ public class FolderService {
     }
 
 
-
     public Optional<Folder> findById(Long id) {
         if (id != null) {
             return folderRepository.findById(id);
@@ -73,10 +71,32 @@ public class FolderService {
         return Optional.empty();  // Return empty if both id and name are null
     }
 
+    public Optional<Folder> findByIdWithDocument(Long id) {
+        if (id != null) {
+            return folderRepository.findById(id)
+                    .map(folder -> {
+                        folder.getSubfolders().size(); // Trigger fetching of subfolders
+                        folder.getDocuments().size();  // Trigger fetching of documents
+                        return folder;
+                    });
+        }
+        return Optional.empty();
+    }
+
 
     public List<Folder> getAllFolders() {
 
         return folderRepository.findAll();
+    }
+
+    public List<Folder> getAllfolderWithDocument()
+    {
+        List<Folder> folders = folderRepository.findAll();
+        folders.forEach(folder -> {
+            folder.getSubfolders().size(); // Trigger fetching of subfolders
+            folder.getDocuments().size();  // Trigger fetching of documents
+        });
+        return folders;
     }
 
     @Transactional
@@ -94,7 +114,23 @@ public class FolderService {
         Folder folder = folderRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + id));
 
+        // Delete the folder from the file system
+        File folderDir = new File(folder.getLocalPath());
+        if (folderDir.exists()) {
+            deleteDirectoryRecursively(folderDir);
+        }
+
         folderRepository.delete(folder);
+    }
+
+    private void deleteDirectoryRecursively(File directory) {
+        File[] allContents = directory.listFiles();
+        if (allContents != null) {
+            for (File file : allContents) {
+                deleteDirectoryRecursively(file);
+            }
+        }
+        directory.delete();
     }
 
 }
