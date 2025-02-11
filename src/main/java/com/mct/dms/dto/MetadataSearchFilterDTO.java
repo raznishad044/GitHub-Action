@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class MetadataSearchFilterDTO {
     private String labelName;
     private String value;
+    private String type;
 }

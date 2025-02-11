@@ -39,7 +39,7 @@ public class Document { // the parameters pertaining to the document (title, url
                         * uploading date, sharing settings)
                         */
     @Autowired
-    private Permission permissions; // the permission for the document to be edited and downloaded or not
+    private PermissionModel permissions; // the permission for the document to be edited and downloaded or not
     private String fileType; // the file type for the source viewed or edited document
     private String key; // the unique document identifier used by the service to recognize the document
     private String urlUser; /*

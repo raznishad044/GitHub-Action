@@ -42,7 +42,7 @@ public class UserProfileService {
         Path newFilePath = Paths.get(uploadPath, fileName);
 
         // Retrieve the existing profile image (if any)
-        UserProfileEntity existingProfileImage = profileImageRepository.findByUserId(userId).orElse(null);
+        UserProfileEntity existingProfileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
 
         if (existingProfileImage != null) {
             // Delete the old file if it exists
@@ -72,7 +72,7 @@ public class UserProfileService {
     public ResponseEntity<byte[]> getProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
-            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null);
+            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
             if (profileImage == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
             }
@@ -110,7 +110,7 @@ public class UserProfileService {
     public ResponseEntity<String> deleteProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
-            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null);
+            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
             if (profileImage == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body("Profile image not found for user ID: " + userId);

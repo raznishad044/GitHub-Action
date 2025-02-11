@@ -48,10 +48,9 @@ import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 
 // @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
-@RestController
-@RequestMapping("/fileEditor") // Define a base path for the API
-//@CrossOrigin("*")
+//@RequestMapping("/fileEditor") // Define a base path for the API
 @Controller
+@CrossOrigin("*")
 public class EditorController {
 
     @Value("${files.docservice.url.site}")
@@ -100,8 +99,8 @@ public class EditorController {
         Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
         Locale locale = resolveLocale(lang);
 
-        currentUser.setImage(currentUser.getAvatar() ? storagePathBuilder.getServerUrl(true) +
-                "/css/img/uid-" + currentUser.getId() + ".png" : null);
+        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
@@ -125,7 +124,7 @@ public class EditorController {
             userService.findAll().stream()
                     .filter(u -> !u.getId().equals(currentUser.getId()) &&
                             !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getName(), u.getEmail())));
+                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
         }
         return usersForMentions;
     }
@@ -134,9 +133,9 @@ public class EditorController {
         List<UserInfo> usersInfo = new ArrayList<>();
         if (currentUser != null) {
             userService.findAll().forEach(u -> {
-                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(true) +
-                        "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
+                String image = (u.getAvatar() != null && u.getAvatar()) ?
+                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
             });
         }
         return usersInfo;
@@ -149,7 +148,7 @@ public class EditorController {
                     .filter(u -> !u.getId().equals(currentUser.getId()) &&
                             !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
                     .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getName(), u.getEmail())));
+                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
         }
         return usersForProtect;
     }

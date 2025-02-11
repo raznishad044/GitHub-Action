@@ -1,5 +1,6 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
@@ -52,11 +53,11 @@ public class CreateFolderController {
         }
     }
 
-    @GetMapping("/all")
-    public List<Folder> getAllFolder()
-    {
-        return folderService.getAllFolders();
-    }
+//    @GetMapping("/all")
+//    public ResponseEntity<List<FolderDto>> getAllFolder() {
+//        List<FolderDto> folders = folderService.getAllFolders();
+//        return ResponseEntity.ok(folders);
+//    }
 
     @PutMapping("/{folderId}")
     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
