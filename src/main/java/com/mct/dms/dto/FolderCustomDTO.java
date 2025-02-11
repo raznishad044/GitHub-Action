@@ -10,6 +10,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class FolderCustomDTO {
     private String name;
-    private String description;
     private String localPath;
 }

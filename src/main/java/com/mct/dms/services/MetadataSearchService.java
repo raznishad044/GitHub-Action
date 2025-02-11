@@ -106,7 +106,6 @@ public class MetadataSearchService {
         return folders.stream()
                 .map(f -> new FolderCustomDTO(
                 f.getName(),
-                f.getDescription(),
                 f.getLocalPath()
         ))
                 .collect(Collectors.toList());
