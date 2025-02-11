@@ -17,15 +17,15 @@ public class PrintManagementController {
 //        return printManagementService.getDocumentDetails(documentId);
 //    }
 
-    @GetMapping("/document/{documentId}")
-    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
-        return printManagementService.getDocumentDetails(documentId);
-    }
+//    @GetMapping("/document/{documentId}")
+//    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
+//        return printManagementService.getDocumentDetails(documentId);
+//    }
 
     @GetMapping("/bluetooth-printers")
     public ResponseEntity<?> listBluetoothPrinters() {
         try {
-            return ResponseEntity.ok(printManagementService.listAvailableDevices());
+            return ResponseEntity.ok(printManagementService.listAvailablePrinters());
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Error listing Bluetooth printers: " + e.getMessage());
         }
