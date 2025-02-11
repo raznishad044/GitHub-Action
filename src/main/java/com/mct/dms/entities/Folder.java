@@ -39,6 +39,7 @@ public class Folder {
     private Long id;
     private String name;
     private String localPath; // Local path field
+    private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore

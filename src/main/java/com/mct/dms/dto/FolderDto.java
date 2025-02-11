@@ -35,5 +35,6 @@ public class FolderDto {
         private Long id;
         private String fileName;
         private String filePath;
+
     }
 }

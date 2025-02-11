@@ -45,7 +45,7 @@ public class FolderService {
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
         folder.setCreateDate(LocalDateTime.now());
-        folder.setCreatedby(getLoggedInUsername());
+        folder.setCreatedBy(getLoggedInUsername());
 
         File folderDir;
         if (parentId != null) {
@@ -73,13 +73,31 @@ public class FolderService {
         return folderRepository.save(folder);
     }
 
+    public FolderGetDto findById(Long id) {
+        Folder folder = folderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Folder not found"));
 
-    public Optional<Folder> findById(Long id) {
-        if (id != null) {
-            return folderRepository.findById(id);
-        }
-        return Optional.empty();  // Return empty if both id and name are null
+        List<FolderGetDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
+                .map(document -> new FolderGetDto.DocumentFolderDto(
+                        document.getId(),
+                        document.getFileName(),
+                        document.getFilePath(),
+                        document.getCreatedBy(),
+                        document.getCreatedDate(),
+                        document.getVersion(),
+                        document.getLastModifiedBy()))
+                .collect(Collectors.toList());
+
+        List<FolderGetDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
+                .map(subfolder -> new FolderGetDto.SubfolderDto(subfolder.getId(), subfolder.getName(), subfolder.getLocalPath()))
+                .collect(Collectors.toList());
+
+        return new FolderGetDto(folder.getId(), folder.getName(), folder.getLocalPath(), subfolderDtos, documentDtos);
     }
+
+
+
+
 
     public Optional<Folder> findByIdWithDocument(Long id) {
         if (id != null) {

@@ -5,6 +5,7 @@ import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.Subfolder;
+import com.mct.dms.services.FolderGetDto;
 import com.mct.dms.services.FolderService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,26 +39,19 @@ public class CreateFolderController {
         }
     }
 
-    @GetMapping("/getById")
-    public ResponseEntity<?> getFolderByIdAndName(@RequestParam Long id) {
-        try {
-            Optional<Folder> folderOptional = folderService.findById(id);
-            if (folderOptional.isPresent()) {
-                return ResponseEntity.ok(folderOptional.get());
-            } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Folder not found");
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An unexpected error occurred: " + e.getMessage());
-        }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<FolderGetDto> getFolderById(@PathVariable Long id) {
+        FolderGetDto folderDto = folderService.findById(id);
+        return ResponseEntity.ok(folderDto);
     }
 
-//    @GetMapping("/all")
-//    public ResponseEntity<List<FolderDto>> getAllFolder() {
-//        List<FolderDto> folders = folderService.getAllFolders();
-//        return ResponseEntity.ok(folders);
-//    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<FolderDto>> getAllFolder() {
+        List<FolderDto> folders = folderService.getAllFolders();
+        return ResponseEntity.ok(folders);
+    }
 
     @PutMapping("/{folderId}")
     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
