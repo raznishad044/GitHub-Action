@@ -1,15 +1,19 @@
 package com.mct.dms.services;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.mct.dms.entities.Folder;
+import com.mct.dms.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -21,10 +25,6 @@ import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.validators.FileFormatValidator;
 
 @Service
@@ -44,6 +44,9 @@ public class DocumentFileService {
 
     @Autowired
     private PermissionRepo permissionRepo;
+
+    @Autowired
+    private FolderRepository folderRepository;
 
     /**
      * Save multiple files with validation.
@@ -143,10 +146,12 @@ public class DocumentFileService {
     }
 
     public Optional<DocumentEntity> getById(Long id) {
+
         return documentRepository.findById(id);
     }
 
     public List<DocumentEntity> getAll() {
+
         return documentRepository.findAll();
     }
 
@@ -170,77 +175,47 @@ public class DocumentFileService {
             dto.setDescription(entity.getDescription());
             dto.setVersion(entity.getVersion());
             dto.setFilePath(entity.getFilePath());
-            // Map notifyUserIds
-//              List<Long> notifyUserIds = permissionRepos.findByDocumentId(entity.getId())
-//              .stream()
-//              .map(PermissionForDocument::getUser)
-//              .filter(userId -> !userId.equals(entity.getAssignToOwner().getId()))
-//              .collect(Collectors.toList());
-// dto.setNotifyUser(notifyUserIds);
-
+            dto.setModifiedDate(entity.getModifiedDate());
             return dto;
         }).collect(Collectors.toList());
     }
 
     public List<DocumentEntity> findByKeyword(String keyword) {
+
         return documentRepository.findByKeyword(keyword);
     }
 
     public void deleteById(Long id) {
+
         documentRepository.deleteById(id);
     }
 
-    /**
-     * Update the document details, including assigned departments, owner, and
-     * notification users.
-     *
-     * @param id the ID of the document to update
-     * @param departmentIds list of department IDs
-     * @param assignToOwnerId the user ID to assign as the owner
-     * @param documentEntity the updated document entity
-     * @return the updated DocumentEntity
-     */
-    // public DocumentEntity updateDocumentDetails(Long id, List<Long> departmentIds, Long assignToOwnerId, DocumentEntity documentEntity) {
-    //     // Retrieve the existing document
-    //     DocumentEntity existingDocument = documentRepository.findById(id)
-    //             .orElseThrow(() -> new RuntimeException("Document not found"));
-    //     // Fetch departments and validate them
-    //     List<Department> departments = departmentRepository.findAllById(departmentIds);
-    //     if (departments.isEmpty()) {
-    //         throw new IllegalArgumentException("No departments found for the provided IDs");
-    //     }
-    //     // Fetch the user to be assigned as owner
-    //     User owner = userRepository.findById(assignToOwnerId)
-    //             .orElseThrow(() -> new IllegalArgumentException("User with ID " + assignToOwnerId + " not found"));
-    //     // Set the owner to the document
-    //     existingDocument.setAssignToOwner(owner);
-    //     // Update the document details
-    //     existingDocument.setAssignToDepartments(departments);
-    //     existingDocument.setKeyword(documentEntity.getKeyword());
-    //     existingDocument.setComment(documentEntity.getComment());
-    //     existingDocument.setDescription(documentEntity.getDescription());
-    //     existingDocument.setNotifyUserIds(documentEntity.getNotifyUserIds());  // Update notification user IDs
-    //     // Save the updated document
-    //     DocumentEntity updatedDocument = documentRepository.save(existingDocument);
-    //     // Send email notifications to users in the notifyUsers list
-    //     sendNotificationEmails(updatedDocument);
-    //     return updatedDocument;
-    // }
-    /**
-     * Method to send notification emails to users listed in the document's
-     * notifyUserIds field.
-     *
-     * @param documentEntity the updated document entity
-     */
-    // private void sendNotificationEmails(DocumentEntity documentEntity) {
-    //     for (Long userId : documentEntity.getNotifyUserIds()) {
-    //         // Fetch user email (Assuming the user repository has email information)
-    //         User user = userRepository.findById(userId)
-    //                 .orElseThrow(() -> new IllegalArgumentException("User with ID " + userId + " not found"));
-    //         String subject = "Document created successfully: " + documentEntity.getFileName();
-    //         String body = "The document " + documentEntity.getFileName() + " has been updated.\n" +
-    //                       "Details:\n" + documentEntity.getDescription();
-    //         emailService.sendEmail(user.getEmail(), subject, body);
-    //     }
-    // }
+
+    public DocumentEntity moveDocumentToFolder(Long documentId, Long folderId) {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
+
+        Path currentFilePath = Paths.get(documentEntity.getFilePath());
+        Path newDirectoryPath = Paths.get(folder.getLocalPath());
+
+        try {
+            if (!Files.exists(newDirectoryPath)) {
+                Files.createDirectories(newDirectoryPath);
+            }
+
+            Path newFilePath = newDirectoryPath.resolve(currentFilePath.getFileName());
+            Files.move(currentFilePath, newFilePath, StandardCopyOption.REPLACE_EXISTING);
+
+            documentEntity.setFilePath(newFilePath.toString());
+            return documentRepository.save(documentEntity);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to move document: " + documentEntity.getFileName(), e);
+        }
+    }
+
+
+
 }

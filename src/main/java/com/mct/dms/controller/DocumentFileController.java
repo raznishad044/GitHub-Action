@@ -62,29 +62,23 @@ public class DocumentFileController {
 
     @DeleteMapping("/delete/{id}")
     public void deleteById(@PathVariable Long id) {
+
         documentFileService.deleteById(id);
     }
 
-    /**
-     * Endpoint to update document details and assign a department to the
-     * document.
-     *
-     * @param id the ID of the document to update
-     * @param departmentId the ID of the department to assign the document to
-     * @param documentEntity the updated document details
-     * @return ResponseEntity containing the updated document
-     */
-    // @PutMapping("/{id}/update")
-    // public ResponseEntity<DocumentEntity> updateDocument(
-    //         @PathVariable Long id,
-    //         @RequestParam List<Long> departmentIds,
-    //         @RequestParam Long assignToOwnerId,
-    //         @RequestBody DocumentEntity documentEntity) {
-    //     try {
-    //         DocumentEntity updatedDocument = documentFileService.updateDocumentDetails(id, departmentIds, assignToOwnerId, documentEntity);
-    //         return new ResponseEntity<>(updatedDocument, HttpStatus.OK);
-    //     } catch (Exception e) {
-    //         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-    //     }
-    // }
+
+    @PostMapping("/move")
+    public ResponseEntity<DocumentEntity> moveDocumentToFolder(
+            @RequestParam Long documentId,
+            @RequestParam Long folderId) {
+
+        try {
+            DocumentEntity updatedDocument = documentFileService.moveDocumentToFolder(documentId, folderId);
+            return ResponseEntity.ok(updatedDocument);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
+    }
+
+
 }
