@@ -1,15 +1,20 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.*;
 import org.hibernate.envers.Audited;
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -31,9 +36,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-
-import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-
 
 @Getter
 @Setter
@@ -89,14 +91,13 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data",columnDefinition = "LONGBLOB")
+    @Column(name = "file_data", columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
     // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
-
 
     @ManyToOne
     @JoinColumn(name = "current_acknowledger_id")
@@ -125,8 +126,9 @@ public class DocumentEntity {
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
-    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
-    private List<MetadataValue>metadataValues =new ArrayList<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "document", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<MetadataValue> metadataValues;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
@@ -145,4 +147,3 @@ public class DocumentEntity {
     private LocalDateTime modifiedDate;
 
 }
-

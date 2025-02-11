@@ -79,7 +79,7 @@ public class User extends AbstractEntity {
     private Group group;
 
     private String image;
-    private String name;
+//    private String name;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
@@ -98,14 +98,14 @@ public class User extends AbstractEntity {
     @ElementCollection
     @CollectionTable(name = "user_descriptions")
     private List<String> descriptions;
-    private Boolean avatar;
+    private Boolean avatar =false;
 
 
 
 
-    public void configure(final long idParam, final String nameParam, final Group groupParam) {
+    public void configure(final long idParam, final String fullNameParam, final Group groupParam) {
         this.id = idParam;
-        this.name = nameParam;
+        this.fullName = fullNameParam;
         this.group = groupParam;
         this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
     }

@@ -12,4 +12,7 @@ import java.util.List;
 public class MetadataSelectionDTO {
     private String labelName;
     private List<String> values;
+    private String type;
+
+
 }

@@ -53,11 +53,11 @@ public class CreateFolderController {
         }
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<List<FolderDto>> getAllFolder() {
-        List<FolderDto> folders = folderService.getAllFolders();
-        return ResponseEntity.ok(folders);
-    }
+//    @GetMapping("/all")
+//    public ResponseEntity<List<FolderDto>> getAllFolder() {
+//        List<FolderDto> folders = folderService.getAllFolders();
+//        return ResponseEntity.ok(folders);
+//    }
 
     @PutMapping("/{folderId}")
     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
@@ -78,9 +78,8 @@ public class CreateFolderController {
     }
 
     @GetMapping("/getAllWithDocuments")
-    public List<Folder> getAllFoldersWithDoc()
+    public List<Folder> getAllFolders()
     {
-
         return folderService.getAllfolderWithDocument();
     }
 
@@ -98,6 +97,7 @@ public class CreateFolderController {
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
+
 
 
 }
