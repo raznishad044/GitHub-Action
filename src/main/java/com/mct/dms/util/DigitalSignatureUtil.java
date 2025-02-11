@@ -1,7 +1,5 @@
 package com.mct.dms.util;
 
-import com.mct.dms.entities.SignatureEntity;
-
 import java.security.*;
 import java.util.Base64;
 

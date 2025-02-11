@@ -1,5 +1,6 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
@@ -53,9 +54,9 @@ public class CreateFolderController {
     }
 
     @GetMapping("/all")
-    public List<Folder> getAllFolder()
-    {
-        return folderService.getAllFolders();
+    public ResponseEntity<List<FolderDto>> getAllFolder() {
+        List<FolderDto> folders = folderService.getAllFolders();
+        return ResponseEntity.ok(folders);
     }
 
     @PutMapping("/{folderId}")
@@ -77,8 +78,9 @@ public class CreateFolderController {
     }
 
     @GetMapping("/getAllWithDocuments")
-    public List<Folder> getAllFolders()
+    public List<Folder> getAllFoldersWithDoc()
     {
+
         return folderService.getAllfolderWithDocument();
     }
 
@@ -96,7 +98,6 @@ public class CreateFolderController {
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
-
 
 
 }
