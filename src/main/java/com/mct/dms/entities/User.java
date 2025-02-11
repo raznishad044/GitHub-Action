@@ -4,10 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.enumerator.ERole;
@@ -30,6 +27,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @ToString
 @Table(name = "users", schema = "dmsStream")
 @Audited(targetAuditMode = NOT_AUDITED)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class User extends AbstractEntity {
 
     @Id
@@ -81,6 +80,14 @@ public class User extends AbstractEntity {
 
     private String image;
 //    private String name;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime createDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
 
 
 

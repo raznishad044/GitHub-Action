@@ -1,7 +1,6 @@
 package com.mct.dms.services;
 
 import com.mct.dms.dto.DocumentCustomDTO;
-import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.dto.FolderCustomDTO;
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
@@ -106,10 +105,10 @@ public class MetadataSearchService {
         // Convert Folder to FolderCustomDTO
         return folders.stream()
                 .map(f -> new FolderCustomDTO(
-                        f.getName(),
-                        f.getDescription(),
-                        f.getLocalPath()
-                ))
+                f.getName(),
+                f.getDescription(),
+                f.getLocalPath()
+        ))
                 .collect(Collectors.toList());
     }
 
@@ -168,12 +167,10 @@ public class MetadataSearchService {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class MetadataSearchCriteria {
+
         private String groupName;
         private String labelName;
         private String type;
         private String value;
     }
 }
-    
-
-

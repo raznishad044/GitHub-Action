@@ -15,10 +15,13 @@ public class FormDto {
 
     private Long id;
     private String formName;
+    private String uuid;
     private List<SectionDto> sections;
-    private String name;
     private String description;
-    private String localPath;
+
+    private String formLink;
+
+
 
 
 }

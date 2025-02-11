@@ -1,16 +1,19 @@
 package com.mct.dms.entities;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.envers.Audited;
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -34,9 +37,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -45,6 +45,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Table(name = "document")
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class DocumentEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
@@ -74,10 +76,6 @@ public class DocumentEntity {
     //@JsonIgnore
     private Date createdDate;
 
-    //ManyToOne relationship with User for the owner of the document
-    // @ManyToOne(fetch = FetchType.EAGER) 
-    // @JoinColumn(name = "assign_to_owner_id")
-    // private User assignToOwner;
     @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
@@ -93,14 +91,13 @@ public class DocumentEntity {
     private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
-    @Column(name = "file_data",columnDefinition = "LONGBLOB" )
+    @Column(name = "file_data", columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
     // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
-
 
     @ManyToOne
     @JoinColumn(name = "current_acknowledger_id")
@@ -130,11 +127,12 @@ public class DocumentEntity {
     private AutomationWorkflowTemplate workflowTemplate;
 
     @JsonIgnore
-    @OneToMany(mappedBy = "document",fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    private List<MetadataValue>metadataValues;
+    @OneToMany(mappedBy = "document", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<MetadataValue> metadataValues;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
+    @JsonBackReference
     private Folder folder;
 
     @Column(name = "folder_path")
@@ -144,5 +142,8 @@ public class DocumentEntity {
 
     private String downloadedBy;
 
-}
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
 
+}

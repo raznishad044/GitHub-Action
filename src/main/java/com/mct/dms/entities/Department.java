@@ -1,12 +1,11 @@
 package com.mct.dms.entities;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonIdentityInfo;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.fasterxml.jackson.annotation.ObjectIdGenerators;
+import com.fasterxml.jackson.annotation.*;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -34,6 +33,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @AllArgsConstructor
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -56,6 +57,14 @@ public class Department {
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
     @JsonManagedReference
     private Set<PermissionForDocument> permissions;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime createDate;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
 
     private String modifiedBy;
 }

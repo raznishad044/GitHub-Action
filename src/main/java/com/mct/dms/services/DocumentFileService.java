@@ -169,6 +169,7 @@ public class DocumentFileService {
             dto.setKeyword(entity.getKeyword());
             dto.setDescription(entity.getDescription());
             dto.setVersion(entity.getVersion());
+            dto.setFilePath(entity.getFilePath());
             // Map notifyUserIds
 //              List<Long> notifyUserIds = permissionRepos.findByDocumentId(entity.getId())
 //              .stream()

@@ -52,7 +52,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
             "AND mv.value = :value")
     List<DocumentEntity> findDocumentsByMetadata( @RequestBody String groupName,String labelName,String value);
 
-    Collection<? extends DocumentEntity> findByFolderId(Long folderId);
+  //  Collection<? extends DocumentEntity> findByFolderId(Long folderId);
 
     Collection<? extends DocumentEntity> findByFolderPath(String path);
 
@@ -63,6 +63,9 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
             "JOIN MetadataLabel l ON v.label = l " +
             "WHERE l.labelName = :labelName AND v.value = :value")
     List<DocumentEntity> findByMetadataLabelAndValue(@Param("labelName") String labelName, @Param("value") String value);
+
+
+    List<DocumentEntity> findByFolderId(Long folderId);
 }
 
 
