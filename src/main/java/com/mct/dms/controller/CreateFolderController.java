@@ -1,12 +1,12 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.Subfolder;
 import com.mct.dms.services.FolderService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,11 +42,11 @@ public class CreateFolderController {
         return folderService.getFolder(id, name);
     }
 
-    @GetMapping("/all")
-    public List<Folder> getAllFolder()
-    {
-        return folderService.getAllFolders();
-    }
+//    @GetMapping("/all")
+//    public ResponseEntity<List<FolderDto>> getAllFolder() {
+//        List<FolderDto> folders = folderService.getAllFolders();
+//        return ResponseEntity.ok(folders);
+//    }
 
     @PutMapping("/{folderId}")
     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestBody FolderRequest request) {

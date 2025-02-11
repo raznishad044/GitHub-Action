@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
@@ -13,9 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class FolderService {
@@ -101,9 +102,27 @@ public class FolderService {
     }
 
 
-    public List<Folder> getAllFolders() {
-        return folderRepository.findAll();
-    }
+//    public List<FolderDto> getAllFolders() {
+//        return folderRepository.findAll().stream()
+//                .map(folder -> new FolderDto(
+//                        folder.getId(),
+//                        folder.getName(),
+//                        folder.getLocalPath(),
+//                        folder.getSubfolders().stream()
+//                                .map(subfolder -> new FolderDto.SubfolderDto(
+//                                        subfolder.getId(),
+//                                        subfolder.getName(),
+//                                        subfolder.getLocalPath()))
+//                                .collect(Collectors.toList()),
+//                        folder.getDocuments().stream()
+//                                .map(document -> new FolderDto.DocumentFolderDto(
+//                                        document.getId(),
+//                                        document.getFileName(),
+//                                        document.getFilePath()))
+//                                .collect(Collectors.toList())
+//                ))
+//                .collect(Collectors.toList());
+//    }
 
     @Transactional
     public Folder updateFolder(Long folderId, FolderRequest folderRequest) {

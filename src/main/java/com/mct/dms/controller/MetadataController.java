@@ -1,11 +1,12 @@
 package com.mct.dms.controller;
 
 
-import com.mct.dms.dto.MetadataAssignmentDTO;
-import com.mct.dms.dto.MetadataGroupDTO;
-import com.mct.dms.dto.MetadataSearchDTO;
+import com.mct.dms.dto.*;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.MetadataGroup;
+import com.mct.dms.entities.MetadataValue;
+import com.mct.dms.services.MetadaCreateService;
+import com.mct.dms.services.MetadataSearchService;
 import com.mct.dms.services.MetadataService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,11 +23,16 @@ public class MetadataController {
     private MetadataService metadataService;
 
 
+    @Autowired
+    private MetadataSearchService metadataSearchService;
+
+    @Autowired
+    private MetadaCreateService metadaCreateService;
 
 
     @PostMapping("/create-group")
-    public ResponseEntity<MetadataGroupDTO> createMetadataGroup(@RequestBody MetadataGroupDTO requestDTO) {
-        MetadataGroupDTO createdGroup = metadataService.createMetadataGroup(requestDTO);
+    public ResponseEntity<MetadataGroup2DTO> createMetadataGroup(@RequestBody MetadataGroup2DTO requestDTO) {
+        MetadataGroup2DTO createdGroup = metadaCreateService.createMetadataGroup(requestDTO);
         return ResponseEntity.ok(createdGroup);
     }
 
@@ -48,47 +54,64 @@ public class MetadataController {
 //        return ResponseEntity.ok().build();
 //    }
 
-    @GetMapping("/groups")
-    public ResponseEntity<List<MetadataGroup>> getAllMetadataGroups() {
-        List<MetadataGroup> groups = metadataService.getAllMetadataGroups();
-        return ResponseEntity.ok(groups);
+    /**
+     * Update a metadata value.
+     * @param metadataId Metadata ID to update
+     * @param newValue New value for metadata
+     * @return Response message
+     */
+    @PutMapping("/update/{metadataId}")
+    public ResponseEntity<String> updateMetadata(@PathVariable Long metadataId, @RequestParam String newValue) {
+        metadataSearchService.updateMetadata(metadataId, newValue);
+        return ResponseEntity.ok("Metadata updated successfully");
     }
+
+    /**
+     * Update metadata for a specific document.
+     * @param documentId Document ID
+     * @param metadataId Metadata ID to update
+     * @param newValue New value for metadata
+     * @return Response message
+     */
+    @PutMapping("/update/document/{documentId}/{metadataId}")
+    public ResponseEntity<String> updateMetadataForDocument(@PathVariable Long documentId, @PathVariable Long metadataId, @RequestParam String newValue) {
+        metadataSearchService.updateMetadataForDocument(documentId, metadataId, newValue);
+        return ResponseEntity.ok("Metadata for document updated successfully");
+    }
+
+    /**
+     * Delete a metadata entry.
+     * @param metadataId Metadata ID to delete
+     * @return Response message
+     */
+    @DeleteMapping("/delete/{metadataId}")
+    public ResponseEntity<String> deleteMetadata(@PathVariable Long metadataId) {
+        metadataSearchService.deleteMetadata(metadataId);
+        return ResponseEntity.ok("Metadata deleted successfully");
+    }
+
+
+    @GetMapping("/all")
+    public ResponseEntity<List<MetadataGroupStructuredDTO>> getAllGroupNames() {
+        return ResponseEntity.ok(metadataService.getAllStructuredMetadataGroups());
+    }
+
 
     @DeleteMapping("/delete/{groupId}")
     public ResponseEntity<Void> deleteMetadataGroup(@PathVariable Long groupId) {
         metadataService.deleteMetadataGroup(groupId);
         return ResponseEntity.ok().build();
     }
-    }
-//    @PostMapping("/group")
-//    public ResponseEntity<MetadataGroup> addMetadataGroup(@RequestBody MetadataGroup metadataGroup){
-//        MetadataGroup createGroup = metadataService.createMetadataGroup(metadataGroup);
-//
-//        return ResponseEntity.status(HttpStatus.CREATED).body(createGroup);
-//    }
-//
-//
-//    @PostMapping("/label")
-//    public ResponseEntity<MetadataLabel> addMetaDataLabel(MetadataLabel metadataLabel){
-//        MetadataLabel createLabel = metadataService.addMetadataLabel(metadataLabel);
-//
-//        return ResponseEntity.status(HttpStatus.CREATED).body(createLabel);
-//    }
-//
-//    @PostMapping("/value")
-//
-//    public ResponseEntity<MetadataValue> addMetadataValue(MetadataValue metadataValue){
-//
-//        MetadataValue createValue=metadataService.addMetadataValue(metadataValue);
-//
-//        return ResponseEntity.status(HttpStatus.CREATED).body(metadataValue);
-//    }
-//
-//    public ResponseEntity<List<DocumentEntity>>  searchDocument(@RequestBody String groupName, String labelName, String value){
-//
-//
-//        List<DocumentEntity> documentEntities = metadataService.searchMetadata(groupName,labelName,value);
-//        return ResponseEntity.ok(documentEntities);
-//    }
 
+    /**
+     * Get all metadata entries.
+     * @return List of all metadata
+     */
+    @GetMapping("/groups")
+    public ResponseEntity<List<MetadataValue>> getAllMetadata() {
+        List<MetadataValue> metadataList = metadataSearchService.getAllMetadata();
+        return ResponseEntity.ok(metadataList);
+    }
+
+    }
 

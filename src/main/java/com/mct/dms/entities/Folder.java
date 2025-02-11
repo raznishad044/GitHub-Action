@@ -9,6 +9,10 @@ import java.util.List;
 
 @Data
 @Entity
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Folder {
 
     @Id
@@ -23,64 +27,16 @@ public class Folder {
     @JsonManagedReference
     private List<Subfolder> subFolders = new ArrayList<>();
 
+    @JsonManagedReference
+    @OneToMany(mappedBy = "folder",fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues;
 
 
-    public Long getId() {
-        return id;
-    }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getLocalPath() {
-        return localPath;
-    }
-
-    public void setLocalPath(String localPath) {
-        this.localPath = localPath;
-    }
-
-    public List<Subfolder> getSubFolders() {
-        return subFolders;
-    }
-
-    public void setSubFolders(List<Subfolder> subFolders) {
-        this.subFolders = subFolders;
-    }
-
-    public Folder(Long id, String name, String description, String localPath,
-                  List<Subfolder> subFolders) {
-        super();
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.localPath = localPath;
-
-        this.subFolders = subFolders;
-    }
-
-    public Folder() {
-    }
 
     public Folder(String name2, String description2, String localPath2) {
-        // TODO Auto-generated constructor stub
+
     }
 
 

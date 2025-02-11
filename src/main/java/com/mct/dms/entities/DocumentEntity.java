@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.envers.Audited;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -128,8 +129,9 @@ public class DocumentEntity {
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
-    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
-    private List<MetadataValue>metadataValues =new ArrayList<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "document",fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<MetadataValue>metadataValues;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")

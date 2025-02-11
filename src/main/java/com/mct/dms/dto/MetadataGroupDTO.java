@@ -10,11 +10,12 @@ import java.util.List;
 
 @Data@AllArgsConstructor@NoArgsConstructor
 public class MetadataGroupDTO {
+    private Long id;
 
     private String groupName;
     private String description;
     private List<MetadataLabelDTO> labels;
 
-    public void setId(Long id) {
-    }
+
+
 }
