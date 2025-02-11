@@ -40,8 +40,8 @@ public class CreateFolderController {
     }
 
 
-    @GetMapping("/{id}")
-    public ResponseEntity<FolderGetDto> getFolderById(@PathVariable Long id) {
+    @GetMapping("/getById")
+    public ResponseEntity<FolderGetDto> getFolderById(@RequestParam Long id) {
         FolderGetDto folderDto = folderService.findById(id);
         return ResponseEntity.ok(folderDto);
     }

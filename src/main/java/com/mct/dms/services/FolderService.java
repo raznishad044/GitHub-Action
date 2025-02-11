@@ -85,7 +85,7 @@ public class FolderService {
                         document.getCreatedBy(),
                         document.getCreatedDate(),
                         document.getVersion(),
-                        document.getLastModifiedBy()))
+                        document.getModifiedDate()))
                 .collect(Collectors.toList());
 
         List<FolderGetDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
