@@ -25,7 +25,7 @@ public class MetadataGroup {
     private String groupName;
     private String description;
 
-    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, fetch = FetchType.LAZY) // Change to LAZY
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, fetch = FetchType.LAZY,orphanRemoval = true) // Change to LAZY
     @JsonManagedReference
     private List<MetadataLabel> labels;
 }

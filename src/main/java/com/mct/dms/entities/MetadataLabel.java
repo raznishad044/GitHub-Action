@@ -27,10 +27,10 @@ public class MetadataLabel {
     @JsonBackReference
     private MetadataGroup group;
 
-    @OneToMany(mappedBy = "label", cascade = CascadeType.ALL, fetch = FetchType.LAZY) // Change to LAZY
+    @OneToMany(mappedBy = "label", cascade = CascadeType.ALL, fetch = FetchType.LAZY,orphanRemoval = true ) // Change to LAZY
     @JsonManagedReference
     private List<MetadataValue> values;
 
-    @OneToMany(mappedBy = "label", cascade = CascadeType.ALL, fetch = FetchType.LAZY) // Change to LAZY
+    @OneToMany(mappedBy = "label", cascade = CascadeType.ALL, fetch = FetchType.LAZY,orphanRemoval = true ) // Change to LAZY
     private List<MetadataType> type;
 }
