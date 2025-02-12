@@ -470,6 +470,7 @@ public class DocumentDataWithPermissionService {
             Path directoryPath = Paths.get(baseFolderPath);
             if (!Files.exists(directoryPath)) {
                 Files.createDirectories(directoryPath);
+
             }
 
             // Save the file to the specified directory

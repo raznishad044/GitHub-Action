@@ -57,26 +57,20 @@ public class DocumentEntity {
 
     private String filePath;
 
-    // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(
-            name = "document_department", // The name of the join table
-            joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
-            inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
+            name = "document_department",
+            joinColumns = @JoinColumn(name = "document_id"),
+            inverseJoinColumns = @JoinColumn(name = "department_id")
     )
     @Column(nullable = true)
-    private List<Department> assignToDepartments; // List of departments
+    private List<Department> assignToDepartments;
 
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    //@JsonIgnore
     private Date createdDate;
 
-    //ManyToOne relationship with User for the owner of the document
-    // @ManyToOne(fetch = FetchType.EAGER) 
-    // @JoinColumn(name = "assign_to_owner_id")
-    // private User assignToOwner;
     @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
@@ -86,20 +80,17 @@ public class DocumentEntity {
     private String description;
     private double version;
 
-    // ElementCollection to store user IDs for notifications
     @ElementCollection
     @Column(nullable = true)
-    private List<Long> notifyUserIds; // List of users to notify
+    private List<Long> notifyUserIds;
 
     @Lob
-    @Column(name = "file_data",columnDefinition = "LONGBLOB")
-    private byte[] fileData;  // Storing the file as a BLOB
+    @Column(name = "file_data", columnDefinition = "LONGBLOB")
+    private byte[] fileData;
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
-    // Prevent the document from serializing the related PermissionForDocument
+    @JsonManagedReference
     private Set<PermissionForDocument> permissions;
-
 
     @ManyToOne
     @JoinColumn(name = "current_acknowledger_id")
@@ -123,13 +114,12 @@ public class DocumentEntity {
 
     private String status;
 
-    // New field to store the ID of the AutomationWorkflowTemplate
     @ManyToOne
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
-    private List<MetadataValue>metadataValues =new ArrayList<>();
+    private List<MetadataValue> metadataValues = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
@@ -139,8 +129,9 @@ public class DocumentEntity {
     private String folderPath;
 
     private String lastModifiedBy;
-
     private String downloadedBy;
 
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
 }
 
