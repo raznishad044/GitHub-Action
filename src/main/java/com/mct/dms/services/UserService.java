@@ -69,259 +69,38 @@ public class UserService {
             return userRepository.findById(id);
         }
 
-//    public User createUser(final String name, final String email, final List<String> description, final String group,
-//                           final List<String> reviewGroups, final List<String> viewGroups, final List<String> editGroups,
-//                           final List<String> removeGroups, final List<String> userInfoGroups, final Boolean favoriteDoc,
-//                           final Boolean chat, final Boolean protect, final Boolean avatar) {
-//
-//        if (userRepository.findByEmail(email).isPresent()) {
-//            throw new IllegalArgumentException("User with email " + email + " already exists");
-//        }
-//
-//        User newUser = new User();
-//        newUser.setName(name);
-//        newUser.setEmail(email);
-//        newUser.setDescriptions(description);
-//        newUser.setFavorite(favoriteDoc);
-//        newUser.setAvatar(avatar);
-//
-//        // Check if the group exists; if not, create it
-//        Group userGroup = groupRepository.findGroupByName(group)
-//                .orElseGet(() -> groupServices.createGroup(group));
-//        newUser.setGroup(userGroup);
-//
-//        List<Group> groupsReview = groupServices.createGroups(reviewGroups);
-//        List<Group> commentGroupsView = groupServices.createGroups(viewGroups);
-//        List<Group> commentGroupEdit = groupServices.createGroups(editGroups);
-//        List<Group> commentGroupsRemove = groupServices.createGroups(removeGroups);
-//        List<Group> usrInfoGroups = groupServices.createGroups(userInfoGroups);
-//
-//        Permission permission = permissionService.createPermission(
-//                groupsReview,
-//                commentGroupsView,
-//                commentGroupEdit,
-//                commentGroupsRemove,
-//                usrInfoGroups,
-//                chat,
-//                protect
-//        );
-//
-//        newUser.setPermissionForEditor(permission);
-//
-//        userRepository.save(newUser);
-//        log.info("User created successfully with ID: {}", newUser.getId());
-//        return newUser;
-//    }
-//
-//    // Create permissions
-////            Permission permission = permissionService.createPermission(
-////                    groupRepository.createGroups(reviewGroups),
-////                    groupRepository.createGroups(viewGroups),
-////                    groupRepository.createGroups(editGroups),
-////                    groupRepository.createGroups(removeGroups),
-////                    groupRepository.createGroups(userInfoGroups),
-////                    chat, protect
-////            );
-////            newUser.setPermissions(permission);
-//
-//            // Save the new user
-//
-//
-//
-//    @Transactional
-//    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
-//        List<InviteUserDTO> invitedUsers = new ArrayList<>();
-//        String loggedInUserEmail = getLoggedInUserEmail();
-//
-//        for (InviteUserDTO invitation : userInvitations) {
-//            try {
-//                Group userGroup = null;
-//                if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
-//                    userGroup = groupRepository.findGroupByName(invitation.getGroupName())
-//                            .orElseGet(() -> {
-//                                Group newGroup = new Group();
-//                                newGroup.setName(invitation.getGroupName());
-//                                return groupRepository.save(newGroup);
-//                            });
-//                }
-//
-//                User user = processUserInvitation(invitation, userGroup);
-//                invitedUsers.add(convertToDTO(user));
-//                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
-//            } catch (Exception e) {
-//                log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
-//            }
-//        }
-//        return invitedUsers;
-//    }
-//
-//    private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
-//        validateInputs(invitation);
-//        User user = createUser(invitation.getFullName(), invitation.getEmail(), Collections.emptyList(),
-//                invitation.getGroupName(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
-//                Collections.emptyList(), Collections.emptyList(), false, false, false, false);
-//
-//        if (userGroup != null) {
-//            user.setGroup(userGroup);
-//        }
-//        assignDepartment(user, invitation.getDepartmentName());
-//        configureUserPermissions(user, invitation.getGroupName());
-//
-//        user = userRepository.save(user);
-//
-//        if (user.getToken() != null) {
-//            sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
-//        } else {
-//            log.warn("Token generation failed for user: {}", user.getEmail());
-//        }
-//
-//        return user;
-//    }
-//
-//    private void assignDepartment(User user, String departmentName) {
-//        if (departmentName != null && !departmentName.trim().isEmpty()) {
-//            Department department = departmentRepository.findByDepartmentName(departmentName)
-//                    .orElseThrow(() -> new IllegalArgumentException(String.format("Department '%s' not found", departmentName)));
-//            user.setDepartment(department);
-//        }
-//    }
-//
-//    private void configureUserPermissions(User user, String groupName) {
-//        List<String> descriptions = new ArrayList<>();
-//        if (groupName == null || groupName.trim().isEmpty()) {
-//            configureDefaultPermissions(user, descriptions);
-//            user.setGroup(null);
-//            user.setDescriptions(descriptions);
-//            return;
-//        }
-//
-//        Optional<Group> existingGroup = groupRepository.findGroupByName(groupName);
-//        if (existingGroup.isPresent()) {
-//            configureGroupSpecificPermissions(user, groupName, descriptions);
-//            user.setGroup(existingGroup.get());
-//        } else {
-//            log.warn("Group '{}' not found. Using default permissions.", groupName);
-//            configureDefaultPermissions(user, descriptions);
-//            user.setGroup(null);
-//        }
-//        user.setDescriptions(descriptions);
-//    }
-//
-//    private void configureDefaultPermissions(User user, List<String> descriptions) {
-//        descriptions.addAll(Arrays.asList(
-//                "Doesn't belong to any group",
-//                "Can review all the changes",
-//                "Can perform all actions with comments",
-//                "The file favorite state is undefined"
-//        ));
-//        user.setFavorite(null);
-//        user.setAvatar(false);
-//    }
-//
-//    private void configureGroupSpecificPermissions(User user, String groupName, List<String> descriptions) {
-//        switch (groupName.toLowerCase()) {
-//            case "group-2":
-//                setGroup2Permissions(user, descriptions);
-//                break;
-//            case "group-3":
-//                setGroup3Permissions(user, descriptions);
-//                break;
-//            default:
-//                throw new IllegalArgumentException("Invalid group name: " + groupName);
-//        }
-//    }
-//
-//    private void setGroup2Permissions(User user, List<String> descriptions) {
-//        descriptions.addAll(Arrays.asList(
-//                "Belongs to Group2",
-//                "Can review own changes and changes by users without groups",
-//                "Can view and edit comments from users without groups",
-//                "Can create files from editor"
-//        ));
-//        user.setFavorite(true);
-//        user.setAvatar(true);
-//    }
-//
-//    private void setGroup3Permissions(User user, List<String> descriptions) {
-//        descriptions.addAll(Arrays.asList(
-//                "Belongs to Group3",
-//                "Can review changes from Group2",
-//                "Can view comments from Group2 and Group3",
-//                "Cannot copy, download, or print files"
-//        ));
-//        user.setFavorite(false);
-//        user.setAvatar(true);
-//    }
-//
-//    private void validateInputs(InviteUserDTO invitation) {
-//        if (invitation == null || invitation.getEmail() == null || invitation.getFullName() == null) {
-//            throw new IllegalArgumentException("Invalid user invitation data");
-//        }
-//    }
-//
-//        private void sendInvitationEmail(String email, String fullName, String token) {
-//            String resetLink = "http://your-website.com/invite_user_pass?token=" + token;
-//            String senderName = "DMS";
-//            String senderEmail = "lms@maplecloudtechnologies.com";
-//            String emailContent = "<p>Dear " + fullName + ",</p>";
-//            emailContent += "<p>To set your password, please click the following link:</p>";
-//            emailContent += "<p><a href=\"" + resetLink + "\">Set Password</a></p>";
-//            emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
-//
-//            try {
-//                MimeMessage message = javaMailSender.createMimeMessage();
-//                MimeMessageHelper helper = new MimeMessageHelper(message);
-//                helper.setFrom(senderEmail, senderName);
-//                helper.setTo(email);
-//                helper.setSubject("Set Your Password");
-//                helper.setText(emailContent, true);
-//                javaMailSender.send(message);
-//                log.info("Invitation email sent successfully.");
-//            } catch (UnsupportedEncodingException | MessagingException e) {
-//                log.error("Failed to send email: " + e.getMessage());
-//            }
-//        }
-
-//        private String getLoggedInUserEmail() {
-//            // Implement logic to retrieve the logged-in user's email
-//            return "loggedInUser@example.com";
-//        }
-
-//        private InviteUserDTO convertToDTO(User user) {
-//            // Implement conversion logic from User to InviteUserDTO
-//            return new InviteUserDTO();
-//        }
 
 
 
-    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
-        List<InviteUserDTO> invitedUsers = new ArrayList<>();
-        String loggedInUserEmail = getLoggedInUserEmail();
+@Transactional
+public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
+    List<InviteUserDTO> invitedUsers = new ArrayList<>();
+    String loggedInUserEmail = getLoggedInUserEmail();
 
 
-        for (InviteUserDTO invitation : userInvitations) {
-            try {
-                // Create or get group first if specified
-                Group userGroup = null;
-                if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
-                    userGroup = groupRepository.findGroupByName(invitation.getGroupName())
-                            .orElseGet(() -> {
-                                Group newGroup = new Group();
-                                newGroup.setName(invitation.getGroupName());
-                                return groupRepository.save(newGroup);
-                            });
-                }
-
-                User user = processUserInvitation(invitation, userGroup);
-                invitedUsers.add(convertToDTO(user));
-                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
-            } catch (Exception e) {
-                log.error("Failed to process invitation for user: {} - {}",
-                        invitation.getEmail(), e.getMessage());
+    for (InviteUserDTO invitation : userInvitations) {
+        try {
+            // Create or get group first if specified
+            Group userGroup = null;
+            if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
+                userGroup = groupRepository.findGroupByName(invitation.getGroupName())
+                        .orElseGet(() -> {
+                            Group newGroup = new Group();
+                            newGroup.setName(invitation.getGroupName());
+                            return groupRepository.save(newGroup);
+                        });
             }
+
+            User user = processUserInvitation(invitation, userGroup);
+            invitedUsers.add(convertToDTO(user));
+            auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
+        } catch (Exception e) {
+            log.error("Failed to process invitation for user: {} - {}",
+                    invitation.getEmail(), e.getMessage());
         }
-        return invitedUsers;
     }
+    return invitedUsers;
+}
 
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
@@ -429,7 +208,7 @@ public class UserService {
 
     private User createUser(String email, String fullName, ERole role
 
-                        ) {
+    ) {
         User user = new User();
         user.setEmail(email);
         user.setFullName(fullName);
@@ -484,29 +263,8 @@ public class UserService {
     }
 
 
-    public List<InviteUserDTO> inviteUsers(List<InviteUserDTO> userInvitations) {
-        List<InviteUserDTO> invitedUsers = new ArrayList<>();
-        String loggedInUserEmail = getLoggedInUserEmail();
 
-        for (InviteUserDTO userInvitation : userInvitations) {
-            if (userInvitation.getEmail() == null || userInvitation.getFullName() == null || userInvitation.getRole() == null) {
-                throw new IllegalArgumentException("Email, full name, and role must not be null.");
-            }
-            User user = new User();
-            user.setEmail(userInvitation.getEmail());
-            user.setFullName(userInvitation.getFullName());
-            user.setRole(userInvitation.getRole());
-            user.setActive(false); // Default inactive
-            user.setCreatedBy(loggedInUserEmail);
 
-            userRepository.save(user);
-
-            auditLogService.logAction("INVITE_USER", "User", user.getId(), loggedInUserEmail);
-            invitedUsers.add(userInvitation);
-        }
-
-        return invitedUsers;
-    }
 
 
     @Transactional
@@ -518,34 +276,35 @@ public class UserService {
             user.setFullName(inviteUserDTO.getFullName());
         }
 
-        if (inviteUserDTO.getEmail() != null) {
-            if (!inviteUserDTO.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
-                throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
-            }
-            user.setEmail(inviteUserDTO.getEmail());
+        if (inviteUserDTO.getEmail() != null && !inviteUserDTO.getEmail().equals(user.getEmail())
+                && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
+            throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
         }
+        user.setEmail(inviteUserDTO.getEmail());
 
         if (inviteUserDTO.getRole() != null) {
             user.setRole(inviteUserDTO.getRole());
         }
 
+        // ✅ Handle Group Update
+        if (inviteUserDTO.getGroupName() != null) {
+            Group group = groupRepository.findGroupByName(inviteUserDTO.getGroupName())
+                    .orElseThrow(() -> new IllegalArgumentException("Error: Group " + inviteUserDTO.getGroupName() + " not found."));
+            user.setGroup(group);
+        }
+
+        // ✅ Handle Department Update
         if (inviteUserDTO.getDepartmentName() != null) {
             Department department = departmentRepository.findByDepartmentName(inviteUserDTO.getDepartmentName())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Department with name " + inviteUserDTO.getDepartmentName() + " not found."));
+                    .orElseThrow(() -> new IllegalArgumentException("Department with name " + inviteUserDTO.getDepartmentName() + " not found."));
             user.setDepartment(department);
         }
 
-        String loggedInUserEmail = getLoggedInUserEmail();
-
-        user.setModifiedBy(loggedInUserEmail);
+        user.setModifiedBy(getLoggedInUserEmail());
         user.setModifiedDate(LocalDateTime.now());
 
-        // Save the updated user
         User updatedUser = userRepository.save(user);
-
-        // Log the update action
-        auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), loggedInUserEmail);
+        auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), getLoggedInUserEmail());
 
         return updatedUser;
     }
@@ -612,28 +371,6 @@ public class UserService {
         return userDTOs;
     }
 
-    // // Converts UserEntity to InviteUserDTO
-    // private InviteUserDTO convertToDTOs(User user) {
-    //     if (user == null) {
-    //         System.out.println("User is null, skipping conversion.");
-    //         return null;
-    //     }
-    //     InviteUserDTO dto = new InviteUserDTO();
-    //     dto.setId(user.getId());
-    //     dto.setFullName(user.getFullName());
-    //     dto.setEmail(user.getEmail());
-    //     dto.setRole(user.getRole());
-    //     // Set department name if department exists
-    //     if (user.getDepartment() != null) {
-    //         dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
-    //     } else {
-    //         dto.setDepartmentName(null);
-    //     }
-    //     // Set the active status from the User entity
-    //     dto.setActive(user.isActive());  // Correctly use user.active() to get the actual active status
-    //     System.out.println("Converted user to DTO: " + dto);
-    //     return dto;
-    // }
     public User getByEmail(String email) {
         return userRepository.getByEmail(email);
     }

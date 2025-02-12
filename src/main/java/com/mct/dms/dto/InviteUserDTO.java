@@ -20,7 +20,7 @@ public class InviteUserDTO {
 
     private String departmentName; // Optional
 
-    private boolean active;  // Added the active field
+    private boolean active =false;  // Added the active field
 
     public InviteUserDTO(Long id, String email, String fullName, ERole role, String departmentName, boolean active) {
         this.id = id;
