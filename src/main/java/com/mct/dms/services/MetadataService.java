@@ -7,6 +7,8 @@ import com.mct.dms.entities.MetadataType;
 import com.mct.dms.entities.MetadataValue;
 import com.mct.dms.repositories.MetadataGroupRepo;
 import com.mct.dms.repositories.MetadataLabelRepo;
+import com.mct.dms.repositories.MetadataTypeRepo;
+import com.mct.dms.repositories.MetadataValueRepo;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +27,13 @@ public class MetadataService {
     private MetadataGroupRepo groupRepository;
 
     @Autowired
+    private MetadataValueRepo metadataValueRepo;
+
+    @Autowired
     private MetadataLabelRepo metadataLabelRepo;
+
+    @Autowired
+    private MetadataTypeRepo metadataTypeRepo;
 //    public MetadataGroupDTO createMetadataGroup(MetadataGroupDTO requestDTO) {
 //        MetadataGroup group = new MetadataGroup();
 //        group.setGroupName(requestDTO.getGroupName());
@@ -241,12 +249,26 @@ public class MetadataService {
                         metadataValue.getLabel().getGroup().getGroupName() : null
         );
     }
-
     @Transactional
     public void deleteMetadataGroup(Long groupId) {
-        if (!groupRepository.existsById(groupId)) {
-            throw new EntityNotFoundException("Metadata group not found with id: " + groupId);
+        MetadataGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Metadata group not found with id: " + groupId));
+
+        // Step 1: Delete all MetadataValues associated with MetadataLabels
+        for (MetadataLabel label : group.getLabels()) {
+            metadataValueRepo.deleteByLabel(label);
         }
-        groupRepository.deleteById(groupId);
+
+        // Step 2: Delete all MetadataTypes associated with MetadataLabels
+        for (MetadataLabel label : group.getLabels()) {
+            metadataTypeRepo.deleteByLabel(label);
+        }
+
+        // Step 3: Delete all MetadataLabels
+        metadataLabelRepo.deleteAll(group.getLabels());
+
+        // Step 4: Delete the MetadataGroup
+        groupRepository.delete(group);
     }
+
 }
