@@ -99,9 +99,9 @@ public class DocumentEntity {
     // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
 
-    @ManyToOne
-    @JoinColumn(name = "current_acknowledger_id")
-    private User currentAcknowledger;
+//    @ManyToOne
+//    @JoinColumn(name = "current_acknowledger_id")
+//    private User currentAcknowledger;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "initiator_id", nullable = true)
@@ -145,5 +145,9 @@ public class DocumentEntity {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private LocalDateTime modifiedDate;
+
+    @ManyToOne
+    @JoinColumn(name = "manualWorkflow_id")
+    private BaseWorkflow workflowId;
 
 }

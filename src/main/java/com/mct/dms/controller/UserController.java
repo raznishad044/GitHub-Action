@@ -64,18 +64,18 @@ public class UserController {
         }
     }
 
-    @PostMapping("/invite-with-department")
-    public ResponseEntity<?> inviteMultipleUsersWithDepartment(@RequestBody List<InviteUserDTO> userInvitations) {
-        try {
-            List<InviteUserDTO> invitedUsers = inviteUserService.inviteUsersWithDepartment(userInvitations);
-            return ResponseEntity.ok(invitedUsers);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
-        }
-    }
+//    @PostMapping("/invite-with-department")
+//    public ResponseEntity<?> inviteMultipleUsersWithDepartment(@RequestBody List<InviteUserDTO> userInvitations) {
+//        try {
+//            List<InviteUserDTO> invitedUsers = inviteUserService.inviteUsersWithDepartment(userInvitations);
+//            return ResponseEntity.ok(invitedUsers);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));
+//        } catch (Exception e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
+//        }
+//    }
 
     /**
      * Set password for user

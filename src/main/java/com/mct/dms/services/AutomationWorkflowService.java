@@ -343,20 +343,23 @@ public class AutomationWorkflowService {
         // Notify the initiator about the document status change
         // Notify the initiator only when the document status changes to Approved or Rejected
         if ("Approved".equalsIgnoreCase(document.getStatus()) || "Rejected".equalsIgnoreCase(document.getStatus())) {
+
+            document.setWorkflowTemplate(null);
+            documentRepository.save(document);
+
             User initiator = document.getInitiator();
             if (initiator != null) {
                 notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                         "Document '" + document.getFileName() + "' status changed to: " + document.getStatus());
             }
-        }
+
 
         // Notify all approvers if the document is approved or rejected
-        if ("Approved".equalsIgnoreCase(document.getStatus()) || "Rejected".equalsIgnoreCase(document.getStatus())) {
-            List<Long> approverIds = template.getUserIds();
-            String documentUrl = generateDocumentUrl(document);
-            notificationService.sendNotificationToUsers(approverIds, document.getId(),
-                    "Document '" + document.getFileName() + "' has been " + document.getStatus() + ". You can view the document here: " + documentUrl);
-        }
+        List<Long> approverIds = template.getUserIds();
+        String documentUrl = generateDocumentUrl(document);
+        notificationService.sendNotificationToUsers(approverIds, document.getId(),
+                "Document '" + document.getFileName() + "' has been " + document.getStatus() + ". You can view the document here: " + documentUrl);
+    }
         return new AutomaticUserHandleResponse(true, "User action handled successfully", document.getStatus());
 
     }
