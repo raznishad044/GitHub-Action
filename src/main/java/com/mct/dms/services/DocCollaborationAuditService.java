@@ -16,6 +16,6 @@ public class DocCollaborationAuditService {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public DocCollaborationAudit saveDocAuditOperation(DocCollaborationAudit docCollaborationAudit) {
-				return docCollaborationAuditRepository.save(docCollaborationAudit);
+		return docCollaborationAuditRepository.save(docCollaborationAudit);
 	}
 }
