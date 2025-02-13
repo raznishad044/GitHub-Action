@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mct.dms.dto.CollabAuditStatusDto;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
 import com.mct.dms.exceptions.CustomNotFoundException;
@@ -34,8 +32,8 @@ public class DocCollaborationController {
 
 	private final DocCollaborationService docCollaborationService;
 
-	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationService.class);
-	//use
+	 private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
+	// 1 step : use
 	
 	/**
 	 * Insert initial docuemnt data
@@ -47,13 +45,13 @@ public class DocCollaborationController {
 	@PostMapping("/initiate")
 	public ResponseEntity<DocCollaboration> startCollaboration(@RequestBody DocCollaboration docCollaboration)
 			throws IllegalAccessException, InvocationTargetException {
+		logger.info("Initiating collaboration for document: {}", docCollaboration);
 		DocCollaboration collaboration = docCollaborationService.startCollaboration(docCollaboration);
-
 		return ResponseEntity.ok(collaboration);
 	}
 	
 	
-	// use
+	// 2 step : use
 	/**
 	 * fetch docuemnt details based on document_id and status: ACTIVE
 	 * @param documentId
@@ -70,7 +68,7 @@ public class DocCollaborationController {
 		}
 	}
 
-	// use
+	//3.step : use
 	
 	/**
 	 * Insert audit details into audit table
@@ -81,11 +79,12 @@ public class DocCollaborationController {
 	 */
 	@PostMapping("audit")
 	public ResponseEntity<DocCollaborationAudit> addCollabAuditOperation(@RequestBody DocCollaborationAudit docCollaborationAudit) throws IllegalAccessException, InvocationTargetException {
+		logger.info("Add audit collaboration for document: {}", docCollaborationAudit);
 		DocCollaborationAudit addCollabAudit = docCollaborationService.addCollabAuditOperation(docCollaborationAudit);
 		return ResponseEntity.ok(addCollabAudit);
 	}
 	
-	//use
+	//4 Step: use
 	/**
 	 * fetch audit report 
 	 * @return List<DocCollaborationAudit>
@@ -103,7 +102,7 @@ public class DocCollaborationController {
 	}
 	
 	
-	//use
+	// 5 Step: use
 		/**
 		 * fetch all initiate report 
 		 * @return List<DocCollaboration>
@@ -116,27 +115,11 @@ public class DocCollaborationController {
 			List<DocCollaboration> allCollabIntiate = docCollaborationService.getAllCollabInitiates();
 			return ResponseEntity.ok(allCollabIntiate);
 		} catch (Exception e) {
-			logger.error("Error fetching collaboration  audit  method getAllCollabInitiates {}: {}",  e.getMessage(), e);
+			logger.error("Error fetching collaboration initiates  method getAllCollabInitiates {}: {}",  e.getMessage(), e);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
 		}
 	}
 	
-	
-	
-	
-	/*
-	 * // not use
-	 * 
-	 * @PostMapping("/audit") public ResponseEntity<String>
-	 * addCollabAudit(@RequestBody DocCollaborationAudit docCollaborationAudit)
-	 * throws IllegalAccessException, InvocationTargetException {
-	 * docCollaborationService.addCollabAudit(docCollaborationAudit); return new
-	 * ResponseEntity<>("Add collab audit successfully", HttpStatus.OK);
-	 * 
-	 * }
-	 */	
-	
-
 	
 	// not use
 	/**
@@ -154,18 +137,6 @@ public class DocCollaborationController {
 		}
 	}
 
-
-	// update audit status
-	@PatchMapping("/audit-status/{docCollabAuditId}")
-	public ResponseEntity<DocCollaborationAudit> updateCollabAuditStatus(@RequestBody CollabAuditStatusDto collabAuditStatusDto,
-			@PathVariable Long docCollabAuditId) {
-		DocCollaborationAudit response = docCollaborationService.updateCollabAuditStatus(collabAuditStatusDto, docCollabAuditId);
-		return ResponseEntity.ok(response);
-	}
-
-	
-	
-	
 	// not use
 	/**
 	 * Fetch list of active document task
