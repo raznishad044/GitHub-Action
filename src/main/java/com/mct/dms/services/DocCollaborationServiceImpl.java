@@ -3,21 +3,20 @@ package com.mct.dms.services;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.constant.Constants;
-import com.mct.dms.dto.CollabAuditStatusDto;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
-import com.mct.dms.exceptions.CustomNotFoundException;
+import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocCollaborationAuditRepository;
 import com.mct.dms.repositories.DocCollaborationRepository;
+import com.mct.dms.repositories.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,9 +27,10 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	private final DocCollaborationRepository docCollaborationRepository;
 
 	private final DocCollaborationAuditRepository docCollaborationAuditRepository;
+	private final UserRepository userRepository;
 
-	@Lazy
-	private final DocCollaborationAuditService docCollaborationAuditService;
+	// @Lazy
+	// private final DocCollaborationAuditService docCollaborationAuditService;
 
 	private static final Logger log = LoggerFactory.getLogger(DocCollaborationServiceImpl.class);
 
@@ -42,57 +42,36 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	public DocCollaboration startCollaboration(DocCollaboration docCollaboration)
 			throws IllegalAccessException, InvocationTargetException {
 		log.info("Starting document collaboration for document: {}", docCollaboration);
-		// maually added value in initiate table
+
+		// Step1 : Store Collaboration
 		docCollaboration.setStatus(Constants.ACTIVE);
-		// Added for Audit Purpose, maually added value in audit table
-		docCollaboration.getDocCollabAudit().get(0).setAction(Constants.INPROGRESS);
-		docCollaboration.getDocCollabAudit().get(0).setStatus(Constants.ACTIVE);
+		User user = userRepository.getById(Math.toIntExact(docCollaboration.getInitiatorId()));
+		docCollaboration.setInitiatorName(user.getFullName());
 		DocCollaboration collaboration = docCollaborationRepository.save(docCollaboration);
+
+		// Step 2 : STORE Initial Audit for L1 with EDIT workflow status
+		DocCollaborationAudit audit = new DocCollaborationAudit();
+		audit.setDocCollaborationId(docCollaboration.getId());
+		audit.setDocumentId(docCollaboration.getDocumentId());
+		audit.setFileUrl(docCollaboration.getFileUrl());
+		audit.setAction(Constants.INPROGRESS);
+		audit.setStatus(Constants.ACTIVE);
+		audit.setDocWorklowStatus(Constants.EDIT);
+		audit.setNotify("File for edit");
+		Long userId = docCollaboration.getCollaborators().get("L-1");
+		audit.setCollaboratorId(userId);
+		audit.setCollaboratorLabel("L-1");
+		User userAccount = userRepository.getById(userId.intValue());
+		audit.setCollaboratorName(userAccount.getFullName());
+		// audit.setUpdatedBy(null);
+		docCollaborationAuditRepository.save(audit);
+
 		return collaboration;
 	}
 
-	// 2 STEP : use
+	// 4 step :use
 	/**
-	 * Fetch document details based on doucment id and activeInactiveStatus
-	 */
-
-	@Override
-	public List<DocCollaborationAudit> getCollabByDucumentIdactiveInactiveStatus(Long documentId,
-			String activeInactiveStatus) {
-		log.info("Fetching collaboration audit records for document ID: {} with status: {}", documentId,
-				activeInactiveStatus);
-		try {
-
-			// Validate input parameters
-			if (documentId == null || activeInactiveStatus == null || activeInactiveStatus.isBlank()) {
-				log.error("Invalid input: documentId or activeInactiveStatus is null/empty");
-				throw new IllegalArgumentException("Document ID and status must not be null or empty");
-			}
-
-			List<DocCollaborationAudit> docCollaborationAudits = docCollaborationAuditRepository
-					.findByDocumentIdAndStatus(documentId, activeInactiveStatus);
-
-			if (docCollaborationAudits.isEmpty()) {
-				log.warn("No audit records found for document ID: {} with status: {}", documentId,
-						activeInactiveStatus);
-			} else {
-				log.info("Retrieved {} audit records for document ID: {} with status: {}",
-						docCollaborationAudits.size(), documentId, activeInactiveStatus);
-			}
-
-			return docCollaborationAudits;
-		} catch (Exception e) {
-			log.error("Error while fetching audit records for document ID: {} with status: {}. Error: {}", documentId,
-					activeInactiveStatus, e.getMessage(), e);
-			throw new RuntimeException("Failed to fetch audit records", e);
-		}
-	}
-
-	// 3 step :use
-	/**
-	 * 1: save data into audit table 2: find second last entry of the table 3:
-	 * update existing second last row data in audit table 4. call to
-	 * rejectCollabAuditOperation method
+	 * 1: save data into audit table: updateRejectActionInCollabAudit method
 	 * 
 	 * @throws InvocationTargetException
 	 * @throws IllegalAccessException
@@ -103,65 +82,132 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			throws IllegalAccessException, InvocationTargetException {
 		log.info("save audit collaboration details for document: {}", docCollaborationAudit);
 		// Added for Audit Purpose, maually added value in audit table
-		docCollaborationAudit.setAction(Constants.INPROGRESS);
-		docCollaborationAudit.setStatus(Constants.ACTIVE);
+		DocCollaborationAudit response = null;
+		DocCollaboration docCollaboration = docCollaborationRepository
+				.findById(docCollaborationAudit.getDocCollaborationId()).get();
+		Optional<String> labelOpt = docCollaboration.getCollaborators().entrySet().stream()
+				.filter(entry -> entry.getValue().equals(docCollaborationAudit.getCollaboratorId()))
+				.map(Map.Entry::getKey).findFirst();
 
-		if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REJECT)) {
-			DocCollaborationAudit rejectcollaborationAudit = new DocCollaborationAudit();
-			BeanUtils.copyProperties(rejectcollaborationAudit, docCollaborationAudit);
-			rejectCollabAuditOperation(rejectcollaborationAudit);
-			docCollaborationAudit.setDocWorklowStatus(Constants.EDIT);
-		}
+		if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REJECT)) { // dry run -> L1
 
-		if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.APPROVED)) {
-			docCollaborationAudit.setAction(Constants.COMPLETE);
-			docCollaborationAudit.setStatus(Constants.INACTIVE);
-			updateInitiateStatus(docCollaborationAudit.getDocCollaborationId());
+			docCollaborationAudit.setAction(Constants.INPROGRESS);
+			docCollaborationAudit.setStatus(Constants.ACTIVE);
+			if (labelOpt.isPresent()) {
+				docCollaborationAudit.setCollaboratorLabel(labelOpt.get());
+			}
+			docCollaborationAudit.setObserverId(docCollaborationAudit.getObserverId());
+			docCollaborationAudit.setApproverId(docCollaborationAudit.getApproverId());
+			User userDetails = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
+			docCollaborationAudit.setCollaboratorName(userDetails.getFullName());
+			docCollaborationAudit.setCreatedBy(userDetails.getFullName());
+			// Step 1 : Store current audit of REJECT
+			docCollaborationAuditRepository.save(docCollaborationAudit);
+			// Step 2 : Update Status as In-Active for current collaborator
+			docCollaborationAuditRepository.updateRejectActionInCollabAudit(docCollaborationAudit.getCollaboratorId(),
+					docCollaborationAudit.getDocCollaborationId());
+			// Step 3 : Create new entry for current collaborator with workflow status
+			// "EDIT"
 
-		}
-		// save data into audit table
-		DocCollaborationAudit collaborationAudit = docCollaborationAuditService
-				.saveDocAuditOperation(docCollaborationAudit);
+			// Step 2 : STORE Initial Audit for L1 with EDIT workflow status
+			DocCollaborationAudit audit = new DocCollaborationAudit();
+			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
+			audit.setDocumentId(docCollaborationAudit.getDocumentId());
+			audit.setFileUrl(docCollaborationAudit.getFileUrl());
+			audit.setAction(Constants.INPROGRESS);
+			audit.setStatus(Constants.ACTIVE);
+			audit.setDocWorklowStatus(Constants.EDIT);
+			audit.setNotify(docCollaborationAudit.getAction());
+			audit.setCollaboratorId(docCollaborationAudit.getCollaboratorId());
+			if (labelOpt.isPresent()) {
+				audit.setCollaboratorLabel(labelOpt.get());
+			}
+			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
+			audit.setCollaboratorName(userAccount.getFullName());
+			response = docCollaborationAuditRepository.save(audit);
+		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REVIEW)) {
+			DocCollaborationAudit audit = new DocCollaborationAudit();
+			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
+			audit.setDocumentId(docCollaborationAudit.getDocumentId());
+			audit.setFileUrl(docCollaborationAudit.getFileUrl());
+			audit.setAction(Constants.INPROGRESS);
+			audit.setStatus(Constants.ACTIVE);
+			audit.setDocWorklowStatus(Constants.REVIEW);
+			audit.setNotify(docCollaborationAudit.getNotify());
+			audit.setCollaboratorId(docCollaborationAudit.getCollaboratorId());
+			if (labelOpt.isPresent()) {
+				audit.setCollaboratorLabel(labelOpt.get());
+			}
+			audit.setObserverId(docCollaborationAudit.getObserverId());
+			audit.setApproverId(docCollaborationAudit.getApproverId());
+			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
+			audit.setCollaboratorName(userAccount.getFullName());
+			// audit.setUpdatedBy(userAccount.getFullName());
+			response = docCollaborationAuditRepository.save(audit);
+		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.APPROVED)) {
+			// Step 1 : Store current audit as workflow status as 'APPROVED'
+			DocCollaborationAudit audit = new DocCollaborationAudit();
+			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
+			audit.setDocumentId(docCollaborationAudit.getDocumentId());
+			audit.setFileUrl(docCollaborationAudit.getFileUrl());
+			audit.setAction(Constants.COMPLETE);
+			audit.setStatus(Constants.INACTIVE);
+			audit.setDocWorklowStatus(Constants.APPROVED);
+			audit.setNotify(docCollaborationAudit.getNotify());
+			audit.setCollaboratorId(docCollaborationAudit.getCollaboratorId());
+			if (labelOpt.isPresent()) {
+				audit.setCollaboratorLabel(labelOpt.get());
+			}
+			audit.setObserverId(docCollaborationAudit.getObserverId());
+			audit.setApproverId(docCollaborationAudit.getApproverId());
+			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
+			audit.setCollaboratorName(userAccount.getFullName());
+			response = docCollaborationAuditRepository.save(audit);
+			docCollaborationAuditRepository.updateRejectActionInCollabAudit(docCollaborationAudit.getCollaboratorId(),
+					docCollaborationAudit.getDocCollaborationId());
 
-		// find second last entry of the table
-		DocCollaborationAudit docCollaborationAudits = docCollaborationAuditRepository.findSecondLastRecordById();
-		CollabAuditStatusDto collabAuditStatusDto = new CollabAuditStatusDto();
-		if (docCollaborationAudits.getAction().equals(Constants.INPROGRESS)) {
-			collabAuditStatusDto.setAction(Constants.COMPLETE);
+			// Step 2 : Lookup next collaborator for Doc Collaborator ID
+			String nextLabel = null;
+			if (labelOpt.isPresent()) {
+				int nextLableNum = Integer.valueOf(labelOpt.get().split("-")[1]) + 1;
+				nextLabel = "L-" + nextLableNum;
+			}
+			if (docCollaboration.getCollaborators().containsKey(nextLabel)) {
+
+				// Step 3 : STORE Initial Audit for next available Label with EDIT workflow
+				// status
+				DocCollaborationAudit auditObj = new DocCollaborationAudit();
+				auditObj.setDocCollaborationId(docCollaboration.getId());
+				auditObj.setDocumentId(docCollaboration.getDocumentId());
+				auditObj.setFileUrl(docCollaboration.getFileUrl());
+				auditObj.setAction(Constants.INPROGRESS);
+				auditObj.setStatus(Constants.ACTIVE);
+				auditObj.setDocWorklowStatus(Constants.EDIT);
+				auditObj.setNotify("File for edit");
+				Long userId = docCollaboration.getCollaborators().get(nextLabel);
+				auditObj.setCollaboratorId(userId);
+				auditObj.setCollaboratorLabel(nextLabel);
+				User userAcct = userRepository.getById(userId.intValue());
+				auditObj.setCollaboratorName(userAcct.getFullName());
+				// auditObj.setUpdatedBy(null);
+				docCollaborationAuditRepository.save(auditObj);
+
+			} else {
+				docCollaboration.setStatus(Constants.COMPLETE);
+				docCollaborationRepository.saveAndFlush(docCollaboration);
+				docCollaborationAuditRepository
+						.updateCompleteActionInCollabAudit(docCollaborationAudit.getDocCollaborationId());
+				log.info("Collaboration has been completed for Document ID : " + docCollaboration.getDocumentId()
+						+ " and marked all the required status in Audit records as COMPLETED");
+			}
 		}
-		if (docCollaborationAudits.getStatus().equals(Constants.ACTIVE)) {
-			collabAuditStatusDto.setStatus(Constants.INACTIVE);
-		}
-		// update existing second last row data in audit table
-		updateCollabAuditStatus(collabAuditStatusDto, docCollaborationAudits.getId());
-		return collaborationAudit;
+		return response;
 
 	}
 
-	// workflow status for rejection
-	public DocCollaborationAudit rejectCollabAuditOperation(DocCollaborationAudit docCollaborationAudit) {
-		// Added for Audit Purpose, maually added value in audit table
-		docCollaborationAudit.setAction(Constants.INPROGRESS);
-		docCollaborationAudit.setStatus(Constants.ACTIVE);
-
-		// save data into audit table
-		DocCollaborationAudit collaborationAudit = docCollaborationAuditService
-				.saveDocAuditOperation(docCollaborationAudit);
-		// find second last entry of the table
-		DocCollaborationAudit docCollaborationAudits = docCollaborationAuditRepository.findSecondLastRecordById();
-		CollabAuditStatusDto collabAuditStatusDto = new CollabAuditStatusDto();
-		if (docCollaborationAudit.getAction().equals(Constants.INPROGRESS)) {
-			collabAuditStatusDto.setAction(Constants.COMPLETE);
-		}
-		if (docCollaborationAudit.getStatus().equals(Constants.ACTIVE)) {
-			collabAuditStatusDto.setStatus(Constants.INACTIVE);
-		}
-		updateCollabAuditStatus(collabAuditStatusDto, docCollaborationAudits.getId());
-		return collaborationAudit;
-	}
-
-	// 4 step: use
+	// optional: use
 	// use for fetch all audit collaboration
+
 	@Override
 	public List<DocCollaborationAudit> getAllCollabAudit() {
 		log.info("Fetching collaboration audit records: getAllCollabAudit: {}");
@@ -169,68 +215,28 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		return docCollaborationAudits;
 	}
 
-	// 5 step: use
+	// optional:use
 	// use for fetch all initiate collaboration
+
 	@Override
 	public List<DocCollaboration> getAllCollabInitiates() {
 		List<DocCollaboration> docCollaborations = docCollaborationRepository.findAll();
 		return docCollaborations;
 	}
 
-	// use in step 3 add audit collaboration
-	// for updatre status and notifiy to observer
+	// step 2: use
 	@Override
-	public DocCollaborationAudit updateCollabAuditStatus(CollabAuditStatusDto collabAuditStatusDto,
-			Long docCollabAuditId) {
-		Optional<DocCollaborationAudit> optional = docCollaborationAuditRepository.findById(docCollabAuditId);
-		if (optional.isPresent()) {
-		}
-		DocCollaborationAudit docCollaborationAudits = optional.get();
-		docCollaborationAudits.setAction(collabAuditStatusDto.getAction());
-		docCollaborationAudits.setStatus(collabAuditStatusDto.getStatus());
-		// updateAuditFields(docCollaborationAudits,collabAuditStatusDto);
-		DocCollaborationAudit updateAudit = docCollaborationAuditRepository.save(docCollaborationAudits);
-		return updateAudit;
+	public DocCollaboration getCollabInitiateByDocId(Long docId) {
+		DocCollaboration docCollaboration = docCollaborationRepository.findCollabInitiateByDocId(docId);
+		return docCollaboration;
 	}
 
-	// use in step 3 add audit collaboration
-	// for updatre status of Initiate table from Active to Complete
-
-	public DocCollaboration updateInitiateStatus(Long collaborationId) {
-		Optional<DocCollaboration> optional = docCollaborationRepository.findById(collaborationId);
-		if (optional.isPresent()) {
-
-		}
-		DocCollaboration docCollaboration = optional.get();
-		docCollaboration.setStatus("COMPLTED");
-		// updateAuditFields(docCollaborationAudits,collabAuditStatusDto);
-		DocCollaboration updateDocCollaboration = docCollaborationRepository.save(docCollaboration);
-		return updateDocCollaboration;
-
-	}
-
-	// not use
-	/**
-	 *
-	 */
+	// step 3: use
 	@Override
 	public List<DocCollaborationAudit> getCollabAuditByInitiateId(Long initiateId) {
 		log.info("Fetching collaboration audit records for initiate ID: {} with status: {}", initiateId);
 		return Optional.ofNullable(docCollaborationAuditRepository.findByInitiateId(initiateId))
 				.orElse(Collections.emptyList());
-	}
-
-	// not use
-
-	@Override
-	public List<DocCollaboration> getCollabByStatus(String status) {
-		if (status == null || status.isBlank()) {
-			throw new IllegalArgumentException("Status cannot be null or empty");
-		}
-		List<DocCollaboration> collaborations = docCollaborationRepository.findByStatus(status);
-
-		return Optional.of(collaborations).filter(list -> !list.isEmpty())
-				.orElseThrow(() -> new CustomNotFoundException("No collaborations found for status: " + status));
 	}
 
 }
