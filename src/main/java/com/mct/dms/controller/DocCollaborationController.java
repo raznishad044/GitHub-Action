@@ -9,18 +9,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mct.dms.dto.CollabAuditStatusDto;
+import com.mct.dms.constant.Constants;
+import com.mct.dms.dto.CollabResponse;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
-import com.mct.dms.exceptions.CustomNotFoundException;
 import com.mct.dms.services.DocCollaborationService;
 
 import lombok.RequiredArgsConstructor;
@@ -34,156 +32,160 @@ public class DocCollaborationController {
 
 	private final DocCollaborationService docCollaborationService;
 
-	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationService.class);
-	//use
-	
+	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
+	// 1 step : use
+
 	/**
 	 * Insert initial docuemnt data
+	 * 
 	 * @param docCollaboration
 	 * @return DocCollaboration
 	 * @throws IllegalAccessException
 	 * @throws InvocationTargetException
 	 */
 	@PostMapping("/initiate")
-	public ResponseEntity<DocCollaboration> startCollaboration(@RequestBody DocCollaboration docCollaboration)
-			throws IllegalAccessException, InvocationTargetException {
-		DocCollaboration collaboration = docCollaborationService.startCollaboration(docCollaboration);
-
-		return ResponseEntity.ok(collaboration);
-	}
-	
-	
-	// use
-	/**
-	 * fetch docuemnt details based on document_id and status: ACTIVE
-	 * @param documentId
-	 * @return DocCollaboration
-	 */
-	@GetMapping()
-	public ResponseEntity<List<DocCollaborationAudit>> getCollabByDucumentIdactiveInactiveStatus(@RequestParam Long documentId, @RequestParam String activeInactiveStatus) {
-		try {
-			List<DocCollaborationAudit> collaborations = docCollaborationService.getCollabByDucumentIdactiveInactiveStatus(documentId,activeInactiveStatus);
-			return ResponseEntity.ok(collaborations);
-		} catch (Exception e) {
-			logger.error("Error fetching collaboration for document ID {}: {}", documentId, e.getMessage(), e);
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+	public ResponseEntity<CollabResponse<DocCollaboration>> startCollaboration(
+			@RequestBody DocCollaboration docCollaboration) throws IllegalAccessException, InvocationTargetException {
+		logger.info("Initiating collaboration for document: {}", docCollaboration);
+		CollabResponse<DocCollaboration> response = new CollabResponse<DocCollaboration>();
+		DocCollaboration collabInitiateByDocId = docCollaborationService
+				.getCollabInitiateByDocId(docCollaboration.getDocumentId());
+		if (collabInitiateByDocId != null && collabInitiateByDocId.getStatus().equals(Constants.ACTIVE)) {
+			response.setData(collabInitiateByDocId);
+			response.setStatus(HttpStatus.PRECONDITION_FAILED);
+			response.setStatusCode(412);
+			response.setMessage(
+					"A Collaboration is already running for Document ID:" + docCollaboration.getDocumentId());
+		} else {
+			DocCollaboration collaboration = docCollaborationService.startCollaboration(docCollaboration);
+			response.setData(collaboration);
+			response.setStatus(HttpStatus.OK);
+			response.setStatusCode(200);
+			response.setMessage("A Collaboration is created for Document ID:" + docCollaboration.getDocumentId());
 		}
+		return ResponseEntity.ok().body(response);
 	}
 
-	// use
 	
+	
+	// 4.step : use
+
 	/**
 	 * Insert audit details into audit table
+	 * 
 	 * @param docCollaborationAudit
 	 * @return DocCollaborationAudit
-	 * @throws InvocationTargetException 
-	 * @throws IllegalAccessException 
+	 * @throws InvocationTargetException
+	 * @throws IllegalAccessException
 	 */
 	@PostMapping("audit")
-	public ResponseEntity<DocCollaborationAudit> addCollabAuditOperation(@RequestBody DocCollaborationAudit docCollaborationAudit) throws IllegalAccessException, InvocationTargetException {
+	public ResponseEntity<DocCollaborationAudit> addCollabAuditOperation(
+			@RequestBody DocCollaborationAudit docCollaborationAudit)
+			throws IllegalAccessException, InvocationTargetException {
+		logger.info("Add audit collaboration for document: {}", docCollaborationAudit);
 		DocCollaborationAudit addCollabAudit = docCollaborationService.addCollabAuditOperation(docCollaborationAudit);
 		return ResponseEntity.ok(addCollabAudit);
 	}
+
 	
-	//use
+	// optional: use
 	/**
-	 * fetch audit report 
+	 * fetch audit report
+	 * 
 	 * @return List<DocCollaborationAudit>
 	 */
-	
+
 	@GetMapping("/all-audit")
 	public ResponseEntity<List<DocCollaborationAudit>> getAllCollabAudit() {
 		try {
 			List<DocCollaborationAudit> allCollabAudit = docCollaborationService.getAllCollabAudit();
 			return ResponseEntity.ok(allCollabAudit);
 		} catch (Exception e) {
-			logger.error("Error fetching collaboration  audit  method getAllCollabAudit {}: {}",  e.getMessage(), e);
+			logger.error("Error fetching collaboration  audit  method getAllCollabAudit {}: {}", e.getMessage(), e);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
 		}
 	}
-	
-	
-	//use
-		/**
-		 * fetch all initiate report 
-		 * @return List<DocCollaboration>
-		 */
-		
-	
+
+	// optional: use
+	/**
+	 * fetch all initiate report
+	 * 
+	 * @return List<DocCollaboration>
+	 */
+
 	@GetMapping("/all-initiate")
 	public ResponseEntity<List<DocCollaboration>> getAllCollabInitiates() {
 		try {
 			List<DocCollaboration> allCollabIntiate = docCollaborationService.getAllCollabInitiates();
 			return ResponseEntity.ok(allCollabIntiate);
 		} catch (Exception e) {
-			logger.error("Error fetching collaboration  audit  method getAllCollabInitiates {}: {}",  e.getMessage(), e);
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
-		}
-	}
-	
-	
-	
-	
-	/*
-	 * // not use
-	 * 
-	 * @PostMapping("/audit") public ResponseEntity<String>
-	 * addCollabAudit(@RequestBody DocCollaborationAudit docCollaborationAudit)
-	 * throws IllegalAccessException, InvocationTargetException {
-	 * docCollaborationService.addCollabAudit(docCollaborationAudit); return new
-	 * ResponseEntity<>("Add collab audit successfully", HttpStatus.OK);
-	 * 
-	 * }
-	 */	
-	
-
-	
-	// not use
-	/**
-	 * @param initiateId
-	 * @return
-	 */
-	@GetMapping("/audit/{initiateId}")
-	public ResponseEntity<List<DocCollaborationAudit>> getCollabAuditByInitiateId(@PathVariable Long initiateId) {
-		try {
-			List<DocCollaborationAudit> collaborations = docCollaborationService.getCollabAuditByInitiateId(initiateId);
-			return ResponseEntity.ok(collaborations);
-		} catch (Exception e) {
-			logger.error("Error fetching collaboration  audit for initiate ID {}: {}", initiateId, e.getMessage(), e);
+			logger.error("Error fetching collaboration initiates  method getAllCollabInitiates {}: {}", e.getMessage(),
+					e);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
 		}
 	}
 
+	// step 2: use
+	@GetMapping("/initiate/docid/{docId}")
+	public ResponseEntity<CollabResponse<DocCollaboration>> getCollabInitiateByDocId(@PathVariable Long docId) {
+		CollabResponse<DocCollaboration> response = new CollabResponse<DocCollaboration>();
+		try {
+			DocCollaboration collabInitiateByDocId = docCollaborationService.getCollabInitiateByDocId(docId);
+			if (collabInitiateByDocId != null && collabInitiateByDocId.getStatus().equals(Constants.ACTIVE)) {
+				response.setData(collabInitiateByDocId);
+				response.setStatus(HttpStatus.OK);
+				response.setStatusCode(200);
+				response.setMessage("A Collaboration is already running for Document ID:" + docId);
+			} else {
+				response.setData(null);
+				response.setStatus(HttpStatus.BAD_REQUEST);
+				response.setStatusCode(400);
+				response.setMessage("No Collaboration exists for Document ID:" + docId);
+			}
 
-	// update audit status
-	@PatchMapping("/audit-status/{docCollabAuditId}")
-	public ResponseEntity<DocCollaborationAudit> updateCollabAuditStatus(@RequestBody CollabAuditStatusDto collabAuditStatusDto,
-			@PathVariable Long docCollabAuditId) {
-		DocCollaborationAudit response = docCollaborationService.updateCollabAuditStatus(collabAuditStatusDto, docCollabAuditId);
-		return ResponseEntity.ok(response);
+		} catch (Exception e) {
+			logger.error("Error fetching collaboration initiates  method getCollabInitiateByDocId {}: {}",
+					e.getMessage(), e);
+			response.setMessage("\"Error fetching collaboration initiate for Document ID:" + docId);
+			response.setData(null);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+			response.setStatusCode(500);
+			return ResponseEntity.ok().body(response);
+		}
+
+		return ResponseEntity.ok().body(response);
 	}
 
-	
-	
-	
-	// not use
-	/**
-	 * Fetch list of active document task
-	 * @param status
-	 * @return DocCollaboration
-	 */
-	@GetMapping("/status/{status}")
-	public ResponseEntity<List<DocCollaboration>> getCollabByStatus(@PathVariable String status) {
+	// step 3: use
+	@GetMapping("/audit/docid/{docId}")
+	public ResponseEntity<CollabResponse<List<DocCollaborationAudit>>> getCollabAuditByDocId(@PathVariable Long docId) {
+		CollabResponse<List<DocCollaborationAudit>> response = new CollabResponse<List<DocCollaborationAudit>>();
 		try {
-			List<DocCollaboration> collaborations = docCollaborationService.getCollabByStatus(status);
-			return ResponseEntity.ok(collaborations);
-		} catch (CustomNotFoundException e) {
-			logger.warn("No collaborations found for status '{}': {}", status, e.getMessage());
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.emptyList());
+			DocCollaboration collabInitiateByDocId = docCollaborationService.getCollabInitiateByDocId(docId);
+			if (collabInitiateByDocId != null && collabInitiateByDocId.getStatus().equals(Constants.ACTIVE)) {
+				List<DocCollaborationAudit> docCollaborationAudits = docCollaborationService
+						.getCollabAuditByInitiateId(collabInitiateByDocId.getId());
+				response.setData(docCollaborationAudits);
+				response.setStatus(HttpStatus.OK);
+				response.setStatusCode(200);
+				response.setMessage("Collaboration Audit details of Document ID:" + docId);
+			} else {
+				response.setData(null);
+				response.setStatus(HttpStatus.BAD_REQUEST);
+				response.setStatusCode(400);
+				response.setMessage("No Audit details as there's No Collaboration exists for Document ID:" + docId);
+			}
+
 		} catch (Exception e) {
-			logger.error("Unexpected error fetching collaborations for status '{}': {}", status, e.getMessage(), e);
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+			logger.error("Error fetching collaboration audit details  method getCollabAuditByDocId {}: {}",
+					e.getMessage(), e);
+			response.setMessage("\"Error fetching collaboration audit details for Document ID:" + docId);
+			response.setData(null);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+			response.setStatusCode(500);
+			return ResponseEntity.ok().body(response);
 		}
+		return ResponseEntity.ok().body(response);
 	}
 
 }
