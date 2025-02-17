@@ -19,6 +19,7 @@ package com.mct.dms.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
 import com.mct.dms.documentserver.managers.jwt.JwtManager;
 import com.mct.dms.documentserver.models.enums.Action;
@@ -28,6 +29,7 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
+import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.entities.User;
 import com.mct.dms.services.UserService;
 import com.mct.dms.services.configurers.FileConfigurer;
@@ -67,6 +69,12 @@ public class EditorController {
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
 
+    @Autowired
+    private RegistrationEmailService adminService;
+
+    @Autowired
+    private RegistrationEmailService adminRegistrationService;  // NEW SERVICE FOR ADMIN DATA
+
 
     @Autowired
     private JwtManager jwtManager;
@@ -81,6 +89,116 @@ public class EditorController {
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
 
 
+//    @GetMapping(path = "${url.editor}")
+//    public String index(@RequestParam("fileName") final String fileName,
+//                        @RequestParam(value = "action", required = false) final String actionParam,
+//                        @RequestParam(value = "type", required = false) final String typeParam,
+//                        @RequestParam(value = "actionLink", required = false) final String actionLink,
+//                        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+//                        @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang,
+//                        final Model model) throws JsonProcessingException {
+//
+//        User currentUser = getCurrentUser();
+//        if (currentUser == null) {
+//            return "index.html";
+//        }
+//
+//        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
+//        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
+//        Locale locale = resolveLocale(lang);
+//
+//        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+//                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+//
+//        FileModel fileModel = fileConfigurer.getFileModel(
+//                DefaultFileWrapper.builder()
+//                        .fileName(fileName)
+//                        .type(type)
+//                        .lang(locale.toLanguageTag())
+//                        .action(action)
+//                        .user(currentUser)
+//                        .actionData(actionLink)
+//                        .isEnableDirectUrl(directUrl)
+//                        .build());
+//
+//        configureModelAttributes(model, fileModel, directUrl, currentUser);
+//
+//        return "editor.html";
+//    }
+//
+//    private List<Mentions> getUserMentions(User currentUser) {
+//        List<Mentions> usersForMentions = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().stream()
+//                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+//                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+//                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
+//        }
+//        return usersForMentions;
+//    }
+//
+//    private List<UserInfo> getUsersInfo(User currentUser) {
+//        List<UserInfo> usersInfo = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().forEach(u -> {
+//                String image = (u.getAvatar() != null && u.getAvatar()) ?
+//                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+//                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
+//            });
+//        }
+//        return usersInfo;
+//    }
+//
+//    private List<Protect> getUserProtect(User currentUser) {
+//        List<Protect> usersForProtect = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().stream()
+//                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+//                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+//                    .forEach(u -> usersForProtect.add(
+//                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
+//        }
+//        return usersForProtect;
+//    }
+//
+//    private User getCurrentUser() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication == null || !authentication.isAuthenticated()) {
+//            return null;
+//        }
+//
+//        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+//        return userService.findUserById(userPrincipal.getId().intValue())
+//                .orElse(null);
+//    }
+//
+//    private Locale resolveLocale(String lang) {
+//        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+//        for (String langAndKey : langsAndKeys) {
+//            String[] couple = langAndKey.split(":");
+//            if (couple[0].equals(lang)) {
+//                String[] langAndCountry = couple[0].split("-");
+//                return new Locale(langAndCountry[0],
+//                        langAndCountry.length > 1 ? langAndCountry[1] : "");
+//            }
+//        }
+//        return new Locale("en");
+//    }
+//
+//    private void configureModelAttributes(Model model, FileModel fileModel,
+//                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        model.addAttribute("model", fileModel);
+//        model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
+//        model.addAttribute("dataInsertImage", getInsertImage(directUrl));
+//        model.addAttribute("dataDocument", getCompareFile(directUrl));
+//        model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
+//        model.addAttribute("usersForMentions", getUserMentions(currentUser));
+//        model.addAttribute("usersInfo", getUsersInfo(currentUser));
+//        model.addAttribute("usersForProtect", getUserProtect(currentUser));
+//    }
+
+
+
     @GetMapping(path = "${url.editor}")
     public String index(@RequestParam("fileName") final String fileName,
                         @RequestParam(value = "action", required = false) final String actionParam,
@@ -91,7 +209,9 @@ public class EditorController {
                         final Model model) throws JsonProcessingException {
 
         User currentUser = getCurrentUser();
-        if (currentUser == null) {
+        AdminRegistration currentAdmin = getCurrentAdmin(); // GET ADMIN DETAILS
+
+        if (currentUser == null && currentAdmin == null) {
             return "index.html";
         }
 
@@ -99,8 +219,10 @@ public class EditorController {
         Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
         Locale locale = resolveLocale(lang);
 
-        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
-                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+        if (currentUser != null) {
+            currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+                    storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+        }
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
@@ -113,55 +235,9 @@ public class EditorController {
                         .isEnableDirectUrl(directUrl)
                         .build());
 
-        configureModelAttributes(model, fileModel, directUrl, currentUser);
+        configureModelAttributes(model, fileModel, directUrl, currentUser, currentAdmin);
 
         return "editor.html";
-    }
-
-    private List<Mentions> getUserMentions(User currentUser) {
-        List<Mentions> usersForMentions = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
-        }
-        return usersForMentions;
-    }
-
-    private List<UserInfo> getUsersInfo(User currentUser) {
-        List<UserInfo> usersInfo = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().forEach(u -> {
-                String image = (u.getAvatar() != null && u.getAvatar()) ?
-                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
-            });
-        }
-        return usersInfo;
-    }
-
-    private List<Protect> getUserProtect(User currentUser) {
-        List<Protect> usersForProtect = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
-        }
-        return usersForProtect;
-    }
-
-    private User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null;
-        }
-
-        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-        return userService.findUserById(userPrincipal.getId().intValue())
-                .orElse(null);
     }
 
     private Locale resolveLocale(String lang) {
@@ -178,15 +254,78 @@ public class EditorController {
     }
 
     private void configureModelAttributes(Model model, FileModel fileModel,
-                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
+                                          Boolean directUrl, User currentUser, AdminRegistration currentAdmin) throws JsonProcessingException {
         model.addAttribute("model", fileModel);
         model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
         model.addAttribute("dataInsertImage", getInsertImage(directUrl));
         model.addAttribute("dataDocument", getCompareFile(directUrl));
         model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
-        model.addAttribute("usersForMentions", getUserMentions(currentUser));
-        model.addAttribute("usersInfo", getUsersInfo(currentUser));
-        model.addAttribute("usersForProtect", getUserProtect(currentUser));
+        model.addAttribute("usersForMentions", getUserMentions(currentUser, currentAdmin));
+        model.addAttribute("usersInfo", getUsersInfo(currentUser, currentAdmin));
+        model.addAttribute("usersForProtect", getUserProtect(currentUser, currentAdmin));
+    }
+
+    private List<Mentions> getUserMentions(User currentUser, AdminRegistration currentAdmin) {
+        List<Mentions> mentionsList = new ArrayList<>();
+        List<User> users = userService.findAll(); // ensure this is List<User>
+        for (User u : users) {
+            mentionsList.add(new Mentions(u.getFullName(), u.getEmail()));
+        }
+        List<AdminRegistration> admins = adminRegistrationService.findAll(); // ensure this is List<AdminRegistration>
+        for (AdminRegistration a : admins) {
+            mentionsList.add(new Mentions(a.getFullName(), a.getEmail()));
+        }
+        return mentionsList;
+    }
+
+    private List<UserInfo> getUsersInfo(User currentUser, AdminRegistration currentAdmin) {
+        List<UserInfo> usersInfo = new ArrayList<>();
+        userService.findAll().forEach(u -> {
+            String image = (u.getAvatar() != null && u.getAvatar()) ?
+                    storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+            usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
+        });
+        adminRegistrationService.findAll().forEach(a -> {
+            usersInfo.add(
+                    new UserInfo(a.getId(), a.getFullName(), a.getEmail(), null)
+            );
+        });
+        return usersInfo;
+    }
+
+    private List<Protect> getUserProtect(User currentUser, AdminRegistration currentAdmin) {
+        List<Protect> protectList = new ArrayList<>();
+        userService.findAll().forEach(u -> protectList.add(new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
+        adminRegistrationService.findAll().forEach(a -> protectList.add(new Protect(Math.toIntExact(a.getId()), a.getFullName(), a.getEmail())));
+        return protectList;
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        }
+        Object principal = authentication.getPrincipal();
+        if (!(principal instanceof UserDetailsImpl)) {
+            // Log a warning or handle the case appropriately
+            return null;
+        }
+        UserDetailsImpl userPrincipal = (UserDetailsImpl) principal;
+        return userService.findUserById(userPrincipal.getId().intValue()).orElse(null);
+    }
+
+    private AdminRegistration getCurrentAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        }
+        Object principal = authentication.getPrincipal();
+        if (!(principal instanceof UserDetailsImpl)) {
+            // Log a warning or handle accordingly
+            return null;
+        }
+        UserDetailsImpl userPrincipal = (UserDetailsImpl) principal;
+        return (AdminRegistration) adminRegistrationService.findAdminById((long) userPrincipal.getId().intValue()).orElse(null);
     }
 
     @SneakyThrows

@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -95,9 +96,17 @@ public class User extends AbstractEntity {
     @OneToOne
     private Permission permissionForEditor;
     // @Column(columnDefinition = "CLOB")
+//    @ElementCollection
+//    @CollectionTable(name = "user_descriptions")
+//    private List<String> descriptions;
+
+
     @ElementCollection
-    @CollectionTable(name = "user_descriptions")
-    private List<String> descriptions;
+    @CollectionTable(
+            name = "user_descriptions",
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<String> descriptions = new ArrayList<>();
     private Boolean avatar =false;
 
 

@@ -6,4 +6,6 @@ import com.mct.dms.entities.AdminRegistration;
 
 public interface AdminRepository extends JpaRepository<AdminRegistration, Long> {
 
+
+
 }

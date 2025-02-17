@@ -38,4 +38,9 @@ public class Group extends AbstractEntity {
     @OneToMany(mappedBy = "group")
     @JsonIgnore
     private List<User> users;
+
+
+    @OneToMany(mappedBy = "group")
+    @JsonIgnore
+    private List<AdminRegistration> adminRegistration;
 }

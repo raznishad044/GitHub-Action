@@ -3,6 +3,7 @@ package com.mct.dms.adminController;
 import java.util.List;
 import java.util.Map;
 import com.mct.dms.dto.AuthResponseDTO;
+import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
