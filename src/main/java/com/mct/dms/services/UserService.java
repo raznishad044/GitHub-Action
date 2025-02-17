@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -19,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -50,10 +52,20 @@ public class UserService {
 
     @Autowired
     private AuditLogService auditLogService;
+
     private GroupServices groupServices;
 
     @Autowired
     private PermissionServices permissionService;
+
+    @Autowired
+    private FolderService folderService;
+
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String baseFolderPath;
+
+    @Autowired
+    private FolderRepository folderRepository;
 
     public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
@@ -62,47 +74,39 @@ public class UserService {
     }
 
 
+    @Transactional
+    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
+        List<InviteUserDTO> invitedUsers = new ArrayList<>();
+        String loggedInUserEmail = getLoggedInUserEmail();
 
 
+        for (InviteUserDTO invitation : userInvitations) {
+            try {
+                // Create or get group first if specified
+                Group userGroup = null;
+                if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
+                    userGroup = groupRepository.findGroupByName(invitation.getGroupName())
+                            .orElseGet(() -> {
+                                Group newGroup = new Group();
+                                newGroup.setName(invitation.getGroupName());
+                                return groupRepository.save(newGroup);
+                            });
+                }
 
-        public Optional<User> findUserById(final Integer id) {
-            return userRepository.findById(id);
-        }
-
-
-
-
-@Transactional
-public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
-    List<InviteUserDTO> invitedUsers = new ArrayList<>();
-    String loggedInUserEmail = getLoggedInUserEmail();
-
-
-    for (InviteUserDTO invitation : userInvitations) {
-        try {
-            // Create or get group first if specified
-            Group userGroup = null;
-            if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
-                userGroup = groupRepository.findGroupByName(invitation.getGroupName())
-                        .orElseGet(() -> {
-                            Group newGroup = new Group();
-                            newGroup.setName(invitation.getGroupName());
-                            return groupRepository.save(newGroup);
-                        });
+                User user = processUserInvitation(invitation, userGroup);
+               boolean folderCreated= folderService.createMyDriveFolder(user).isArchived();
+               invitation.setFolderCreated(folderCreated);
+                invitedUsers.add(convertToDTO(user));
+                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
+            } catch (Exception e) {
+                log.error("Failed to process invitation for user: {} - {}",
+                        invitation.getEmail(), e.getMessage());
             }
-
-            User user = processUserInvitation(invitation, userGroup);
-            invitedUsers.add(convertToDTO(user));
-            auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
-        } catch (Exception e) {
-            log.error("Failed to process invitation for user: {} - {}",
-                    invitation.getEmail(), e.getMessage());
         }
+        return invitedUsers;
     }
-    return invitedUsers;
-}
 
-    private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
+private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
         User user = createUser(invitation.getEmail(),
@@ -117,20 +121,21 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
+
         user = userRepository.save(user);
         sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
 
         return user;
     }
 
-    private void assignDepartment(User user, String departmentName) {
-        if (departmentName != null && !departmentName.trim().isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            String.format("Department '%s' not found", departmentName)));
-            user.setDepartment(department);
+    private void assignDepartment (User user, String departmentName){
+            if (departmentName != null && !departmentName.trim().isEmpty()) {
+                Department department = departmentRepository.findByDepartmentName(departmentName)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                String.format("Department '%s' not found", departmentName)));
+                user.setDepartment(department);
+            }
         }
-    }
 
     private void configureUserPermissions(User user, String groupName) {
         List<String> descriptions = new ArrayList<>();
@@ -213,8 +218,11 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         user.setEmail(email);
         user.setFullName(fullName);
         user.setRole(role);
-        user.setActive(true);
+        user.setActive(false);
         user.setToken(UUID.randomUUID().toString());
+        user.setCreatedBy(getLoggedInUserEmail());
+        user.setCreateDate(LocalDateTime.now());
+        log.info("Creating user: {}, createdBy: {}, createDate: {}", email, user.getCreatedBy(), user.getCreateDate());
         return user;
     }
 
@@ -262,11 +270,6 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         }
     }
 
-
-
-
-
-
     @Transactional
     public User updateUserById(InviteUserDTO inviteUserDTO) {
         User user = userRepository.findById(Math.toIntExact(inviteUserDTO.getId()))
@@ -309,10 +312,6 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         return updatedUser;
     }
 
-
-    /**
-     * Get all users
-     */
     public List<InviteUserDTO> getAllUsers() {
         List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
         List<InviteUserDTO> userDTOs = new ArrayList<>();
@@ -324,9 +323,6 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         return userDTOs;
     }
 
-    /**
-     * Converts UserEntity to InviteUserDTO
-     */
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {
             System.out.println("User is null, skipping conversion.");
@@ -443,6 +439,7 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         return userRepository.findByIdIn(ids);
     }
 
+
     public void resendPasswordToken(String email) {
         // Fetch the user by email
         User user = userRepository.findByEmail(email)
@@ -469,7 +466,7 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
 
 
     public Optional<User> findUserById(int i) {
-    return     userRepository.findUserById(i);
+        return     userRepository.findUserById(i);
     }
 
     public List<User> findAll() {
@@ -481,5 +478,9 @@ public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInv
         return authentication != null ? authentication.getName() : "Anonymous";
     }
 
+    public Optional<User> findUserById(final Integer id) {
+
+        return userRepository.findById(id);
+    }
 }
 

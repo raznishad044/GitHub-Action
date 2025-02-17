@@ -12,21 +12,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
-
+@Slf4j
 @Service
 public class DocumentFileService {
 
@@ -48,6 +49,10 @@ public class DocumentFileService {
     @Autowired
     private FolderRepository folderRepository;
 
+    @Autowired
+    private NotificationRepository notificationRepository;
+
+
     /**
      * Save multiple files with validation.
      *
@@ -58,6 +63,7 @@ public class DocumentFileService {
 
     @Value("${dms.base-folder-path}")
     private String baseFolderPath;
+
     public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
         List<DocumentEntity> savedDocuments = new ArrayList<>();
 
@@ -125,7 +131,7 @@ public class DocumentFileService {
             documentEntity.setFilePath(filePath.toString());
 
 
-           // documentEntity.setFileData(filePath.toString());
+            // documentEntity.setFileData(filePath.toString());
         } catch (Exception e) {
             throw new RuntimeException("Failed to read file content: " + fileName, e);
         }
@@ -134,12 +140,6 @@ public class DocumentFileService {
         return documentRepository.save(documentEntity);
     }
 
-    /**
-     * Increments the version of a document.
-     *
-     * @param currentVersion the current version of the document
-     * @return the incremented version
-     */
     private Double incrementVersion(Double currentVersion) {
         BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
         return newVersion.doubleValue();
@@ -150,16 +150,12 @@ public class DocumentFileService {
         return documentRepository.findById(id);
     }
 
-    public List<DocumentEntity> getAll() {
-
-        return documentRepository.findAll();
-    }
 
     public List<DocumentGetDto> getAllDocuments() {
-        List<DocumentEntity> entities = documentRepository.findAll();
-        //  List<User> users=userRepository.findAll();
+        List<DocumentEntity> entities = documentRepository.findAll().stream()
+                .filter(doc -> !doc.isArchived()) // Exclude archived documents
+                .collect(Collectors.toList());
 
-        // Map entities to DTOs
         return entities.stream().map(entity -> {
             DocumentGetDto dto = new DocumentGetDto();
             dto.setId(entity.getId());
@@ -181,11 +177,34 @@ public class DocumentFileService {
     }
 
     public List<DocumentEntity> findByKeyword(String keyword) {
-
-        return documentRepository.findByKeyword(keyword);
+        return documentRepository.findByKeyword(keyword).stream()
+                .filter(doc -> !doc.isArchived()) // Exclude archived documents
+                .collect(Collectors.toList());
     }
 
+    public List<String> checkDocumentMappings(Long documentId) {
+        List<String> mappings = new ArrayList<>();
+
+        // Check permissions
+        List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(documentId);
+        if (!permissions.isEmpty()) {
+            mappings.add("Permissions");
+        }
+
+        // Check if the document is in any folders
+        List<Folder> folders = folderRepository.findByDocumentId(documentId);
+        if (!folders.isEmpty()) {
+            mappings.add("Folders");
+        }
+        return mappings;
+    }
+
+
     public void deleteById(Long id) {
+        List<String> mappings = checkDocumentMappings(id);
+        if (!mappings.isEmpty()) {
+            throw new IllegalStateException("Cannot delete document. It is mapped to: " + String.join(", ", mappings));
+        }
 
         documentRepository.deleteById(id);
     }
@@ -205,7 +224,6 @@ public class DocumentFileService {
             if (!Files.exists(newDirectoryPath)) {
                 Files.createDirectories(newDirectoryPath);
             }
-
             Path newFilePath = newDirectoryPath.resolve(currentFilePath.getFileName());
             Files.move(currentFilePath, newFilePath, StandardCopyOption.REPLACE_EXISTING);
 
@@ -216,6 +234,135 @@ public class DocumentFileService {
         }
     }
 
+    public void archiveDocumentAndPermissions(Long documentId) {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        if (document.getWorkflowId() != null || document.getWorkflowTemplate() != null) {
+            throw new IllegalStateException("Document is in use with an active workflow.");
+        }
+        document.setArchived(true);
+        documentRepository.save(document);
+
+        // Archive associated permissions
+        List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(documentId);
+        for (PermissionForDocument permission : permissions) {
+            permission.setArchived(true);
+            permissionRepo.save(permission);
+        }
+
+    }
+    public void restoreArchivedDocumentById(Long documentId) {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        if (!document.isArchived()) {
+            throw new IllegalStateException("Document with ID: " + documentId + " is not archived.");
+        }
+
+        // Restore the document
+        document.setArchived(false);
+        documentRepository.save(document);
+
+        // Restore associated permissions
+        List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(documentId);
+        for (PermissionForDocument permission : permissions) {
+            permission.setArchived(false);
+            permissionRepo.save(permission);
+        }
+    }
+
+//    public void deleteArchivedDocuments() {
+//        List<DocumentEntity> archivedDocuments = documentRepository.findAll().stream()
+//                .filter(DocumentEntity::isArchived) // Select only archived documents
+//                .collect(Collectors.toList());
+//
+//        for (DocumentEntity document : archivedDocuments) {
+//            // Delete associated permissions
+//            List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(document.getId());
+//            permissionRepo.deleteAll(permissions);
+//
+//            // Delete the document
+//            documentRepository.delete(document);
+//        }
+//    }
+
+    public void deleteArchivedDocumentById(Long documentId) {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        try {
+            // Delete physical file
+            deletePhysicalFile(document.getFilePath());
+
+            if (!document.isArchived()) {
+                throw new IllegalStateException("Document with ID: " + documentId + " is not archived.");
+            }
+            List<Notification> notifications = notificationRepository.findByDocumentId(documentId);
+            notificationRepository.deleteAll(notifications);
+
+
+            // Delete document entity
+            documentRepository.delete(document);
+
+            log.info("Successfully deleted archived document with ID: {} and its physical file at {}",
+                    documentId, document.getFilePath());
+
+        } catch (IOException e) {
+            log.error("Failed to delete physical file for archived document ID: {}", documentId, e);
+            throw new RuntimeException("Failed to delete physical file: " + e.getMessage(), e);
+        }
+    }
+
+
+    private void deletePhysicalFile(String filePath) throws IOException {
+        if (filePath == null || filePath.trim().isEmpty()) {
+            throw new IllegalArgumentException("File path cannot be null or empty");
+        }
+
+        Path path = Paths.get(filePath);
+
+        if (Files.exists(path)) {
+            try {
+                Files.delete(path);
+                log.debug("Successfully deleted physical file: {}", filePath);
+            } catch (IOException e) {
+                log.error("Failed to delete physical file: {}", filePath, e);
+                throw new IOException("Failed to delete physical file: " + filePath, e);
+            }
+        } else {
+            log.warn("Physical file not found at path: {}", filePath);
+        }
+   }
+    public List<DocumentGetDto> getArchivedDocuments() {
+        List<DocumentEntity> archivedEntities = documentRepository.findAll().stream()
+                .filter(DocumentEntity::isArchived)
+                .collect(Collectors.toList());
+
+        return archivedEntities.stream()
+                .map(this::convertToDocumentGetDto)
+                .collect(Collectors.toList());
+    }
+
+    private DocumentGetDto convertToDocumentGetDto(DocumentEntity entity) {
+        DocumentGetDto dto = new DocumentGetDto();
+        dto.setId(entity.getId());
+        dto.setFileName(entity.getFileName());
+        dto.setAssignToDepartmentIds(entity.getAssignToDepartments()
+                .stream()
+                .map(Department::getId)
+                .toList());
+        dto.setCreatedBy(entity.getCreatedBy());
+        dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+        dto.setAssignToOwnerId(entity.getAssignToOwner() != null ?
+                entity.getAssignToOwner().getId() : null);
+        dto.setKeyword(entity.getKeyword());
+        dto.setDescription(entity.getDescription());
+        dto.setVersion(entity.getVersion());
+        dto.setFilePath(entity.getFilePath());
+        dto.setModifiedDate(entity.getModifiedDate());
+        return dto;
+    }
 
 
 }

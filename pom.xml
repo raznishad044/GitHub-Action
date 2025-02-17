@@ -43,25 +43,7 @@
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
 		</dependency>
 
-		<!-- https://mvnrepository.com/artifact/org.docx4j/docx4j -->
-<!--		<dependency>-->
-<!--			<groupId>org.docx4j</groupId>-->
-<!--			<artifactId>docx4j</artifactId>-->
-<!--			<version>6.1.0</version>-->
-<!--		</dependency>-->
-<!--		&lt;!&ndash; https://mvnrepository.com/artifact/org.docx4j/docx4j-export-fo &ndash;&gt;-->
-<!--		&lt;!&ndash; https://mvnrepository.com/artifact/org.docx4j/docx4j-export-fo &ndash;&gt;-->
-<!--		<dependency>-->
-<!--			<groupId>org.docx4j</groupId>-->
-<!--			<artifactId>docx4j-export-fo</artifactId>-->
-<!--			<version>6.1.0</version>-->
-<!--		</dependency>-->
 
-<!--		<dependency>-->
-<!--			<groupId>com.aspose</groupId>-->
-<!--			<artifactId>aspose-words</artifactId>-->
-<!--			<version>23.10.0</version>-->
-<!--		</dependency>-->
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -93,6 +75,12 @@
 			<artifactId>tess4j</artifactId>
 			<version>5.4.0</version>
 		</dependency>
+
+<!--		<dependency>-->
+<!--			<groupId>com.morena</groupId>-->
+<!--			<artifactId>morena</artifactId>-->
+<!--			<version>7.0</version>-->
+<!--		</dependency>-->
 
 		<dependency>
 			<groupId>javax.xml.bind</groupId>
@@ -400,13 +388,13 @@
 
 
 	</dependencies>
-	<repositories>
-		<repository>
-			<id>AsposeJavaAPI</id>
-			<name>Aspose Java API</name>
-			<url>https://repository.aspose.com/repo/</url>
-		</repository>
-	</repositories>
+<!--	<repositories>-->
+<!--		<repository>-->
+<!--			<id>AsposeJavaAPI</id>-->
+<!--			<name>Aspose Java API</name>-->
+<!--			<url>https://repository.aspose.com/repo/</url>-->
+<!--		</repository>-->
+<!--	</repositories>-->
 
 
 	<build>

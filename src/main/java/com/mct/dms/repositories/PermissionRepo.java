@@ -18,4 +18,7 @@ public interface PermissionRepo extends JpaRepository<PermissionForDocument, Lon
 
     List<PermissionForDocument> findByDepartment(Department department);
 
+
+
+   // void deleteAll(List<PermissionForDocument> permissions);
 }

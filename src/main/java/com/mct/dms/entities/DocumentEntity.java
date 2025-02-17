@@ -150,4 +150,9 @@ public class DocumentEntity {
     @JoinColumn(name = "manualWorkflow_id")
     private BaseWorkflow workflowId;
 
+
+    @Column(name = "archived", nullable = false)
+    @Audited
+    private boolean archived = false; // New field to indicate if the document is archive
+
 }

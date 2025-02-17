@@ -3,8 +3,10 @@ import java.io.IOException;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.exceptions.FoldernotFoundException;
@@ -18,6 +20,7 @@ import com.mct.dms.services.DocumentDataWithPermissionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -129,7 +132,7 @@ public class DocumentPermissionWithDataController {
     }
 
 
-    @GetMapping("/searchFiles")
+    @GetMapping("/searchByFileName")
     public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
         List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
         return ResponseEntity.ok(results);
@@ -199,7 +202,29 @@ public class DocumentPermissionWithDataController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
         }
     }
+
+    @GetMapping("/searchByKeyword")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocuments(@RequestParam String keyword) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByKeyword(keyword);
+        return ResponseEntity.ok(documents);
+    }
+
+    @GetMapping("/searchByVersion")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByVersion(@RequestParam double version) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByVersion(version);
+        return ResponseEntity.ok(documents);
+    }
+
+    @GetMapping("/searchByDaterange")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByDateRange(
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "dd/MM/yyyy") Date endDate) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByDateRange(startDate, endDate);
+        return ResponseEntity.ok(documents);
+    }
 }
+
+
 
 
 
