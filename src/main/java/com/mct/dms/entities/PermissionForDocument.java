@@ -69,4 +69,9 @@ public class PermissionForDocument {
 
     @Column(name = "can_delete", nullable = false)
     private Boolean canDelete = false;
+
+
+    @Column(name = "archived", nullable = false)
+    @Audited
+    private boolean archived = false; // New field to indicate if the permission is archived
 }

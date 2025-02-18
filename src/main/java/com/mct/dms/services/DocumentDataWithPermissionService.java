@@ -1,7 +1,6 @@
 package com.mct.dms.services;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -11,6 +10,9 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.exceptions.DepartmentNotFoundException;
+import com.mct.dms.exceptions.DuplicateDocumentException;
+import com.mct.dms.exceptions.FoldernotFoundException;
 import com.mct.dms.repositories.*;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
@@ -20,19 +22,14 @@ import com.mct.dms.entities.*;
 import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.PermissionForDocument;
@@ -94,34 +91,12 @@ public class DocumentDataWithPermissionService {
         List<Long> notifiedUserIds = savedDocument.getNotifyUserIds();
         List<String> notifiedUserRoles = documentRequestDto.getNotifiedUserRoles(); // Ensure this field exists
 
-        // Combine owner, department, and notified user IDs
-        List<Long> userIds = new ArrayList<>(notifiedUserIds);
-        userIds.add(owner.getId());
+        permissionForDocumentService.createPermission(savedDocument, null, owner, "ADMIN");
 
-        // Combine roles for departments and users
-        List<String> roles = new ArrayList<>();
-        roles.addAll(departmentRoles);
-        roles.addAll(notifiedUserRoles);
-        roles.add("ADMIN"); // Default role for owner
 
-        // Validate roles size
-        int totalIds = departmentIds.size() + notifiedUserIds.size() + 1; // +1 for the owner
-        if (roles.size() != totalIds) {
-            throw new IllegalArgumentException("The number of roles must match the total number of departments, users, and owner.");
-        }
-
-        // Assign permissions using the permission service
-        permissionForDocumentService.assignPermission(
-                savedDocument.getId(),
-                departmentIds,
-                userIds,
-                roles
-        );
-
-        // Now, assign permissions to users within each department
         for (Long departmentId : departmentIds) {
             Department department = departmentRepository.findById(departmentId)
-                    .orElseThrow(() -> new IllegalArgumentException("Department not found: " + departmentId));
+                    .orElseThrow(() -> new DepartmentNotFoundException("Department not found: " + departmentId));
 
             // Fetch all users belonging to the department
             List<User> usersInDepartment = userRepository.findByDepartmentId(departmentId);
@@ -132,18 +107,28 @@ public class DocumentDataWithPermissionService {
             if (roleIndex < 0 || roleIndex >= departmentRoles.size()) {
                 throw new IllegalStateException("Mismatch between department IDs and roles.");
             }
-            // Get the role for the department
+
             String departmentRole = departmentRoles.get(departmentIds.indexOf(departmentId));
 
-            // Assign the same permission to each user in the department
             for (User user : usersInDepartment) {
-                assignPermissionToUser(savedDocument, user, departmentRole);
+
+                if (notifiedUserIds.contains(user.getId())) {
+
+                    int notifyRoleIndex = notifiedUserIds.indexOf(user.getId());
+                    String userRole = notifiedUserRoles.get(notifyRoleIndex);
+                    permissionForDocumentService.createPermission(savedDocument, null, user, userRole);
+
+                } else {
+
+                    permissionForDocumentService.createPermission(savedDocument, department, user, departmentRole);
+
+                }
 
                 // Cache the permission in Redis
-                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
-                redisTemplate.opsForValue().set(permissionKey, departmentRole);
+//                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
+//                redisTemplate.opsForValue().set(permissionKey, departmentRole);
 
-                log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
+              //  log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
             }
         }
     }
@@ -165,9 +150,17 @@ public class DocumentDataWithPermissionService {
             throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
         }
 
+        String fileName = file.getOriginalFilename();
+
+        // Check if the file already exists in the repository
+        if (documentRepository.existsByFileName(fileName)) {
+            log.warn("Document with name '{}' already exists. Skipping upload.", fileName);
+            throw new DuplicateDocumentException("Document with the same name already exists.");
+        }
+
         DocumentEntity documentEntity;
         if (documentRequestDto.getId() != null) {
-            // Update an existing document
+
             documentEntity = documentRepository.findById(documentRequestDto.getId())
                     .orElseThrow(() -> new IllegalArgumentException("Document not found: " + documentRequestDto.getId()));
             incrementVersion(documentEntity);
@@ -186,12 +179,12 @@ public class DocumentDataWithPermissionService {
 
         // Retrieve and set the folder
         Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
-                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + documentRequestDto.getFolderId()));
+                .orElseThrow(() -> new FoldernotFoundException("Folder not found with ID: " + documentRequestDto.getFolderId()));
         documentEntity.setFolder(folder);
         // Assign departments
         List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
         if (departments.isEmpty()) {
-            throw new IllegalArgumentException("No departments found for the provided IDs.");
+            throw new DepartmentNotFoundException("No departments found for the provided IDs.");
         }
         documentEntity.setAssignToDepartments(departments);
 
@@ -316,9 +309,7 @@ public class DocumentDataWithPermissionService {
         }
     }
 
-    public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
-        return documentRepository.searchFilesByName(searchTerm);
-    }
+
 
     public void editDocumentPermissions(
             Long documentId,
@@ -465,19 +456,18 @@ public class DocumentDataWithPermissionService {
             throw new IllegalArgumentException("File type is not supported.");
         }
 
-        DocumentEntity documentEntity = new DocumentEntity();
+      //  DocumentEntity documentEntity = new DocumentEntity();
         String fileName = file.getOriginalFilename();
 
         // Check if the file already exists in the repository
         if (documentRepository.existsByFileName(fileName)) {
-            Optional<DocumentEntity> existingFile = documentRepository.findByFileName(fileName);
-            if (existingFile.isPresent()) {
-                documentEntity = existingFile.get();
-                documentEntity.setVersion(incrementVersion(documentEntity.getVersion()));
-            }
-        } else {
-            documentEntity.setVersion(1.0);
+            log.warn("File with name '{}' already exists. Skipping upload.", fileName);
+            throw new IllegalArgumentException("File with the same name already exists.");
         }
+
+        DocumentEntity documentEntity = new DocumentEntity();
+        documentEntity.setVersion(1.0);
+
 
         // **Get the current logged-in user's username**
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -574,4 +564,23 @@ public class DocumentDataWithPermissionService {
                 .collect(Collectors.toList());
     }
 
+    public Optional<DocumentEntity> getDocumentById(Long id) {
+        return documentRepository.findById(id);
+    }
+
+    public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
+        return documentRepository.searchFilesByName(searchTerm);
+    }
+
+    public List<DocumentSearchDto> searchDocumentsByKeyword(String keyword) {
+        return documentRepository.findByKeywordContainingIgnoreCase(keyword);
+    }
+
+    public List<DocumentSearchDto> searchDocumentsByVersion(double version) {
+        return documentRepository.findByVersion(version);
+    }
+
+    public List<DocumentSearchDto> searchDocumentsByDateRange(Date startDate, Date endDate) {
+        return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate);
+    }
 }

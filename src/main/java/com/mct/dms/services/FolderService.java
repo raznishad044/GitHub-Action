@@ -2,13 +2,14 @@ package com.mct.dms.services;
 
 import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
-import com.mct.dms.dto.SubfolderRequest;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.Subfolder;
+import com.mct.dms.entities.User;
 import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.SubfolderRepository;
+import com.mct.dms.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -18,18 +19,24 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
+@Slf4j
 @Service
 public class FolderService {
 
     @Autowired
     private FolderRepository folderRepository;
 
+
     @Autowired
-    private SubfolderRepository subfolderRepository;
+    private DocumentFileService documentFileService;
+
+    @Autowired
+    private UserRepository userRepository;
+
 
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
@@ -53,7 +60,7 @@ public class FolderService {
             Folder parentFolder = folderRepository.findById(parentId)
                     .orElseThrow(() -> new IOException("Parent folder not found in the database."));
 
-            File parentFolderDir = new File(baseFolderPath, parentFolder.getName());
+            File parentFolderDir = new File( parentFolder.getLocalPath());
             if (!parentFolderDir.exists()) {
                 throw new IOException("Parent folder not found in local storage: " + parentFolder.getName());
             }
@@ -75,73 +82,134 @@ public class FolderService {
 
     public FolderGetDto findById(Long id) {
         Folder folder = folderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Folder not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found"));
 
+        if (folder.isArchived()) {
+            throw new IllegalStateException("Folder is archived");
+        }
+
+        return convertToFolderGetDto(folder);
+    }
+
+    private FolderGetDto convertToFolderGetDto(Folder folder) {
         List<FolderGetDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
-                .map(document -> new FolderGetDto.DocumentFolderDto(
-                        document.getId(),
-                        document.getFileName(),
-                        document.getFilePath(),
-                        document.getCreatedBy(),
-                        document.getCreatedDate(),
-                        document.getVersion(),
-                        document.getModifiedDate()))
+                .filter(document -> !document.isArchived())
+                .map(this::convertToDocumentFolderDto)
                 .collect(Collectors.toList());
 
         List<FolderGetDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
-                .map(subfolder -> new FolderGetDto.SubfolderDto(subfolder.getId(), subfolder.getName(), subfolder.getLocalPath()))
+                .filter(subfolder -> !subfolder.isArchived())
+                .map(this::convertToSubfolderDto)
                 .collect(Collectors.toList());
 
-        return new FolderGetDto(folder.getId(), folder.getName(), folder.getLocalPath(), subfolderDtos, documentDtos);
+        return new FolderGetDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getLocalPath(),
+                subfolderDtos,
+                documentDtos
+        );
+    }
+    private FolderGetDto.DocumentFolderDto convertToDocumentFolderDto(DocumentEntity document) {
+        return new FolderGetDto.DocumentFolderDto(
+                document.getId(),
+                document.getFileName(),
+                document.getFilePath(),
+                document.getCreatedBy(),
+                document.getCreatedDate(),
+                document.getVersion(),
+                document.getModifiedDate()
+        );
     }
 
+    private FolderGetDto.SubfolderDto convertToSubfolderDto(Folder subfolder) {
+        return new FolderGetDto.SubfolderDto(
+                subfolder.getId(),
+                subfolder.getName(),
+                subfolder.getLocalPath()
+        );
+    }
 
 
 
 
     public Optional<Folder> findByIdWithDocument(Long id) {
-        if (id != null) {
-            return folderRepository.findById(id)
-                    .map(folder -> {
-                        folder.getSubfolders().size(); // Trigger fetching of subfolders
-                        folder.getDocuments().size();  // Trigger fetching of documents
-                        return folder;
-                    });
+        if (id == null) {
+            return Optional.empty();
         }
-        return Optional.empty();
+
+        return folderRepository.findById(id)
+                .map(folder -> {
+                    if (folder.isArchived()) {
+                        return null;
+                    }
+
+                    // Filter archived subfolders and documents
+                    folder.setSubfolders(folder.getSubfolders().stream()
+                            .filter(subfolder -> !subfolder.isArchived())
+                            .collect(Collectors.toList()));
+
+                    folder.setDocuments(folder.getDocuments().stream()
+                            .filter(doc -> !doc.isArchived())
+                            .collect(Collectors.toList()));
+
+                    return folder;
+                })
+                .filter(folder -> folder != null);
     }
+
 
 
     public List<FolderDto> getAllFolders() {
         return folderRepository.findAll().stream()
-                .map(folder -> new FolderDto(
-                        folder.getId(),
-                        folder.getName(),
-                        folder.getLocalPath(),
-                        folder.getSubfolders().stream()
-                                .map(subfolder -> new FolderDto.SubfolderDto(
-                                        subfolder.getId(),
-                                        subfolder.getName(),
-                                        subfolder.getLocalPath()))
-                                .collect(Collectors.toList()),
-                        folder.getDocuments().stream()
-                                .map(document -> new FolderDto.DocumentFolderDto(
-                                        document.getId(),
-                                        document.getFileName(),
-                                        document.getFilePath()))
-                                .collect(Collectors.toList())
-                ))
+                .filter(folder -> !folder.isArchived() && folder.getParentFolder() == null)
+                .map(this::convertToFolderDto)
                 .collect(Collectors.toList());
     }
 
-    public List<Folder> getAllfolderWithDocument()
-    {
-        List<Folder> folders = folderRepository.findAll();
-        folders.forEach(folder -> {
-            folder.getSubfolders().size(); // Trigger fetching of subfolders
-            folder.getDocuments().size();  // Trigger fetching of documents
-        });
-        return folders;
+    private FolderDto convertToFolderDto(Folder folder) {
+        List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
+                .filter(subfolder -> !subfolder.isArchived())
+                .map(subfolder -> new FolderDto.SubfolderDto(
+                        subfolder.getId(),
+                        subfolder.getName(),
+                        subfolder.getLocalPath()))
+                .collect(Collectors.toList());
+
+        List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
+                .filter(document -> !document.isArchived())
+                .map(document -> new FolderDto.DocumentFolderDto(
+                        document.getId(),
+                        document.getFileName(),
+                        document.getFilePath()))
+                .collect(Collectors.toList());
+
+        return new FolderDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getLocalPath(),
+                subfolderDtos,
+                documentDtos
+        );
+    }
+
+    public List<Folder> getAllFoldersWithDocuments() {
+        return folderRepository.findAll().stream()
+                .filter(folder -> !folder.isArchived())
+                .map(folder -> {
+                    // Filter archived subfolders
+                    folder.setSubfolders(folder.getSubfolders().stream()
+                            .filter(subfolder -> !subfolder.isArchived())
+                            .collect(Collectors.toList()));
+
+                    // Filter archived documents
+                    folder.setDocuments(folder.getDocuments().stream()
+                            .filter(doc -> !doc.isArchived())
+                            .collect(Collectors.toList()));
+
+                    return folder;
+                })
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -154,19 +222,19 @@ public class FolderService {
     }
 
 
-    @Transactional
-    public void deleteFolder(Long id) {
-        Folder folder = folderRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + id));
-
-        // Delete the folder from the file system
-        File folderDir = new File(folder.getLocalPath());
-        if (folderDir.exists()) {
-            deleteDirectoryRecursively(folderDir);
-        }
-
-        folderRepository.delete(folder);
-    }
+//    @Transactional
+//    public void deleteFolder(Long id) {
+//        Folder folder = folderRepository.findById(id)
+//                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + id));
+//
+//        // Delete the folder from the file system
+//        File folderDir = new File(folder.getLocalPath());
+//        if (folderDir.exists()) {
+//            deleteDirectoryRecursively(folderDir);
+//        }
+//
+//        folderRepository.delete(folder);
+//    }
 
     private void deleteDirectoryRecursively(File directory) {
         File[] allContents = directory.listFiles();
@@ -177,6 +245,179 @@ public class FolderService {
         }
         directory.delete();
     }
+
+    @Transactional
+    public void archiveFolder(Long folderId) {
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
+
+        folder.setArchived(true);
+        folderRepository.save(folder);
+        folder.getDocuments().forEach(document -> documentFileService.archiveDocumentAndPermissions(document.getId()));
+
+        // Recursively archive subfolders and their documents
+        folder.getSubfolders().forEach(this::archiveSubfolder);
+
+     //   folderRepository.save(folder);
+    }
+
+    private void archiveSubfolder(Folder subfolder) {
+        subfolder.setArchived(true);
+        subfolder.getDocuments().forEach(document -> documentFileService.archiveDocumentAndPermissions(document.getId()));
+        subfolder.getSubfolders().forEach(this::archiveSubfolder);
+        folderRepository.save(subfolder);
+    }
+
+    @Transactional
+    public void restoreFolder(Long folderId) {
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
+
+        folder.setArchived(false);
+        folder.getDocuments().forEach(document -> documentFileService.restoreArchivedDocumentById(document.getId()));
+        folder.getSubfolders().forEach(this::restoreSubfolder);
+        folderRepository.save(folder);
+    }
+
+    private void restoreSubfolder(Folder subfolder) {
+        subfolder.setArchived(false);
+        subfolder.getDocuments().forEach(document -> document.setArchived(false));
+
+        subfolder.getDocuments().forEach(document -> documentFileService.restoreArchivedDocumentById(document.getId()));
+        folderRepository.save(subfolder);
+    }
+
+    @Transactional
+    public void deleteFolder(Long folderId) {
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
+
+        try {
+            deleteDocumentsInFolder(folder);
+            folder.getSubfolders().forEach(subfolder -> deleteFolder(subfolder.getId()));
+
+            File folderDir = new File(folder.getLocalPath());
+            if (folderDir.exists()) {
+                deleteDirectoryRecursively(folderDir);
+            }
+
+            folderRepository.delete(folder);
+            log.info("Successfully deleted folder with ID: {} and all its contents", folderId);
+        } catch (Exception e) {
+            log.error("Failed to delete folder with ID: {}", folderId, e);
+            throw new IllegalStateException("Failed to delete folder: " + e.getMessage(), e);
+        }
+    }
+
+    private void deleteDocumentsInFolder(Folder folder) {
+        List<DocumentEntity> documents = new ArrayList<>(folder.getDocuments());
+        for (DocumentEntity document : documents) {
+            try {
+                if (!document.isArchived()) {
+                    documentFileService.archiveDocumentAndPermissions(document.getId());
+                }
+                documentFileService.deleteArchivedDocumentById(document.getId());
+                folder.getDocuments().remove(document);
+            } catch (Exception e) {
+                log.error("Failed to delete document with ID: {} in folder: {}",
+                        document.getId(), folder.getId(), e);
+                throw new IllegalStateException("Failed to delete document: " + e.getMessage(), e);
+            }
+        }
+    }
+
+
+    public List<FolderGetDto> getArchivedFolders() {
+        return folderRepository.findAll().stream()
+                .filter(folder -> folder.isArchived() && folder.getParentFolder() == null)
+                .map(this::convertToArchivedFolderDto)
+                .collect(Collectors.toList());
+    }
+
+
+    public FolderGetDto findArchivedById(Long id) {
+        Folder folder = folderRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Folder not found"));
+
+        if (!folder.isArchived()) {
+            throw new IllegalStateException("Folder is not archived");
+        }
+
+        return convertToArchivedFolderDto(folder);
+    }
+
+    private FolderGetDto convertToArchivedFolderDto(Folder folder) {
+        // Get archived documents
+        List<FolderGetDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
+                .filter(DocumentEntity::isArchived)
+                .map(document -> new FolderGetDto.DocumentFolderDto(
+                        document.getId(),
+                        document.getFileName(),
+                        document.getFilePath(),
+                        document.getCreatedBy(),
+                        document.getCreatedDate(),
+                        document.getVersion(),
+                        document.getModifiedDate()
+                ))
+                .collect(Collectors.toList());
+
+        // Get archived subfolders recursively
+        List<FolderGetDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
+                .filter(Folder::isArchived)
+                .map(subfolder -> new FolderGetDto.SubfolderDto(
+                        subfolder.getId(),
+                        subfolder.getName(),
+                        subfolder.getLocalPath()
+                ))
+                .collect(Collectors.toList());
+
+        return new FolderGetDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getLocalPath(),
+                subfolderDtos,
+                documentDtos
+        );
+    }
+
+//    public Folder getMyDriveByUserId(Long userId) {
+//        // First get the user to get their username
+//        User user = userRepository.findById(Math.toIntExact(userId))
+//                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + userId));
+//
+//        // Find MyDrive folder by creator's username
+//        return folderRepository.findByCreatedByAndName(user.getFullName(), "MyDrive")
+//                .orElseThrow(() -> new EntityNotFoundException("MyDrive not found for user"));
+//    }
+
+    public Folder createMyDriveFolder(User user) {
+        // Construct the full folder path
+        String userFolderPath = baseFolderPath + File.separator + user.getFullName() + File.separator + "MyDrive";
+
+        // Create the directory if it does not exist
+        File folder = new File(userFolderPath);
+        if (!folder.exists() && !folder.mkdirs()) {
+            throw new RuntimeException("Failed to create directory: " + userFolderPath);
+        }
+
+        // Check if "MyDrive" folder already exists in the database for the user
+        Optional<Folder> existingFolder = folderRepository.findByUserAndName(user, "MyDrive");
+        if (existingFolder.isPresent()) {
+            return existingFolder.get(); // Return existing folder instead of creating a new one
+        }
+
+        // Create folder entity in the database
+        Folder myDrive = new Folder();
+        myDrive.setName("MyDrive");
+        myDrive.setLocalPath(userFolderPath);
+        myDrive.setUser(user);
+        myDrive.setCreatedBy(user.getFullName());
+        myDrive.setCreateDate(LocalDateTime.now());
+        myDrive.setArchived(false);
+
+        return folderRepository.save(myDrive);
+    }
+
 
 }
 

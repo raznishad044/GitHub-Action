@@ -47,6 +47,8 @@ public class CreateFolderController {
     }
 
 
+
+
     @GetMapping("/all")
     public ResponseEntity<List<FolderDto>> getAllFolder() {
         List<FolderDto> folders = folderService.getAllFolders();
@@ -74,7 +76,7 @@ public class CreateFolderController {
     @GetMapping("/getAllWithDocuments")
     public List<Folder> getAllFolders()
     {
-        return folderService.getAllfolderWithDocument();
+        return folderService.getAllFoldersWithDocuments();
     }
 
     @GetMapping("/getWithDocuments")
@@ -91,6 +93,40 @@ public class CreateFolderController {
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
+
+
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveFolder(@PathVariable Long id) {
+        folderService.archiveFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreFolder(@PathVariable Long id) {
+        folderService.restoreFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archivedFolders")
+    public ResponseEntity<List<FolderGetDto>> getArchivedFolders() {
+        return ResponseEntity.ok(folderService.getArchivedFolders());
+    }
+
+    @GetMapping("/archivedFolders/{id}")
+    public ResponseEntity<FolderGetDto> getArchivedFolderById(@PathVariable Long id) {
+        return ResponseEntity.ok(folderService.findArchivedById(id));
+    }
+
+//    @GetMapping("/mydrive/{userId}")
+//    public ResponseEntity<Folder> getMyDrive(@PathVariable Long userId) {
+//        try {
+//            Folder myDrive = folderService.getMyDriveByUserId(userId);
+//            return ResponseEntity.ok(myDrive);
+//        } catch (EntityNotFoundException e) {
+//            return ResponseEntity.notFound().build();
+//        }
+//    }
+
 
 
 
