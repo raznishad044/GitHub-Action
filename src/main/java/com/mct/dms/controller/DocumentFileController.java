@@ -24,12 +24,6 @@ public class DocumentFileController {
     @Autowired
     private DocumentFileService documentFileService;
 
-    /**
-     * Endpoint to upload multiple files with validation.
-     *
-     * @param files list of files to upload
-     * @return ResponseEntity containing the list of saved documents
-     */
     @PostMapping("/upload")
     public ResponseEntity<List<DocumentEntity>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
         List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
