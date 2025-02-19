@@ -36,19 +36,6 @@ public class DocumentFileController {
         return ResponseEntity.ok(savedDocuments);
     }
 
-    //  @GetMapping("/search")
-    // public List<DocumentEntity> searchFiles(@RequestParam String searchTerm) {
-    //     return documentFileService.searchFiles(searchTerm);
-    // }
-    // @GetMapping("/{id}")
-    // public Optional<DocumentEntity> getById(@PathVariable Long id) {
-    //     return documentFileService.getById(id);
-    // }
-//    @GetMapping("/get")
-//    public List<DocumentEntity> getAll() {
-//        return documentFileService.getAll();
-//    }
-
     @GetMapping("/getAll")
     public ResponseEntity<List<DocumentGetDto>> getAllDocuments() {
         List<DocumentGetDto> documents = documentFileService.getAllDocuments();

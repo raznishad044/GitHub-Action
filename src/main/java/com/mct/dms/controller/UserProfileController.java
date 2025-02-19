@@ -28,7 +28,7 @@ public class UserProfileController {
     @Autowired
     private UserProfileService profileImageService;
 
-    @Value("${dms.base-folder-path}") // Path to save images
+    @Value("${dms.base-folder-path.profile}") // Path to save images
     private String uploadPath;
 
     @Autowired
@@ -40,7 +40,7 @@ public class UserProfileController {
             @RequestParam("file") MultipartFile file) {
 
         try {
-            UserProfileEntity profileImage = profileImageService.uploadOrUpdateProfileImage(file, userId, uploadPath);
+            UserProfileEntity profileImage = profileImageService.uploadOrUpdateProfileImage(file, userId);
             // Retrieve the logged-in user's email
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String loggedInUserEmail = authentication.getName();

@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.mct.dms.services.FolderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,9 @@ public class RegistrationEmailService {
     @Autowired
     private AdminRepository adminRepository;
 
+    @Autowired
+    private FolderService folderService;
+
     @Transactional
     public User registerUser(UserRequestDTO registrationRequestDTO) {
         // Check if the email already exists
@@ -55,8 +59,8 @@ public class RegistrationEmailService {
         adminEntity.setOrganizationName(registrationRequestDTO.getOrganizationName());
         adminEntity.setOrganizationDomain(registrationRequestDTO.getOrganizationDomain());
         adminEntity.setOrganizationSize(registrationRequestDTO.getOrganizationSize());
-        adminEntity.setToken(""); // Empty token as we are saving directly as an admin
-        adminEntity.setPassword(""); // Initially no password
+        adminEntity.setToken(registrationRequestDTO.getToken()); // Empty token as we are saving directly as an admin
+        adminEntity.setPassword(registrationRequestDTO.getPassword()); // Initially no password
         adminEntity.setActive(false); // Admin account inactive by default
         adminEntity.setRole(ERole.SUPER_ADMIN);  // Set role as Admin for admin table
 
@@ -69,7 +73,7 @@ public class RegistrationEmailService {
         registrationEntity.setEmail(registrationRequestDTO.getEmail());
         registrationEntity.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         registrationEntity.setActive(false);
-        // Set the user role to SUPER_ADMIN from the backend (since you don't want to provide it dynamically)
+        registrationEntity.setCreateDate(LocalDateTime.now());
         registrationEntity.setRole(ERole.SUPER_ADMIN);
 
         // Attempt to send the password-setting email
@@ -78,9 +82,10 @@ public class RegistrationEmailService {
         if (!emailSent) {
             throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
         }
+         // Save the user only if the email was sent successfully
+        User savedUser = userRepository.save(registrationEntity);
 
-        // Save the user only if the email was sent successfully
-        return userRepository.save(registrationEntity);
+        return savedUser;
     }
 
   
@@ -132,26 +137,36 @@ public class RegistrationEmailService {
         Optional<User> optionalRegistrationEntity = userRepository.findByToken(passwordDTO.getToken());
 
         if (optionalRegistrationEntity.isPresent()) {
-            User registrationEntity = optionalRegistrationEntity.get();
+            User user = optionalRegistrationEntity.get();
 
             // Check if password and confirmPassword match
             if (passwordDTO.getPassword().equals(passwordDTO.getConfirmPassword())) {
                 // Hash and set the password
-                registrationEntity.setPassword(hashPassword(passwordDTO.getPassword()));
+                user.setPassword(hashPassword(passwordDTO.getPassword()));
 
                 // Clear the token after password reset is complete
-                registrationEntity.setToken(null);
-                registrationEntity.setSetTokenExpiryDate(null);
+                user.setToken(null);
+                user.setSetTokenExpiryDate(null);
 
                 // Save the updated entity
-                userRepository.save(registrationEntity);
+                userRepository.save(user);
+
+                // Create "MyDrive" folder for the user
+                try {
+                    folderService.createMyDriveFolder(user);
+                    log.info("MyDrive folder created successfully for user: {}", user.getEmail());
+                } catch (Exception e) {
+                    log.error("Failed to create MyDrive folder for user: {} - {}", user.getEmail(), e.getMessage());
+                    throw new RuntimeException("Failed to create MyDrive folder", e);
+                }
             } else {
-                throw new IllegalArgumentException("Passwords does not match.");
+                throw new IllegalArgumentException("Passwords do not match.");
             }
         } else {
             throw new IllegalArgumentException("Invalid or expired token.");
         }
     }
+
 
     // Hashing password using BCrypt
     private String hashPassword(String password) {

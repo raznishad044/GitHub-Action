@@ -44,6 +44,10 @@ public class UserRequestDTO {
     @Max(value = 10000, message = "Organization size cannot exceed 10,000")
     private int organizationSize;
 
+    private String token;
+
+    private String password;
+
     // Optionally include roles if admins assign roles
     // Constructors, getters, and setters
 }

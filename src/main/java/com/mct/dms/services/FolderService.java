@@ -2,6 +2,7 @@ package com.mct.dms.services;
 
 import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
+import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
@@ -53,6 +54,13 @@ public class FolderService {
         folder.setName(folderRequest.getName());
         folder.setCreateDate(LocalDateTime.now());
         folder.setCreatedBy(getLoggedInUsername());
+
+        // Retrieve the user who is creating the folder
+        User user = userRepository.findByEmail(getLoggedInUsername())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        folder.setUser(user); // Associate the folder with the user
+
 
         File folderDir;
         if (parentId != null) {
@@ -157,14 +165,25 @@ public class FolderService {
                 })
                 .filter(folder -> folder != null);
     }
+    public List<FolderDto> getAllFolder() {
+        List<FolderDto> folderDtos = folderRepository.findAll().stream()
+                .map(this::convertToFolderDto)
+                .collect(Collectors.toList());
+
+        log.info("Retrieved {} folders", folderDtos.size());
+        return folderDtos;
+    }
 
 
 
     public List<FolderDto> getAllFolders() {
-        return folderRepository.findAll().stream()
+        List<FolderDto> folderDtos = folderRepository.findAll().stream()
                 .filter(folder -> !folder.isArchived() && folder.getParentFolder() == null)
                 .map(this::convertToFolderDto)
                 .collect(Collectors.toList());
+
+        log.info("Retrieved {} folders", folderDtos.size());
+        return folderDtos;
     }
 
     private FolderDto convertToFolderDto(Folder folder) {
@@ -391,13 +410,20 @@ public class FolderService {
 //    }
 
     public Folder createMyDriveFolder(User user) {
-        // Construct the full folder path
-        String userFolderPath = baseFolderPath + File.separator + user.getFullName() + File.separator + "MyDrive";
+        // Construct the full folder path using the user's ID
+        String userFolderPath = baseFolderPath + File.separator + user.getId() + File.separator + "MyDrive";
 
         // Create the directory if it does not exist
         File folder = new File(userFolderPath);
-        if (!folder.exists() && !folder.mkdirs()) {
-            throw new RuntimeException("Failed to create directory: " + userFolderPath);
+        if (!folder.exists()) {
+            boolean created = folder.mkdirs();
+            if (!created) {
+                log.error("Failed to create directory: {}", userFolderPath);
+                throw new RuntimeException("Failed to create directory: " + userFolderPath);
+            }
+            log.info("Directory created successfully: {}", userFolderPath);
+        } else {
+            log.info("Directory already exists: {}", userFolderPath);
         }
 
         // Check if "MyDrive" folder already exists in the database for the user
@@ -411,12 +437,48 @@ public class FolderService {
         myDrive.setName("MyDrive");
         myDrive.setLocalPath(userFolderPath);
         myDrive.setUser(user);
-        myDrive.setCreatedBy(user.getFullName());
+        myDrive.setCreatedBy(user.getEmail());
         myDrive.setCreateDate(LocalDateTime.now());
         myDrive.setArchived(false);
 
         return folderRepository.save(myDrive);
     }
+
+
+    public List<FolderDto> getFoldersByUserId(Long userId) {
+        List<Folder> folders = folderRepository.findTopLevelFoldersByUserId(userId);
+        return folders.stream()
+                .map(this::convertToFolderDto)
+                .collect(Collectors.toList());
+    }
+
+    private FolderDto convertToFoldersDto(Folder folder) {
+        List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
+                .filter(subfolder -> !subfolder.isArchived())
+                .map(subfolder -> new FolderDto.SubfolderDto(
+                        subfolder.getId(),
+                        subfolder.getName(),
+                        subfolder.getLocalPath()))
+                .collect(Collectors.toList());
+
+        List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
+                .filter(document -> !document.isArchived())
+                .map(document -> new FolderDto.DocumentFolderDto(
+                        document.getId(),
+                        document.getFileName(),
+                        document.getFilePath()))
+                .collect(Collectors.toList());
+
+        return new FolderDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getLocalPath(),
+                subfolderDtos,
+                documentDtos
+        );
+    }
+
+
 
 
 }

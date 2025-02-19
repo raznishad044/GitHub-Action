@@ -2,9 +2,7 @@ package com.mct.dms.controller;
 
 import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
-import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.Subfolder;
 import com.mct.dms.services.FolderGetDto;
 import com.mct.dms.services.FolderService;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,7 +17,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/folder")
-public class CreateFolderController {
+public class FolderController {
 
 
     @Autowired
@@ -46,8 +44,12 @@ public class CreateFolderController {
         return ResponseEntity.ok(folderDto);
     }
 
-
-
+    @GetMapping("/getAll")
+    public List<FolderDto> getAllWithParentAndChild()
+    {
+        List<FolderDto>  folderss=folderService.getAllFolder();
+        return  folderss;
+    }
 
     @GetMapping("/all")
     public ResponseEntity<List<FolderDto>> getAllFolder() {
@@ -117,15 +119,13 @@ public class CreateFolderController {
         return ResponseEntity.ok(folderService.findArchivedById(id));
     }
 
-//    @GetMapping("/mydrive/{userId}")
-//    public ResponseEntity<Folder> getMyDrive(@PathVariable Long userId) {
-//        try {
-//            Folder myDrive = folderService.getMyDriveByUserId(userId);
-//            return ResponseEntity.ok(myDrive);
-//        } catch (EntityNotFoundException e) {
-//            return ResponseEntity.notFound().build();
-//        }
-//    }
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<FolderDto>> getFoldersByUserId(@PathVariable Long userId) {
+        List<FolderDto> folders = folderService.getFoldersByUserId(userId);
+        return ResponseEntity.ok(folders);
+    }
+
+
 
 
 
