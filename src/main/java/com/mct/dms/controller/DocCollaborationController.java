@@ -87,7 +87,6 @@ public class DocCollaborationController {
 		return ResponseEntity.ok(addCollabAudit);
 	}
 
-	
 	// optional: use
 	/**
 	 * fetch audit report

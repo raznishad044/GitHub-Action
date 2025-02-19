@@ -29,9 +29,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	private final DocCollaborationAuditRepository docCollaborationAuditRepository;
 	private final UserRepository userRepository;
 
-	// @Lazy
-	// private final DocCollaborationAuditService docCollaborationAuditService;
-
 	private static final Logger log = LoggerFactory.getLogger(DocCollaborationServiceImpl.class);
 
 	// 1 step : use
@@ -117,7 +114,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setAction(Constants.INPROGRESS);
 			audit.setStatus(Constants.ACTIVE);
 			audit.setDocWorklowStatus(Constants.EDIT);
-			audit.setNotify(docCollaborationAudit.getAction());
+			audit.setNotify("File for edit");
 			audit.setCollaboratorId(docCollaborationAudit.getCollaboratorId());
 			if (labelOpt.isPresent()) {
 				audit.setCollaboratorLabel(labelOpt.get());
