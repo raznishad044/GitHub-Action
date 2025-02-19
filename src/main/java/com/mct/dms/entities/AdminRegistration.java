@@ -1,23 +1,17 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.persistence.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mct.dms.enumerator.ERole;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -37,7 +31,7 @@ import lombok.Setter;
 @Table(name = "admin")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class AdminRegistration {
+public class AdminRegistration  extends AbstractEntity{
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 
@@ -78,6 +72,7 @@ public class AdminRegistration {
     private String token;
 
     private String password;
+    private String image;
 
     @Transient
     private String confirmPassword;
@@ -85,6 +80,18 @@ public class AdminRegistration {
     @Enumerated(EnumType.STRING)
     private ERole role;
 
+    @OneToOne
+    private Permission permissionForEditor;
+    @ManyToOne
+    @JoinColumn(name = "user_group")
+    private Group group;
+    private Boolean favorite;
+
+    private Boolean avatar =false;
+
+    @ElementCollection
+    @CollectionTable(name = "user_descriptions")
+    private List<String> descriptions;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 
