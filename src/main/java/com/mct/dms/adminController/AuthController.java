@@ -60,27 +60,15 @@ public class AuthController {
     @Autowired
     private AuditLogService auditLogService;
 
+    /**
+     * Register multiple users.
+     * @param userRequests List of user registration details.
+     * @return ResponseEntity with registered users.
+     */
     @PostMapping("/signup")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRequestDTO UserRequestDTO) {
-        try {
-            // Check if email is already in use
-            if (registrationEmailService.existsByEmail(UserRequestDTO.getEmail())) {
-                return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
-            }
-
-            // Register the user
-            User response = registrationEmailService.registerUser(UserRequestDTO);
-
-            return ResponseEntity.ok(new MessageResponse("User registered successfully! Please check your email to set the password."));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(new MessageResponse(e.getMessage()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new MessageResponse("An error occurred during registration: " + e.getMessage()));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new MessageResponse("An unknown error occurred during registration."));
-        }
+    public ResponseEntity<List<UserRequestDTO>> registerUsers(@RequestBody List<UserRequestDTO> userRequests) {
+        List<UserRequestDTO> registeredUsers = registrationEmailService.registerUser(userRequests);
+        return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
     }
 
     @PostMapping("/setPassword")

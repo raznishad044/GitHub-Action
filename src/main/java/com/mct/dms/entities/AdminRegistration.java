@@ -31,7 +31,7 @@ import lombok.Setter;
 @Table(name = "admin")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class AdminRegistration {
+public class AdminRegistration  extends AbstractEntity{
 
     private static final Logger log = LoggerFactory.getLogger(User.class);
 
@@ -90,11 +90,8 @@ public class AdminRegistration {
     private Boolean avatar =false;
 
     @ElementCollection
-    @CollectionTable(
-            name = "user_descriptions",
-            joinColumns = @JoinColumn(name = "admin_registration_id")
-    )
-    private List<String> descriptions = new ArrayList<>();
+    @CollectionTable(name = "user_descriptions")
+    private List<String> descriptions;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 

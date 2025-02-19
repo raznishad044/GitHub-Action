@@ -102,11 +102,8 @@ public class User extends AbstractEntity {
 
 
     @ElementCollection
-    @CollectionTable(
-            name = "user_descriptions",
-            joinColumns = @JoinColumn(name = "user_id")
-    )
-    private List<String> descriptions = new ArrayList<>();
+    @CollectionTable(name = "user_descriptions1")
+    private List<String> descriptions;
     private Boolean avatar =false;
 
 

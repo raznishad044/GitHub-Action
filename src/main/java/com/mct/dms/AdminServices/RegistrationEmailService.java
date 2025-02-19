@@ -4,14 +4,22 @@ import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
 import com.mct.dms.repositories.GroupRepository;
+import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.GroupServices;
+import com.mct.dms.services.PermissionServices;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +38,11 @@ import jakarta.transaction.Transactional;
 @Service
 public class RegistrationEmailService {
 
+
+    @Value("${app.base-url}")
+    private String baseUrl;
+
+
     private static final Logger log = LoggerFactory.getLogger(RegistrationEmailService.class);
 
     @Autowired
@@ -45,123 +58,123 @@ public class RegistrationEmailService {
     @Autowired
     private GroupRepository groupRepository;
 
-//    @Transactional
-//    public User registerUser(UserRequestDTO registrationRequestDTO) {
-//        // Check if the email already exists
-//        if (userRepository.existsByEmail(registrationRequestDTO.getEmail())) {
-//            throw new IllegalArgumentException("Error: Email is already in use!");
-//        }
-//
-//        AdminRegistration adminEntity = new AdminRegistration();
-//        adminEntity.setFullName(registrationRequestDTO.getFullName());
-//        adminEntity.setDisplayName(registrationRequestDTO.getDisplayName());
-//        adminEntity.setEmail(registrationRequestDTO.getEmail());
-//        adminEntity.setOrganizationName(registrationRequestDTO.getOrganizationName());
-//        adminEntity.setOrganizationDomain(registrationRequestDTO.getOrganizationDomain());
-//        adminEntity.setOrganizationSize(registrationRequestDTO.getOrganizationSize());
-//        adminEntity.setToken(""); // Empty token as we are saving directly as an admin
-//        adminEntity.setPassword(""); // Initially no password
-//        adminEntity.setActive(false); // Admin account inactive by default
-//        adminEntity.setRole(ERole.SUPER_ADMIN);  // Set role as Admin for admin table
-//
-//        // Save to admin table
-//        adminRepository.save(adminEntity);
-//
-//        // Create new User entity based on the DTO
-//        User registrationEntity = new User();
-//        registrationEntity.setFullName(registrationRequestDTO.getFullName());
-//        registrationEntity.setEmail(registrationRequestDTO.getEmail());
-//        registrationEntity.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
-//        registrationEntity.setActive(false);
-//        // Set the user role to SUPER_ADMIN from the backend (since you don't want to provide it dynamically)
-//        registrationEntity.setRole(ERole.SUPER_ADMIN);
-//
-//        // Attempt to send the password-setting email
-//        boolean emailSent = sendSetPasswordEmail(registrationEntity);
-//
-//        if (!emailSent) {
-//            throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
-//        }
-//
-//        // Save the user only if the email was sent successfully
-//        return userRepository.save(registrationEntity);
-//    }
+    @Autowired
+    private GroupServices groupServices;
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+    @Autowired
+    private PermissionServices permissionService;
+
+
+
 
 
     @Transactional
-    public User registerUser(UserRequestDTO registrationRequestDTO) {
+    public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
         // Check if the email already exists
-        if (userRepository.existsByEmail(registrationRequestDTO.getEmail())) {
+        List<UserRequestDTO> adminRegistrations = new ArrayList<>();
+        String loggedInUserEmail= getLoggedInUserEmail();
+
+        UserRequestDTO userRequest = new UserRequestDTO();
+        if (adminRepository.existsByEmail(userRequest.getEmail())) {
             throw new IllegalArgumentException("Error: Email is already in use!");
         }
 
-        // Assign or create a group
-        Group userGroup = null;
-        if (registrationRequestDTO.getGroupName() != null && !registrationRequestDTO.getGroupName().trim().isEmpty()) {
-            userGroup = groupRepository.findGroupByName(registrationRequestDTO.getGroupName())
-                    .orElseGet(() -> {
-                        Group newGroup = new Group();
-                        newGroup.setName(registrationRequestDTO.getGroupName());
-                        return groupRepository.save(newGroup);
-                    });
+
+        for (UserRequestDTO registration : registrationRequestDTO){
+
+            try {
+
+
+                Group adminGroup = null;
+                if (registration.getGroupName() != null && !registration.getGroupName().trim().isEmpty()) {
+                    adminGroup = groupRepository.findGroupByName(registration.getGroupName())
+                            .orElseGet(() -> {
+                                Group newGroup = new Group();
+                                newGroup.setName(registration.getGroupName());
+                                return groupRepository.save(newGroup);
+                            });
+
+                }
+
+                User adminRegistration =processUserInvitation(registration, adminGroup);
+                adminRegistrations.add(convertToDTO(adminRegistration));
+
+
+                // Create and save User entity
+                AdminRegistration user = new AdminRegistration();
+                user.setEmail(registration.getEmail());
+                user.setFullName(registration.getFullName());
+//                user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+                user.setActive(false);
+//                user.setCreateDate(LocalDateTime.now());
+                user.setRole(ERole.SUPER_ADMIN);
+                user.setOrganizationSize(registration.getOrganizationSize());
+                user.setOrganizationName(registration.getOrganizationName());
+                user.setOrganizationDomain(registration.getOrganizationDomain());
+                user.setDisplayName(registration.getDisplayName());
+                // Attempt to send the password-setting email
+                boolean emailSent = sendSetPasswordEmail(user);
+
+                if (!emailSent) {
+                    throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
+                }
+                // Save the user only if the email was sent successfully
+                AdminRegistration savedUser = adminRepository.save(user);
+                auditLogService.logAction("INVITED USERS", "USER", adminRegistration.getId(), loggedInUserEmail);
+            } catch (Exception e) {
+                log.error("Failed to process invitation for user: {} - {}",
+                        registration.getEmail(), e.getMessage());
+            }
         }
-
-        // Save admin details in the admin table
-        AdminRegistration adminEntity = new AdminRegistration();
-        adminEntity.setFullName(registrationRequestDTO.getFullName());
-        adminEntity.setDisplayName(registrationRequestDTO.getDisplayName());
-        adminEntity.setEmail(registrationRequestDTO.getEmail());
-        adminEntity.setOrganizationName(registrationRequestDTO.getOrganizationName());
-        adminEntity.setOrganizationDomain(registrationRequestDTO.getOrganizationDomain());
-        adminEntity.setOrganizationSize(registrationRequestDTO.getOrganizationSize());
-        adminEntity.setToken(""); // Empty token as we are saving directly as an admin
-        adminEntity.setPassword(""); // Initially no password
-        adminEntity.setActive(false); // Admin account inactive by default
-        adminEntity.setRole(ERole.SUPER_ADMIN); // Set role as Admin for admin table
-
-        adminRepository.save(adminEntity);
-
-        // Create and save user details
-        User registrationEntity = new User();
-        registrationEntity.setFullName(registrationRequestDTO.getFullName());
-        registrationEntity.setEmail(registrationRequestDTO.getEmail());
-        registrationEntity.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
-        registrationEntity.setActive(false);
-        registrationEntity.setRole(ERole.SUPER_ADMIN);
-
-        // Assign group to the user
-        if (userGroup != null) {
-            registrationEntity.setGroup(userGroup);
-        }
+        return adminRegistrations;
 
 
-        // Configure user permissions based on group
-        configureUserPermissions(adminEntity, registrationRequestDTO.getGroupName());
-
-        // Attempt to send password setup email
-        boolean emailSent = sendSetPasswordEmail(registrationEntity);
-
-        if (!emailSent) {
-            throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
-        }
-
-        return userRepository.save(registrationEntity);
     }
 
+    private User processUserInvitation( UserRequestDTO adminRegistrations, Group adminGroup) {
+        validateInputs(adminRegistrations);
 
-    private void configureUserPermissions(AdminRegistration adminRegistration, String groupName) {
+        User adminRegistration = createUser(
+                adminRegistrations.getEmail(),
+                adminRegistrations.getFullName(),
+                adminRegistrations.getRole(),
+                new ArrayList<>(), // description
+                adminRegistrations.getGroupName(),
+                new ArrayList<>(), // reviewGroups
+                new ArrayList<>(), // viewGroups
+                new ArrayList<>(), // editGroups
+                new ArrayList<>(), // removeGroups
+                new ArrayList<>(), // userInfoGroups
+                false, // favoriteDoc
+                false, // chat
+                false, // protect
+                false // avatar
+
+        );
+
+        if (adminGroup != null) {
+            adminRegistration.setGroup(adminGroup);
+        }
+
+
+        return adminRegistration;
+    }
+
+    private void configureUserPermissions(User adminRegistration, String groupName) {
         List<String> descriptions = new ArrayList<>();
 
         // If no group name provided or empty, use default permissions
         if (groupName == null || groupName.trim().isEmpty()) {
             configureDefaultPermissions(adminRegistration, descriptions);
-            adminRegistration.setGroup(null);  // Explicitly set group to null
+            adminRegistration.setGroup(null); // Explicitly set group to null
             adminRegistration.setDescriptions(descriptions);
             return;
         }
 
         Optional<Group> existingGroup = groupRepository.findGroupByName(groupName);
-
         if (existingGroup.isPresent()) {
             // If group exists, configure specific permissions
             configureGroupSpecificPermissions(adminRegistration, groupName, descriptions);
@@ -176,7 +189,7 @@ public class RegistrationEmailService {
         adminRegistration.setDescriptions(descriptions);
     }
 
-    private void configureDefaultPermissions(AdminRegistration adminRegistration, List<String> descriptions) {
+    private void configureDefaultPermissions(User adminRegistration, List<String> descriptions) {
         descriptions.addAll(Arrays.asList(
                 "Doesn't belong to any group",
                 "Can review all the changes",
@@ -188,7 +201,7 @@ public class RegistrationEmailService {
         log.info("Configured default permissions for user: {}", adminRegistration.getEmail());
     }
 
-    private void configureGroupSpecificPermissions(AdminRegistration adminRegistration, String groupName, List<String> descriptions) {
+    private void configureGroupSpecificPermissions(User adminRegistration, String groupName, List<String> descriptions) {
         switch (groupName.toLowerCase()) {
             case "group-2":
                 setGroup2Permissions(adminRegistration, descriptions);
@@ -201,7 +214,7 @@ public class RegistrationEmailService {
         }
     }
 
-    private void setGroup2Permissions(AdminRegistration adminRegistration, List<String> descriptions) {
+    private void setGroup2Permissions(User adminRegistration, List<String> descriptions) {
         descriptions.addAll(Arrays.asList(
                 "Belongs to Group2",
                 "Can review own changes and changes by users without groups",
@@ -212,7 +225,7 @@ public class RegistrationEmailService {
         adminRegistration.setAvatar(true);
     }
 
-    private void setGroup3Permissions(AdminRegistration adminRegistration, List<String> descriptions) {
+    private void setGroup3Permissions(User adminRegistration, List<String> descriptions) {
         descriptions.addAll(Arrays.asList(
                 "Belongs to Group3",
                 "Can review changes from Group2",
@@ -223,20 +236,92 @@ public class RegistrationEmailService {
         adminRegistration.setAvatar(true);
     }
 
+    private User createUser(String email, String fullName, ERole role,
+                                         List<String> description, String group, List<String> reviewGroups,
+                                         List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
+                                         List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
+                                         Boolean protect, Boolean avatar){
+
+        if (adminRepository.findByEmail(email).isPresent()){
+
+            throw new IllegalArgumentException("User with email "+email+"already exists");
+        }
+
+        User adminRegistration = new User();
+        adminRegistration.setEmail(email);
+        adminRegistration.setFullName(fullName);
+        adminRegistration.setRole(ERole.SUPER_ADMIN);
+        adminRegistration.setActive(true);
+        adminRegistration.setToken(UUID.randomUUID().toString());
+        adminRegistration.setDescriptions(description);
+        adminRegistration.setFavorite(favoriteDoc);
+        adminRegistration.setAvatar(avatar);
+
+
+        Group adminGroup = groupRepository.findGroupByName(group)
+                .orElseGet(()-> groupServices.createGroup(group));
+
+        adminRegistration.setGroup(adminGroup);
+
+        List<Group> groupsReview =groupServices.createGroups(reviewGroups);
+        List<Group> commentGroupsView =groupServices.createGroups(viewGroups);
+        List<Group> commentGroupEdit = groupServices.createGroups(editGroups);
+        List<Group> commentGroupsRemove=groupServices.createGroups(removeGroups);
+        List<Group> usrInfoGroups = groupServices.createGroups(userInfoGroups);
+
+        Permission permission = permissionService.createPermission(
+
+                groupsReview,
+                commentGroupsView,
+                commentGroupEdit,
+                commentGroupsRemove,
+                usrInfoGroups,
+                chat,
+                protect
+        );
+
+        adminRegistration.setPermissionForEditor(permission);
+
+        userRepository.save(adminRegistration);
+        return adminRegistration;
+
+
+
+    }
+
+    private void validateInputs(UserRequestDTO invitation) {
+        if (invitation == null) {
+            throw new IllegalArgumentException("User invitation cannot be null");
+        }
+        if (invitation.getEmail() == null || invitation.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("Email cannot be null or empty");
+        }
+        if (invitation.getFullName() == null || invitation.getFullName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Full name cannot be null or empty");
+        }
+        if (invitation.getRole() == null) {
+            throw new IllegalArgumentException("Role cannot be null");
+        }
+        if (adminRepository.findByEmail(invitation.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("User with email " + invitation.getEmail() + " already exists");
+        }
+    }
 
 
 
 
 
-    public boolean sendSetPasswordEmail(User registrationEntity) {
+
+    public boolean sendSetPasswordEmail(AdminRegistration registrationEntity) {
         try {
             // Generate a token for the password reset link
             String token = UUID.randomUUID().toString();
             registrationEntity.setToken(token);
-            userRepository.save(registrationEntity); // Save token to the database
+            adminRepository.save(registrationEntity); // Save token to the database
 
             // Construct the set-password link
-            String setPasswordLink = "http://192.168.100.167:3000/set_password?token=" + token;
+            String setPasswordLink = baseUrl + "/set_password?token=" + token;
+
 
             // Prepare the email content
             String subject = "Set Your Password";
@@ -274,30 +359,86 @@ public class RegistrationEmailService {
     }
 
     // Set the password for the user after email confirmation
-    public void setPassword(SetPasswordDTO passwordDTO) {
-        Optional<User> optionalRegistrationEntity = userRepository.findByToken(passwordDTO.getToken());
+//    public void setPassword(SetPasswordDTO passwordDTO) {
+//        Optional<User> optionalRegistrationEntity = userRepository.findByToken(passwordDTO.getToken());
+//
+//        if (optionalRegistrationEntity.isPresent()) {
+//            User registrationEntity = optionalRegistrationEntity.get();
+//
+//            // Check if password and confirmPassword match
+//            if (passwordDTO.getPassword().equals(passwordDTO.getConfirmPassword())) {
+//                // Hash and set the password
+//                registrationEntity.setPassword(hashPassword(passwordDTO.getPassword()));
+//
+//                // Clear the token after password reset is complete
+//                registrationEntity.setToken(null);
+//                registrationEntity.setSetTokenExpiryDate(null);
+//
+//                // Save the updated entity
+//                userRepository.save(registrationEntity);
+//            } else {
+//                throw new IllegalArgumentException("Passwords does not match.");
+//            }
+//        } else {
+//            throw new IllegalArgumentException("Invalid or expired token.");
+//        }
+//    }
 
-        if (optionalRegistrationEntity.isPresent()) {
-            User registrationEntity = optionalRegistrationEntity.get();
+    @Transactional
+    public void setPassword(SetPasswordDTO passwordDTO) {
+        Optional<User> optionalUser = userRepository.findByToken(passwordDTO.getToken());
+
+        if (optionalUser.isPresent()) {
+            User user = optionalUser.get();
 
             // Check if password and confirmPassword match
             if (passwordDTO.getPassword().equals(passwordDTO.getConfirmPassword())) {
-                // Hash and set the password
-                registrationEntity.setPassword(hashPassword(passwordDTO.getPassword()));
+                String hashedPassword = hashPassword(passwordDTO.getPassword());
 
-                // Clear the token after password reset is complete
-                registrationEntity.setToken(null);
-                registrationEntity.setSetTokenExpiryDate(null);
+                // Update password in User table
+                user.setPassword(hashedPassword);
+                user.setToken(null); // Clear token
+                user.setSetTokenExpiryDate(null);
+                userRepository.save(user);
 
-                // Save the updated entity
-                userRepository.save(registrationEntity);
+                // Update password in Admin table if an entry exists
+                Optional<AdminRegistration> optionalAdmin = adminRepository.findByEmail(user.getEmail());
+                if (optionalAdmin.isPresent()) {
+                    AdminRegistration admin = optionalAdmin.get();
+                    admin.setPassword(hashedPassword);
+                    adminRepository.save(admin);
+                }
             } else {
-                throw new IllegalArgumentException("Passwords does not match.");
+                throw new IllegalArgumentException("Passwords do not match.");
             }
         } else {
             throw new IllegalArgumentException("Invalid or expired token.");
         }
     }
+
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null ? authentication.getName() : "Anonymous";
+    }
+
+    private UserRequestDTO convertToDTO(User adminRegistration) {
+        if (adminRegistration == null) {
+            System.out.println("User is null, skipping conversion.");
+            return null;
+        }
+
+        UserRequestDTO dto = new UserRequestDTO();
+        dto.setId(adminRegistration.getId());
+        dto.setFullName(adminRegistration.getFullName());
+        dto.setEmail(adminRegistration.getEmail());
+        dto.setRole(adminRegistration.getRole());
+        dto.setActive(adminRegistration.isActive());
+        System.out.println("Converted user to DTO: " + dto);
+        return dto;
+    }
+
+
 
 
 
@@ -320,8 +461,8 @@ public class RegistrationEmailService {
         return adminRepository.findAll();
     }
 
-    public Optional<Object> findAdminById(Long i) {
-        return Optional.of(adminRepository.findById(i));
+    public Optional<AdminRegistration> findAdminById(Long id) {
+        return adminRepository.findById(id);
     }
 }
 
