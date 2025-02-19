@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Date;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -24,55 +25,48 @@ import com.mct.dms.repositories.UserRepository;
 public class UserProfileService {
 
     @Autowired
-    private UserProfileRepository profileImageRepository;
+    private UserProfileRepository userProfileRepository;
 
     @Autowired
     private UserRepository userRepository;
 
-    @Value("${dms.base-folder-path}")
+    @Value("${dms.base-folder-path.profile}")
     private String uploadPath;
 
-    public UserProfileEntity uploadOrUpdateProfileImage(MultipartFile file, Long userId, String uploadPath) throws IOException {
-        // Check if the user exists
-        User user = userRepository.findById(Math.toIntExact(userId))
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        // Generate file path for the new image
-        String fileName = userId + "_" + file.getOriginalFilename();
-        Path newFilePath = Paths.get(uploadPath, fileName);
-
-        // Retrieve the existing profile image (if any)
-        UserProfileEntity existingProfileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
-
-        if (existingProfileImage != null) {
-            // Delete the old file if it exists
-            Path oldFilePath = Paths.get(existingProfileImage.getImagePath());
+    public UserProfileEntity uploadOrUpdateProfileImage(MultipartFile file, Long userId) throws IOException {
+        UserProfileEntity userProfile = userProfileRepository.findByUserIds(userId)
+                .orElseGet(() -> {
+                    UserProfileEntity newUserProfile = new UserProfileEntity();
+                    newUserProfile.setUser(userRepository.findById(Math.toIntExact(userId)).orElseThrow(() ->
+                            new EntityNotFoundException("User not found for ID: " + userId)));
+                    return userProfileRepository.save(newUserProfile);
+                });
+        // Delete the old image file if it exists
+        if (userProfile.getImagePath() != null) {
+            Path oldFilePath = Paths.get(userProfile.getImagePath());
             if (Files.exists(oldFilePath)) {
                 Files.delete(oldFilePath);
             }
-
-            // Update the existing profile entity
-            existingProfileImage.setImagePath(newFilePath.toString());
-            existingProfileImage.setUploadedAt(new Date());
-            Files.copy(file.getInputStream(), newFilePath, StandardCopyOption.REPLACE_EXISTING);
-            return profileImageRepository.save(existingProfileImage);
         }
 
-        // If no existing profile, create a new one
-        Files.copy(file.getInputStream(), newFilePath, StandardCopyOption.REPLACE_EXISTING);
-        UserProfileEntity newProfileImage = new UserProfileEntity();
-        newProfileImage.setImagePath(newFilePath.toString());
-        newProfileImage.setUser(user);
-        newProfileImage.setUploadedAt(new Date());
+        Path uploadDir = Paths.get(uploadPath);
+        if (!Files.exists(uploadDir)) {
+            Files.createDirectories(uploadDir);
+        }
 
-        return profileImageRepository.save(newProfileImage);
+        String fileName = userId + "_" + file.getOriginalFilename();
+        Path filePath = uploadDir.resolve(fileName);
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+        userProfile.setImagePath(filePath.toString());
+        return userProfileRepository.save(userProfile);
     }
 
     // Fetch the profile image by userId
     public ResponseEntity<byte[]> getProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
-            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
+            UserProfileEntity profileImage = userProfileRepository.findByUserId(userId);
             if (profileImage == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
             }
@@ -110,7 +104,7 @@ public class UserProfileService {
     public ResponseEntity<String> deleteProfileImage(Long userId) {
         try {
             // Retrieve the profile image entity by userId
-            UserProfileEntity profileImage = profileImageRepository.findByUserId(userId).orElse(null).getProfileImage();
+            UserProfileEntity profileImage = userProfileRepository.findByUserId(userId);
             if (profileImage == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body("Profile image not found for user ID: " + userId);
@@ -123,7 +117,7 @@ public class UserProfileService {
             }
 
             // Delete the profile image record from the database
-            profileImageRepository.delete(profileImage);
+            userProfileRepository.delete(profileImage);
 
             return ResponseEntity.ok("Profile image deleted successfully for user ID: " + userId);
         } catch (IOException e) {

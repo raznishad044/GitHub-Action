@@ -22,8 +22,9 @@ public class InviteUserDTO {
 
     private boolean active =false;  // Added the active field
     private boolean folderCreated;
+    private String message;
 
-    public InviteUserDTO(Long id, String email, String fullName, ERole role, String departmentName, boolean active, boolean folderCreated) {
+    public InviteUserDTO(Long id, String email, String fullName, ERole role, String departmentName, boolean active, boolean folderCreated,String message) {
         this.id = id;
         this.email = email;
         this.fullName = fullName;
@@ -31,6 +32,7 @@ public class InviteUserDTO {
         this.departmentName = departmentName;
         this.active = active;
         this.folderCreated = folderCreated;
+        this.message=message;
     }
 
 }

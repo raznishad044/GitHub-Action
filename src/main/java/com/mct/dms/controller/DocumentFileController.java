@@ -24,30 +24,11 @@ public class DocumentFileController {
     @Autowired
     private DocumentFileService documentFileService;
 
-    /**
-     * Endpoint to upload multiple files with validation.
-     *
-     * @param files list of files to upload
-     * @return ResponseEntity containing the list of saved documents
-     */
     @PostMapping("/upload")
     public ResponseEntity<List<DocumentEntity>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
         List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
         return ResponseEntity.ok(savedDocuments);
     }
-
-    //  @GetMapping("/search")
-    // public List<DocumentEntity> searchFiles(@RequestParam String searchTerm) {
-    //     return documentFileService.searchFiles(searchTerm);
-    // }
-    // @GetMapping("/{id}")
-    // public Optional<DocumentEntity> getById(@PathVariable Long id) {
-    //     return documentFileService.getById(id);
-    // }
-//    @GetMapping("/get")
-//    public List<DocumentEntity> getAll() {
-//        return documentFileService.getAll();
-//    }
 
     @GetMapping("/getAll")
     public ResponseEntity<List<DocumentGetDto>> getAllDocuments() {

@@ -94,8 +94,7 @@ public class UserService {
                 }
 
                 User user = processUserInvitation(invitation, userGroup);
-               boolean folderCreated= folderService.createMyDriveFolder(user).isArchived();
-               invitation.setFolderCreated(folderCreated);
+                user = userRepository.save(user);
                 invitedUsers.add(convertToDTO(user));
                 auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
             } catch (Exception e) {
@@ -116,15 +115,16 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         if (userGroup != null) {
             user.setGroup(userGroup);
         }
-
-
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
-
+        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+    log.info("Token expiry date set to: {}", user.getSetTokenExpiryDate());
+        user.setCreateDate(LocalDateTime.now());
+        user.setCreatedBy(getLoggedInUserEmail());
+    log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
         user = userRepository.save(user);
         sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
-
         return user;
     }
 

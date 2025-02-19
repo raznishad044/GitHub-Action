@@ -79,6 +79,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     @Query("SELECT d FROM DocumentEntity d WHERE d.keyword = :keyword AND d.archived = false")
     List<DocumentEntity> findActiveDocumentsByKeyword(@Param("keyword") String keyword);
+
+    Optional<DocumentEntity> findByIdAndFolderId(Long documentId, Long folderId);
 }
 
 
