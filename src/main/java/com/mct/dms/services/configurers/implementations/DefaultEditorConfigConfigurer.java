@@ -80,7 +80,7 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
                 }
                 String fileName = wrapper.getFileName(); // set the fileName parameter from the editorConfig wrapper
                 boolean userIsAnon = wrapper.getUser()
-                                .getName().equals("Anonymous"); // check if the user from the editorConfig wrapper is
+                                .getFullName().equals("Anonymous"); // check if the user from the editorConfig wrapper is
                                                                 // anonymous or not
 
                 // set a template to the editorConfig if the user is not anonymous

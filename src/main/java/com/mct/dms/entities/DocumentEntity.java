@@ -1,15 +1,19 @@
 package com.mct.dms.entities;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
 import org.hibernate.envers.Audited;
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -33,9 +37,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,6 +45,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Table(name = "document")
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class DocumentEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
@@ -57,18 +60,20 @@ public class DocumentEntity {
 
     private String filePath;
 
+    // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(
-            name = "document_department",
-            joinColumns = @JoinColumn(name = "document_id"),
-            inverseJoinColumns = @JoinColumn(name = "department_id")
+            name = "document_department", // The name of the join table
+            joinColumns = @JoinColumn(name = "document_id"), // Foreign key column for DocumentEntity
+            inverseJoinColumns = @JoinColumn(name = "department_id") // Foreign key column for DepartmentEntity
     )
     @Column(nullable = true)
-    private List<Department> assignToDepartments;
+    private List<Department> assignToDepartments; // List of departments
 
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    //@JsonIgnore
     private Date createdDate;
 
     @ManyToOne
@@ -80,21 +85,23 @@ public class DocumentEntity {
     private String description;
     private double version;
 
+    // ElementCollection to store user IDs for notifications
     @ElementCollection
     @Column(nullable = true)
-    private List<Long> notifyUserIds;
+    private List<Long> notifyUserIds; // List of users to notify
 
     @Lob
     @Column(name = "file_data", columnDefinition = "LONGBLOB")
-    private byte[] fileData;
+    private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-    @JsonManagedReference
+    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
+    // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
 
-    @ManyToOne
-    @JoinColumn(name = "current_acknowledger_id")
-    private User currentAcknowledger;
+//    @ManyToOne
+//    @JoinColumn(name = "current_acknowledger_id")
+//    private User currentAcknowledger;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "initiator_id", nullable = true)
@@ -114,24 +121,38 @@ public class DocumentEntity {
 
     private String status;
 
+    // New field to store the ID of the AutomationWorkflowTemplate
     @ManyToOne
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
-    @OneToMany(mappedBy = "document", cascade = CascadeType.ALL)
-    private List<MetadataValue> metadataValues = new ArrayList<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "document", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private List<MetadataValue> metadataValues;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
+    @JsonBackReference
     private Folder folder;
 
     @Column(name = "folder_path")
     private String folderPath;
 
     private String lastModifiedBy;
+
     private String downloadedBy;
 
-    @Column(name = "deleted", nullable = false)
-    private boolean deleted = false;
-}
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @JsonIgnore
+    private LocalDateTime modifiedDate;
 
+    @ManyToOne
+    @JoinColumn(name = "manualWorkflow_id")
+    private BaseWorkflow workflowId;
+
+
+    @Column(name = "archived", nullable = false)
+    @Audited
+    private boolean archived = false; // New field to indicate if the document is archive
+
+}

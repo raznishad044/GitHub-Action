@@ -21,21 +21,22 @@ package com.mct.dms.services;
 import com.mct.dms.entities.Group;
 import com.mct.dms.repositories.GroupRepository;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class GroupServices {
 
     @Autowired
     private GroupRepository groupRepository;
 
-    // create a new group with the specified name
-    // Predefined groups added on startup
     private static final List<String> DEFAULT_GROUPS = List.of("group-1", "group-2", "group-3", "group-4");
 
     @PostConstruct
@@ -46,7 +47,8 @@ public class GroupServices {
     // Create a new group with the specified name
     public Group createGroup(final String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Group name cannot be null or empty");
+            log.warn("Group name is null or empty. Skipping group creation.");
+            return null;  // Allow missing group
         }
 
         return groupRepository.findGroupByName(name)
@@ -59,7 +61,9 @@ public class GroupServices {
 
     // Create multiple groups if they don’t already exist
     public void createGroupsIfNotExist(List<String> groupNames) {
-        groupNames.forEach(this::createGroup);
+        if (groupNames != null) {
+            groupNames.forEach(this::createGroup);
+        }
     }
 
     // Create a list of groups from the reviewGroups permission parameter
@@ -69,6 +73,7 @@ public class GroupServices {
         }
         return reviewGroups.stream()
                 .map(this::createGroup)
+                .filter(Objects::nonNull)  // Prevent null values in the list
                 .collect(Collectors.toList());
     }
 }

@@ -18,7 +18,6 @@
 
 package com.mct.dms.documentserver.storage;
 
-import com.mct.dms.controller.EditorController;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
@@ -73,6 +72,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
     @Value("${files.docservice.history.postfix}")
     private String historyPostfix;
 
+
     private final FileUtility fileUtility;
 
     @Autowired
@@ -81,6 +81,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
     }
 
 
+    @Autowired
     private HttpServletRequest request;
 
     /*

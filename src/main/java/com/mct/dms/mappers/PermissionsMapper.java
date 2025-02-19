@@ -19,6 +19,7 @@
 package com.mct.dms.mappers;
 
 import com.mct.dms.documentserver.models.filemodel.CommentGroup;
+import com.mct.dms.documentserver.models.filemodel.PermissionModel;
 import com.mct.dms.entities.Permission;
 import jakarta.annotation.PostConstruct;
 import org.modelmapper.ModelMapper;
@@ -31,17 +32,17 @@ import java.util.stream.Collectors;
 @Component
 @Primary
 public class PermissionsMapper extends
-                com.mct.dms.mappers.AbstractMapper<Permission, com.mct.dms.documentserver.models.filemodel.Permission> {
+                com.mct.dms.mappers.AbstractMapper<Permission, PermissionModel> {
         @Autowired
         private ModelMapper mapper;
 
         public PermissionsMapper() {
-                super(com.mct.dms.documentserver.models.filemodel.Permission.class);
+                super(PermissionModel.class);
         }
 
         @PostConstruct
         public void configure() { // configure the permission mapper
-                mapper.createTypeMap(Permission.class, com.mct.dms.documentserver.models.filemodel.Permission.class) // create
+                mapper.createTypeMap(Permission.class, PermissionModel.class) // create
                                                                                                                      // the
                                                                                                                      // type
                                                                                                                      // map
@@ -50,7 +51,7 @@ public class PermissionsMapper extends
 
         @Override
         void handleSpecificFields(final Permission source,
-                        final com.mct.dms.documentserver.models.filemodel.Permission destination) { // handle specific
+                        final PermissionModel destination) { // handle specific
                                                                                                     // permission fields
                 destination.setReviewGroups(source.getReviewGroups().stream()
                                 .map(g -> g.getName())

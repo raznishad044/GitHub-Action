@@ -41,7 +41,7 @@ public class DeleteFolderService {
 
         ArchiveEntity archivedFolder = new ArchiveEntity();
         archivedFolder.setName(folder.getName());
-        archivedFolder.setDescription(folder.getDescription());
+       // archivedFolder.setDescription(folder.getDescription());
         archivedFolder.setLocalPath(folder.getLocalPath());
         archivedFolder.setType("Folder");
         archivedFolder.setParentFolderId(null); // Root folder ka parent null hoga
@@ -119,7 +119,7 @@ public class DeleteFolderService {
         if ("Folder".equals(archive.getType())) {
             Folder folder = new Folder();
             folder.setName(archive.getName());
-            folder.setDescription(archive.getDescription());
+         //   folder.setDescription(archive.getDescription());
             folder.setLocalPath(archive.getLocalPath());
             Folder savedFolder = folderRepository.save(folder);
 

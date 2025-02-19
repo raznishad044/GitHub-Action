@@ -1,10 +1,13 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
 import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.Subfolder;
+import com.mct.dms.services.FolderGetDto;
 import com.mct.dms.services.FolderService;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,40 +25,109 @@ public class CreateFolderController {
     @Autowired
     private FolderService folderService;
 
-
-
     @PostMapping("/create")
-    public ResponseEntity<Folder> createFolder(@RequestBody FolderRequest folderRequest) throws IOException {
-        return ResponseEntity.ok(folderService.createFolder(folderRequest));
+    public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) {
+        try {
+            Folder folder = folderService.createFolder(folderRequest,folderRequest.getParentId());
+            return ResponseEntity.status(HttpStatus.CREATED).body(folder);
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error creating folder: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid request: " + e.getMessage());
+        }
     }
 
-    @PostMapping("/{folderId}/subfolder/create")
-    public ResponseEntity<SubfolderRequest> createSubfolder(@PathVariable Long folderId,
-                                                            @RequestBody SubfolderRequest subfolderRequest) throws IOException {
-        subfolderRequest.setParentFolderId(folderId); // ✅ Ensuring parent folder ID is set
-        return ResponseEntity.ok(folderService.createSubfolder(subfolderRequest));
+
+    @GetMapping("/getById")
+    public ResponseEntity<FolderGetDto> getFolderById(@RequestParam Long id) {
+        FolderGetDto folderDto = folderService.findById(id);
+        return ResponseEntity.ok(folderDto);
     }
 
-    @GetMapping("/GetById&ByFolderName")
-    public Optional<Folder> getFolder(@RequestParam(required = false) Long id,
-                                      @RequestParam(required = false) String name) {
-        return folderService.getFolder(id, name);
-    }
+
+
 
     @GetMapping("/all")
-    public List<Folder> getAllFolder()
-    {
-        return folderService.getAllFolders();
+    public ResponseEntity<List<FolderDto>> getAllFolder() {
+        List<FolderDto> folders = folderService.getAllFolders();
+        return ResponseEntity.ok(folders);
     }
 
     @PutMapping("/{folderId}")
-    public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestBody FolderRequest request) {
-        return ResponseEntity.ok(folderService.updateFolder(folderId, request));
+    public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
+        return ResponseEntity.ok(folderService.updateFolder(folderId, name));
     }
 
-    @PutMapping("/subfolder/{subfolderId}")
-    public ResponseEntity<Subfolder> updateSubfolder(@PathVariable Long subfolderId, @RequestBody SubfolderRequest request) {
-        return ResponseEntity.ok(folderService.updateSubfolder(subfolderId, request));
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteById(@PathVariable Long id) {
+        try {
+            folderService.deleteFolder(id);
+            return ResponseEntity.ok("Folder deleted successfully with id: " + id);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Folder not found with id: " + id);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred: " + e.getMessage());
+        }
     }
+
+    @GetMapping("/getAllWithDocuments")
+    public List<Folder> getAllFolders()
+    {
+        return folderService.getAllFoldersWithDocuments();
+    }
+
+    @GetMapping("/getWithDocuments")
+    public ResponseEntity<?> getFolderByIdWithDocument(@RequestParam Long id) {
+        try {
+            Optional<Folder> folderOptional = folderService.findByIdWithDocument(id);
+            if (folderOptional.isPresent()) {
+                return ResponseEntity.ok(folderOptional.get());
+            } else {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Folder not found");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveFolder(@PathVariable Long id) {
+        folderService.archiveFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreFolder(@PathVariable Long id) {
+        folderService.restoreFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archivedFolders")
+    public ResponseEntity<List<FolderGetDto>> getArchivedFolders() {
+        return ResponseEntity.ok(folderService.getArchivedFolders());
+    }
+
+    @GetMapping("/archivedFolders/{id}")
+    public ResponseEntity<FolderGetDto> getArchivedFolderById(@PathVariable Long id) {
+        return ResponseEntity.ok(folderService.findArchivedById(id));
+    }
+
+//    @GetMapping("/mydrive/{userId}")
+//    public ResponseEntity<Folder> getMyDrive(@PathVariable Long userId) {
+//        try {
+//            Folder myDrive = folderService.getMyDriveByUserId(userId);
+//            return ResponseEntity.ok(myDrive);
+//        } catch (EntityNotFoundException e) {
+//            return ResponseEntity.notFound().build();
+//        }
+//    }
+
+
+
 
 }

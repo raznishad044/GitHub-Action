@@ -1,0 +1,102 @@
+package com.mct.dms.services;
+
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocumentRepository;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.printing.PDFPageable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import javax.print.*;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.*;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Service
+public class PrintManagementService {
+
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @Value("${dms.base-folder-path}")
+    private String baseFolderPath;
+
+    public ResponseEntity<?> printDocumentToSelectedPrinter(Long documentId, String printerName) {
+        long startTime = System.currentTimeMillis();
+        try {
+            DocumentEntity documentEntity = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+            String filePath = documentEntity.getFilePath();
+            if (filePath == null || filePath.isEmpty()) {
+                throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+            }
+
+            String fileExtension = getFileExtension(filePath);
+            switch (fileExtension) {
+                case "pdf":
+                    sendPdfToPrinter(new FileInputStream(filePath), printerName);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported file format: " + fileExtension);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("Document printed successfully on printer: " + printerName + " in " + (endTime - startTime) + " ms");
+            return ResponseEntity.ok("Document printed successfully on printer: " + printerName);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error printing document: " + e.getMessage());
+        }
+    }
+
+    public List<String> listAvailablePrinters() {
+        PrintService[] printServices = PrintServiceLookup.lookupPrintServices(null, null);
+        return Stream.of(printServices)
+                .map(PrintService::getName)
+                .collect(Collectors.toList());
+    }
+
+
+    private void sendPdfToPrinter(InputStream pdfInputStream, String printerName) throws PrintException, IOException, PrinterException {
+        PDDocument document = PDDocument.load(pdfInputStream);
+
+        PrintService[] printServices = PrintServiceLookup.lookupPrintServices(null, null);
+        PrintService selectedService = null;
+        for (PrintService service : printServices) {
+            if (service.getName().equals(printerName)) {
+                selectedService = service;
+                break;
+            }
+        }
+
+        if (selectedService != null) {
+            PrinterJob job = PrinterJob.getPrinterJob();
+            job.setPageable(new PDFPageable(document));
+            job.setPrintService(selectedService);
+
+            try {
+                job.print(new HashPrintRequestAttributeSet());
+                System.out.println("Print job sent to printer: " + printerName);
+            } catch (Exception e) {
+                System.err.println("Error during printing: " + e.getMessage());
+                throw new PrintException("Error during printing: " + e.getMessage());
+            }
+        } else {
+            System.err.println("Specified printer not found: " + printerName);
+            throw new PrintException("Specified printer not found");
+        }
+
+        document.close();
+    }
+
+    private String getFileExtension(String filePath) {
+        return filePath.substring(filePath.lastIndexOf(".") + 1).toLowerCase();
+    }
+}
+

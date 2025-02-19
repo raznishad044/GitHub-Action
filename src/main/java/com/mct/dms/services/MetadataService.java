@@ -1,25 +1,25 @@
 package com.mct.dms.services;
 
 import com.mct.dms.dto.*;
-import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.MetadataGroup;
 import com.mct.dms.entities.MetadataLabel;
+import com.mct.dms.entities.MetadataType;
 import com.mct.dms.entities.MetadataValue;
-import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.MetadataGroupRepo;
 import com.mct.dms.repositories.MetadataLabelRepo;
+import com.mct.dms.repositories.MetadataTypeRepo;
 import com.mct.dms.repositories.MetadataValueRepo;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.criteria.*;
-import jakarta.transaction.Transactional;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class MetadataService {
 
@@ -27,142 +27,248 @@ public class MetadataService {
     private MetadataGroupRepo groupRepository;
 
     @Autowired
-    private MetadataLabelRepo labelRepository;
+    private MetadataValueRepo metadataValueRepo;
 
     @Autowired
-    private MetadataValueRepo valueRepository;
+    private MetadataLabelRepo metadataLabelRepo;
 
     @Autowired
-    private DocumentRepository documentRepository;
+    private MetadataTypeRepo metadataTypeRepo;
+//    public MetadataGroupDTO createMetadataGroup(MetadataGroupDTO requestDTO) {
+//        MetadataGroup group = new MetadataGroup();
+//        group.setGroupName(requestDTO.getGroupName());
+//        group.setDescription(requestDTO.getDescription());
+//
+//        List<MetadataLabel> labelList = new ArrayList<>();
+//
+//        for (MetadataLabelDTO labelDTO : requestDTO.getLabels()) {
+//            MetadataLabel label = new MetadataLabel();
+//            label.setLabelName(labelDTO.getLabelName());
+//            label.setGroup(group);
+//
+//            List<MetadataType> typeList = new ArrayList<>();
+//            if (labelDTO.getType() != null) {
+//                for (String typeStr : labelDTO.getType()) {
+//                    try {
+//                        MetadataType type = new MetadataType();
+//                        type.setType(MetadataType.TypeEnum.valueOf(typeStr.toUpperCase()));
+//                        type.setLabel(label);
+//                        typeList.add(type);
+//                    } catch (IllegalArgumentException e) {
+//                        throw new IllegalArgumentException("Invalid metadata type: " + typeStr);
+//                    }
+//                }
+//            }
+//
+//            label.setType(typeList);
+//            labelList.add(label);
+//        }
+//
+//        group.setLabels(labelList);
+//        group = groupRepository.save(group);
+//
+//        return convertGroupToDTO(group);
+//    }
 
-    @PersistenceContext
-    private EntityManager entityManager;
-
-
+//    @Transactional
+//    public List<MetadataGroupDTO> getAllMetadataGroups() {
+//        log.info("Fetching all metadata groups with labels...");
+//
+//        List<MetadataGroup> groups = groupRepository.findAllWithLabels();
+//
+//        if (groups.isEmpty()) {
+//            log.warn("No metadata groups found!");
+//            return List.of();
+//        }
+//
+//        log.info("Fetched {} metadata groups", groups.size());
+//
+//        return groups.stream()
+//                .map(this::convertGroupToDTO)
+//                .collect(Collectors.toList());
+//    }
+//
+//    private MetadataGroupDTO convertGroupToDTO(MetadataGroup group) {
+//        MetadataGroupDTO dto = new MetadataGroupDTO();
+//        dto.setId(group.getId());
+//        dto.setGroupName(group.getGroupName());
+//        dto.setDescription(group.getDescription());
+//
+//        dto.setLabels(group.getLabels().stream()
+//                .map(this::convertLabelToDTO)
+//                .collect(Collectors.toList()));
+//
+//        return dto;
+//    }
+//
+//    private MetadataLabelDTO convertLabelToDTO(MetadataLabel label) {
+//        MetadataLabelDTO dto = new MetadataLabelDTO();
+//        dto.setId(label.getId());
+//        dto.setLabelName(label.getLabelName());
+//
+//        if (label.getType() != null && !label.getType().isEmpty()) {
+//            List<MetadataTypeDTO> typeDTOs = label.getType().stream()
+//                    .filter(Objects::nonNull) // Ensure non-null values
+//                    .map(this::convertTypeToDTO)
+//                    .collect(Collectors.toList());
+//            dto.setType(typeDTOs);
+//        }
+//
+//        return dto;
+//    }
+//
+//
+//    private MetadataTypeDTO convertTypeToDTO(MetadataType type) {
+//        MetadataTypeDTO dto = new MetadataTypeDTO();
+//        dto.setId(type.getId());
+//        dto.setType(type.getType() != null ? MetadataType.TypeEnum.valueOf(type.getType().name()) : null);
+//
+//        // Fix: Convert single MetadataLabel to an ID
+//        dto.setLabelId(type.getLabel().getId());
+//
+//        return dto;
+//    }
+//
+//    private MetadataValueDTO convertToDTO(MetadataValue metadataValue) {
+//        return new MetadataValueDTO(
+//                metadataValue.getId(),
+//                metadataValue.getValue(),
+//                metadataValue.getLabel() != null ? metadataValue.getLabel().getLabelName() : null,
+//                metadataValue.getLabel() != null && metadataValue.getLabel().getGroup() != null ?
+//                        metadataValue.getLabel().getGroup().getGroupName() : null
+//        );
+//    }
 
 
     @Transactional
-    public MetadataGroupDTO createMetadataGroup(MetadataGroupDTO requestDTO) {
-        MetadataGroup group = new MetadataGroup();
-        group.setGroupName(requestDTO.getGroupName());
-        group.setDescription(requestDTO.getDescription());
+    public List<MetadataGroupStructuredDTO> getAllStructuredMetadataGroups() {
+        log.info("Fetching all metadata groups with labels and values...");
 
-        List<MetadataLabel> labelList = new ArrayList<>();
+        List<MetadataGroup> groups = groupRepository.findAllWithLabels();
 
-        for (MetadataLabelDTO labelDTO : requestDTO.getLabels()) {
-            MetadataLabel label = new MetadataLabel();
-            label.setLabelName(labelDTO.getLabelName());
-            label.setGroup(group);
-
-            List<MetadataValue> valueList = new ArrayList<>();
-            for (MetadataValueDTO valueDTO : labelDTO.getValues()) {
-                MetadataValue value = new MetadataValue();
-                value.setValue(valueDTO.getValue());
-                value.setLabel(label);
-                valueList.add(value);
-            }
-            label.setValues(valueList);
-            labelList.add(label);
+        if (groups.isEmpty()) {
+            log.warn("No metadata groups found!");
+            return List.of();
         }
 
-        group.setLabels(labelList);
-        group = groupRepository.save(group);
+        log.info("Fetched {} metadata groups", groups.size());
 
-        return convertToDTO(group);
+        return groups.stream()
+                .map(this::convertGroupToStructuredDTO)
+                .collect(Collectors.toList());
     }
 
-    private MetadataGroupDTO convertToDTO(MetadataGroup group) {
-        MetadataGroupDTO dto = new MetadataGroupDTO();
+    private MetadataGroupStructuredDTO convertGroupToStructuredDTO(MetadataGroup group) {
+        MetadataGroupStructuredDTO dto = new MetadataGroupStructuredDTO();
         dto.setId(group.getId());
         dto.setGroupName(group.getGroupName());
         dto.setDescription(group.getDescription());
 
-        List<MetadataLabelDTO> labelDTOs = group.getLabels().stream().map(label -> {
-            MetadataLabelDTO labelDTO = new MetadataLabelDTO();
-            labelDTO.setId(label.getId());
-            labelDTO.setLabelName(label.getLabelName());
+        List<MetadataGroupStructuredDTO.LabelDTO> labelDTOs = group.getLabels().stream()
+                .map(label -> {
+                    MetadataGroupStructuredDTO.LabelDTO labelDTO = new MetadataGroupStructuredDTO.LabelDTO();
+                    labelDTO.setId(label.getId());
+                    labelDTO.setLabelName(label.getLabelName());
 
-            List<MetadataValueDTO> valueDTOs = label.getValues().stream().map(value -> {
-                MetadataValueDTO valueDTO = new MetadataValueDTO();
-                valueDTO.setId(value.getId());
-                valueDTO.setValue(value.getValue());
-                return valueDTO;
-            }).collect(Collectors.toList());
+                    List<MetadataGroupStructuredDTO.LabelDTO.TypeDTO> typeDTOs = label.getType().stream()
+                            .map(type -> {
+                                MetadataGroupStructuredDTO.LabelDTO.TypeDTO typeDTO = new MetadataGroupStructuredDTO.LabelDTO.TypeDTO();
+                                typeDTO.setId(type.getId());
+                                typeDTO.setTypeName(type.getType().name());
 
-            labelDTO.setValues(valueDTOs);
-            return labelDTO;
-        }).collect(Collectors.toList());
+                                List<MetadataGroupStructuredDTO.ValueDTO> valueDTOs = label.getValues().stream()
+                                        .map(value -> new MetadataGroupStructuredDTO.ValueDTO(value.getId(), value.getValue()))
+                                        .collect(Collectors.toList());
+
+                                typeDTO.setValues(valueDTOs);
+                                return typeDTO;
+                            })
+                            .collect(Collectors.toList());
+
+                    labelDTO.setTypes(typeDTOs);
+                    return labelDTO;
+                })
+                .collect(Collectors.toList());
 
         dto.setLabels(labelDTOs);
         return dto;
     }
 
+    private MetadataGroupDTO convertGroupToDTO(MetadataGroup group) {
+        MetadataGroupDTO dto = new MetadataGroupDTO();
+        dto.setId(group.getId());
+        dto.setGroupName(group.getGroupName());
+        dto.setDescription(group.getDescription());
 
+        dto.setLabels(group.getLabels().stream()
+                .map(this::convertLabelToDTO)
+                .collect(Collectors.toList()));
 
-    @Transactional
-    public void addMetadataToDocument(Long documentId, MetadataAssignmentDTO requestDTO) {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
-
-        MetadataGroup group = groupRepository.findById(requestDTO.getMetadataGroupId())
-                .orElseThrow(() -> new RuntimeException("Metadata group not found"));
-
-        for (MetadataSelectionDTO selection : requestDTO.getSelections()) {
-            MetadataLabel label = labelRepository.findByGroupAndLabelName(group, selection.getLabelName())
-                    .orElseThrow(() -> new RuntimeException("Label not found in metadata group"));
-
-            for (String valueStr : selection.getValues()) {
-                MetadataValue value = valueRepository.findByLabelAndValue(label, valueStr)
-                        .orElseThrow(() -> new RuntimeException("Value not found for label"));
-
-                value.setDocument(document); // Associate the value with the document
-                valueRepository.save(value);
-            }
-        }
+        return dto;
     }
 
-    public List<DocumentEntity> searchDocumentsByMetadata(MetadataSearchDTO searchDTO) {
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<DocumentEntity> query = cb.createQuery(DocumentEntity.class);
-        Root<DocumentEntity> documentRoot = query.from(DocumentEntity.class);
-        Join<DocumentEntity, MetadataValue> valueJoin = documentRoot.join("metadataValues");
-        Join<MetadataValue, MetadataLabel> labelJoin = valueJoin.join("label");
+    private MetadataLabelDTO convertLabelToDTO(MetadataLabel label) {
+        MetadataLabelDTO dto = new MetadataLabelDTO();
+        dto.setId(label.getId());
+        dto.setLabelName(label.getLabelName());
 
-        List<Predicate> predicates = new ArrayList<>();
-        for (MetadataSearchFilterDTO filter : searchDTO.getFilters()) {
-            predicates.add(cb.and(
-                    cb.equal(labelJoin.get("labelName"), filter.getLabelName()),
-                    cb.equal(valueJoin.get("value"), filter.getValue())
-            ));
+        if (label.getType() != null && !label.getType().isEmpty()) {
+            List<MetadataTypeDTO> typeDTOs = label.getType().stream()
+                    .filter(Objects::nonNull)
+                    .map(this::convertTypeToDTO)
+                    .collect(Collectors.toList());
+            dto.setType(typeDTOs);
         }
 
-        query.select(documentRoot).where(cb.and(predicates.toArray(new Predicate[0])));
-        return entityManager.createQuery(query).getResultList();
+        if (label.getValues() != null && !label.getValues().isEmpty()) {
+            List<MetadataValueDTO> valueDTOs = label.getValues().stream()
+                    .filter(Objects::nonNull)
+                    .map(this::convertToDTO)
+                    .collect(Collectors.toList());
+            dto.setValues(valueDTOs);
+        }
+
+        return dto;
     }
 
+    private MetadataTypeDTO convertTypeToDTO(MetadataType type) {
+        MetadataTypeDTO dto = new MetadataTypeDTO();
+        dto.setId(type.getId());
+        dto.setType(type.getType() != null ? MetadataType.TypeEnum.valueOf(type.getType().name()) : null);
+        dto.setLabelId(type.getLabel().getId());
 
-    @Transactional
-    public void updateDocumentMetadata(Long documentId, MetadataAssignmentDTO updatedMetadata) {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
-
-        // Update existing metadata or create new ones
-        addMetadataToDocument(documentId, updatedMetadata);
+        return dto;
     }
 
-    public List<MetadataGroup> getAllMetadataGroups() {
-        return groupRepository.findAll();
+    private MetadataValueDTO convertToDTO(MetadataValue metadataValue) {
+        return new MetadataValueDTO(
+                metadataValue.getId(),
+                metadataValue.getValue(),
+                metadataValue.getLabel() != null ? metadataValue.getLabel().getLabelName() : null,
+                metadataValue.getLabel() != null && metadataValue.getLabel().getGroup() != null ?
+                        metadataValue.getLabel().getGroup().getGroupName() : null
+        );
     }
-
     @Transactional
     public void deleteMetadataGroup(Long groupId) {
-        if (!groupRepository.existsById(groupId)) {
-            throw new RuntimeException("Metadata group not found with id: " + groupId);
+        MetadataGroup group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new EntityNotFoundException("Metadata group not found with id: " + groupId));
+
+        // Step 1: Delete all MetadataValues associated with MetadataLabels
+        for (MetadataLabel label : group.getLabels()) {
+            metadataValueRepo.deleteByLabel(label);
         }
-        groupRepository.deleteById(groupId);
+
+        // Step 2: Delete all MetadataTypes associated with MetadataLabels
+        for (MetadataLabel label : group.getLabels()) {
+            metadataTypeRepo.deleteByLabel(label);
+        }
+
+        // Step 3: Delete all MetadataLabels
+        metadataLabelRepo.deleteAll(group.getLabels());
+
+        // Step 4: Delete the MetadataGroup
+        groupRepository.delete(group);
     }
 
-
 }
-
-

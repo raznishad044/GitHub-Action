@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -19,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -27,9 +29,6 @@ import java.util.*;
 @Transactional
 @Slf4j
 public class UserService {
-
-    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
-
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
@@ -54,6 +53,20 @@ public class UserService {
     @Autowired
     private AuditLogService auditLogService;
 
+    private GroupServices groupServices;
+
+    @Autowired
+    private PermissionServices permissionService;
+
+    @Autowired
+    private FolderService folderService;
+
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String baseFolderPath;
+
+    @Autowired
+    private FolderRepository folderRepository;
+
     public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
@@ -61,31 +74,7 @@ public class UserService {
     }
 
 
-    public List<InviteUserDTO> inviteUsers(List<InviteUserDTO> userInvitations) {
-        List<InviteUserDTO> invitedUsers = new ArrayList<>();
-        String loggedInUserEmail = getLoggedInUserEmail();
-
-        for (InviteUserDTO userInvitation : userInvitations) {
-            if (userInvitation.getEmail() == null || userInvitation.getFullName() == null || userInvitation.getRole() == null) {
-                throw new IllegalArgumentException("Email, full name, and role must not be null.");
-            }
-            User user = new User();
-            user.setEmail(userInvitation.getEmail());
-            user.setFullName(userInvitation.getFullName());
-            user.setRole(userInvitation.getRole());
-            user.setActive(false); // Default inactive
-            user.setCreatedBy(loggedInUserEmail);
-
-            userRepository.save(user);
-
-            auditLogService.logAction("INVITE_USER", "User", user.getId(), loggedInUserEmail);
-            invitedUsers.add(userInvitation);
-        }
-
-        return invitedUsers;
-    }
-
-
+    @Transactional
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
@@ -105,6 +94,8 @@ public class UserService {
                 }
 
                 User user = processUserInvitation(invitation, userGroup);
+               boolean folderCreated= folderService.createMyDriveFolder(user).isArchived();
+               invitation.setFolderCreated(folderCreated);
                 invitedUsers.add(convertToDTO(user));
                 auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
             } catch (Exception e) {
@@ -115,7 +106,7 @@ public class UserService {
         return invitedUsers;
     }
 
-    private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
+private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
         User user = createUser(invitation.getEmail(),
@@ -130,20 +121,21 @@ public class UserService {
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
+
         user = userRepository.save(user);
         sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
 
         return user;
     }
 
-    private void assignDepartment(User user, String departmentName) {
-        if (departmentName != null && !departmentName.trim().isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            String.format("Department '%s' not found", departmentName)));
-            user.setDepartment(department);
+    private void assignDepartment (User user, String departmentName){
+            if (departmentName != null && !departmentName.trim().isEmpty()) {
+                Department department = departmentRepository.findByDepartmentName(departmentName)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                String.format("Department '%s' not found", departmentName)));
+                user.setDepartment(department);
+            }
         }
-    }
 
     private void configureUserPermissions(User user, String groupName) {
         List<String> descriptions = new ArrayList<>();
@@ -164,7 +156,7 @@ public class UserService {
             user.setGroup(existingGroup.get());
         } else {
             // If group doesn't exist, use default permissions
-            logger.warn("Group '{}' not found. Using default permissions.", groupName);
+            log.warn("Group '{}' not found. Using default permissions.", groupName);
             configureDefaultPermissions(user, descriptions);
             user.setGroup(null);
         }
@@ -181,7 +173,7 @@ public class UserService {
         ));
         user.setFavorite(null);
         user.setAvatar(false);
-        logger.info("Configured default permissions for user: {}", user.getEmail());
+        log.info("Configured default permissions for user: {}", user.getEmail());
     }
 
     private void configureGroupSpecificPermissions(User user, String groupName, List<String> descriptions) {
@@ -219,13 +211,18 @@ public class UserService {
         user.setAvatar(true);
     }
 
-    private User createUser(String email, String fullName, ERole role) {
+    private User createUser(String email, String fullName, ERole role
+
+    ) {
         User user = new User();
         user.setEmail(email);
         user.setFullName(fullName);
         user.setRole(role);
-        user.setActive(true);
+        user.setActive(false);
         user.setToken(UUID.randomUUID().toString());
+        user.setCreatedBy(getLoggedInUserEmail());
+        user.setCreateDate(LocalDateTime.now());
+        log.info("Creating user: {}, createdBy: {}, createDate: {}", email, user.getCreatedBy(), user.getCreateDate());
         return user;
     }
 
@@ -267,9 +264,9 @@ public class UserService {
             helper.setText(emailContent, true);
 
             javaMailSender.send(message);
-            logger.info("Invitation email sent successfully.");
+            log.info("Invitation email sent successfully.");
         } catch (UnsupportedEncodingException | MessagingException e) {
-            logger.error("Failed to send email: " + e.getMessage());
+            log.error("Failed to send email: " + e.getMessage());
         }
     }
 
@@ -282,41 +279,39 @@ public class UserService {
             user.setFullName(inviteUserDTO.getFullName());
         }
 
-        if (inviteUserDTO.getEmail() != null) {
-            if (!inviteUserDTO.getEmail().equals(user.getEmail()) && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
-                throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
-            }
-            user.setEmail(inviteUserDTO.getEmail());
+        if (inviteUserDTO.getEmail() != null && !inviteUserDTO.getEmail().equals(user.getEmail())
+                && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
+            throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
         }
+        user.setEmail(inviteUserDTO.getEmail());
 
         if (inviteUserDTO.getRole() != null) {
             user.setRole(inviteUserDTO.getRole());
         }
 
+        // ✅ Handle Group Update
+        if (inviteUserDTO.getGroupName() != null) {
+            Group group = groupRepository.findGroupByName(inviteUserDTO.getGroupName())
+                    .orElseThrow(() -> new IllegalArgumentException("Error: Group " + inviteUserDTO.getGroupName() + " not found."));
+            user.setGroup(group);
+        }
+
+        // ✅ Handle Department Update
         if (inviteUserDTO.getDepartmentName() != null) {
             Department department = departmentRepository.findByDepartmentName(inviteUserDTO.getDepartmentName())
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Department with name " + inviteUserDTO.getDepartmentName() + " not found."));
+                    .orElseThrow(() -> new IllegalArgumentException("Department with name " + inviteUserDTO.getDepartmentName() + " not found."));
             user.setDepartment(department);
         }
 
-        String loggedInUserEmail = getLoggedInUserEmail();
+        user.setModifiedBy(getLoggedInUserEmail());
+        user.setModifiedDate(LocalDateTime.now());
 
-        user.setModifiedBy(loggedInUserEmail);
-
-        // Save the updated user
         User updatedUser = userRepository.save(user);
-
-        // Log the update action
-        auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), loggedInUserEmail);
+        auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), getLoggedInUserEmail());
 
         return updatedUser;
     }
 
-
-    /**
-     * Get all users
-     */
     public List<InviteUserDTO> getAllUsers() {
         List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
         List<InviteUserDTO> userDTOs = new ArrayList<>();
@@ -328,9 +323,6 @@ public class UserService {
         return userDTOs;
     }
 
-    /**
-     * Converts UserEntity to InviteUserDTO
-     */
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {
             System.out.println("User is null, skipping conversion.");
@@ -375,28 +367,6 @@ public class UserService {
         return userDTOs;
     }
 
-    // // Converts UserEntity to InviteUserDTO
-    // private InviteUserDTO convertToDTOs(User user) {
-    //     if (user == null) {
-    //         System.out.println("User is null, skipping conversion.");
-    //         return null;
-    //     }
-    //     InviteUserDTO dto = new InviteUserDTO();
-    //     dto.setId(user.getId());
-    //     dto.setFullName(user.getFullName());
-    //     dto.setEmail(user.getEmail());
-    //     dto.setRole(user.getRole());
-    //     // Set department name if department exists
-    //     if (user.getDepartment() != null) {
-    //         dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
-    //     } else {
-    //         dto.setDepartmentName(null);
-    //     }
-    //     // Set the active status from the User entity
-    //     dto.setActive(user.isActive());  // Correctly use user.active() to get the actual active status
-    //     System.out.println("Converted user to DTO: " + dto);
-    //     return dto;
-    // }
     public User getByEmail(String email) {
         return userRepository.getByEmail(email);
     }
@@ -412,7 +382,7 @@ public class UserService {
         for (DocumentEntity document : documentsOwned) {
             document.setAssignToOwner(null); // Set the owner to null
             documentRepository.save(document);
-            logger.info("Removed user as owner from document ID {}", document.getId());
+            log.info("Removed user as owner from document ID {}", document.getId());
         }
 
         // Detach permissions
@@ -430,7 +400,7 @@ public class UserService {
                 notifyUserIds.remove(user.getId()); // Remove user ID from notify list
                 document.setNotifyUserIds(notifyUserIds);
                 documentRepository.save(document);
-                logger.info("Removed user from notify list in document ID {}", document.getId());
+                log.info("Removed user from notify list in document ID {}", document.getId());
             }
         }
 
@@ -439,12 +409,12 @@ public class UserService {
         for (Department department : departments) {
             department.setDepartmentHead(null); // Set department head to null
             departmentRepository.save(department);
-            logger.info("Removed user as department head for department ID {}", department.getId());
+            log.info("Removed user as department head for department ID {}", department.getId());
         }
 
         // Delete the user
         userRepository.delete(user);
-        logger.info("User with email {} has been successfully deleted.", email);
+        log.info("User with email {} has been successfully deleted.", email);
         // Retrieve the logged-in user's email
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
@@ -468,6 +438,7 @@ public class UserService {
     public List<User> findUsersByIds(List<Long> ids) {
         return userRepository.findByIdIn(ids);
     }
+
 
     public void resendPasswordToken(String email) {
         // Fetch the user by email
@@ -495,7 +466,7 @@ public class UserService {
 
 
     public Optional<User> findUserById(int i) {
-    return     userRepository.findUserById(i);
+        return     userRepository.findUserById(i);
     }
 
     public List<User> findAll() {
@@ -507,4 +478,9 @@ public class UserService {
         return authentication != null ? authentication.getName() : "Anonymous";
     }
 
+    public Optional<User> findUserById(final Integer id) {
+
+        return userRepository.findById(id);
+    }
 }
+

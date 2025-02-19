@@ -19,6 +19,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -64,17 +66,20 @@ public class FormService {
     private static final String BASE_FORM_LINK = "http://192.168.100.167:3000/form/";
 
 
-    public FormDto createDynamicForm(String formName, List<SectionEntity> sections, List<MultipartFile> images) {
+    public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {
         // Create or retrieve the form
         Form form = formRepository.findByFormName(formName).orElse(new Form());
         form.setFormName(formName);
+        form.setDescription(description);
         String uuid = UUID.randomUUID().toString();
         form.setUuid(uuid);
         form.setFormLink(BASE_FORM_LINK + uuid);
 
+
         // Set createdBy to the logged-in user's email
         String loggedInUserEmail = getLoggedInUserEmail();
         form.setCreatedBy(loggedInUserEmail);
+        form.setCreateDate(LocalDateTime.now());
         formRepository.save(form);
 
         // Map images by imageKey (from their filenames)
@@ -255,6 +260,9 @@ public class FormService {
         FormDto formDto = new FormDto();
         formDto.setId(form.getId());
         formDto.setFormName(form.getFormName());
+        formDto.setUuid(form.getUuid());
+        formDto.setFormLink(form.getFormLink());
+        formDto.setDescription(form.getDescription());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));

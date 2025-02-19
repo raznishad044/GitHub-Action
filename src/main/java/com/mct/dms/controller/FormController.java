@@ -36,14 +36,14 @@ public class FormController {
 
     @PostMapping("/create")
     public ResponseEntity<FormDto> createDynamicForm(
-            @RequestParam String formName,
+            @RequestParam String formName,@RequestParam String description,
             @RequestParam("sections") String sectionsJson,
             @RequestParam("images") List<MultipartFile> images) {
 
         // Deserialize sections JSON to List<SectionEntity>
         List<SectionEntity> sections = parseSectionsJson(sectionsJson);
 
-        FormDto formDto = formService.createDynamicForm(formName, sections, images);
+        FormDto formDto = formService.createDynamicForm(formName,description, sections, images);
         return ResponseEntity.ok(formDto);
     }
 
@@ -84,6 +84,9 @@ public class FormController {
         FormDto formDto = new FormDto();
         formDto.setId(form.getId());
         formDto.setFormName(form.getFormName());
+        formDto.setUuid(form.getUuid());
+        formDto.setFormLink(form.getFormLink());
+        formDto.setDescription(form.getDescription());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));

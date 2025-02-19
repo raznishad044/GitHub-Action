@@ -44,10 +44,10 @@ public class DocumentFileController {
     // public Optional<DocumentEntity> getById(@PathVariable Long id) {
     //     return documentFileService.getById(id);
     // }
-    @GetMapping("/get")
-    public List<DocumentEntity> getAll() {
-        return documentFileService.getAll();
-    }
+//    @GetMapping("/get")
+//    public List<DocumentEntity> getAll() {
+//        return documentFileService.getAll();
+//    }
 
     @GetMapping("/getAll")
     public ResponseEntity<List<DocumentGetDto>> getAllDocuments() {
@@ -62,29 +62,54 @@ public class DocumentFileController {
 
     @DeleteMapping("/delete/{id}")
     public void deleteById(@PathVariable Long id) {
+
         documentFileService.deleteById(id);
     }
 
-    /**
-     * Endpoint to update document details and assign a department to the
-     * document.
-     *
-     * @param id the ID of the document to update
-     * @param departmentId the ID of the department to assign the document to
-     * @param documentEntity the updated document details
-     * @return ResponseEntity containing the updated document
-     */
-    // @PutMapping("/{id}/update")
-    // public ResponseEntity<DocumentEntity> updateDocument(
-    //         @PathVariable Long id,
-    //         @RequestParam List<Long> departmentIds,
-    //         @RequestParam Long assignToOwnerId,
-    //         @RequestBody DocumentEntity documentEntity) {
-    //     try {
-    //         DocumentEntity updatedDocument = documentFileService.updateDocumentDetails(id, departmentIds, assignToOwnerId, documentEntity);
-    //         return new ResponseEntity<>(updatedDocument, HttpStatus.OK);
-    //     } catch (Exception e) {
-    //         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-    //     }
-    // }
+
+    @PostMapping("/move")
+    public ResponseEntity<DocumentEntity> moveDocumentToFolder(
+            @RequestParam Long documentId,
+            @RequestParam Long folderId) {
+
+        try {
+            DocumentEntity updatedDocument = documentFileService.moveDocumentToFolder(documentId, folderId);
+            return ResponseEntity.ok(updatedDocument);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
+    }
+
+    @PostMapping("/{documentId}/archive")
+    public ResponseEntity<Void> archiveDocument(@PathVariable Long documentId) {
+        documentFileService.archiveDocumentAndPermissions(documentId);
+        return ResponseEntity.noContent().build();
+    }
+
+//    @DeleteMapping("/deleteAllArchived")
+//    public ResponseEntity<Void> deleteArchivedDocuments() {
+//        documentFileService.deleteArchivedDocuments();
+//        return ResponseEntity.noContent().build();
+//    }
+
+    @DeleteMapping("/deleteArchived/{documentId}")
+    public ResponseEntity<Void> deleteArchivedDocumentById(@PathVariable Long documentId) {
+        documentFileService.deleteArchivedDocumentById(documentId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/restore/{documentId}")
+    public ResponseEntity<Void> restoreArchivedDocumentById(@PathVariable Long documentId) {
+        documentFileService.restoreArchivedDocumentById(documentId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archivedDocuments")
+    public ResponseEntity<List<DocumentGetDto>> getArchivedDocuments() {
+        List<DocumentGetDto> archivedDocs = documentFileService.getArchivedDocuments();
+        return ResponseEntity.ok(archivedDocs);
+    }
+
+
+
 }

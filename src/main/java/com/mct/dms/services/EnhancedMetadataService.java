@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+
 import com.mct.dms.dto.EnhancedMetadataAssignmentDTO;
 import com.mct.dms.dto.MetadataSelectionDTO;
 import com.mct.dms.entities.*;
@@ -59,6 +60,14 @@ public class EnhancedMetadataService {
         }
     }
 
+//    private void validateRequest(EnhancedMetadataAssignmentDTO request) {
+//        if (request.getSelections() == null || request.getSelections().isEmpty()) {
+//            throw new IllegalArgumentException("Metadata selections cannot be empty");
+//        }
+//    }
+
+
+
     private MetadataGroup findMetadataGroup(EnhancedMetadataAssignmentDTO request) {
         if (request.getMetadataGroupId() != null) {
             return metadataGroupRepo.findById(request.getMetadataGroupId())
@@ -95,16 +104,37 @@ public class EnhancedMetadataService {
                 MetadataLabel label = labelRepository.findByGroupAndLabelName(group, selection.getLabelName())
                         .orElseThrow(() -> new RuntimeException("Label not found: " + selection.getLabelName()));
 
-                valueRepository.deleteByDocumentAndLabel(document, label);
-
-                for (String valueStr : selection.getValues()) {
-                    MetadataValue value = new MetadataValue();
-                    value.setValue(valueStr);
-                    value.setLabel(label);
-                    value.setDocument(document);
-                    valueRepository.save(value);
+                for (MetadataType type : label.getType()) {
+                    for (String valueStr : selection.getValues()) {
+                        if (!isValidType(valueStr, type.getType())) {
+                            throw new IllegalArgumentException("Invalid value Type: " + type.getType());
+                        }
+                        MetadataValue value = new MetadataValue();
+                        value.setValue(valueStr);
+                        value.setLabel(label);
+                        value.setDocument(document);
+                        value.setType(type);
+                        valueRepository.save(value);
+                    }
                 }
             }
+        }
+    }
+
+    private boolean isValidType(String value, MetadataType.TypeEnum type) {
+        switch (type) {
+            case EMAIL:
+                return value.matches("^[A-Za-z0-9+_.-]+@(.+)$");
+            case INTEGER:
+                return value.matches("^\\d+$");
+            case TEXT:
+                return true;
+            case DATE:
+                return value.matches("^\\d{4}-\\d{2}-\\d{2}$");
+            case URL:
+                return value.matches("^(https?|ftp)://[^\\s/$.?#].[^\\s]*$");
+            default:
+                return false;
         }
     }
 

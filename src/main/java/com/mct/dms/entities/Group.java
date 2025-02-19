@@ -18,6 +18,7 @@
 
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -35,5 +36,6 @@ public class Group extends AbstractEntity {
     @Column(unique = true)
     private String name;
     @OneToMany(mappedBy = "group")
+    @JsonIgnore
     private List<User> users;
 }

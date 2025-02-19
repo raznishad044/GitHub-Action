@@ -1,0 +1,24 @@
+package com.mct.dms.services;
+
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+
+import com.mct.dms.entities.DocCollaboration;
+import com.mct.dms.entities.DocCollaborationAudit;
+
+public interface DocCollaborationService {
+	DocCollaboration startCollaboration(DocCollaboration docCollaboration)
+			throws IllegalAccessException, InvocationTargetException;
+
+	List<DocCollaborationAudit> getCollabAuditByInitiateId(Long initiateId);
+
+	DocCollaborationAudit addCollabAuditOperation(DocCollaborationAudit docCollaborationAudit)
+			throws IllegalAccessException, InvocationTargetException;
+
+	List<DocCollaborationAudit> getAllCollabAudit();
+
+	List<DocCollaboration> getAllCollabInitiates();
+
+	DocCollaboration getCollabInitiateByDocId(Long docId);
+
+}
