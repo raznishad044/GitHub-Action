@@ -5,7 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -31,6 +33,8 @@ public class DocCollaboration {
 	private String initiatorName;
 	private Long documentId;
 	private List<Long> observers;
+	@JdbcTypeCode(SqlTypes.JSON) // Instructs Hibernate to treat this as a JSON field
+	@Column(columnDefinition = "JSON") // Optional: Ensure correct column type in the DB
 	private HashMap<String, Long> collaborators;
 	private List<Long> approvers;
 	private String notify;
