@@ -1,6 +1,7 @@
 package com.mct.dms.repositories;
 
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,23 +27,29 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     List<DocumentEntity> findByKeyword(String keyword);
 
      // List<DocumentEntity> findByDepartment_Name(String departmentName);
+     List<DocumentEntity> findByAssignToOwner(User user);
+
+    List<DocumentEntity> findByAssignToDepartments(Department department);
 
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.fileName, f.createdBy, f.createdDate, f.version) "
             + "FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ")
-//            + "OR LOWER(f.keyword) LIKE LOWER(CONCAT('%', :searchTerm, '%')) "
-//            + "OR LOWER(f.createdBy) LIKE LOWER(CONCAT('%', :searchTerm, '%')) "
-//            + "OR FUNCTION('DATE_FORMAT', f.createdDate, '%Y-%m-%d') LIKE CONCAT('%', :searchTerm, '%')")
     List<DocumentSearchDto> searchFilesByName(@Param("searchTerm") String searchTerm);
-    // Custom query to fetch only the file name by document ID
+
     @Query("SELECT d.fileName FROM DocumentEntity d WHERE d.id = :id")
     String findFileNameById(Long id);
 
-    List<DocumentEntity> findByAssignToOwner(User user);
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d WHERE LOWER(d.keyword) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    List<DocumentSearchDto> findByKeywordContainingIgnoreCase(@Param("keyword") String keyword);
 
-    List<DocumentEntity> findByAssignToDepartments(Department department);
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d WHERE d.version = :version")
+    List<DocumentSearchDto> findByVersion(@Param("version") double version);
 
-    
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d WHERE d.createdDate BETWEEN :startDate AND :endDate")
+    List<DocumentSearchDto> findDocumentsByCreatedDateBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
     @Query("SELECT DISTINCT mv.document FROM MetadataValue mv " +
             "JOIN mv.label l " +
@@ -66,6 +73,14 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
 
     List<DocumentEntity> findByFolderId(Long folderId);
+
+    @Query("SELECT d FROM DocumentEntity d WHERE d.archived = false")
+    List<DocumentEntity> findAllActiveDocuments();
+
+    @Query("SELECT d FROM DocumentEntity d WHERE d.keyword = :keyword AND d.archived = false")
+    List<DocumentEntity> findActiveDocumentsByKeyword(@Param("keyword") String keyword);
+
+    Optional<DocumentEntity> findByIdAndFolderId(Long documentId, Long folderId);
 }
 
 

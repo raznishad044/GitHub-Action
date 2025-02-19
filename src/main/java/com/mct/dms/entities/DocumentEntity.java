@@ -99,9 +99,9 @@ public class DocumentEntity {
     // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
 
-    @ManyToOne
-    @JoinColumn(name = "current_acknowledger_id")
-    private User currentAcknowledger;
+//    @ManyToOne
+//    @JoinColumn(name = "current_acknowledger_id")
+//    private User currentAcknowledger;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "initiator_id", nullable = true)
@@ -146,4 +146,16 @@ public class DocumentEntity {
     @JsonIgnore
     private LocalDateTime modifiedDate;
 
+    @ManyToOne
+    @JoinColumn(name = "manualWorkflow_id")
+    private BaseWorkflow workflowId;
+
+
+    @Column(name = "archived", nullable = false)
+    @Audited
+    private boolean archived = false; // New field to indicate if the document is archive
+
+    public byte[] getContent() {
+        return new byte[0];
+    }
 }

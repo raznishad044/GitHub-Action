@@ -1,32 +1,33 @@
 package com.mct.dms.controller;
-
-import java.io.File;
 import java.io.IOException;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.exceptions.DepartmentNotFoundException;
+import com.mct.dms.exceptions.DuplicateDocumentException;
+import com.mct.dms.exceptions.FoldernotFoundException;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.mct.dms.dto.DocumentEditPermissionDto;
 import com.mct.dms.dto.DocumentRequestDto;
 import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.exceptions.DocumentNotFoundException;
-import com.mct.dms.exceptions.FileStorageException;
-import com.mct.dms.exceptions.InvalidPermissionException;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -37,22 +38,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestBody;
-
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.dto.DocumentEditPermissionDto;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.services.DocumentDataWithPermissionService;
-
-import lombok.extern.slf4j.Slf4j;
-
 @Slf4j
 @RestController
 @RequestMapping("/documents")
@@ -61,7 +49,15 @@ public class DocumentPermissionWithDataController {
     @Autowired
     private DocumentDataWithPermissionService documentFileService;
 
+    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    private String uploadDir;
 
+    @Autowired
+    private FolderRepository folderRepository;
+
+
+    @Autowired
+    private DocumentRepository documentRepository;
 
     @PostMapping("/save")
     public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
@@ -102,9 +98,18 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
             documentRequestDto.setFolderId(folderId);
 
-            // Call the service to save the document
             DocumentResponseDto savedDocument = documentFileService.saveDocument(documentRequestDto, file);
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
+        } catch (DuplicateDocumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "CONFLICT", "Document with the same name already exists."));
+        } catch (FoldernotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "NOT_FOUND", "Folder with the specified ID does not exist."));
+        }
+        catch (DepartmentNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "NOT_FOUND", e.getMessage()));
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
@@ -118,26 +123,50 @@ public class DocumentPermissionWithDataController {
     }
 
 
-    @GetMapping("/download/{documentId}")
-    public ResponseEntity<String> downloadFile(@PathVariable Long documentId) {
+
+    @GetMapping("/download")
+    public ResponseEntity<String> downloadDocument(
+            @RequestParam("documentId") Long documentId,
+            @RequestParam("folderId") Long folderId) {
+
+        // Retrieve document path using documentId
+        Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+        if (!documentOptional.isPresent()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
+        }
+
+        DocumentEntity document = documentOptional.get();
+        Path documentPath = Paths.get(document.getFilePath());
+
+        // Check if the document file exists
+        if (!Files.exists(documentPath)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document file not found.");
+        }
+
+        // Determine the destination folder path using folderId
+        Optional<Folder> folderOptional = folderRepository.findById(folderId);
+        if (!folderOptional.isPresent()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Destination folder not found.");
+        }
+
+        Folder folder = folderOptional.get();
+        Path destinationPath = Paths.get(folder.getLocalPath(), document.getFileName());
+
         try {
-            // Call the service method to download the file
-            String newFilePath = documentFileService.downloadFile(documentId);
-            return ResponseEntity.ok("File downloaded successfully to: " + newFilePath);
+            // Move or copy the document to the destination folder
+            Files.copy(documentPath, destinationPath);
+
+            // Set headers for file download
+            HttpHeaders headers = new HttpHeaders();
+            headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + document.getFileName() + "\"");
+
+            return ResponseEntity.ok("Document downloaded to folder successfully.");
         } catch (IOException e) {
-            // Log the error and return a 500 response
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("An error occurred while downloading the file: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            // Handle specific exceptions and return a 400 response
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Invalid request: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error downloading document.");
         }
     }
 
-
-    @GetMapping("/searchFiles")
+    @GetMapping("/searchByFileName")
     public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
         List<DocumentSearchDto> results = documentFileService.searchFilesByName(searchTerm);
         return ResponseEntity.ok(results);
@@ -207,4 +236,29 @@ public class DocumentPermissionWithDataController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
         }
     }
+
+    @GetMapping("/searchByKeyword")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocuments(@RequestParam String keyword) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByKeyword(keyword);
+        return ResponseEntity.ok(documents);
+    }
+
+    @GetMapping("/searchByVersion")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByVersion(@RequestParam double version) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByVersion(version);
+        return ResponseEntity.ok(documents);
+    }
+
+    @GetMapping("/searchByDaterange")
+    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByDateRange(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+        List<DocumentSearchDto> documents = documentFileService.searchDocumentsByDateRange(startDate, endDate);
+        return ResponseEntity.ok(documents);
+    }
 }
+
+
+
+
+

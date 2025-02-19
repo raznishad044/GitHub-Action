@@ -2,9 +2,7 @@ package com.mct.dms.controller;
 
 import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
-import com.mct.dms.dto.SubfolderRequest;
 import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.Subfolder;
 import com.mct.dms.services.FolderGetDto;
 import com.mct.dms.services.FolderService;
 import jakarta.persistence.EntityNotFoundException;
@@ -19,7 +17,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/folder")
-public class CreateFolderController {
+public class FolderController {
 
 
     @Autowired
@@ -46,6 +44,12 @@ public class CreateFolderController {
         return ResponseEntity.ok(folderDto);
     }
 
+    @GetMapping("/getAll")
+    public List<FolderDto> getAllWithParentAndChild()
+    {
+        List<FolderDto>  folderss=folderService.getAllFolder();
+        return  folderss;
+    }
 
     @GetMapping("/all")
     public ResponseEntity<List<FolderDto>> getAllFolder() {
@@ -74,7 +78,7 @@ public class CreateFolderController {
     @GetMapping("/getAllWithDocuments")
     public List<Folder> getAllFolders()
     {
-        return folderService.getAllfolderWithDocument();
+        return folderService.getAllFoldersWithDocuments();
     }
 
     @GetMapping("/getWithDocuments")
@@ -91,6 +95,38 @@ public class CreateFolderController {
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
+
+
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveFolder(@PathVariable Long id) {
+        folderService.archiveFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public ResponseEntity<Void> restoreFolder(@PathVariable Long id) {
+        folderService.restoreFolder(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/archivedFolders")
+    public ResponseEntity<List<FolderGetDto>> getArchivedFolders() {
+        return ResponseEntity.ok(folderService.getArchivedFolders());
+    }
+
+    @GetMapping("/archivedFolders/{id}")
+    public ResponseEntity<FolderGetDto> getArchivedFolderById(@PathVariable Long id) {
+        return ResponseEntity.ok(folderService.findArchivedById(id));
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<FolderDto>> getFoldersByUserId(@PathVariable Long userId) {
+        List<FolderDto> folders = folderService.getFoldersByUserId(userId);
+        return ResponseEntity.ok(folders);
+    }
+
+
+
 
 
 

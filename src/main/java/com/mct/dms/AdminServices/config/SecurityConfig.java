@@ -80,7 +80,7 @@ public class SecurityConfig {
                 "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**"
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/scan/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(

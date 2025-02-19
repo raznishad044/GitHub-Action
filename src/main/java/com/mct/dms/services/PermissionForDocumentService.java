@@ -131,7 +131,7 @@ public class PermissionForDocumentService {
         }
     }
 
-    private PermissionForDocument createPermission(DocumentEntity document, Department department, User user, String role) {
+     PermissionForDocument createPermission(DocumentEntity document, Department department, User user, String role) {
         PermissionForDocument permission = new PermissionForDocument();
         permission.setDocument(document);
         permission.setDepartment(department);
@@ -179,7 +179,9 @@ public class PermissionForDocumentService {
             default ->
                 throw new IllegalArgumentException("Invalid role provided.");
         }
-        return permission;
+       permissionForDocumentRepository.save(permission);
+         log.info("Permission saved for document ID: {}, user ID: {}, role: {}", document.getId(), user != null ? user.getId() : "N/A", role);
+         return permission;
     }
 
     private void assignPermissionToUser(DocumentEntity document, User user, String role) {
