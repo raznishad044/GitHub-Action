@@ -14,7 +14,8 @@ import java.io.File;
 import java.util.List;
 
 @Service
-public class DocumentDeliveryService {
+public class
+DocumentDeliveryService {
 
     @Autowired
     private JavaMailSender mailSender;

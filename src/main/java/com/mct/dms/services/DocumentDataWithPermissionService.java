@@ -24,6 +24,7 @@ import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,7 +41,6 @@ import com.mct.dms.entities.User;
 @Service
 @Slf4j
 public class DocumentDataWithPermissionService {
-
 
 
     @Autowired
@@ -128,7 +128,7 @@ public class DocumentDataWithPermissionService {
 //                String permissionKey = "permission:" + savedDocument.getId() + ":" + user.getId();
 //                redisTemplate.opsForValue().set(permissionKey, departmentRole);
 
-              //  log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
+                //  log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
             }
         }
     }
@@ -151,26 +151,27 @@ public class DocumentDataWithPermissionService {
         }
 
         String fileName = file.getOriginalFilename();
+        String folderPath = getFolderPathById(documentRequestDto.getFolderId());
 
         // Check if the file already exists in the repository
-        if (documentRepository.existsByFileName(fileName)) {
-            log.warn("Document with name '{}' already exists. Skipping upload.", fileName);
-            throw new DuplicateDocumentException("Document with the same name already exists.");
+        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUsername())) {
+            log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
+            throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
         }
 
-        DocumentEntity documentEntity;
-        if (documentRequestDto.getId() != null) {
+        DocumentEntity documentEntity = new DocumentEntity();
+        documentEntity.setVersion(1.0);
 
-            documentEntity = documentRepository.findById(documentRequestDto.getId())
-                    .orElseThrow(() -> new IllegalArgumentException("Document not found: " + documentRequestDto.getId()));
-            incrementVersion(documentEntity);
-        } else {
-            // Create a new document
-            documentEntity = new DocumentEntity();
-            documentEntity.setCreatedBy(getLoggedInUsername());
-            documentEntity.setCreatedDate(new Date());
-            documentEntity.setVersion(1.0);
-        }
+        // Get the current logged-in user's username
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUsername = authentication.getName();
+
+        // Set document details
+        documentEntity.setCreatedBy(loggedInUsername);
+        documentEntity.setFileName(fileName);
+
+        documentEntity.setCreatedDate(new Date());
+
 
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
@@ -196,7 +197,7 @@ public class DocumentDataWithPermissionService {
 
         // Save file content
         try {
-            String folderPath = getFolderPathById(documentRequestDto.getFolderId());
+            String folderPaths = getFolderPathById(documentRequestDto.getFolderId());
             Path filePath = Paths.get(folderPath, file.getOriginalFilename());
             Files.createDirectories(filePath.getParent());
             Files.write(filePath, file.getBytes());
@@ -224,6 +225,12 @@ public class DocumentDataWithPermissionService {
                 "Document saved successfully."
         );
     }
+
+
+//    private boolean isDocumentUnique(String name, String folderPath) {
+//        return !documentRepository.findByNameAndFolderPath(name, folderPath).isPresent();
+//    }
+
 
     private String getFolderPathById(Long folderId) {
         if (folderId == null) {
@@ -270,12 +277,12 @@ public class DocumentDataWithPermissionService {
         }
     }
 
-    public String  downloadFile(Long documentId) throws IOException {
+    public String downloadFile(Long documentId) throws IOException {
         Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
 
         if (documentOptional.isPresent()) {
             DocumentEntity document = documentOptional.get();
-             String filePath = document.getFilePath(); // Use the file path stored in the entity
+            String filePath = document.getFilePath(); // Use the file path stored in the entity
 
             if (filePath == null || filePath.isEmpty()) {
                 throw new IOException("File path is empty or not found.");
@@ -308,7 +315,6 @@ public class DocumentDataWithPermissionService {
             throw new IOException("Document not found with ID: " + documentId);
         }
     }
-
 
 
     public void editDocumentPermissions(
@@ -408,7 +414,7 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files,Long folderId) {
+    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
         List<DocumentBulkUploadResponse> responseDtos = new ArrayList<>();
 
         for (MultipartFile file : files) {
@@ -418,7 +424,7 @@ public class DocumentDataWithPermissionService {
                     throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
                 }
 
-                DocumentResponseDto documentResponseDto = saveFile(file,folderId);
+                DocumentResponseDto documentResponseDto = saveFile(file, folderId);
                 log.info("Document saved with ID: {}", documentResponseDto.getId());
                 // Create a successful response DTO
                 DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
@@ -433,98 +439,87 @@ public class DocumentDataWithPermissionService {
                 );
                 responseDtos.add(responseDto);
 
-            } catch (Exception e) {
-                log.error("Failed to upload file '{}': {}", file.getOriginalFilename(), e.getMessage());
-                // Create a failure response DTO
-                DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
-                        null,
-                        file.getOriginalFilename(),
-                        "FAILURE",
-                        e.getMessage()
-                );
-                responseDtos.add(responseDto);
+            } catch (DuplicateDocumentException e) {
+                log.error("Duplicate document error for file '{}': {}", file.getOriginalFilename(), e.getMessage());
+                throw e; // Let the global exception handler handle this
+
             }
         }
 
         return responseDtos;
     }
 
-    private DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
+    public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
         log.info("Starting to save file: {}", file.getOriginalFilename());
-        // Check if file format is supported (optional, as already validated in saveFilesWithValidation)
-        if (!FileFormatValidator.isSupportedFileType(file)) {
+
+        if (!fileFormatValidator.isSupportedFileType(file)) {
             throw new IllegalArgumentException("File type is not supported.");
         }
 
-      //  DocumentEntity documentEntity = new DocumentEntity();
         String fileName = file.getOriginalFilename();
+        String folderPath = getFolderPathById(folderId);
 
         // Check if the file already exists in the repository
-        if (documentRepository.existsByFileName(fileName)) {
-            log.warn("File with name '{}' already exists. Skipping upload.", fileName);
-            throw new IllegalArgumentException("File with the same name already exists.");
+        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUsername())) {
+            log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
+            throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
         }
 
         DocumentEntity documentEntity = new DocumentEntity();
         documentEntity.setVersion(1.0);
 
-
-        // **Get the current logged-in user's username**
+        // Get the current logged-in user's username
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUsername = authentication.getName();
 
         // Set document details
-        documentEntity.setCreatedBy(loggedInUsername); // Automatically set the createdBy field
+        documentEntity.setCreatedBy(loggedInUsername);
         documentEntity.setFileName(fileName);
         documentEntity.setCreatedDate(new Date());
-
 
         // Retrieve and set the folder
         Folder folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
         documentEntity.setFolder(folder);
+
         try {
             Path directoryPath = Paths.get(baseFolderPath);
             if (!Files.exists(directoryPath)) {
                 Files.createDirectories(directoryPath);
             }
 
-            String folderPath = getFolderPathById(folderId);
-            Path filePath = Paths.get(folderPath, fileName);
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, file.getBytes());
+            Path fullFilePath = Paths.get(folderPath, fileName);
+            Files.createDirectories(fullFilePath.getParent());
+            Files.write(fullFilePath, file.getBytes());
 
-            documentEntity.setFilePath(filePath.toString());
+            documentEntity.setFilePath(fullFilePath.toString());
 
+//
+//        } catch (Exception e) {
+//            throw new RuntimeException("Failed to read file content: " + fileName, e);
+//        }
+            // Save document and permissions
+            DocumentEntity savedDocument = documentRepository.save(documentEntity);
 
-            // documentEntity.setFileData(filePath.toString());
+            return new DocumentResponseDto(
+                    savedDocument.getId(),
+                    savedDocument.getFileName(),
+                    savedDocument.getFilePath(),
+                    savedDocument.getCreatedBy(),
+                    savedDocument.getCreatedDate(),
+                    savedDocument.getVersion(),
+                    "SUCCESS",
+                    "Document uploaded successfully."
+            );
+        } catch (DataIntegrityViolationException e) {
+            log.error("Duplicate document error: {}", e.getMessage());
+            throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
         } catch (Exception e) {
-            throw new RuntimeException("Failed to read file content: " + fileName, e);
+            log.error("Failed to upload file '{}': {}", file.getOriginalFilename(), e.getMessage());
+            throw new RuntimeException("Failed to upload file: " + file.getOriginalFilename(), e);
         }
-
-        DocumentEntity savedDocument = documentRepository.save(documentEntity);
-
-        // Log the document upload action
-        auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
-
-         return new DocumentResponseDto(
-                savedDocument.getId(),
-                savedDocument.getFileName(),
-                savedDocument.getFilePath(),
-                savedDocument.getCreatedBy(),
-                savedDocument.getCreatedDate(),
-                savedDocument.getVersion(),
-                "SUCCESS",
-                "Document uploaded successfully."
-        );
     }
 
-    /**
-     * Increments the version of a document.
-     *
-     * @param currentVersion the current version of the document
-     * @return the incremented version
-     */
     private Double incrementVersion(Double currentVersion) {
         BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
         return newVersion.doubleValue();

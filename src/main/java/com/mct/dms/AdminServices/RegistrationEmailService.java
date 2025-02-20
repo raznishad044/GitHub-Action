@@ -9,6 +9,7 @@ import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
 import com.mct.dms.repositories.GroupRepository;
 import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.FolderService;
 import com.mct.dms.services.GroupServices;
 import com.mct.dms.services.PermissionServices;
 import org.slf4j.Logger;
@@ -68,6 +69,8 @@ public class RegistrationEmailService {
     private PermissionServices permissionService;
 
 
+    @Autowired
+    private FolderService folderService;
 
 
 
@@ -75,7 +78,7 @@ public class RegistrationEmailService {
     public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
         // Check if the email already exists
         List<UserRequestDTO> adminRegistrations = new ArrayList<>();
-        String loggedInUserEmail= getLoggedInUserEmail();
+        String loggedInUserEmail = getLoggedInUserEmail();
 
         UserRequestDTO userRequest = new UserRequestDTO();
         if (adminRepository.existsByEmail(userRequest.getEmail())) {
@@ -83,7 +86,7 @@ public class RegistrationEmailService {
         }
 
 
-        for (UserRequestDTO registration : registrationRequestDTO){
+        for (UserRequestDTO registration : registrationRequestDTO) {
 
             try {
 
@@ -99,7 +102,7 @@ public class RegistrationEmailService {
 
                 }
 
-                User adminRegistration =processUserInvitation(registration, adminGroup);
+                User adminRegistration = processUserInvitation(registration, adminGroup);
                 adminRegistrations.add(convertToDTO(adminRegistration));
 
 
@@ -130,7 +133,6 @@ public class RegistrationEmailService {
             }
         }
         return adminRegistrations;
-
 
     }
 
@@ -253,6 +255,8 @@ public class RegistrationEmailService {
         adminRegistration.setRole(ERole.SUPER_ADMIN);
         adminRegistration.setActive(true);
         adminRegistration.setToken(UUID.randomUUID().toString());
+        adminRegistration.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+        adminRegistration.setCreateDate(LocalDateTime.now());
         adminRegistration.setDescriptions(description);
         adminRegistration.setFavorite(favoriteDoc);
         adminRegistration.setAvatar(avatar);
@@ -407,6 +411,7 @@ public class RegistrationEmailService {
                     AdminRegistration admin = optionalAdmin.get();
                     admin.setPassword(hashedPassword);
                     adminRepository.save(admin);
+                    folderService.createMyDriveFolder(user);
                 }
             } else {
                 throw new IllegalArgumentException("Passwords do not match.");
@@ -427,7 +432,6 @@ public class RegistrationEmailService {
             System.out.println("User is null, skipping conversion.");
             return null;
         }
-
         UserRequestDTO dto = new UserRequestDTO();
         dto.setId(adminRegistration.getId());
         dto.setFullName(adminRegistration.getFullName());
@@ -437,10 +441,6 @@ public class RegistrationEmailService {
         System.out.println("Converted user to DTO: " + dto);
         return dto;
     }
-
-
-
-
 
     // Hashing password using BCrypt
     private String hashPassword(String password) {
