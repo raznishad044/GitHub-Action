@@ -252,6 +252,8 @@ public class RegistrationEmailService {
         adminRegistration.setRole(ERole.SUPER_ADMIN);
         adminRegistration.setActive(true);
         adminRegistration.setToken(UUID.randomUUID().toString());
+        adminRegistration.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+        adminRegistration.setCreateDate(LocalDateTime.now());
         adminRegistration.setDescriptions(description);
         adminRegistration.setFavorite(favoriteDoc);
         adminRegistration.setAvatar(avatar);
