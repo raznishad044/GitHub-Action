@@ -2,6 +2,7 @@ package com.mct.dms.services;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -14,19 +15,19 @@ import java.util.stream.Collectors;
 
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
+import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.UrlResource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.validators.FileFormatValidator;
+//import com.mct.dms.impl.EmailServiceImpl;
+
 @Slf4j
 @Service
 public class DocumentFileService {
@@ -34,14 +35,14 @@ public class DocumentFileService {
     @Autowired
     private DocumentRepository documentRepository;
 
-    @Autowired
-    private DepartmentRepository departmentRepository;
+//    @Autowired
+//    private DepartmentRepository departmentRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+//    @Autowired
+//    private UserRepository userRepository;
 
-    @Autowired
-    private EmailServiceImpl emailService;
+//    @Autowired
+//    private EmailServiceImpl emailService;
 
     @Autowired
     private PermissionRepo permissionRepo;
@@ -363,6 +364,34 @@ public class DocumentFileService {
         dto.setModifiedDate(entity.getModifiedDate());
         return dto;
     }
+    @Value("${server.url}")
+    private String serverUrl;
 
+    public String generateDocumentLink(Long id) {
+        Optional<DocumentEntity> doc = documentRepository.findById(id);
+        if (doc.isPresent()) {
+            String fileUrl = serverUrl + "/documents/view/" + id; // Public link generate karo
+            DocumentEntity document = doc.get();
+            document.setFileUrl(fileUrl);
+            documentRepository.save(document);
+            return fileUrl;
+        } else {
+            throw new RuntimeException("Document not found");
+        }
+    }
 
+    public UrlResource getDocumentById(Long id) {
+        Optional<DocumentEntity> doc = documentRepository.findById(id);
+        if (doc.isPresent()) {
+            DocumentEntity document = doc.get();
+            Path path = Paths.get(document.getFilePath());
+            try {
+                return new UrlResource(path.toUri());
+            } catch (MalformedURLException e) {
+                throw new RuntimeException("File not found", e);
+            }
+        } else {
+            throw new RuntimeException("Document not found");
+        }
+    }
 }

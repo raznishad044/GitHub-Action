@@ -2,7 +2,11 @@ package com.mct.dms.controller;
 
 import java.util.List;
 
+import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -108,6 +112,29 @@ public class DocumentFileController {
     public ResponseEntity<List<DocumentGetDto>> getArchivedDocuments() {
         List<DocumentGetDto> archivedDocs = documentFileService.getArchivedDocuments();
         return ResponseEntity.ok(archivedDocs);
+    }
+
+    @GetMapping("/generate-link/{id}")
+    public ResponseEntity<String> generateDocumentLink(@PathVariable Long id) {
+        try {
+            String fileUrl = documentFileService.generateDocumentLink(id);
+            return ResponseEntity.ok("Document Link: " + fileUrl);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/view/{id}")
+    public ResponseEntity<Resource> viewDocument(@PathVariable Long id) {
+        try {
+            Resource resource = (Resource) documentFileService.getDocumentById(id);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getClass() + "\"")
+                    .body(resource);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
     }
 
 

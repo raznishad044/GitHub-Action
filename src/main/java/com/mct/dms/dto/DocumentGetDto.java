@@ -43,6 +43,8 @@ public class DocumentGetDto {
 
     private String filePath;
 
+    private String fileUrl;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime modifiedDate;
 
