@@ -2,6 +2,7 @@ package com.mct.dms.AdminServices;
 
 import com.mct.dms.entities.User;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import java.util.List;
 @Setter
 @Getter
 @Builder
+@Data
 public class UserDetailsImpl implements UserDetails {
 
     private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
@@ -87,8 +89,17 @@ public class UserDetailsImpl implements UserDetails {
         return UserDetails.super.isEnabled();
     }
 
-    // Optional: Add a getter for active status (if needed explicitly elsewhere)
-    public boolean isActive() {
-        return active;
+    public Long getId() {
+        return id;
     }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getFullName() { // Ensure it returns displayName
+        return displayName;
+    }
+
+
 }
