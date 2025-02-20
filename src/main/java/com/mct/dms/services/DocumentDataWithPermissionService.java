@@ -225,6 +225,12 @@ public class DocumentDataWithPermissionService {
         );
     }
 
+
+    private boolean isDocumentUnique(String name, String folderPath) {
+        return !documentRepository.findByNameAndFolderPath(name, folderPath).isPresent();
+    }
+
+
     private String getFolderPathById(Long folderId) {
         if (folderId == null) {
             throw new IllegalArgumentException("Folder ID must be provided");

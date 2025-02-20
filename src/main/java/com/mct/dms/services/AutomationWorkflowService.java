@@ -120,6 +120,9 @@ public class AutomationWorkflowService {
     }
 
     public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
+        if (request.getDocumentId() == null && (request.getFile() == null || request.getFile().isEmpty())) {
+            throw new IllegalArgumentException("Either documentId or file must be provided");
+        }
         DocumentEntity document;
 
         if (request.getDocumentId() != null) {

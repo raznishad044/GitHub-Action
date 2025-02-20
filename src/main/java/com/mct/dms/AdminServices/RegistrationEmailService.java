@@ -85,6 +85,7 @@ public class RegistrationEmailService {
          // Save the user only if the email was sent successfully
         User savedUser = userRepository.save(registrationEntity);
 
+
         return savedUser;
     }
 
