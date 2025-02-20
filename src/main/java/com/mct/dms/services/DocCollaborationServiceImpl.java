@@ -1,21 +1,26 @@
 package com.mct.dms.services;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.constant.Constants;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocCollaborationAuditRepository;
 import com.mct.dms.repositories.DocCollaborationRepository;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -28,8 +33,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 	private final DocCollaborationAuditRepository docCollaborationAuditRepository;
 	private final UserRepository userRepository;
-
+	private final NotificationService notificationService;
+	private final DocumentRepository documentRepository;
+	
 	private static final Logger log = LoggerFactory.getLogger(DocCollaborationServiceImpl.class);
+	
+
 
 	// 1 step : use
 	/**
@@ -110,7 +119,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			DocCollaborationAudit audit = new DocCollaborationAudit();
 			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
-			audit.setFileUrl(docCollaborationAudit.getFileUrl());
+			// generat url
+			Optional<DocumentEntity> documentEntity=documentRepository.findById(docCollaboration.getDocumentId());
+			if(documentEntity.isPresent()) {
+				DocumentEntity  entity = documentEntity.get();
+			audit.setFileUrl("http://192.168.100.167:8080/+entity.getFilePath()");}
+		//	audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
 			audit.setStatus(Constants.ACTIVE);
 			audit.setDocWorklowStatus(Constants.EDIT);
@@ -122,6 +136,32 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
 			response = docCollaborationAuditRepository.save(audit);
+			
+			// new use for notification
+			
+			List<Long> userIds = new ArrayList<>();
+
+			// Add initiator
+			userIds.add(docCollaboration.getInitiatorId());
+
+			// Add observers
+			userIds.addAll(docCollaboration.getObservers());
+
+			// Add collaborators
+			userIds.addAll(docCollaboration.getCollaborators().values());
+
+			// Add approvers
+			userIds.addAll(docCollaboration.getApprovers());
+
+			notificationService.sendNotificationToUsers(
+			    userIds,
+			    docCollaboration.getDocumentId(),
+			    "You have initiated the workflow for approval of document '" +
+			    docCollaboration.getDocumentName() + "'. You can view the document here: " +
+			    docCollaboration.getFileUrl()
+			);
+
+			// 
 		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REVIEW)) {
 			DocCollaborationAudit audit = new DocCollaborationAudit();
 			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
@@ -162,7 +202,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			response = docCollaborationAuditRepository.save(audit);
 			docCollaborationAuditRepository.updateRejectActionInCollabAudit(docCollaborationAudit.getCollaboratorId(),
 					docCollaborationAudit.getDocCollaborationId());
-
+			
 			// Step 2 : Lookup next collaborator for Doc Collaborator ID
 			String nextLabel = null;
 			if (labelOpt.isPresent()) {

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.constant.Constants;
 import com.mct.dms.dto.CollabResponse;
+import com.mct.dms.dto.DocCollabAuditResponseDto;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
 import com.mct.dms.services.DocCollaborationService;
@@ -164,6 +165,7 @@ public class DocCollaborationController {
 			if (collabInitiateByDocId != null && collabInitiateByDocId.getStatus().equals(Constants.ACTIVE)) {
 				List<DocCollaborationAudit> docCollaborationAudits = docCollaborationService
 						.getCollabAuditByInitiateId(collabInitiateByDocId.getId());
+				
 				response.setData(docCollaborationAudits);
 				response.setStatus(HttpStatus.OK);
 				response.setStatusCode(200);
