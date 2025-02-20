@@ -54,13 +54,13 @@ public class FileModel {
 
 
     // New fields for additional configuration
-    private String docserviceApiUrl;
-    private String dataInsertImage;
-    private String dataDocument;
-    private String dataSpreadsheet;
-    private List<Mentions> usersForMentions;
-    private List<UserInfo> usersInfo;
-    private List<Protect> usersForProtect;
+//    private String docserviceApiUrl;
+//    private String dataInsertImage;
+//    private String dataDocument;
+//    private String dataSpreadsheet;
+//    private List<Mentions> usersForMentions;
+//    private List<UserInfo> usersInfo;
+//    private List<Protect> usersForProtect;
 
 
 
