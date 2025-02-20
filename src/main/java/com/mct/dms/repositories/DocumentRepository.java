@@ -83,6 +83,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     Optional<DocumentEntity> findByIdAndFolderId(Long documentId, Long folderId);
 
 //    Optional<DocumentEntity> findByNameAndFolderPath(String name, String folderPath);
+
+    boolean existsByFileNameAndFilePathAndCreatedBy(String fileName, String filePath, String createdBy);
 }
 
 

@@ -24,9 +24,6 @@ import com.mct.dms.services.WatermarkService;
 @RequestMapping("/watermark")
 public class WatermarkController {
 
-    @Value("${dms.base-folder-path}")
-    private String baseFolderPath;
-
     @Autowired
     private WatermarkService pdfWatermarkUtil;
 
@@ -48,7 +45,8 @@ public class WatermarkController {
         }
 
         String originalFilePath = document.getFilePath();
-        String watermarkedFilePath = Paths.get(baseFolderPath, "watermarked_" + document.getFileName()).toString();
+        String originalFolderPath = Paths.get(originalFilePath).getParent().toString();
+        String watermarkedFilePath = Paths.get(originalFolderPath, "watermarked_" + document.getFileName()).toString();
 
         try {
             // Add watermark to the PDF
@@ -64,7 +62,7 @@ public class WatermarkController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error processing the PDF: " + e.getMessage());
-        }
+}
     }
 
 }

@@ -3,12 +3,14 @@ package com.mct.dms.services;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
+import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.repositories.*;
 import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
 import com.mct.dms.requestDto.AutomationWorkflowRequest;
 import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -26,7 +28,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-
+@Slf4j
 @Service
 public class AutomationWorkflowService {
 
@@ -130,9 +132,18 @@ public class AutomationWorkflowService {
             document = documentRepository.findById(request.getDocumentId())
                     .orElseThrow(() -> new RuntimeException("Document not found"));
         } else if (request.getFile() != null && !request.getFile().isEmpty()) {
+
+            String fileName = request.getFile().getOriginalFilename();
+            String folderPath = getFolderPathById(request.getFolderId());
+
+            // Check if the file already exists in the repository
+            if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUserEmail())) {
+                log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
+                throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
+            }
             // Upload new document
             document = new DocumentEntity();
-            String fileName = request.getFile().getOriginalFilename();
+            String fileNames = request.getFile().getOriginalFilename();
             String filePath = saveFile(request.getFile(),request.getFolderId());
             document.setFileName(fileName);
             document.setFilePath(filePath);
@@ -168,6 +179,15 @@ public class AutomationWorkflowService {
 
         processWorkflow(document, template);
         return new AutomationWorkflowResponse("Workflow assigned to document successfully", document.getStatus());
+    }
+
+    private String getFolderPathById(Long folderId) {
+        if (folderId == null) {
+            throw new IllegalArgumentException("Folder ID must be provided");
+        }
+        Folder folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
+        return folder.getLocalPath(); // Assuming Folder entity has a getLocalPath() method
     }
 
     private String saveFile(MultipartFile file,Long folderId) throws IOException {
