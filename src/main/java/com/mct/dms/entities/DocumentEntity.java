@@ -158,4 +158,7 @@ public class DocumentEntity {
     public byte[] getContent() {
         return new byte[0];
     }
+
+    public void setFileUrl(String fileUrl) {
+    }
 }
