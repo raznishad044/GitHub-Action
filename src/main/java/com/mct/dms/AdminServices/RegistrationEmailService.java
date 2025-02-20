@@ -9,6 +9,7 @@ import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
 import com.mct.dms.repositories.GroupRepository;
 import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.FolderService;
 import com.mct.dms.services.GroupServices;
 import com.mct.dms.services.PermissionServices;
 import org.slf4j.Logger;
@@ -68,6 +69,8 @@ public class RegistrationEmailService {
     private PermissionServices permissionService;
 
 
+    @Autowired
+    private FolderService folderService;
 
 
 
@@ -408,6 +411,7 @@ public class RegistrationEmailService {
                     AdminRegistration admin = optionalAdmin.get();
                     admin.setPassword(hashedPassword);
                     adminRepository.save(admin);
+                    folderService.createMyDriveFolder(user);
                 }
             } else {
                 throw new IllegalArgumentException("Passwords do not match.");
@@ -428,7 +432,6 @@ public class RegistrationEmailService {
             System.out.println("User is null, skipping conversion.");
             return null;
         }
-
         UserRequestDTO dto = new UserRequestDTO();
         dto.setId(adminRegistration.getId());
         dto.setFullName(adminRegistration.getFullName());
@@ -438,10 +441,6 @@ public class RegistrationEmailService {
         System.out.println("Converted user to DTO: " + dto);
         return dto;
     }
-
-
-
-
 
     // Hashing password using BCrypt
     private String hashPassword(String password) {
