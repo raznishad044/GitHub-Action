@@ -56,11 +56,11 @@ public class Folder {
     private List<DocumentEntity> documents;
 
 
-    @Column(name = "archived", nullable = false)
+    @Column(name = "archived", nullable = true)
     private boolean archived = false;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
 }

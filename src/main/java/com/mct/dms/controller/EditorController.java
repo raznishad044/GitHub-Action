@@ -19,6 +19,7 @@ package com.mct.dms.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
 import com.mct.dms.documentserver.managers.jwt.JwtManager;
 import com.mct.dms.documentserver.models.enums.Action;
@@ -28,6 +29,7 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
+import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.entities.User;
 import com.mct.dms.services.UserService;
 import com.mct.dms.services.configurers.FileConfigurer;
@@ -43,6 +45,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 
@@ -67,6 +70,12 @@ public class EditorController {
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
 
+    @Autowired
+    private RegistrationEmailService adminService;
+
+    @Autowired
+    private RegistrationEmailService adminRegistrationService;  // NEW SERVICE FOR ADMIN DATA
+
 
     @Autowired
     private JwtManager jwtManager;
@@ -81,6 +90,116 @@ public class EditorController {
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
 
 
+//    @GetMapping(path = "${url.editor}")
+//    public String index(@RequestParam("fileName") final String fileName,
+//                        @RequestParam(value = "action", required = false) final String actionParam,
+//                        @RequestParam(value = "type", required = false) final String typeParam,
+//                        @RequestParam(value = "actionLink", required = false) final String actionLink,
+//                        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+//                        @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang,
+//                        final Model model) throws JsonProcessingException {
+//
+//        User currentUser = getCurrentUser();
+//        if (currentUser == null) {
+//            return "index.html";
+//        }
+//
+//        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
+//        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
+//        Locale locale = resolveLocale(lang);
+//
+//        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+//                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+//
+//        FileModel fileModel = fileConfigurer.getFileModel(
+//                DefaultFileWrapper.builder()
+//                        .fileName(fileName)
+//                        .type(type)
+//                        .lang(locale.toLanguageTag())
+//                        .action(action)
+//                        .user(currentUser)
+//                        .actionData(actionLink)
+//                        .isEnableDirectUrl(directUrl)
+//                        .build());
+//
+//        configureModelAttributes(model, fileModel, directUrl, currentUser);
+//
+//        return "editor.html";
+//    }
+//
+//    private List<Mentions> getUserMentions(User currentUser) {
+//        List<Mentions> usersForMentions = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().stream()
+//                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+//                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+//                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
+//        }
+//        return usersForMentions;
+//    }
+//
+//    private List<UserInfo> getUsersInfo(User currentUser) {
+//        List<UserInfo> usersInfo = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().forEach(u -> {
+//                String image = (u.getAvatar() != null && u.getAvatar()) ?
+//                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+//                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
+//            });
+//        }
+//        return usersInfo;
+//    }
+//
+//    private List<Protect> getUserProtect(User currentUser) {
+//        List<Protect> usersForProtect = new ArrayList<>();
+//        if (currentUser != null) {
+//            userService.findAll().stream()
+//                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+//                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+//                    .forEach(u -> usersForProtect.add(
+//                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
+//        }
+//        return usersForProtect;
+//    }
+//
+//    private User getCurrentUser() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication == null || !authentication.isAuthenticated()) {
+//            return null;
+//        }
+//
+//        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+//        return userService.findUserById(userPrincipal.getId().intValue())
+//                .orElse(null);
+//    }
+//
+//    private Locale resolveLocale(String lang) {
+//        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+//        for (String langAndKey : langsAndKeys) {
+//            String[] couple = langAndKey.split(":");
+//            if (couple[0].equals(lang)) {
+//                String[] langAndCountry = couple[0].split("-");
+//                return new Locale(langAndCountry[0],
+//                        langAndCountry.length > 1 ? langAndCountry[1] : "");
+//            }
+//        }
+//        return new Locale("en");
+//    }
+//
+//    private void configureModelAttributes(Model model, FileModel fileModel,
+//                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        model.addAttribute("model", fileModel);
+//        model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
+//        model.addAttribute("dataInsertImage", getInsertImage(directUrl));
+//        model.addAttribute("dataDocument", getCompareFile(directUrl));
+//        model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
+//        model.addAttribute("usersForMentions", getUserMentions(currentUser));
+//        model.addAttribute("usersInfo", getUsersInfo(currentUser));
+//        model.addAttribute("usersForProtect", getUserProtect(currentUser));
+//    }
+
+
+
     @GetMapping(path = "${url.editor}")
     public String index(@RequestParam("fileName") final String fileName,
                         @RequestParam(value = "action", required = false) final String actionParam,
@@ -91,16 +210,20 @@ public class EditorController {
                         final Model model) throws JsonProcessingException {
 
         User currentUser = getCurrentUser();
-        if (currentUser == null) {
-            return "index.html";
+        AdminRegistration currentAdmin = getCurrentAdmin();
+
+        if (currentUser == null && currentAdmin == null) {
+            return "index.html"; // Redirect to index if no user/admin found
         }
 
-        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
-        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
+        Action action = parseEnum(Action.class, actionParam, Action.edit);
+        Type type = parseEnum(Type.class, typeParam, Type.desktop);
         Locale locale = resolveLocale(lang);
 
-        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
-                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+        // Set user image path if applicable
+        if (currentUser != null && Boolean.TRUE.equals(currentUser.getAvatar())) {
+            currentUser.setImage(storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png");
+        }
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
@@ -113,131 +236,92 @@ public class EditorController {
                         .isEnableDirectUrl(directUrl)
                         .build());
 
-        configureModelAttributes(model, fileModel, directUrl, currentUser);
+        // Fetch users & admins once to avoid redundant calls
+        List<User> users = userService.findAll();
+        List<AdminRegistration> admins = adminRegistrationService.findAll();
+
+        configureModelAttributes(model, fileModel, directUrl, currentUser, currentAdmin, users, admins);
 
         return "editor.html";
     }
 
-    private List<Mentions> getUserMentions(User currentUser) {
-        List<Mentions> usersForMentions = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
-        }
-        return usersForMentions;
+    private <T extends Enum<T>> T parseEnum(Class<T> enumClass, String value, T defaultValue) {
+        return Arrays.stream(enumClass.getEnumConstants())
+                .filter(e -> e.name().equalsIgnoreCase(value))
+                .findFirst()
+                .orElse(defaultValue);
     }
 
-    private List<UserInfo> getUsersInfo(User currentUser) {
-        List<UserInfo> usersInfo = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().forEach(u -> {
-                String image = (u.getAvatar() != null && u.getAvatar()) ?
-                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
-            });
-        }
-        return usersInfo;
+    private Locale resolveLocale(String lang) {
+        List<String> langsAndKeys = Arrays.asList("en:EN", "fr:FR", "es:ES"); // Define your locales
+        return langsAndKeys.stream()
+                .filter(entry -> entry.startsWith(lang))
+                .map(entry -> {
+                    String[] parts = entry.split(":");
+                    return new Locale(parts[0], parts.length > 1 ? parts[1] : "");
+                })
+                .findFirst()
+                .orElse(Locale.ENGLISH);
     }
 
-    private List<Protect> getUserProtect(User currentUser) {
-        List<Protect> usersForProtect = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
-        }
-        return usersForProtect;
+    private void configureModelAttributes(Model model, FileModel fileModel,
+                                          Boolean directUrl, User currentUser, AdminRegistration currentAdmin,
+                                          List<User> users, List<AdminRegistration> admins) throws JsonProcessingException {
+
+        model.addAttribute("model", fileModel);
+        model.addAttribute("docserviceApiUrl", storagePathBuilder.getServerUrl(true) + "/docservice/api");
+        model.addAttribute("dataInsertImage", getJsonData("png", "/css/img/logo.png", directUrl));
+        model.addAttribute("dataDocument", getJsonData("docx", "/assets?name=sample.docx", directUrl));
+        model.addAttribute("dataSpreadsheet", getJsonData("csv", "/csv", directUrl));
+        model.addAttribute("usersForMentions", getUserMentions(users, admins));
+        model.addAttribute("usersInfo", getUsersInfo(users, admins));
+        model.addAttribute("usersForProtect", getUserProtect(users, admins));
+    }
+
+    private List<Mentions> getUserMentions(List<User> users, List<AdminRegistration> admins) {
+        return users.stream().map(u -> new Mentions(u.getFullName(), u.getEmail()))
+                .collect(Collectors.toList());
+    }
+
+    private List<UserInfo> getUsersInfo(List<User> users, List<AdminRegistration> admins) {
+        return users.stream().map(u -> new UserInfo(u.getId(), u.getFullName(), u.getEmail(),
+                        (u.getAvatar() != null && u.getAvatar()) ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null))
+                .collect(Collectors.toList());
+    }
+
+    private List<Protect> getUserProtect(List<User> users, List<AdminRegistration> admins) {
+        return users.stream().map(u -> new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail()))
+                .collect(Collectors.toList());
     }
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated() || !(authentication.getPrincipal() instanceof UserDetailsImpl userPrincipal)) {
             return null;
         }
-
-        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-        return userService.findUserById(userPrincipal.getId().intValue())
-                .orElse(null);
+        return userService.findUserById(userPrincipal.getId().intValue()).orElse(null);
     }
 
-    private Locale resolveLocale(String lang) {
-        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
-        for (String langAndKey : langsAndKeys) {
-            String[] couple = langAndKey.split(":");
-            if (couple[0].equals(lang)) {
-                String[] langAndCountry = couple[0].split("-");
-                return new Locale(langAndCountry[0],
-                        langAndCountry.length > 1 ? langAndCountry[1] : "");
-            }
+    private AdminRegistration getCurrentAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || !(authentication.getPrincipal() instanceof UserDetailsImpl userPrincipal)) {
+            return null;
         }
-        return new Locale("en");
-    }
-
-    private void configureModelAttributes(Model model, FileModel fileModel,
-                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
-        model.addAttribute("model", fileModel);
-        model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
-        model.addAttribute("dataInsertImage", getInsertImage(directUrl));
-        model.addAttribute("dataDocument", getCompareFile(directUrl));
-        model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
-        model.addAttribute("usersForMentions", getUserMentions(currentUser));
-        model.addAttribute("usersInfo", getUsersInfo(currentUser));
-        model.addAttribute("usersForProtect", getUserProtect(currentUser));
+        return adminRegistrationService.findAdminById((long) userPrincipal.getId().intValue()).orElse(null);
     }
 
     @SneakyThrows
-    private String getInsertImage(final Boolean directUrl) {
-        Map<String, Object> dataInsertImage = new HashMap<>();
-        dataInsertImage.put("fileType", "png");
-        dataInsertImage.put("url", storagePathBuilder.getServerUrl(true) + "/css/img/logo.png");
-        if (directUrl) {
-            dataInsertImage.put("directUrl",
-                    storagePathBuilder.getServerUrl(false) + "/css/img/logo.png");
+    private String getJsonData(String fileType, String relativeUrl, Boolean directUrl) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("fileType", fileType);
+        data.put("url", storagePathBuilder.getServerUrl(true) + relativeUrl);
+        if (Boolean.TRUE.equals(directUrl)) {
+            data.put("directUrl", storagePathBuilder.getServerUrl(false) + relativeUrl);
         }
-
         if (jwtManager.tokenEnabled()) {
-            dataInsertImage.put("token", jwtManager.createToken(dataInsertImage));
+            data.put("token", jwtManager.createToken(data));
         }
-
-        return objectMapper.writeValueAsString(dataInsertImage)
-                .substring(1, objectMapper.writeValueAsString(dataInsertImage).length() - 1);
-    }
-
-    @SneakyThrows
-    private String getCompareFile(final Boolean directUrl) {
-        Map<String, Object> dataDocument = new HashMap<>();
-        dataDocument.put("fileType", "docx");
-        dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
-        if (directUrl) {
-            dataDocument.put("directUrl",
-                    storagePathBuilder.getServerUrl(false) + "/assets?name=sample.docx");
-        }
-
-        if (jwtManager.tokenEnabled()) {
-            dataDocument.put("token", jwtManager.createToken(dataDocument));
-        }
-
-        return objectMapper.writeValueAsString(dataDocument);
-    }
-
-    @SneakyThrows
-    private String getSpreadsheet(final Boolean directUrl) {
-        Map<String, Object> dataSpreadsheet = new HashMap<>();
-        dataSpreadsheet.put("fileType", "csv");
-        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
-        if (directUrl) {
-            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
-        }
-
-        if (jwtManager.tokenEnabled()) {
-            dataSpreadsheet.put("token", jwtManager.createToken(dataSpreadsheet));
-        }
-
-        return objectMapper.writeValueAsString(dataSpreadsheet);
+        return objectMapper.writeValueAsString(data);
     }
 
 //    @GetMapping(path = "${url.editor}")

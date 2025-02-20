@@ -60,8 +60,6 @@ public class DocumentEntity {
 
     private String filePath;
 
-    private String fileUrl;
-
     // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(
@@ -157,6 +155,7 @@ public class DocumentEntity {
     @Audited
     private boolean archived = false; // New field to indicate if the document is archive
 
-
-
+    public byte[] getContent() {
+        return new byte[0];
+    }
 }

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
 import java.util.*;
 
 
@@ -238,6 +239,9 @@ public class InviteUserService {
         user.setRole(role);
         user.setActive(true);
         user.setToken(UUID.randomUUID().toString());
+        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+        user.setCreateDate(LocalDateTime.now());
+        user.setCreatedBy(getLoggedInUserEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);

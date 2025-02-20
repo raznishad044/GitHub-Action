@@ -25,7 +25,6 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
 
     Optional<Folder> findByUserAndName(User user, String myDrive);
 
-//    Optional<Folder> findByUserAndName(User user, String name);
-//
-//    Optional<Folder> findByCreateByAndName(String createBy, String name);
+    @Query("SELECT f FROM Folder f WHERE f.user.id = :userId AND f.parentFolder IS NULL AND f.archived = false")
+    List<Folder> findTopLevelFoldersByUserId(@Param("userId") Long userId);
 }
