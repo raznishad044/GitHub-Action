@@ -3,6 +3,7 @@ package com.mct.dms.controller;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.constant.Constants;
 import com.mct.dms.dto.CollabResponse;
-import com.mct.dms.dto.DocCollabAuditResponseDto;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.DocCollaborationService;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,6 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 public class DocCollaborationController {
 
 	private final DocCollaborationService docCollaborationService;
+	private final DocumentRepository documentRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
 	// 1 step : use
@@ -48,6 +52,10 @@ public class DocCollaborationController {
 	public ResponseEntity<CollabResponse<DocCollaboration>> startCollaboration(
 			@RequestBody DocCollaboration docCollaboration) throws IllegalAccessException, InvocationTargetException {
 		logger.info("Initiating collaboration for document: {}", docCollaboration);
+		Optional<DocumentEntity> optional = documentRepository.findById(docCollaboration.getDocumentId());
+		DocumentEntity docEntity = optional.orElseThrow(() -> new EntityNotFoundException(
+				"Document with ID " + docCollaboration.getDocumentId() + " not found."));
+
 		CollabResponse<DocCollaboration> response = new CollabResponse<DocCollaboration>();
 		DocCollaboration collabInitiateByDocId = docCollaborationService
 				.getCollabInitiateByDocId(docCollaboration.getDocumentId());
@@ -67,8 +75,6 @@ public class DocCollaborationController {
 		return ResponseEntity.ok().body(response);
 	}
 
-	
-	
 	// 4.step : use
 
 	/**
@@ -165,7 +171,7 @@ public class DocCollaborationController {
 			if (collabInitiateByDocId != null && collabInitiateByDocId.getStatus().equals(Constants.ACTIVE)) {
 				List<DocCollaborationAudit> docCollaborationAudits = docCollaborationService
 						.getCollabAuditByInitiateId(collabInitiateByDocId.getId());
-				
+
 				response.setData(docCollaborationAudits);
 				response.setStatus(HttpStatus.OK);
 				response.setStatusCode(200);

@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -28,9 +29,11 @@ public class DocCollaborationAudit {
 	private Long collaboratorId;
 	private String collaboratorLabel; // L-1, L-2, L-3
 	private String collaboratorName;
-	private Long observerId;
+	private List<Long> observers;
+	private List<Long> approvers;
+	//private Long observerId;
 	private Long documentId;
-	private Long approverId;
+	//private Long approverId;
 	private String fileUrl;
 	private String notify;
 	private String status; // active/Inactive
