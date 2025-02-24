@@ -125,9 +125,9 @@ public class FolderController {
         return ResponseEntity.ok(folders);
     }
 
-
-
-
-
-
+    @GetMapping("/userAll/{userId}")
+    public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable Long userId) {
+        List<FolderDto> folders = folderService.getAllFoldersByUserId(userId);
+        return ResponseEntity.ok(folders);
+    }
 }

@@ -382,12 +382,11 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentResponseDto editDocument(Long id, String fileName, String keyword, String comment, String description) {
+    public DocumentResponseDto editDocument(Long id,  String keyword, String comment, String description) {
         DocumentEntity document = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found with ID: " + id));
 
         String loggedInUserEmail = getLoggedInUserEmail();
-        document.setFileName(fileName);
         document.setKeyword(keyword);
         document.setComment(comment);
         document.setDescription(description);
@@ -577,5 +576,27 @@ public class DocumentDataWithPermissionService {
 
     public List<DocumentSearchDto> searchDocumentsByDateRange(Date startDate, Date endDate) {
         return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate);
+    }
+
+    public File getFileByDocumentId(Long documentId) {
+        Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+
+        if (documentOptional.isPresent()) {
+            DocumentEntity document = documentOptional.get();
+            String filePath = document.getFilePath();
+
+            if (filePath == null || filePath.isEmpty()) {
+                throw new IllegalArgumentException("File path is empty or not found.");
+            }
+
+            File file = new File(filePath);
+            if (!file.exists()) {
+                throw new IllegalArgumentException("File not found at path: " + filePath);
+            }
+
+            return file;
+        } else {
+            throw new IllegalArgumentException("Document not found with ID: " + documentId);
+        }
     }
 }
