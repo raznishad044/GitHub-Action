@@ -1,4 +1,6 @@
 package com.mct.dms.controller;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 
 import java.nio.file.Files;
@@ -26,9 +28,11 @@ import com.mct.dms.services.DocumentDataWithPermissionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -200,13 +204,12 @@ public class DocumentPermissionWithDataController {
     @PutMapping("/edit/{id}")
     public ResponseEntity<DocumentResponseDto> editDocument(
             @PathVariable Long id,
-            @RequestParam String fileName,
             @RequestParam String keyword,
             @RequestParam String comment,
             @RequestParam String description) {
         try {
             // Call the service to edit the document and get the response DTO
-            DocumentResponseDto updatedDocument = documentFileService.editDocument(id, fileName, keyword, comment, description);
+            DocumentResponseDto updatedDocument = documentFileService.editDocument(id,  keyword, comment, description);
             return ResponseEntity.ok(updatedDocument);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(null);
@@ -256,6 +259,26 @@ public class DocumentPermissionWithDataController {
         List<DocumentSearchDto> documents = documentFileService.searchDocumentsByDateRange(startDate, endDate);
         return ResponseEntity.ok(documents);
     }
+
+    @GetMapping("/{id}/file")
+    public ResponseEntity<InputStreamResource> getDocumentFileById(@PathVariable Long id) {
+        try {
+            File file = documentFileService.getFileByDocumentId(id);
+            InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + file.getName());
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .contentLength(file.length())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(resource);
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
 }
 
 
