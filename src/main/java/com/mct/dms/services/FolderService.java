@@ -126,7 +126,10 @@ public class FolderService {
                 document.getCreatedBy(),
                 document.getCreatedDate(),
                 document.getVersion(),
-                document.getModifiedDate()
+                document.getModifiedDate(),
+                document.getKeyword(),
+                document.getDescription(),
+                document.getComment()
         );
     }
 
@@ -376,7 +379,10 @@ public class FolderService {
                         document.getCreatedBy(),
                         document.getCreatedDate(),
                         document.getVersion(),
-                        document.getModifiedDate()
+                        document.getModifiedDate(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getComment()
                 ))
                 .collect(Collectors.toList());
 

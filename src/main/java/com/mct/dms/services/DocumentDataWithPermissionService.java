@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.dto.PermissionResponseDto;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.exceptions.FoldernotFoundException;
@@ -493,10 +494,6 @@ public class DocumentDataWithPermissionService {
 
             documentEntity.setFilePath(fullFilePath.toString());
 
-//
-//        } catch (Exception e) {
-//            throw new RuntimeException("Failed to read file content: " + fileName, e);
-//        }
             // Save document and permissions
             DocumentEntity savedDocument = documentRepository.save(documentEntity);
 
@@ -598,5 +595,25 @@ public class DocumentDataWithPermissionService {
         } else {
             throw new IllegalArgumentException("Document not found with ID: " + documentId);
         }
+    }
+
+    public List<PermissionResponseDto> getPermissionsByDocumentId(Long documentId) {
+        List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(documentId);
+        return permissions.stream().map(permission -> {
+            PermissionResponseDto dto = new PermissionResponseDto();
+            dto.setId(permission.getId());
+            dto.setDocumentName(permission.getDocument().getFileName());
+            dto.setUserId(permission.getUser() != null ? permission.getUser().getId() : null);
+            dto.setUserName(permission.getUser() != null ? permission.getUser().getFullName() : null);
+            dto.setEmail(permission.getUser()!=null ? permission.getUser().getEmail() :null);
+            dto.setDepartmentName(permission.getDepartment() != null ? permission.getDepartment().getDepartmentName() : null);
+            dto.setRole(permission.getRoles());
+            dto.setCanRead(permission.getCanRead());
+            dto.setCanWrite(permission.getCanWrite());
+            dto.setCanEdit(permission.getCanEdit());
+            dto.setCanDownload(permission.getCanDownload());
+            dto.setCanDelete(permission.getCanDelete());
+            return dto;
+        }).collect(Collectors.toList());
     }
 }

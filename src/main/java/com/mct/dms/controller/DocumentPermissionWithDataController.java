@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import com.mct.dms.dto.*;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
@@ -21,10 +22,8 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.dto.DocumentEditPermissionDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.DocumentFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -62,6 +61,9 @@ public class DocumentPermissionWithDataController {
 
     @Autowired
     private DocumentRepository documentRepository;
+
+    @Autowired
+    private DocumentFileService fileService;
 
     @PostMapping("/save")
     public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
@@ -277,6 +279,19 @@ public class DocumentPermissionWithDataController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
+    }
+
+
+    @GetMapping("/documentPermission/{documentId}")
+    public ResponseEntity<List<PermissionResponseDto>> getPermissionsByDocumentId(@PathVariable Long documentId) {
+        List<PermissionResponseDto> permissions = documentFileService.getPermissionsByDocumentId(documentId);
+        return ResponseEntity.ok(permissions);
+    }
+
+    @GetMapping("/{documentId}")
+    public ResponseEntity<DocumentGetDto> getDocumentById(@PathVariable Long documentId) {
+        DocumentGetDto document = fileService.getDocumentById(documentId);
+        return ResponseEntity.ok(document);
     }
 
 }

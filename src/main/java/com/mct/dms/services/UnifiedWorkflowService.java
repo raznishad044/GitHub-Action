@@ -56,7 +56,7 @@ public class UnifiedWorkflowService {
 
 
     private String generateDocumentUrl(DocumentEntity document) {
-        return "http://192.168.100.167:8000/documents/" + document.getFilePath();
+        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId();
     }
 
 
