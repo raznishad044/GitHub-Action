@@ -228,6 +228,7 @@ public class DocumentFileService {
             Files.move(currentFilePath, newFilePath, StandardCopyOption.REPLACE_EXISTING);
 
             documentEntity.setFilePath(newFilePath.toString());
+            documentEntity.setFolder(folder);
             return documentRepository.save(documentEntity);
         } catch (IOException e) {
             throw new RuntimeException("Failed to move document: " + documentEntity.getFileName(), e);

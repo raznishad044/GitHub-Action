@@ -20,11 +20,16 @@ package com.mct.dms.documentserver.models.filemodel;
 
 import com.mct.dms.documentserver.models.enums.DocumentType;
 import com.mct.dms.documentserver.models.enums.Type;
+import com.mct.dms.dto.Mentions;
+import com.mct.dms.dto.Protect;
+import com.mct.dms.dto.UserInfo;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 @Scope("prototype")
@@ -46,4 +51,17 @@ public class FileModel {
                                         */
     private String token; // the encrypted signature added to the Document Server config
     private Type type; // the platform type used to access the document
+
+
+    // New fields for additional configuration
+    private String docserviceApiUrl;
+    private String dataInsertImage;
+    private String dataDocument;
+    private String dataSpreadsheet;
+    private List<Mentions> usersForMentions;
+    private List<UserInfo> usersInfo;
+    private List<Protect> usersForProtect;
+
+
+
 }

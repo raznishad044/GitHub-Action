@@ -2,19 +2,28 @@ package com.mct.dms.services;
 
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
+import java.io.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 
 @Service
-public class DocumentDeliveryService {
+public class
+DocumentDeliveryService {
 
     @Autowired
     private JavaMailSender mailSender;
@@ -24,6 +33,11 @@ public class DocumentDeliveryService {
 
     @Value("${spring.mail.username}")
     private String senderAddress;
+
+    @Value("${spring.mail.username}")
+    private String fromEmail;
+
+
 
     public void sendDocuments(List<Long> documentIds, List<String> recipientEmails, String subject, String message, String senderName, String companyName) {
         for (String recipientEmail : recipientEmails) {
@@ -67,6 +81,69 @@ public class DocumentDeliveryService {
     }
 
 
+        public String generateDocumentLink(Long documentId) {
+            DocumentEntity documentEntity = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+            String documentPath = documentEntity.getFilePath();
+            if (documentPath == null || documentPath.isEmpty()) {
+                throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+            }
+
+            // Copy the document content to a temporary location
+            File originalFile = new File(documentPath);
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), originalFile.getName());
+
+            try (InputStream in = new FileInputStream(originalFile);
+                 OutputStream out = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to copy document content", e);
+            }
+
+            // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
+            return "http://localhost:8080/delivery/" + documentId + "/download";
+        }
 
 
+    public String generateDirectDownloadLink(Long documentId) throws IOException {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found with ID: " + documentId));
+
+        Path filePath = Paths.get(document.getFilePath());
+        if (!Files.exists(filePath)) {
+            throw new FileNotFoundException("File not found at path: " + document.getFilePath());
+        }
+
+        byte[] fileBytes = Files.readAllBytes(filePath);
+        String base64Content = Base64.getEncoder().encodeToString(fileBytes);
+        String fileName = URLEncoder.encode(document.getFileName(), StandardCharsets.UTF_8);
+
+        // Return an HTML anchor tag with the data URL
+        return String.format(
+                "<a href='data:application/octet-stream;base64,%s' download='%s'>Download %s</a>",
+                base64Content, fileName, document.getFileName()
+        );
+    }
+
+
+    public void sendDownloadLink(String toEmail, String downloadLink) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            helper.setFrom(fromEmail);
+            helper.setTo(toEmail);
+            helper.setSubject("Your Download Link");
+            helper.setText("Here is your download link: " + downloadLink);
+
+            mailSender.send(message);
+        } catch (Exception e) {
+            System.out.println("An error occurred while sending email: " + e.getMessage());
+        }
+    }
 }
+

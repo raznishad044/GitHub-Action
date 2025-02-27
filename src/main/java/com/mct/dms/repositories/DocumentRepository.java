@@ -1,15 +1,12 @@
 package com.mct.dms.repositories;
 
-
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 import com.mct.dms.entities.Folder;
-import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -83,17 +80,11 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     @Query("SELECT d FROM DocumentEntity d WHERE d.keyword = :keyword AND d.archived = false")
     List<DocumentEntity> findActiveDocumentsByKeyword(@Param("keyword") String keyword);
 
-
     Optional<DocumentEntity> findByIdAndFolderId(Long documentId, Long folderId);
 
+//    Optional<DocumentEntity> findByNameAndFolderPath(String name, String folderPath);
 
-    @Modifying
-    @Transactional
-    @Query("UPDATE DocumentEntity d SET d.fileUrl = :fileUrl WHERE d.id = :id")
-    void updateFileUrl(@Param("id") Long id, @Param("fileUrl") String fileUrl);
-
-    Optional<DocumentEntity> findById(Long id);
-
+    boolean existsByFileNameAndFilePathAndCreatedBy(String fileName, String filePath, String createdBy);
 }
 
 
