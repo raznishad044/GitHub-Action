@@ -7,18 +7,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
 import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -253,6 +252,7 @@ public class DocumentFileService {
         }
 
     }
+
     public void restoreArchivedDocumentById(Long documentId) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
@@ -334,7 +334,8 @@ public class DocumentFileService {
         } else {
             log.warn("Physical file not found at path: {}", filePath);
         }
-   }
+    }
+
     public List<DocumentGetDto> getArchivedDocuments() {
         List<DocumentEntity> archivedEntities = documentRepository.findAll().stream()
                 .filter(DocumentEntity::isArchived)
@@ -364,23 +365,28 @@ public class DocumentFileService {
         dto.setModifiedDate(entity.getModifiedDate());
         return dto;
     }
+
     @Value("${server.url}")
     private String serverUrl;
 
-    public String generateDocumentLink(Long id) {
-        Optional<DocumentEntity> doc = documentRepository.findById(id);
-        if (doc.isPresent()) {
-            String fileUrl = serverUrl + "/documents/view/" + id; // Public link generate karo
-            DocumentEntity document = doc.get();
-            document.setFileUrl(fileUrl);
-            documentRepository.save(document);
-            return fileUrl;
-        } else {
-            throw new RuntimeException("Document not found");
-        }
-    }
+//    @Transactional
+//    public String generatePublicDocumentLink(Long id) {
+//        Optional<DocumentEntity> doc = documentRepository.findById(id);
+//        if (doc.isPresent()) {
+//            String fileUrl = serverUrl + "/documents/public/view/" + id;  // ✅ Public Link
+//
+//            // ✅ Database me save karna
+//            DocumentEntity document = doc.get();
+//            document.setFileUrl(fileUrl);
+//            documentRepository.save(document);
+//
+//            return fileUrl;
+//        } else {
+//            throw new RuntimeException("Document not found");
+//        }
+//    }
 
-    public UrlResource getDocumentById(Long id) {
+    public Resource getDocumentById(Long id) {
         Optional<DocumentEntity> doc = documentRepository.findById(id);
         if (doc.isPresent()) {
             DocumentEntity document = doc.get();
@@ -394,4 +400,7 @@ public class DocumentFileService {
             throw new RuntimeException("Document not found");
         }
     }
+
 }
+    
+

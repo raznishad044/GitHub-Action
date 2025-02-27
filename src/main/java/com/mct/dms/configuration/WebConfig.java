@@ -40,4 +40,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .mediaType("html", MediaType.TEXT_HTML)
                 .mediaType("svg", MediaType.valueOf("image/svg+xml"));
     }
+
+
+    
 }

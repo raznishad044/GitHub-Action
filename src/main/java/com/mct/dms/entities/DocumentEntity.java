@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
@@ -46,7 +47,7 @@ import lombok.ToString;
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
 @JsonInclude(JsonInclude.Include.NON_NULL)
-
+@DynamicUpdate
 public class DocumentEntity {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
@@ -139,6 +140,9 @@ public class DocumentEntity {
     private String folderPath;
 
     private String lastModifiedBy;
+
+    @Column(name = "file_url")
+    private String fileUrl;
 
     private String downloadedBy;
 
