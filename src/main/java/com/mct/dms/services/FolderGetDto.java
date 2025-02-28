@@ -48,6 +48,9 @@ public class FolderGetDto {
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
       //  @JsonIgnore
         private LocalDateTime modifiedDate;
+        private String keyword;
+        private String description;
+        private String comment;
     }
 
 }

@@ -63,7 +63,7 @@ public class FormService {
     private AuditLogService auditLogService;
 
 
-    private static final String BASE_FORM_LINK = "http://192.168.100.167:3000/form/";
+    private static final String BASE_FORM_LINK = "http://192.168.100.167:3000/dms_form/";
 
 
     public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {

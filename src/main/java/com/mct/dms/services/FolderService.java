@@ -126,7 +126,10 @@ public class FolderService {
                 document.getCreatedBy(),
                 document.getCreatedDate(),
                 document.getVersion(),
-                document.getModifiedDate()
+                document.getModifiedDate(),
+                document.getKeyword(),
+                document.getDescription(),
+                document.getComment()
         );
     }
 
@@ -376,7 +379,10 @@ public class FolderService {
                         document.getCreatedBy(),
                         document.getCreatedDate(),
                         document.getVersion(),
-                        document.getModifiedDate()
+                        document.getModifiedDate(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getComment()
                 ))
                 .collect(Collectors.toList());
 
@@ -444,11 +450,49 @@ public class FolderService {
         return folderRepository.save(myDrive);
     }
 
+    @Transactional
+    public List<FolderDto> getAllFoldersByUserId(Long userId) {
+        List<Folder> folders = folderRepository.findAll().stream()
+                .filter(folder -> folder.getUser().getId().equals(userId))
+                .collect(Collectors.toList());
 
+        return folders.stream()
+                .map(this::convertToFolderDto)
+                .collect(Collectors.toList());
+    }
+
+
+    @Transactional
     public List<FolderDto> getFoldersByUserId(Long userId) {
         List<Folder> folders = folderRepository.findTopLevelFoldersByUserId(userId);
         return folders.stream()
-                .map(this::convertToFolderDto)
+                .map(folder -> {
+                    // Filter subfolders created by the user
+                    List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
+                            .filter(subfolder -> subfolder.getUser().getId().equals(userId))
+                            .map(subfolder -> new FolderDto.SubfolderDto(
+                                    subfolder.getId(),
+                                    subfolder.getName(),
+                                    subfolder.getLocalPath()))
+                            .collect(Collectors.toList());
+
+                    // Filter documents created by the user
+                    List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
+                            .filter(document -> document.getCreatedBy().equals(getLoggedInUsername()))
+                            .map(document -> new FolderDto.DocumentFolderDto(
+                                    document.getId(),
+                                    document.getFileName(),
+                                    document.getFilePath()))
+                            .collect(Collectors.toList());
+
+                    return new FolderDto(
+                            folder.getId(),
+                            folder.getName(),
+                            folder.getLocalPath(),
+                            subfolderDtos,
+                            documentDtos
+                    );
+                })
                 .collect(Collectors.toList());
     }
 

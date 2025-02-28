@@ -36,9 +36,10 @@ public class FormController {
 
     @PostMapping("/create")
     public ResponseEntity<FormDto> createDynamicForm(
-            @RequestParam String formName,@RequestParam String description,
+            @RequestParam String formName,
+            @RequestParam String description,
             @RequestParam("sections") String sectionsJson,
-            @RequestParam("images") List<MultipartFile> images) {
+            @RequestParam(value = "images", required = false) List<MultipartFile> images) {
 
         // Deserialize sections JSON to List<SectionEntity>
         List<SectionEntity> sections = parseSectionsJson(sectionsJson);

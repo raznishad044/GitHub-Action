@@ -1,13 +1,22 @@
 package com.mct.dms.controller;
 
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.DocumentDeliveryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.io.*;
+import java.net.MalformedURLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
@@ -17,6 +26,9 @@ public class DocumentDeliveryController {
 
     @Autowired
     private DocumentDeliveryService documentDeliveryService;
+
+    @Autowired
+    private DocumentRepository documentRepository;
 
 
     @PostMapping("/send")
@@ -36,5 +48,128 @@ public class DocumentDeliveryController {
             return ResponseEntity.status(500).body("Error sending document: " + e.getMessage());
         }
     }
+
+
+//    @GetMapping("/{documentId}/link")
+//    public ResponseEntity<String> generateDocumentLink(@PathVariable Long documentId) {
+//        try {
+//            String documentLink = documentDeliveryService.generateDocumentLink(documentId);
+//            return ResponseEntity.ok(documentLink);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        } catch (Exception e) {
+//            return ResponseEntity.status(500).body("An error occurred while generating the document link.");
+//        }
+//    }
+
+    @GetMapping("/{documentId}/download")
+    public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) throws IOException {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        String documentPath = documentEntity.getFilePath();
+        if (documentPath == null || documentPath.isEmpty()) {
+            throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+        }
+
+        File file = new File(documentPath);
+        if (!file.exists()) {
+            throw new IllegalArgumentException("File does not exist at path: " + documentPath);
+        }
+
+        InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline;filename=" + file.getName())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(file.length())
+                .body(resource);
     }
+
+    @GetMapping("/{documentId}/link")
+    public ResponseEntity<String> generateDocumentLink(@PathVariable Long documentId) {
+        try {
+            DocumentEntity documentEntity = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+            String documentPath = documentEntity.getFilePath();
+            if (documentPath == null || documentPath.isEmpty()) {
+                throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+            }
+
+            // Copy the document content to a temporary location
+            File originalFile = new File(documentPath);
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), originalFile.getName());
+
+            try (InputStream in = new FileInputStream(originalFile);
+                 OutputStream out = new FileOutputStream(tempFile)) {
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to copy document content", e);
+            }
+
+            // Generate a link to the temporary file
+            String documentLink = "http://localhost:8080/delivery/temp/" + tempFile.getName();
+            return ResponseEntity.ok(documentLink);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("An error occurred while generating the document link.");
+        }
+    }
+
+    @GetMapping("/temp/{fileName}")
+    public ResponseEntity<InputStreamResource> downloadTempDocument(@PathVariable String fileName) throws IOException {
+        File tempFile = new File(System.getProperty("java.io.tmpdir"), fileName);
+        if (!tempFile.exists()) {
+            throw new IllegalArgumentException("File does not exist at path: " + tempFile.getPath());
+        }
+
+        InputStreamResource resource = new InputStreamResource(new FileInputStream(tempFile));
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=" + tempFile.getName())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(tempFile.length())
+                .body(resource);
+    }
+
+
+    @GetMapping("/generate-direct-download-link/{documentId}")
+    public ResponseEntity<String> generateDirectDownloadLink(@PathVariable Long documentId) throws IOException {
+        String downloadLink = documentDeliveryService.generateDirectDownloadLink(documentId);
+        return ResponseEntity.ok(downloadLink);
+    }
+
+    @PostMapping("/send-download-link/{documentId}")
+    public ResponseEntity<String> sendDownloadLink(@PathVariable Long documentId, @RequestParam String email) {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        String downloadLink = "http://localhost:8080/delivery/download/" + documentId;
+        documentDeliveryService.sendDownloadLink(email, downloadLink);
+
+        return ResponseEntity.ok("Download link sent to " + email);
+    }
+    // 2️⃣ Download File with Token
+    @GetMapping("/download/{documentId}")
+    public ResponseEntity<Resource> downloadFile(@PathVariable Long documentId) throws MalformedURLException {
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        Path filePath = Paths.get(document.getFilePath());
+        if (!Files.exists(filePath)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Resource resource = new UrlResource(filePath.toUri());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath.getFileName() + "\"")
+                .body(resource);
+    }
+}
 

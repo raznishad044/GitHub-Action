@@ -228,6 +228,7 @@ public class DocumentFileService {
             Files.move(currentFilePath, newFilePath, StandardCopyOption.REPLACE_EXISTING);
 
             documentEntity.setFilePath(newFilePath.toString());
+            documentEntity.setFolder(folder);
             return documentRepository.save(documentEntity);
         } catch (IOException e) {
             throw new RuntimeException("Failed to move document: " + documentEntity.getFileName(), e);
@@ -252,6 +253,7 @@ public class DocumentFileService {
         }
 
     }
+
     public void restoreArchivedDocumentById(Long documentId) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
@@ -333,7 +335,8 @@ public class DocumentFileService {
         } else {
             log.warn("Physical file not found at path: {}", filePath);
         }
-   }
+    }
+
     public List<DocumentGetDto> getArchivedDocuments() {
         List<DocumentEntity> archivedEntities = documentRepository.findAll().stream()
                 .filter(DocumentEntity::isArchived)
@@ -364,5 +367,10 @@ public class DocumentFileService {
         return dto;
     }
 
+    public DocumentGetDto getDocumentById(Long documentId) {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
+        return convertToDocumentGetDto(documentEntity);
+    }
 }
