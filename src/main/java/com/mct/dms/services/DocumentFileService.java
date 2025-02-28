@@ -171,6 +171,7 @@ public class DocumentFileService {
             dto.setDescription(entity.getDescription());
             dto.setVersion(entity.getVersion());
             dto.setFilePath(entity.getFilePath());
+            dto.setComment(entity.getComment());
             dto.setModifiedDate(entity.getModifiedDate());
             return dto;
         }).collect(Collectors.toList());

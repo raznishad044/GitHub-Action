@@ -24,10 +24,10 @@ public class AutomationApproval {
     private DocumentEntity document;
 
     @ManyToOne
-    @JoinColumn(name = "approver_id", nullable = false)
+    @JoinColumn(name = "approver_id")
     private User approver; // Approver details
 
-    @Column(name = "approval_status", nullable = false)
+    @Column(name = "approval_status")
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
     // @Lob

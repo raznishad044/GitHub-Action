@@ -33,8 +33,8 @@ public class AuditLogController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<AuditLogResponseDto>> getAllLogs() {
-        List<AuditLogResponseDto> logs = auditLogService.getAll();
-        return ResponseEntity.ok(logs);
+    public ResponseEntity<List<AuditLogResponseDto>> getAllAuditLogs() {
+        List<AuditLogResponseDto> auditLogs = auditLogService.getAll();
+        return ResponseEntity.ok(auditLogs);
     }
 }

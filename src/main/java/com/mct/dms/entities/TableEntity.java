@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -33,4 +34,7 @@ public class TableEntity {
     @OneToMany(mappedBy = "tableEntity")
  //   @JsonManagedReference
     private List<TableQuestion> tableQuestions;
+
+    private Date createdDate;
+
 }

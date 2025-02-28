@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @Getter
@@ -24,20 +25,20 @@ public class AutomationUserAssignWorkflow {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(name = "workflow_name", nullable = false)
+  //  @Column(name = "workflow_name")
     private String workflowName;
 
-    @Column(name = "document_id", nullable = false)
+  //  @Column(name = "document_id")
     private Long documentId; // Change to Long
 
-    @Column(name = "initiated_by", nullable = false)
+   // @Column(name = "initiated_by")
     private String initiatedBy;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "status")
     private String status;
 
-    private LocalDateTime  requestDate;
+    private Date requestDate;
 }

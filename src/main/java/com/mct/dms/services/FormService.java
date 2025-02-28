@@ -22,6 +22,7 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.Date;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -79,7 +80,7 @@ public class FormService {
         // Set createdBy to the logged-in user's email
         String loggedInUserEmail = getLoggedInUserEmail();
         form.setCreatedBy(loggedInUserEmail);
-        form.setCreateDate(LocalDateTime.now());
+        form.setCreateDate(new Date());
         formRepository.save(form);
 
         // Map images by imageKey (from their filenames)

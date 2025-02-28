@@ -1,6 +1,7 @@
 package com.mct.dms.services;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,15 +51,12 @@ public class NotificationService {
                 // Create a new Notification
                 Notification notification = new Notification();
                 notification.setUser(user); // Set the user object
-                notification.setDocument(document); // Set the document object
-                notification.setMessage(message); // Set the notification message
-                notification.setTimestamp(LocalDateTime.now()); // Set the current timestamp
-               // notification.setIsNotified(false); // Default value for notified
+                notification.setDocument(document);
+                notification.setMessage(message);
+                notification.setTimestamp(new Date());
 
-                // Save the notification to the database
                 notificationRepository.save(notification);
 
-                // Send WebSocket notification
                 messagingTemplate.convertAndSend("/topic/user/" + userId, message);
             }
         } catch (Exception e) {

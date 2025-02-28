@@ -392,7 +392,7 @@ public class DocumentDataWithPermissionService {
         document.setComment(comment);
         document.setDescription(description);
         document.setLastModifiedBy(loggedInUserEmail);
-        document.setModifiedDate(LocalDateTime.now());
+        document.setModifiedDate(new Date());
 
 
         // Save the updated document

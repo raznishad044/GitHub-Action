@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -38,8 +39,6 @@ public class FolderService {
     @Autowired
     private UserRepository userRepository;
 
-
-
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
@@ -52,7 +51,7 @@ public class FolderService {
     public Folder createFolder(FolderRequest folderRequest, Long parentId) throws IOException {
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
-        folder.setCreateDate(LocalDateTime.now());
+        folder.setCreateDate(new Date());
         folder.setCreatedBy(getLoggedInUsername());
 
         // Retrieve the user who is creating the folder
@@ -444,7 +443,7 @@ public class FolderService {
         myDrive.setLocalPath(userFolderPath);
         myDrive.setUser(user);
         myDrive.setCreatedBy(user.getEmail());
-        myDrive.setCreateDate(LocalDateTime.now());
+        myDrive.setCreateDate(new Date());
         myDrive.setArchived(false);
 
         return folderRepository.save(myDrive);

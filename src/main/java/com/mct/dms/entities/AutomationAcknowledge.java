@@ -19,14 +19,14 @@ public class AutomationAcknowledge {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "acknowledger_id", nullable = false)
+    @JoinColumn(name = "acknowledger_id")
     private User acknowledger;
 
     @ManyToOne
     @JoinColumn(name = "document_id")
     private DocumentEntity document;
 
-    @Column(name = "acknowledge_status", nullable = false)
+    @Column(name = "acknowledge_status")
     private String acknowledgeStatus; // Status of the acknowledgment (Approved/Rejected)
 
     @Column(name = "comments")
