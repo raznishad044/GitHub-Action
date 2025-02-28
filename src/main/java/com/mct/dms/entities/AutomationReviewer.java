@@ -24,10 +24,10 @@ public class AutomationReviewer {
     private DocumentEntity document;
 
     @ManyToOne
-    @JoinColumn(name = "reviewer_id", nullable = false)
+    @JoinColumn(name = "reviewer_id")
     private User reviewer; // Reviewer details
 
-    @Column(name = "review_status", nullable = false)
+    @Column(name = "review_status")
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob

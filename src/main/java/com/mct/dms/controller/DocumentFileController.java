@@ -67,11 +67,6 @@ public class DocumentFileController {
         return ResponseEntity.noContent().build();
     }
 
-//    @DeleteMapping("/deleteAllArchived")
-//    public ResponseEntity<Void> deleteArchivedDocuments() {
-//        documentFileService.deleteArchivedDocuments();
-//        return ResponseEntity.noContent().build();
-//    }
 
     @DeleteMapping("/deleteArchived/{documentId}")
     public ResponseEntity<Void> deleteArchivedDocumentById(@PathVariable Long documentId) {
