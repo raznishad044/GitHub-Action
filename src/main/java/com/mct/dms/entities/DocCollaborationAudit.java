@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -31,15 +32,15 @@ public class DocCollaborationAudit {
 	private String collaboratorName;
 	private List<Long> observers;
 	private List<Long> approvers;
-	//private Long observerId;
+	// private Long observerId;
 	private Long documentId;
-	//private Long approverId;
+	// private Long approverId;
 	private String fileUrl;
 	private String notify;
 	private String status; // active/Inactive
 	private String action; // Inprogess/Complete
 	private String docWorklowStatus; // Edit, Review, Reject,Approved.
-	private String createdBy = Constants.CREATED_BY;
+	private String updatedBy = Constants.UPDATED_BY;
 
 	@JsonSerialize(using = LocalDateTimeSerializer.class)
 	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
@@ -48,15 +49,14 @@ public class DocCollaborationAudit {
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private LocalDateTime creationDate;
 
-	/*
-	 * @JsonSerialize(using = LocalDateTimeSerializer.class)
-	 * // @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-	 * 
-	 * @Column(nullable = false)
-	 * 
-	 * @UpdateTimestamp
-	 * 
-	 * @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-	 * private LocalDateTime modifiedDate;
-	 */
+	@JsonSerialize(using = LocalDateTimeSerializer.class)
+	@JsonDeserialize(using = LocalDateTimeDeserializer.class)
+
+	@Column(nullable = false)
+
+	@UpdateTimestamp
+
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+	private LocalDateTime modifiedDate;
+
 }
