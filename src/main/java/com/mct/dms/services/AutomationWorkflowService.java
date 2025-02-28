@@ -1,6 +1,5 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.dto.UserAssignAutomationDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.WorkflowProcessType;
@@ -15,9 +14,12 @@ import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -101,7 +103,7 @@ public class AutomationWorkflowService {
         template.setUsers(users);
         String loggedInUserEmail = getLoggedInUserEmail();
         template.setCreatedBy(loggedInUserEmail);
-        template.setCreateDate(LocalDateTime.now()); // Set the createDate to the current date and time
+        template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
         auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
@@ -127,13 +129,16 @@ public class AutomationWorkflowService {
     }
 
     public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
+        log.info("Starting workflow assignment for document");
         StringBuilder statusBuilder = new StringBuilder();
         if (request.getDocumentId() == null && (request.getFile() == null || request.getFile().isEmpty())) {
+            log.error("Validation failed: Either documentId or file must be provided");
             throw new IllegalArgumentException("Either documentId or file must be provided");
         }
         DocumentEntity document;
 
         if (request.getDocumentId() != null) {
+            log.info("Fetching existing document with ID: {}", request.getDocumentId());
             // Use existing document
             document = documentRepository.findById(request.getDocumentId())
                     .orElseThrow(() -> new RuntimeException("Document not found"));
@@ -141,6 +146,7 @@ public class AutomationWorkflowService {
 
             String fileName = request.getFile().getOriginalFilename();
             String folderPath = getFolderPathById(request.getFolderId());
+            log.info("Checking if file '{}' already exists in folder '{}'", fileName, folderPath);
 
             // Check if the file already exists in the repository
             if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUserEmail())) {
@@ -148,6 +154,7 @@ public class AutomationWorkflowService {
                 throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
             }
             // Upload new document
+            log.info("Uploading new document '{}'", fileName);
             document = new DocumentEntity();
             String fileNames = request.getFile().getOriginalFilename();
             String filePath = saveFile(request.getFile(),request.getFolderId());
@@ -156,15 +163,17 @@ public class AutomationWorkflowService {
             document.setCreatedBy(getLoggedInUserEmail());
             document.setCreatedDate(new Date());
             documentRepository.save(document);
-
+            log.info("Document '{}' saved successfully with ID {}", fileName, document.getId());
             auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
         } else {
+            log.error("Validation failed: Either documentId or file must be provided");
             throw new IllegalArgumentException("Either documentId or file must be provided");
         }
-
+        log.info("Fetching workflow template with ID: {}", request.getWorkflowTemplateId());
         AutomationWorkflowTemplate template = workflowTemplateRepository.findById(request.getWorkflowTemplateId())
                 .orElseThrow(() -> new RuntimeException("Workflow template not found"));
 
+        log.info("Fetching initiator user with ID: {}", request.getInitiatorUserId());
         User initiator = userRepository.findById(Math.toIntExact(request.getInitiatorUserId()))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
         document.setInitiator(initiator);
@@ -176,19 +185,21 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
         workflowTemplateRepository.save(template);
 
+        log.info("Workflow assigned to document '{}'", document.getFileName());
         auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
 
         String documentUrl = generateDocumentUrl(document);
 
+        log.info("Sending notification to initiator '{}'", initiator.getEmail());
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                 "You have initiated the workflow for approval of document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
 
-
+        log.info("Processing workflow for document '{}'", document.getFileName());
         processWorkflow(document, template);
 
 
         for (User user : template.getUsers()) {
-
+            log.info("Assigning user '{}' to workflow '{}'", user.getEmail(), template.getRuleName());
             String userStatus = "Pending";
             statusBuilder.append(userStatus);
 
@@ -197,10 +208,13 @@ public class AutomationWorkflowService {
             assignment.setWorkflowName(template.getRuleName());
             assignment.setDocumentId(document.getId());
             assignment.setInitiatedBy(document.getInitiator().getFullName());
-            assignment.setRequestDate(LocalDateTime.now());
+            assignment.setRequestDate(new Date());
             assignment.setStatus(userStatus);
             automationUserAssignWorkflowRepository.save(assignment);
+
+            log.info("User '{}' assigned successfully to document '{}'", user.getEmail(), document.getFileName());
         }
+        log.info("Workflow assignment completed successfully for document '{}'", document.getFileName());
         return new AutomationWorkflowResponse("Workflow assigned to document successfully", document.getStatus());
     }
 
@@ -683,7 +697,7 @@ public class AutomationWorkflowService {
 
         template.setRuleName(request.getRuleName());
         template.setLastModifiedby(getLoggedInUserEmail());
-        template.setModifiedDate(LocalDateTime.now());
+        template.setModifiedDate(new Date());
 
         workflowTemplateRepository.save(template);
         auditLogService.logAction("Workflow template edited", "Template", template.getId(), template.getLastModifiedby());
@@ -705,19 +719,32 @@ public class AutomationWorkflowService {
     }
 
     public List<UserAssignAutomationDto> getUserAssignments(Long userId) {
+        log.info("Fetching user assignments for user ID: {}", userId);
         List<AutomationUserAssignWorkflow> assignments = automationUserAssignWorkflowRepository.findByUserId(userId);
 
-        return assignments.stream().map(assignment -> {
-            DocumentGetDto document = documentFileService.getDocumentById(assignment.getDocumentId());
-            return new UserAssignAutomationDto(
-                    assignment.getId(),
-                    assignment.getWorkflowName(),
-                    assignment.getDocumentId(),
-                    document.getFileName(), // Fetch the document name
-                    assignment.getInitiatedBy(),
-                    assignment.getStatus()
-            );
-        }).collect(Collectors.toList());
+        if (assignments.isEmpty()) {
+            log.warn("No assignments found for user ID: {}", userId);
+        } else {
+            log.info("Found {} assignments for user ID: {}", assignments.size(), userId);
+        }
+
+        return assignments.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
+    private UserAssignAutomationDto convertToDto(AutomationUserAssignWorkflow assignment) {
+        if (assignment == null) {
+            log.error("Assignment is null, cannot convert to DTO.");
+            return null;
+        }
+        return new UserAssignAutomationDto(
+                assignment.getId(),
+                assignment.getWorkflowName(),
+                assignment.getDocumentId(),
+                assignment.getInitiatedBy(),
+                assignment.getStatus(),
+                assignment.getRequestDate()
+        );
+    }
 }

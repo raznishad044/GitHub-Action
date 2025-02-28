@@ -53,7 +53,7 @@ public class NotificationController {
         dto.setId(notification.getId());
         dto.setMessage(notification.getMessage());
         dto.setUserId(notification.getUser().getId());
-        // map other fields
+        dto.setTimeStamp(notification.getTimestamp()); // Ensure this is LocalDateTime
         return dto;
     }
 }

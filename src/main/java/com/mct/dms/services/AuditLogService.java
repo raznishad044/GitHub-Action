@@ -4,13 +4,13 @@ import com.mct.dms.entities.AuditLog;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.AuditLogRepository;
 import com.mct.dms.responseDto.AuditLogResponseDto;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
-
+@Slf4j
 @Service
 public class AuditLogService {
 
@@ -23,7 +23,7 @@ public class AuditLogService {
         log.setEntityType(entityType);
         log.setEntityId(entityId);
         log.setUserEmail(userEmail);
-        log.setTimestamp(LocalDateTime.now());
+        log.setTimestamp(new Date());
         auditLogRepository.save(log);
     }
 
@@ -33,22 +33,52 @@ public class AuditLogService {
     }
 
     public List<AuditLogResponseDto> getLogsByUserEmail(String userEmail) {
+        log.info("Fetching logs by user email: {}", userEmail);
         List<AuditLog> logs = auditLogRepository.findByUserEmail(userEmail);
+        if (logs.isEmpty()) {
+            log.warn("No logs found for user email: {}", userEmail);
+        }
         return logs.stream().map(this::convertToDto).collect(Collectors.toList());
     }
 
     public List<AuditLogResponseDto> getAll() {
-        List<AuditLog> logs = auditLogRepository.findAll();
-        return logs.stream().map(this::convertToDto).collect(Collectors.toList());
+        log.info("Fetching all audit logs.");
+        List<AuditLog> auditLogs = auditLogRepository.findAll();
+        if (auditLogs.isEmpty()) {
+            log.warn("No audit logs found.");
+        }
+        return auditLogs.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
-    private AuditLogResponseDto convertToDto(AuditLog log) {
+
+    private AuditLogResponseDto convertToDto(AuditLog logEntity) {
+        if (logEntity == null) {
+            log.error("AuditLog is null, cannot convert to DTO.");
+            return null;
+        }
+
         return new AuditLogResponseDto(
-                log.getId(),
-                log.getAction(),
-                log.getEntityType(),
-                log.getEntityId(),
-                log.getUserEmail()
+                logEntity.getId(),
+                logEntity.getAction(),
+                logEntity.getEntityType(),
+                logEntity.getEntityId(),
+                logEntity.getUserEmail(),
+                logEntity.getTimestamp()
         );
     }
+
+
+
+//    private AuditLogResponseDto convertToDto(AuditLog log) {
+//        return new AuditLogResponseDto(
+//                log.getId(),
+//                log.getAction(),
+//                log.getEntityType(),
+//                log.getEntityId(),
+//                log.getUserEmail(),
+//                log.getTimestamp()
+//        );
+//    }
 }

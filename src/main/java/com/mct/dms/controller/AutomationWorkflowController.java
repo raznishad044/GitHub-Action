@@ -2,16 +2,14 @@ package com.mct.dms.controller;
 
 
 import com.mct.dms.dto.UserAssignAutomationDto;
-import com.mct.dms.entities.AutomationUserAssignWorkflow;
 import com.mct.dms.entities.AutomationWorkflowTemplate;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.repositories.AutomationWorkflowTemplateRepository;
 import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
 import com.mct.dms.requestDto.AutomationWorkflowRequest;
 import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.services.AutomationWorkflowService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/automationWorkflow")
+@Slf4j
 public class AutomationWorkflowController {
 
     @Autowired
@@ -47,13 +46,28 @@ public class AutomationWorkflowController {
             @RequestParam Long initiatorUserId,
             @RequestParam(required = false) MultipartFile file,
             @RequestParam(required = false) Long folderId) {
+
+        log.info("Received request to assign workflow to document");
+        log.debug("Request Parameters - documentId: {}, workflowTemplateId: {}, initiatorUserId: {}, folderId: {}",
+                documentId, workflowTemplateId, initiatorUserId, folderId);
+
+        if (file != null) {
+            log.debug("File received - Name: {}, Size: {} bytes, Content Type: {}",
+                    file.getOriginalFilename(), file.getSize(), file.getContentType());
+        } else {
+            log.debug("No file received in request.");
+        }
+
         try {
             AutomationAssignWorkflowRequest request = new AutomationAssignWorkflowRequest(
-                    documentId, workflowTemplateId, initiatorUserId, file,folderId);
+                    documentId, workflowTemplateId, initiatorUserId, file, folderId);
 
             AutomationWorkflowResponse response = automationWorkflowService.assignWorkflowToDocument(request);
+            log.info("Workflow successfully assigned to document with ID: {}", documentId);
             return ResponseEntity.ok(response);
+
         } catch (Exception e) {
+            log.error("Error while assigning workflow to document: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new AutomationWorkflowResponse("Error: " + e.getMessage(), "Failed"));
         }
@@ -78,20 +92,17 @@ public class AutomationWorkflowController {
         AutomationWorkflowResponse response = automationWorkflowService.deleteWorkflowTemplate(templateId);
         return ResponseEntity.ok(response);
     }
-
     @GetMapping("/get/{userId}")
     public ResponseEntity<List<UserAssignAutomationDto>> getUserAssignments(@PathVariable Long userId) {
         List<UserAssignAutomationDto> userAssignments = automationWorkflowService.getUserAssignments(userId);
         return ResponseEntity.ok(userAssignments);
     }
 
-//this api for getting data with workflowTemplate and users based on workflowTemplateId
+    //this api for getting data with workflowTemplate and users based on workflowTemplateId
     @GetMapping("/{workflowTemplateId}")
     public ResponseEntity<AutomationWorkflowTemplate> getWorkflowTemplateById(@PathVariable Long workflowTemplateId) {
         AutomationWorkflowTemplate template = automationWorkflowService.getWorkflowTemplateById(workflowTemplateId);
         return ResponseEntity.ok(template);
     }
-
-
 
 }

@@ -240,7 +240,7 @@ public class InviteUserService {
         user.setActive(true);
         user.setToken(UUID.randomUUID().toString());
         user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
-        user.setCreateDate(LocalDateTime.now());
+        user.setCreateDate(new Date());
         user.setCreatedBy(getLoggedInUserEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
