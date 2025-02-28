@@ -77,6 +77,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		audit.setCollaboratorLabel("L-1");
 		User userAccount = userRepository.getById(userId.intValue());
 		audit.setCollaboratorName(userAccount.getFullName());
+		audit.setUpdatedBy(docCollaboration.getCreatedBy());
 		// audit.setUpdatedBy(null);
 		docCollaborationAuditRepository.save(audit);
 
@@ -131,7 +132,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			User userDetails = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			docCollaborationAudit.setCollaboratorName(userDetails.getFullName());
-			docCollaborationAudit.setCreatedBy(userDetails.getFullName());
+			docCollaborationAudit.setUpdatedBy(userDetails.getFullName());
 			// Step 1 : Store current audit of REJECT
 			docCollaborationAuditRepository.save(docCollaborationAudit);
 			// Step 2 : Update Status as In-Active for current collaborator
@@ -165,6 +166,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			}
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
+			audit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
+
 			response = docCollaborationAuditRepository.save(audit);
 
 			// use for notification
@@ -206,7 +209,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			// audit.setApproverId(docCollaborationAudit.getApproverId());
 			audit.setObservers(docCollaborationAudit.getObservers());
 			audit.setApprovers(docCollaborationAudit.getApprovers());
-			audit.setCreatedBy(docCollaborationAudit.getCreatedBy());
+			audit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
 
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
@@ -255,7 +258,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			// new added
 			audit.setObservers(docCollaborationAudit.getObservers());
 			audit.setApprovers(docCollaborationAudit.getApprovers());
-			audit.setCreatedBy(docCollaborationAudit.getCreatedBy());
+			audit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
 
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
@@ -298,6 +301,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				auditObj.setCollaboratorLabel(nextLabel);
 				User userAcct = userRepository.getById(userId.intValue());
 				auditObj.setCollaboratorName(userAcct.getFullName());
+				auditObj.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
 				// auditObj.setUpdatedBy(null);
 				docCollaborationAuditRepository.save(auditObj);
 
