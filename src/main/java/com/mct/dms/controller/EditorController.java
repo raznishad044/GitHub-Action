@@ -38,12 +38,17 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -83,17 +88,169 @@ public class EditorController {
 
 
 
+    @GetMapping(path = "${url.editor}")
+    @ResponseBody
+    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
+                                                     @RequestParam(value = "action", required = false) final String actionParam,
+                                                     @RequestParam(value = "type", required = false) final String typeParam,
+                                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
+                                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+                                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
+        User currentUser = getCurrentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+
+        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
+        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
+        Locale locale = resolveLocale(lang);
+
+        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+
+        FileModel fileModel = fileConfigurer.getFileModel(
+                DefaultFileWrapper.builder()
+                        .fileName(fileName)
+                        .type(type)
+                        .lang(locale.toLanguageTag())
+                        .action(action)
+                        .user(currentUser)
+                        .actionData(actionLink)
+                        .isEnableDirectUrl(directUrl)
+                        .build());
+
+        configureModelAttributes(fileModel, directUrl, currentUser);
+        return ResponseEntity.ok(fileModel);
+    }
+    private List<Mentions> getUserMentions(User currentUser) {
+        List<Mentions> usersForMentions = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().stream()
+                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
+        }
+        return usersForMentions;
+    }
+
+    private List<UserInfo> getUsersInfo(User currentUser) {
+        List<UserInfo> usersInfo = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().forEach(u -> {
+                String image = (u.getAvatar() != null && u.getAvatar()) ?
+                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
+            });
+        }
+        return usersInfo;
+    }
+
+    private List<Protect> getUserProtect(User currentUser) {
+        List<Protect> usersForProtect = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().stream()
+                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+                    .forEach(u -> usersForProtect.add(
+                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
+        }
+        return usersForProtect;
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        }
+
+        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+        return userService.findUserById(userPrincipal.getId().intValue())
+                .orElse(null);
+    }
+
+    private Locale resolveLocale(String lang) {
+        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+        for (String langAndKey : langsAndKeys) {
+            String[] couple = langAndKey.split(":");
+            if (couple[0].equals(lang)) {
+                String[] langAndCountry = couple[0].split("-");
+                return new Locale(langAndCountry[0],
+                        langAndCountry.length > 1 ? langAndCountry[1] : "");
+            }
+        }
+        return new Locale("en");
+    }
+
+    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
+        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
+        fileModel.setDataInsertImage(getInsertImage(directUrl));
+        fileModel.setDataDocument(getCompareFile(directUrl));
+        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
+        fileModel.setUsersForMentions(getUserMentions(currentUser));
+        fileModel.setUsersInfo(getUsersInfo(currentUser));
+        fileModel.setUsersForProtect(getUserProtect(currentUser));
+
+    }
+    @SneakyThrows
+    private String getInsertImage(final Boolean directUrl) {
+        Map<String, Object> dataInsertImage = new HashMap<>();
+        dataInsertImage.put("fileType", "png");
+        dataInsertImage.put("url", storagePathBuilder.getServerUrl(true) + "/css/img/logo.png");
+        if (directUrl) {
+            dataInsertImage.put("directUrl", storagePathBuilder.getServerUrl(false) + "/css/img/logo.png");
+        }
+
+        if (jwtManager.tokenEnabled()) {
+            dataInsertImage.put("token", jwtManager.createToken(dataInsertImage));
+        }
+
+        return objectMapper.writeValueAsString(dataInsertImage)
+                .substring(1, objectMapper.writeValueAsString(dataInsertImage).length() - 1);
+    }
+
+    @SneakyThrows
+    private String getCompareFile(final Boolean directUrl) {
+        Map<String, Object> dataDocument = new HashMap<>();
+        dataDocument.put("fileType", "docx");
+        dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
+        if (directUrl) {
+            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(false) + "/assets?name=sample.docx");
+        }
+
+        if (jwtManager.tokenEnabled()) {
+            dataDocument.put("token", jwtManager.createToken(dataDocument));
+        }
+
+        return objectMapper.writeValueAsString(dataDocument);
+    }
+
+    @SneakyThrows
+    private String getSpreadsheet(final Boolean directUrl) {
+        Map<String, Object> dataSpreadsheet = new HashMap<>();
+        dataSpreadsheet.put("fileType", "csv");
+        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
+        if (directUrl) {
+            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
+        }
+
+        if (jwtManager.tokenEnabled()) {
+            dataSpreadsheet.put("token", jwtManager.createToken(dataSpreadsheet));
+        }
+
+        return objectMapper.writeValueAsString(dataSpreadsheet);
+    }
 //    @GetMapping(path = "${url.editor}")
-//    @ResponseBody
-//    public FileModel getEditorConfig(@RequestParam("fileName") final String fileName,
-//                                     @RequestParam(value = "action", required = false) final String actionParam,
-//                                     @RequestParam(value = "type", required = false) final String typeParam,
-//                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
-//                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-//                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
+//    public String index(@RequestParam("fileName") final String fileName,
+//                        @RequestParam(value = "action", required = false) final String actionParam,
+//                        @RequestParam(value = "type", required = false) final String typeParam,
+//                        @RequestParam(value = "actionLink", required = false) final String actionLink,
+//                        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+//                        @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang,
+//                        final Model model) throws JsonProcessingException {
+//
 //        User currentUser = getCurrentUser();
 //        if (currentUser == null) {
-//            throw new IllegalStateException("User not authenticated");
+//            return "index.html";
 //        }
 //
 //        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
@@ -114,8 +271,9 @@ public class EditorController {
 //                        .isEnableDirectUrl(directUrl)
 //                        .build());
 //
-//        configureModelAttributes(fileModel, directUrl, currentUser);
-//        return fileModel;
+//        configureModelAttributes(model, fileModel, directUrl, currentUser);
+//
+//        return "editor.html";
 //    }
 //
 //    private List<Mentions> getUserMentions(User currentUser) {
@@ -177,26 +335,32 @@ public class EditorController {
 //        return new Locale("en");
 //    }
 //
-//    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
-//        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
-//        fileModel.setDataInsertImage(getInsertImage(directUrl));
-//        fileModel.setDataDocument(getCompareFile(directUrl));
-//        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
-//        fileModel.setUsersForMentions(getUserMentions(currentUser));
-//        fileModel.setUsersInfo(getUsersInfo(currentUser));
-//        fileModel.setUsersForProtect(getUserProtect(currentUser));
+//    private void configureModelAttributes(Model model, FileModel fileModel,
+//                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        model.addAttribute("model", fileModel);
+//        model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
+//        model.addAttribute("dataInsertImage", getInsertImage(directUrl));
+//        model.addAttribute("dataDocument", getCompareFile(directUrl));
+//        model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
+//        model.addAttribute("usersForMentions", getUserMentions(currentUser));
+//        model.addAttribute("usersInfo", getUsersInfo(currentUser));
+//        model.addAttribute("usersForProtect", getUserProtect(currentUser));
 //    }
 //
 //    @SneakyThrows
-//    private String getInsertImage(final Boolean directUrl) {
+//    private String getInsertImage(final Boolean directUrl) { // get an image that will be inserted into the document
 //        Map<String, Object> dataInsertImage = new HashMap<>();
 //        dataInsertImage.put("fileType", "png");
 //        dataInsertImage.put("url", storagePathBuilder.getServerUrl(true) + "/css/img/logo.png");
 //        if (directUrl) {
-//            dataInsertImage.put("directUrl", storagePathBuilder.getServerUrl(false) + "/css/img/logo.png");
+//            dataInsertImage.put("directUrl", storagePathBuilder
+//                    .getServerUrl(false) + "/css/img/logo.png");
 //        }
 //
+//        // check if the document token is enabled
 //        if (jwtManager.tokenEnabled()) {
+//
+//            // create token from the dataInsertImage object
 //            dataInsertImage.put("token", jwtManager.createToken(dataInsertImage));
 //        }
 //
@@ -204,16 +368,21 @@ public class EditorController {
 //                .substring(1, objectMapper.writeValueAsString(dataInsertImage).length() - 1);
 //    }
 //
+//    // get a document that will be compared with the current document
 //    @SneakyThrows
 //    private String getCompareFile(final Boolean directUrl) {
 //        Map<String, Object> dataDocument = new HashMap<>();
 //        dataDocument.put("fileType", "docx");
 //        dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
 //        if (directUrl) {
-//            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(false) + "/assets?name=sample.docx");
+//            dataDocument.put("directUrl", storagePathBuilder
+//                    .getServerUrl(false) + "/assets?name=sample.docx");
 //        }
 //
+//        // check if the document token is enabled
 //        if (jwtManager.tokenEnabled()) {
+//
+//            // create token from the dataDocument object
 //            dataDocument.put("token", jwtManager.createToken(dataDocument));
 //        }
 //
@@ -222,186 +391,22 @@ public class EditorController {
 //
 //    @SneakyThrows
 //    private String getSpreadsheet(final Boolean directUrl) {
-//        Map<String, Object> dataSpreadsheet = new HashMap<>();
+//        Map<String, Object> dataSpreadsheet = new HashMap<>(); // get recipients data for mail merging
 //        dataSpreadsheet.put("fileType", "csv");
 //        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
 //        if (directUrl) {
 //            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
 //        }
 //
+//        // check if the document token is enabled
 //        if (jwtManager.tokenEnabled()) {
+//
+//            // create token from the dataSpreadsheet object
 //            dataSpreadsheet.put("token", jwtManager.createToken(dataSpreadsheet));
 //        }
 //
 //        return objectMapper.writeValueAsString(dataSpreadsheet);
 //    }
-    @GetMapping(path = "${url.editor}")
-    public String index(@RequestParam("fileName") final String fileName,
-                        @RequestParam(value = "action", required = false) final String actionParam,
-                        @RequestParam(value = "type", required = false) final String typeParam,
-                        @RequestParam(value = "actionLink", required = false) final String actionLink,
-                        @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-                        @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang,
-                        final Model model) throws JsonProcessingException {
 
-        User currentUser = getCurrentUser();
-        if (currentUser == null) {
-            return "index.html";
-        }
-
-        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
-        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
-        Locale locale = resolveLocale(lang);
-
-        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
-                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
-
-        FileModel fileModel = fileConfigurer.getFileModel(
-                DefaultFileWrapper.builder()
-                        .fileName(fileName)
-                        .type(type)
-                        .lang(locale.toLanguageTag())
-                        .action(action)
-                        .user(currentUser)
-                        .actionData(actionLink)
-                        .isEnableDirectUrl(directUrl)
-                        .build());
-
-        configureModelAttributes(model, fileModel, directUrl, currentUser);
-
-        return "editor.html";
-    }
-
-    private List<Mentions> getUserMentions(User currentUser) {
-        List<Mentions> usersForMentions = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
-        }
-        return usersForMentions;
-    }
-
-    private List<UserInfo> getUsersInfo(User currentUser) {
-        List<UserInfo> usersInfo = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().forEach(u -> {
-                String image = (u.getAvatar() != null && u.getAvatar()) ?
-                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
-            });
-        }
-        return usersInfo;
-    }
-
-    private List<Protect> getUserProtect(User currentUser) {
-        List<Protect> usersForProtect = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
-        }
-        return usersForProtect;
-    }
-
-    private User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null;
-        }
-
-        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-        return userService.findUserById(userPrincipal.getId().intValue())
-                .orElse(null);
-    }
-
-    private Locale resolveLocale(String lang) {
-        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
-        for (String langAndKey : langsAndKeys) {
-            String[] couple = langAndKey.split(":");
-            if (couple[0].equals(lang)) {
-                String[] langAndCountry = couple[0].split("-");
-                return new Locale(langAndCountry[0],
-                        langAndCountry.length > 1 ? langAndCountry[1] : "");
-            }
-        }
-        return new Locale("en");
-    }
-
-    private void configureModelAttributes(Model model, FileModel fileModel,
-                                          Boolean directUrl, User currentUser) throws JsonProcessingException {
-        model.addAttribute("model", fileModel);
-        model.addAttribute("docserviceApiUrl", docserviceSite + docserviceApiUrl);
-        model.addAttribute("dataInsertImage", getInsertImage(directUrl));
-        model.addAttribute("dataDocument", getCompareFile(directUrl));
-        model.addAttribute("dataSpreadsheet", getSpreadsheet(directUrl));
-        model.addAttribute("usersForMentions", getUserMentions(currentUser));
-        model.addAttribute("usersInfo", getUsersInfo(currentUser));
-        model.addAttribute("usersForProtect", getUserProtect(currentUser));
-    }
-
-    @SneakyThrows
-    private String getInsertImage(final Boolean directUrl) { // get an image that will be inserted into the document
-        Map<String, Object> dataInsertImage = new HashMap<>();
-        dataInsertImage.put("fileType", "png");
-        dataInsertImage.put("url", storagePathBuilder.getServerUrl(true) + "/css/img/logo.png");
-        if (directUrl) {
-            dataInsertImage.put("directUrl", storagePathBuilder
-                    .getServerUrl(false) + "/css/img/logo.png");
-        }
-
-        // check if the document token is enabled
-        if (jwtManager.tokenEnabled()) {
-
-            // create token from the dataInsertImage object
-            dataInsertImage.put("token", jwtManager.createToken(dataInsertImage));
-        }
-
-        return objectMapper.writeValueAsString(dataInsertImage)
-                .substring(1, objectMapper.writeValueAsString(dataInsertImage).length() - 1);
-    }
-
-    // get a document that will be compared with the current document
-    @SneakyThrows
-    private String getCompareFile(final Boolean directUrl) {
-        Map<String, Object> dataDocument = new HashMap<>();
-        dataDocument.put("fileType", "docx");
-        dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
-        if (directUrl) {
-            dataDocument.put("directUrl", storagePathBuilder
-                    .getServerUrl(false) + "/assets?name=sample.docx");
-        }
-
-        // check if the document token is enabled
-        if (jwtManager.tokenEnabled()) {
-
-            // create token from the dataDocument object
-            dataDocument.put("token", jwtManager.createToken(dataDocument));
-        }
-
-        return objectMapper.writeValueAsString(dataDocument);
-    }
-
-    @SneakyThrows
-    private String getSpreadsheet(final Boolean directUrl) {
-        Map<String, Object> dataSpreadsheet = new HashMap<>(); // get recipients data for mail merging
-        dataSpreadsheet.put("fileType", "csv");
-        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
-        if (directUrl) {
-            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
-        }
-
-        // check if the document token is enabled
-        if (jwtManager.tokenEnabled()) {
-
-            // create token from the dataSpreadsheet object
-            dataSpreadsheet.put("token", jwtManager.createToken(dataSpreadsheet));
-        }
-
-        return objectMapper.writeValueAsString(dataSpreadsheet);
-    }
 
 }

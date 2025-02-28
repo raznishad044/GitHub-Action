@@ -25,6 +25,7 @@ import com.mct.dms.entities.User;
 import com.mct.dms.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -69,19 +70,76 @@ public class IndexController {
     @Value("${server.version}")
     private String serverVersion;
 
+//    @GetMapping("${url.index}")
+//    public String index(@RequestParam(value = "directUrl", required = false) final Boolean directUrl,
+//                        final Model model) {
+//        java.io.File[] files = storageMutator.getStoredFiles();
+//        List<String> fileNames = new ArrayList<>();
+//        List<String> docTypes = new ArrayList<>();
+//        List<Boolean> filesEditable = new ArrayList<>();
+//        List<String> versions = new ArrayList<>();
+//        List<Boolean> isFillFormDoc = new ArrayList<>();
+//        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+//
+//        Map<String, String> languages = new LinkedHashMap<>();
+//
+//        langsAndKeys.forEach((str) -> {
+//            String[] couple = str.split(":");
+//            languages.put(couple[0], couple[1]);
+//        });
+//
+//        List<User> users = userService.findAll();
+//
+//        String tooltip = users.stream()
+//                .map(user -> mistUtility.convertUserDescriptions(user.getFullName(),
+//                        user.getDescriptions()))
+//                .collect(Collectors.joining());
+//
+//        for (java.io.File file : files) {
+//            String fileName = file.getName();
+//            fileNames.add(fileName);
+//            docTypes.add(fileUtility.getDocumentType(fileName).toString().toLowerCase());
+//            filesEditable.add(fileUtility.getEditedExts().contains(fileUtility.getFileExtension(fileName)));
+//            versions.add(" [" + storagePathBuilder.getFileVersion(fileName, true) + "]");
+//            isFillFormDoc.add(fileUtility.getFillExts().contains(fileUtility.getFileExtension(fileName)));
+//        }
+//
+//        model.addAttribute("fileNames", fileNames);
+//        model.addAttribute("isFillFormDoc", isFillFormDoc);
+//        model.addAttribute("versions", versions);
+//        model.addAttribute("docTypes", docTypes);
+//        model.addAttribute("filesEditable", filesEditable);
+//        model.addAttribute("datadocs", docserviceSite + docservicePreloader);
+//        model.addAttribute("tooltip", tooltip);
+//        model.addAttribute("users", users);
+//        model.addAttribute("languages", languages);
+//        model.addAttribute("directUrl", directUrl);
+//        model.addAttribute("serverVersion", serverVersion);
+//
+//        return "index.html";
+//    }
+//
+//    @PostMapping("/config")
+//    @ResponseBody
+//    public HashMap<String, String> configParameters() {
+//        HashMap<String, String> configuration = new HashMap<>();
+//
+//        configuration.put("FillExtList", String.join(",", fileUtility.getFillExts()));
+//        configuration.put("ConverExtList", String.join(",", fileUtility.getConvertExts()));
+//        configuration.put("EditedExtList", String.join(",", fileUtility.getEditedExts()));
+//        configuration.put("UrlConverter", urlConverter);
+//        configuration.put("UrlEditor", urlEditor);
+//
+//        return configuration;
+//    }
+
     @GetMapping("${url.index}")
-    public String index(@RequestParam(value = "directUrl", required = false) final Boolean directUrl,
-                        final Model model) {
+    public ResponseEntity<Map<String, Object>> index(@RequestParam(value = "directUrl", required = false) final Boolean directUrl) {
         java.io.File[] files = storageMutator.getStoredFiles();
-        List<String> fileNames = new ArrayList<>();
-        List<String> docTypes = new ArrayList<>();
-        List<Boolean> filesEditable = new ArrayList<>();
-        List<String> versions = new ArrayList<>();
-        List<Boolean> isFillFormDoc = new ArrayList<>();
+        List<Map<String, Object>> fileList = new ArrayList<>();
         List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
 
         Map<String, String> languages = new LinkedHashMap<>();
-
         langsAndKeys.forEach((str) -> {
             String[] couple = str.split(":");
             languages.put(couple[0], couple[1]);
@@ -90,46 +148,42 @@ public class IndexController {
         List<User> users = userService.findAll();
 
         String tooltip = users.stream()
-                .map(user -> mistUtility.convertUserDescriptions(user.getFullName(),
-                        user.getDescriptions()))
+                .map(user -> mistUtility.convertUserDescriptions(user.getFullName(), user.getDescriptions()))
                 .collect(Collectors.joining());
 
         for (java.io.File file : files) {
             String fileName = file.getName();
-            fileNames.add(fileName);
-            docTypes.add(fileUtility.getDocumentType(fileName).toString().toLowerCase());
-            filesEditable.add(fileUtility.getEditedExts().contains(fileUtility.getFileExtension(fileName)));
-            versions.add(" [" + storagePathBuilder.getFileVersion(fileName, true) + "]");
-            isFillFormDoc.add(fileUtility.getFillExts().contains(fileUtility.getFileExtension(fileName)));
+            Map<String, Object> fileData = new HashMap<>();
+            fileData.put("fileName", fileName);
+            fileData.put("docType", fileUtility.getDocumentType(fileName).toString().toLowerCase());
+            fileData.put("isEditable", fileUtility.getEditedExts().contains(fileUtility.getFileExtension(fileName)));
+            fileData.put("version", storagePathBuilder.getFileVersion(fileName, true));
+            fileData.put("isFillFormDoc", fileUtility.getFillExts().contains(fileUtility.getFileExtension(fileName)));
+            fileList.add(fileData);
         }
 
-        model.addAttribute("fileNames", fileNames);
-        model.addAttribute("isFillFormDoc", isFillFormDoc);
-        model.addAttribute("versions", versions);
-        model.addAttribute("docTypes", docTypes);
-        model.addAttribute("filesEditable", filesEditable);
-        model.addAttribute("datadocs", docserviceSite + docservicePreloader);
-        model.addAttribute("tooltip", tooltip);
-        model.addAttribute("users", users);
-        model.addAttribute("languages", languages);
-        model.addAttribute("directUrl", directUrl);
-        model.addAttribute("serverVersion", serverVersion);
+        Map<String, Object> response = new HashMap<>();
+        response.put("files", fileList);
+        response.put("datadocs", docserviceSite + docservicePreloader);
+        response.put("tooltip", tooltip);
+        response.put("users", users);
+        response.put("languages", languages);
+        response.put("directUrl", directUrl);
+        response.put("serverVersion", serverVersion);
 
-        return "index.html";
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/config")
-    @ResponseBody
-    public HashMap<String, String> configParameters() {
-        HashMap<String, String> configuration = new HashMap<>();
-
+    public ResponseEntity<Map<String, String>> configParameters() {
+        Map<String, String> configuration = new HashMap<>();
         configuration.put("FillExtList", String.join(",", fileUtility.getFillExts()));
         configuration.put("ConverExtList", String.join(",", fileUtility.getConvertExts()));
         configuration.put("EditedExtList", String.join(",", fileUtility.getEditedExts()));
         configuration.put("UrlConverter", urlConverter);
         configuration.put("UrlEditor", urlEditor);
 
-        return configuration;
+        return ResponseEntity.ok(configuration);
     }
 }
 
