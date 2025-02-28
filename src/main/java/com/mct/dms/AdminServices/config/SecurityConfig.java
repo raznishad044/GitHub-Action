@@ -55,7 +55,7 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000","http://localhost:8080","https://web-sandbox.oaiusercontent.com","*"));
-       // corsConfiguration.setAllowedOrigins(List.of("*"));
+      //  corsConfiguration.setAllowedOrigins(List.of("*"));
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
         corsConfiguration.setAllowCredentials(true);
