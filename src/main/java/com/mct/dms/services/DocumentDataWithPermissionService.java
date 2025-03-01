@@ -161,7 +161,7 @@ public class DocumentDataWithPermissionService {
         }
 
         DocumentEntity documentEntity = new DocumentEntity();
-        documentEntity.setVersion(1.0);
+        documentEntity.setVersion(BigDecimal.valueOf(1.0));
 
         // Get the current logged-in user's username
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -249,7 +249,9 @@ public class DocumentDataWithPermissionService {
     }
 
     private void incrementVersion(DocumentEntity documentEntity) {
-        documentEntity.setVersion(documentEntity.getVersion() + 0.1);
+        BigDecimal currentVersion = documentEntity.getVersion();
+        BigDecimal increment = BigDecimal.valueOf(0.1);
+        documentEntity.setVersion(currentVersion.add(increment));
     }
 
     private String getLoggedInUsername() {
@@ -466,7 +468,7 @@ public class DocumentDataWithPermissionService {
         }
 
         DocumentEntity documentEntity = new DocumentEntity();
-        documentEntity.setVersion(1.0);
+        documentEntity.setVersion(BigDecimal.valueOf(1.0));
 
         // Get the current logged-in user's username
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -567,7 +569,7 @@ public class DocumentDataWithPermissionService {
         return documentRepository.findByKeywordContainingIgnoreCase(keyword);
     }
 
-    public List<DocumentSearchDto> searchDocumentsByVersion(double version) {
+    public List<DocumentSearchDto> searchDocumentsByVersion(BigDecimal version) {
         return documentRepository.findByVersion(version);
     }
 

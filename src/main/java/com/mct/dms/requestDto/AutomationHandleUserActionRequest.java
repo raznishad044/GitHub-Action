@@ -14,4 +14,5 @@ public class AutomationHandleUserActionRequest {
     private Long documentId;
     private Long userId;
     private String action;
+    private String comment;
 }

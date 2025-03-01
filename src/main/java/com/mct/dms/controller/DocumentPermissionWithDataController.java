@@ -3,6 +3,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -97,7 +98,7 @@ public class DocumentPermissionWithDataController {
             documentRequestDto.setAssignToOwnerId(assignToOwnerId);
             documentRequestDto.setKeyword(keyword);
             documentRequestDto.setComment(comment);
-            documentRequestDto.setVersion(version); // Initial version
+            documentRequestDto.setVersion(BigDecimal.valueOf(version)); // Initial version
             documentRequestDto.setNotifyUsers(notifyUsers);
             documentRequestDto.setDescription(description);
             documentRequestDto.setDepartmentRoles(departmentRoles);
@@ -108,14 +109,14 @@ public class DocumentPermissionWithDataController {
             return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
         } catch (DuplicateDocumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "CONFLICT", "Document with the same name already exists."));
+                    .body(new DocumentResponseDto(null, null, null, null, null, null, "CONFLICT", "Document with the same name already exists."));
         } catch (FoldernotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "NOT_FOUND", "Folder with the specified ID does not exist."));
+                    .body(new DocumentResponseDto(null, null, null, null, null, null, "NOT_FOUND", "Folder with the specified ID does not exist."));
         }
         catch (DepartmentNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new DocumentResponseDto(null, null, null, null, null, 0, "NOT_FOUND", e.getMessage()));
+                    .body(new DocumentResponseDto(null, null, null, null, null, null, "NOT_FOUND", e.getMessage()));
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
@@ -249,7 +250,7 @@ public class DocumentPermissionWithDataController {
     }
 
     @GetMapping("/searchByVersion")
-    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByVersion(@RequestParam double version) {
+    public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByVersion(@RequestParam BigDecimal version) {
         List<DocumentSearchDto> documents = documentFileService.searchDocumentsByVersion(version);
         return ResponseEntity.ok(documents);
     }

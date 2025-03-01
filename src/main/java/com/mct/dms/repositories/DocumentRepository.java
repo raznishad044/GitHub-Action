@@ -1,5 +1,6 @@
 package com.mct.dms.repositories;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -42,7 +43,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d WHERE d.version = :version")
-    List<DocumentSearchDto> findByVersion(@Param("version") double version);
+    List<DocumentSearchDto> findByVersion(@Param("version") BigDecimal version);
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d WHERE d.createdDate BETWEEN :startDate AND :endDate")

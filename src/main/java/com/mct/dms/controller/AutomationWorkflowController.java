@@ -105,4 +105,11 @@ public class AutomationWorkflowController {
         return ResponseEntity.ok(template);
     }
 
+    @GetMapping("/count-documents/{workflowTemplateId}")
+    public ResponseEntity<Long> countDocumentsUsingWorkflow(@PathVariable Long workflowTemplateId) {
+        log.info("Received request to count documents using workflow template ID: {}", workflowTemplateId);
+        long count = automationWorkflowService.countDocumentsUsingWorkflow(workflowTemplateId);
+        return ResponseEntity.ok(count);
+    }
+
 }

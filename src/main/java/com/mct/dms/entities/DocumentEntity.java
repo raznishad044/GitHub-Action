@@ -1,5 +1,6 @@
 package com.mct.dms.entities;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -72,7 +73,8 @@ public class DocumentEntity {
     private String keyword;
     private String comment;
     private String description;
-    private double version;
+    @Column(name = "version", precision = 3,scale = 1)
+    private BigDecimal version;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection

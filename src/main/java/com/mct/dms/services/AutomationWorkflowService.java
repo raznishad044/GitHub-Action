@@ -14,20 +14,17 @@ import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -162,6 +159,7 @@ public class AutomationWorkflowService {
             document.setFilePath(filePath);
             document.setCreatedBy(getLoggedInUserEmail());
             document.setCreatedDate(new Date());
+            document.setVersion(BigDecimal.valueOf(1.0));
             documentRepository.save(document);
             log.info("Document '{}' saved successfully with ID {}", fileName, document.getId());
             auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
@@ -381,8 +379,6 @@ public class AutomationWorkflowService {
         if (template == null) {
             throw new RuntimeException("Workflow template not associated with document");
         }
-
-
         WorkflowType workflowType = template.getWorkflowType();
         WorkflowProcessType processType = template.getWorkflowProcessType();
 
@@ -391,6 +387,7 @@ public class AutomationWorkflowService {
                 .orElseThrow(() -> new RuntimeException("User assignment not found"));
 
         assignment.setStatus(request.getAction()); // Update the status based on the user's action
+
         automationUserAssignWorkflowRepository.save(assignment);
         switch (workflowType) {
             case APPROVAL:
@@ -747,4 +744,15 @@ public class AutomationWorkflowService {
                 assignment.getRequestDate()
         );
     }
+
+    public long countDocumentsUsingWorkflow(Long workflowTemplateId) {
+        log.info("Counting documents using workflow template ID: {}", workflowTemplateId);
+        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(workflowTemplateId)
+                .orElseThrow(() -> new RuntimeException("Workflow template not found"));
+
+        long count = documentRepository.findByWorkflowTemplate(template).size();
+        log.info("Found {} documents using workflow template ID: {}", count, workflowTemplateId);
+        return count;
+    }
+
 }
