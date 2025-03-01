@@ -41,4 +41,6 @@ public class AutomationUserAssignWorkflow {
     private String status;
 
     private Date requestDate;
+
+
 }

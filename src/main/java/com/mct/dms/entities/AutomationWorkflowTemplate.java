@@ -58,12 +58,10 @@ public class AutomationWorkflowTemplate {
 
     @Column(name = "create_date", nullable = false, updatable = false)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @JsonIgnore
     private Date createDate;
 
-    @Column(name = "modified_date")
+    @Column(name = "modified_date", updatable = false)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @JsonIgnore
     private Date modifiedDate;
 
 }

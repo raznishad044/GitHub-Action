@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Getter
@@ -20,7 +21,7 @@ public class DocumentBulkUploadResponse {
     private String createdBy;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
     private Date createdDate;
-    private double version;
+    private BigDecimal version;
     private String status;
     private String message;
 
