@@ -23,12 +23,13 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
 
+
+@Entity
+@Data
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity
-@Data
 @Table(name = "admin")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 

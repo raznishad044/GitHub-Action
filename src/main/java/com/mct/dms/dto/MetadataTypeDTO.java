@@ -3,16 +3,14 @@ package com.mct.dms.dto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mct.dms.entities.MetadataType;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 
 @Setter
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor
+@Data
 public class MetadataTypeDTO {
     private Long id;
 

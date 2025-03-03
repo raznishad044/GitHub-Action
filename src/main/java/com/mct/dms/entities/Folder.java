@@ -19,10 +19,6 @@ import lombok.Setter;
 
 @Data
 @Entity
-@Setter
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 

@@ -55,6 +55,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     Collection<Object> findAllByDepartmentId(Long id);
 
+    @Query("SELECT u FROM User u WHERE u.password IS NOT NULL AND u.password <> ''")
+    List<User> findAllWithPasswordSet();
+
 
 //    List<User> findAllById(List<Long> userIds);
 

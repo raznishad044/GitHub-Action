@@ -87,6 +87,12 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    @GetMapping("/getAllWithoutPassword")
+    public ResponseEntity<List<InviteUserDTO>> getAllUser() {
+        List<InviteUserDTO> users = userService.getAllUsersWithoutSetPassword();
+        return ResponseEntity.ok(users);
+    }
+
     @PostMapping("/find-by-ids")
     public ResponseEntity<List<User>> findUsersByIds(@RequestBody List<Long> ids) {
         List<User> users = userService.findUsersByIds(ids);

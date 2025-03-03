@@ -295,6 +295,12 @@ public class DocumentPermissionWithDataController {
         return ResponseEntity.ok(document);
     }
 
+    @GetMapping("/user/email/{email}")
+    public ResponseEntity<List<DocumentGetDto>> getDocumentsByUserEmail(@PathVariable String email) {
+        List<DocumentGetDto> documents = documentFileService.getDocumentsByUserEmail(email);
+        return ResponseEntity.ok(documents);
+    }
+
 }
 
 

@@ -37,7 +37,6 @@ public class FolderController {
         }
     }
 
-
     @GetMapping("/getById")
     public ResponseEntity<FolderGetDto> getFolderById(@RequestParam Long id) {
         FolderGetDto folderDto = folderService.findById(id);
@@ -119,15 +118,24 @@ public class FolderController {
         return ResponseEntity.ok(folderService.findArchivedById(id));
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<FolderDto>> getFoldersByUserId(@PathVariable Long userId) {
-        List<FolderDto> folders = folderService.getFoldersByUserId(userId);
-        return ResponseEntity.ok(folders);
-    }
+//    @GetMapping("/user/{userId}")
+//    public ResponseEntity<List<FolderDto>> getFoldersByUserId(@PathVariable Long userId) {
+//        List<FolderDto> folders = folderService.getFoldersByUserId(userId);
+//        return ResponseEntity.ok(folders);
+//    }
 
     @GetMapping("/userAll/{userId}")
     public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable Long userId) {
         List<FolderDto> folders = folderService.getAllFoldersByUserId(userId);
         return ResponseEntity.ok(folders);
     }
+
+
+//    @GetMapping("/getFolder/{userId}")
+//    public List<Folder> getAllFoldersByUserIds(@PathVariable Long userId) {
+//         return folderService.getAllFolderBasedUserId(userId);
+//
+//    }
+
+
 }

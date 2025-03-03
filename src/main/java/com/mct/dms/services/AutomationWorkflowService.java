@@ -160,6 +160,12 @@ public class AutomationWorkflowService {
             document.setCreatedBy(getLoggedInUserEmail());
             document.setCreatedDate(new Date());
             document.setVersion(BigDecimal.valueOf(1.0));
+
+            // Set the folder in the document entity
+            Folder folder = folderRepository.findById(request.getFolderId())
+                    .orElseThrow(() -> new RuntimeException("Folder not found"));
+            document.setFolder(folder);
+
             documentRepository.save(document);
             log.info("Document '{}' saved successfully with ID {}", fileName, document.getId());
             auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
