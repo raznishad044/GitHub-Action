@@ -73,6 +73,10 @@ public class DocumentEntity {
     private String comment;
     private String description;
     private double version;
+  @Lob
+  @Column(columnDefinition = "LONGTEXT")
+  private  String publicKey;
+    private String signerName;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection

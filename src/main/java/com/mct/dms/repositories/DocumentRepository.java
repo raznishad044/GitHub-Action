@@ -84,6 +84,9 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     boolean existsByFileNameAndFilePathAndCreatedBy(String fileName, String filePath, String createdBy);
 
     List<DocumentEntity> findByWorkflowTemplate(AutomationWorkflowTemplate workflowTemplate);
+
+    @Query("SELECT d.filePath FROM DocumentEntity d WHERE d.id = :documentId")
+    String findPathById(@Param("documentId") Long documentId);
 }
 
 

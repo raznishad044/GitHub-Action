@@ -32,7 +32,10 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.dto.*;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.services.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.json.simple.JSONArray;
@@ -103,15 +106,29 @@ public class FileController {
     @Autowired
     private HistoryManager historyManager;
 
-    // create user metadata
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @Autowired
+    private DocumentFileService documentFileService;
+
     private String createUserMetadata(final String uid, final String fullFileName) {
-        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
-        String documentType = fileUtility.getDocumentType(fullFileName).toString().toLowerCase();  // get document type
+        // Find the user by their ID
+        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+
+        // Get the document type
+        String documentType = fileUtility.getDocumentType(fullFileName).toString().toLowerCase();
+
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
-            storageMutator.createMeta(fullFileName,  // create meta information with the user ID and name specified
-                    String.valueOf(user.getId()), user.getFullName());
+
+            // Create metadata with the user ID, name, and document type
+            storageMutator.createMeta(fullFileName,
+                    String.valueOf(user.getId()),
+                    user.getFullName());
         }
+
+        // Return metadata as a JSON string
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\" }";
     }
 
@@ -419,6 +436,56 @@ public class FileController {
         return "{\"error\":" + error + "}";
     }
 
+//    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+//        try {
+//            String fileName = documentManager.getCorrectName(body.getTitle());
+//            String curExt = fileUtility.getFileExtension(fileName);
+//
+//            if (!fileUtility.getFileExts().contains(curExt)) {
+//                return "{\"error\":\"File type is not supported\"}";
+//            }
+//
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
+//                return "{\"error\":\"File size is incorrect\"}";
+//            }
+//
+//            // Save the file to the specified location
+//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
+//            storageMutator.createFile(filePath, stream);
+//
+//            // Retrieve the current document version if it exists
+//            Double currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(1.0);
+//
+//            // Increment the version
+//            Double newVersion = documentFileService.incrementVersion(currentVersion);
+//
+//            // Create a new DocumentEntity
+//            DocumentEntity newDocument = new DocumentEntity();
+//            newDocument.setFileName(fileName);
+//            newDocument.setFilePath(filePath.toString());
+//            newDocument.setCreatedBy(uid); // Assuming uid is the logged-in user's identifier
+//            newDocument.setCreatedDate(new Date());
+//            newDocument.setVersion(newVersion);
+//
+//            // Save the new document entity to the database
+//            documentRepository.save(newDocument);
+//
+//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
+
+
     @PostMapping("/saveas")
     @ResponseBody
     public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
@@ -437,15 +504,42 @@ public class FileController {
             if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
                 return "{\"error\":\"File size is incorrect\"}";
             }
-            storageMutator.createFile(Path.of(storagePathBuilder.getFileLocation(fileName)), stream);
-            createUserMetadata(uid, fileName);
 
-            return "{\"file\":  \"" + fileName + "\"}";
+            // Save the file to the specified location
+            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
+            storageMutator.createFile(filePath, stream);
+
+            // Retrieve the current document version if it exists
+            Double currentVersion = documentRepository.findByFileName(fileName)
+                    .map(DocumentEntity::getVersion)
+                    .orElse(1.0);
+
+            // Increment the version
+            Double newVersion = documentFileService.incrementVersion(currentVersion);
+
+            // Retrieve user email based on uid
+            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+            String userEmail = optionalUser.map(User::getEmail).orElse("unknown@example.com");
+
+            // Create a new DocumentEntity
+            DocumentEntity newDocument = new DocumentEntity();
+            newDocument.setFileName(fileName);
+            newDocument.setFilePath(filePath.toString());
+            newDocument.setCreatedBy(userEmail); // Set the email as createdBy
+            newDocument.setCreatedDate(new Date());
+            newDocument.setVersion(newVersion);
+
+            // Save the new document entity to the database
+            documentRepository.save(newDocument);
+
+            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
         } catch (IOException e) {
             e.printStackTrace();
             return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
         }
     }
+
+
 
     @PostMapping("/rename")
     @ResponseBody

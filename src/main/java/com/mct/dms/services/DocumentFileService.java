@@ -140,7 +140,7 @@ public class DocumentFileService {
         return documentRepository.save(documentEntity);
     }
 
-    private Double incrementVersion(Double currentVersion) {
+    public Double incrementVersion(Double currentVersion) {
         BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
         return newVersion.doubleValue();
     }

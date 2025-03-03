@@ -108,7 +108,7 @@ public class SecurityConfig {
         );
 
         List<String> authenticatedEndpoints = Arrays.asList(
-                "/uploadFiles/**", "/permission/**", "/metadata/**"
+                "/uploadFiles/**", "/permission/**", "/metadata/**","/sign-document/**"
         );
 
         httpSecurity
