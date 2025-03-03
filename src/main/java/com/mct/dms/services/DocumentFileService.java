@@ -17,11 +17,9 @@ import com.mct.dms.repositories.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentGetDto;
@@ -102,10 +100,10 @@ public class DocumentFileService {
             Optional<DocumentEntity> existingFile = documentRepository.findByFileName(fileName);
             if (existingFile.isPresent()) {
                 documentEntity = existingFile.get();
-                documentEntity.setVersion(incrementVersion(documentEntity.getVersion()));
+                documentEntity.setVersion(BigDecimal.valueOf(incrementVersion(documentEntity.getVersion())));
             }
         } else {
-            documentEntity.setVersion(1.0);
+            documentEntity.setVersion(BigDecimal.valueOf(1.0));
         }
 
         // **Get the current logged-in user's username**
@@ -140,8 +138,8 @@ public class DocumentFileService {
         return documentRepository.save(documentEntity);
     }
 
-    public Double incrementVersion(Double currentVersion) {
-        BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
+    private Double incrementVersion(BigDecimal currentVersion) {
+        BigDecimal newVersion = new BigDecimal(String.valueOf(currentVersion)).add(BigDecimal.valueOf(0.1));
         return newVersion.doubleValue();
     }
 

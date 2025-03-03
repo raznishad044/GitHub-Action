@@ -1,19 +1,17 @@
 package com.mct.dms.dto;
 
+import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Setter
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
+@Data
 public class SetPasswordDTO {
 
     private static final Logger log = LoggerFactory.getLogger(SetPasswordDTO.class);

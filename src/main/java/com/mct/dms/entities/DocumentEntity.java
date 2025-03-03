@@ -1,11 +1,13 @@
 package com.mct.dms.entities;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
@@ -17,12 +19,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -30,6 +26,7 @@ import lombok.ToString;
 @ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
         name = "document",
@@ -72,11 +69,8 @@ public class DocumentEntity {
     private String keyword;
     private String comment;
     private String description;
-    private double version;
-  @Lob
-  @Column(columnDefinition = "LONGTEXT")
-  private  String publicKey;
-    private String signerName;
+    @Column(name = "version", precision = 3,scale = 1)
+    private BigDecimal version;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection

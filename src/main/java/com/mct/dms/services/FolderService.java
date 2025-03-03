@@ -202,7 +202,11 @@ public class FolderService {
                 .map(document -> new FolderDto.DocumentFolderDto(
                         document.getId(),
                         document.getFileName(),
-                        document.getFilePath()))
+                        document.getFilePath(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getVersion(),
+                        document.getComment()))
                 .collect(Collectors.toList());
 
         return new FolderDto(
@@ -463,35 +467,13 @@ public class FolderService {
 
     @Transactional
     public List<FolderDto> getFoldersByUserId(Long userId) {
-        List<Folder> folders = folderRepository.findTopLevelFoldersByUserId(userId);
+        // Fetch only top-level folders for the user
+        List<Folder> folders = folderRepository.findByUserId(userId).stream()
+                .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
+                .collect(Collectors.toList());
+
         return folders.stream()
-                .map(folder -> {
-                    // Filter subfolders created by the user
-                    List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
-                            .filter(subfolder -> subfolder.getUser().getId().equals(userId))
-                            .map(subfolder -> new FolderDto.SubfolderDto(
-                                    subfolder.getId(),
-                                    subfolder.getName(),
-                                    subfolder.getLocalPath()))
-                            .collect(Collectors.toList());
-
-                    // Filter documents created by the user
-                    List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
-                            .filter(document -> document.getCreatedBy().equals(getLoggedInUsername()))
-                            .map(document -> new FolderDto.DocumentFolderDto(
-                                    document.getId(),
-                                    document.getFileName(),
-                                    document.getFilePath()))
-                            .collect(Collectors.toList());
-
-                    return new FolderDto(
-                            folder.getId(),
-                            folder.getName(),
-                            folder.getLocalPath(),
-                            subfolderDtos,
-                            documentDtos
-                    );
-                })
+                .map(this::convertToFoldersDto)
                 .collect(Collectors.toList());
     }
 
@@ -504,12 +486,16 @@ public class FolderService {
                         subfolder.getLocalPath()))
                 .collect(Collectors.toList());
 
-        List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
-                .filter(document -> !document.isArchived())
+        List<FolderDto.DocumentFolderDto> documentFolderDtos = folder.getDocuments().stream()
                 .map(document -> new FolderDto.DocumentFolderDto(
                         document.getId(),
                         document.getFileName(),
-                        document.getFilePath()))
+                        document.getFilePath(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getVersion(),
+                        document.getComment()
+                ))
                 .collect(Collectors.toList());
 
         return new FolderDto(
@@ -517,8 +503,13 @@ public class FolderService {
                 folder.getName(),
                 folder.getLocalPath(),
                 subfolderDtos,
-                documentDtos
+                documentFolderDtos
         );
+    }
+
+    public List<Folder> getAllFolderBasedUserId(long userId)
+    {
+        return folderRepository.findByUserId(userId);
     }
 
 

@@ -1,15 +1,16 @@
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
+import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
+@Data
 public class FolderDto {
 
     private Long folderId;
@@ -35,6 +36,11 @@ public class FolderDto {
         private Long id;
         private String fileName;
         private String filePath;
+        private String keyword;
+        private String description;
+        @JsonSerialize(using = BigDecimalCustomDeserializer.class)
+        private BigDecimal version;
+        private String comment;
 
     }
 }

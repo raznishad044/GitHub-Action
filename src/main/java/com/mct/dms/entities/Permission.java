@@ -21,6 +21,7 @@ package com.mct.dms.entities;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,6 +31,7 @@ import java.util.List;
 @Table(name = "`permission`")
 @Getter
 @Setter
+@Data
 public class Permission extends AbstractEntity {
     private Boolean comment = true;
     private Boolean copy = true;

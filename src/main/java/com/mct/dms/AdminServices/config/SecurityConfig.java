@@ -54,8 +54,7 @@ public class SecurityConfig {
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3002","https://web-sandbox.oaiusercontent.com"));
-//        corsConfiguration.setAllowedOrigins(List.of("*"));
+        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000", "http://localhost:3000","http://localhost:8080","https://web-sandbox.oaiusercontent.com"));
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
         corsConfiguration.setAllowCredentials(true);
@@ -80,7 +79,7 @@ public class SecurityConfig {
                 "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/scan/**"
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/delivery/temp/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -108,7 +107,7 @@ public class SecurityConfig {
         );
 
         List<String> authenticatedEndpoints = Arrays.asList(
-                "/uploadFiles/**", "/permission/**", "/metadata/**","/sign-document/**"
+                "/uploadFiles/**", "/permission/**", "/metadata/**"
         );
 
         httpSecurity
