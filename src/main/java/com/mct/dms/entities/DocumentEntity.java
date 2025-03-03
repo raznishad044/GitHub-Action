@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
@@ -18,12 +19,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,6 +26,7 @@ import lombok.ToString;
 @ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
         name = "document",

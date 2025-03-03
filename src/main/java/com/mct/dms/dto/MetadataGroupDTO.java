@@ -7,8 +7,9 @@ import java.util.List;
 
 @Setter
 @Getter
-
-@Data@AllArgsConstructor@NoArgsConstructor
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class MetadataGroupDTO {
     private Long id;
 

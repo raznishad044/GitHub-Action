@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.dto.PermissionResponseDto;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
@@ -617,5 +618,31 @@ public class DocumentDataWithPermissionService {
             dto.setCanDelete(permission.getCanDelete());
             return dto;
         }).collect(Collectors.toList());
+    }
+
+    public List<DocumentGetDto> getDocumentsByUserEmail(String email) {
+        List<DocumentEntity> documents = documentRepository.findByCreatedBy(email);
+        return documents.stream()
+                .map(this::convertToDocumentGetDto)
+                .collect(Collectors.toList());
+    }
+
+    private DocumentGetDto convertToDocumentGetDto(DocumentEntity document) {
+        return new DocumentGetDto(
+                document.getId(),
+                document.getFileName(),
+                document.getAssignToDepartments().stream().map(Department::getId).collect(Collectors.toList()),
+                document.getCreatedBy(),
+                document.getCreatedDate(),
+                document.getAssignToOwner() != null ? document.getAssignToOwner().getId() : null,
+                document.getKeyword(),
+                document.getDescription(),
+                document.getVersion(),
+                document.getComment(),
+                document.getNotifyUserIds(),
+                document.getFilePath(),
+                document.getModifiedDate(),
+                document.getFolder() != null ? document.getFolder().getId() : null
+        );
     }
 }

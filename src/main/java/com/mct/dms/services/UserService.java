@@ -313,7 +313,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     }
 
     public List<InviteUserDTO> getAllUsers() {
-        List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
+        List<User> users = userRepository.findAllWithPasswordSet(); // Fetch UserEntity from DB
         List<InviteUserDTO> userDTOs = new ArrayList<>();
 
         for (User user : users) {
@@ -481,6 +481,17 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     public Optional<User> findUserById(final Integer id) {
 
         return userRepository.findById(id);
+    }
+
+    public List<InviteUserDTO> getAllUsersWithoutSetPassword() {
+        List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
+        List<InviteUserDTO> userDTOs = new ArrayList<>();
+
+        for (User user : users) {
+            userDTOs.add(convertToDTO(user)); // Convert each UserEntity to InviteUserDTO
+        }
+
+        return userDTOs;
     }
 }
 

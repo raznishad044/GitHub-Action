@@ -23,6 +23,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,6 +33,7 @@ import java.util.List;
 @Table(name = "`group`")
 @Getter
 @Setter
+@Data
 public class Group extends AbstractEntity {
     @Column(unique = true)
     private String name;

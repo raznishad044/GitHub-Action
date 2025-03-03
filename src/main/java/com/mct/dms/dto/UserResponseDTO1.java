@@ -3,6 +3,7 @@ package com.mct.dms.dto;
 import java.util.HashSet;
 import java.util.Set;
 
+import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,15 +11,12 @@ import com.mct.dms.enumerator.ERole;
 
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 public class UserResponseDTO1 {
 
     private static final Logger log = LoggerFactory.getLogger(UserResponseDTO1.class);
