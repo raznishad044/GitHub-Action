@@ -56,6 +56,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -66,6 +67,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.*;
+
+import static java.lang.Double.*;
 
 @CrossOrigin("*")
 @Controller
@@ -510,12 +513,12 @@ public class FileController {
             storageMutator.createFile(filePath, stream);
 
             // Retrieve the current document version if it exists
-            Double currentVersion = documentRepository.findByFileName(fileName)
+            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
                     .map(DocumentEntity::getVersion)
-                    .orElse(1.0);
+                    .orElse(BigDecimal.valueOf(1.0));
 
             // Increment the version
-            Double newVersion = documentFileService.incrementVersion(currentVersion);
+            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
 
             // Retrieve user email based on uid
             Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));

@@ -141,4 +141,11 @@ public class DocumentEntity {
     public byte[] getContent() {
         return new byte[0];
     }
+
+  public void setSignerName(String signerName) {
+  }
+
+  public void setPublicKey(String publicKeyStr) {
+    
+  }
 }

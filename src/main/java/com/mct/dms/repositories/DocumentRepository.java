@@ -87,6 +87,10 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     List<DocumentEntity> findByWorkflowTemplate(AutomationWorkflowTemplate workflowTemplate);
 
     List<DocumentEntity> findByCreatedBy(String email);
+
+    @Query("SELECT d.filePath FROM DocumentEntity d WHERE d.id = :id")
+    String findPathById(@Param("id") Long documentId);
 }
+
 
 

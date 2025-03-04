@@ -148,6 +148,14 @@ public class DocumentFileService {
         return documentRepository.findById(id);
     }
 
+    public BigDecimal incrementVersions(BigDecimal currentVersion) {
+        // Use BigDecimal.valueOf to create a BigDecimal from a double
+        BigDecimal increment = BigDecimal.valueOf(0.1);
+        // Add the increment to the current version
+        BigDecimal newVersion = currentVersion.add(increment);
+        // Return the new version as a BigDecimal
+        return newVersion;
+    }
 
     public List<DocumentGetDto> getAllDocuments() {
         List<DocumentEntity> entities = documentRepository.findAll().stream()
