@@ -17,9 +17,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-
 @AllArgsConstructor
-
 @Entity
 @Table(name = "document_links")
 public class DocumentLinkEntity {

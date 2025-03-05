@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+import com.mct.dms.dto.AutomationWorkflowTemplateDto;
 import com.mct.dms.dto.UserAssignAutomationDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.WorkflowProcessType;
@@ -76,8 +77,26 @@ public class AutomationWorkflowService {
     private FolderRepository folderRepository;
 
 
+//    private String generateDocumentUrls(DocumentEntity document, Long workflowTemplateId) {
+//        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId() + "?workflowTemplateId=" + workflowTemplateId;
+//    }
+
+
     private String generateDocumentUrl(DocumentEntity document) {
-        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId();
+        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId() ;
+    }
+
+
+    private String generateDocumentUrlForView(DocumentEntity document) {
+        return "http://192.168.100.167:3000/view_req_notification/" + document.getId() ;
+    }
+
+    private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
+        return "http://192.168.100.167:3000/acknowledge_request/" + document.getId() ;
+    }
+
+    private String generateDocumentUrlForReview(DocumentEntity document) {
+        return "http://192.168.100.167:3000/review_request/" + document.getId() ;
     }
 
 
@@ -103,7 +122,8 @@ public class AutomationWorkflowService {
         template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
-        auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
+        auditLogService.logAction("Work" +
+                "flow assigned to document", "Document", null, template.getCreatedBy());
         return new AutomationWorkflowResponse("Workflow template created successfully", "Pending");
     }
 
@@ -153,7 +173,7 @@ public class AutomationWorkflowService {
             // Upload new document
             log.info("Uploading new document '{}'", fileName);
             document = new DocumentEntity();
-            String fileNames = request.getFile().getOriginalFilename();
+           // String fileNames = request.getFile().getOriginalFilename();
             String filePath = saveFile(request.getFile(),request.getFolderId());
             document.setFileName(fileName);
             document.setFilePath(filePath);
@@ -186,13 +206,26 @@ public class AutomationWorkflowService {
         String loggedInUserEmail = getLoggedInUserEmail();
         template.setAssignedBy(loggedInUserEmail);
 
+        switch (template.getWorkflowType()) {
+            case APPROVAL:
+                document.setStatus("Pending for approval");
+                break;
+            case REVIEWER:
+                document.setStatus("Pending for review");
+                break;
+            case ACKNOWLEDGER:
+                document.setStatus("Pending for acknowledge");
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid workflow type");
+        }
         documentRepository.save(document);
         workflowTemplateRepository.save(template);
 
         log.info("Workflow assigned to document '{}'", document.getFileName());
         auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
 
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForView(document);
 
         log.info("Sending notification to initiator '{}'", initiator.getEmail());
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
@@ -338,22 +371,22 @@ public class AutomationWorkflowService {
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
     }
 
     private void processReviewWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
         if (!userIds.isEmpty()) {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for reviewer");
-            String documentUrl = generateDocumentUrl(document);
+            String documentUrl = generateDocumentUrlForReview(document);
             notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+                    "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
         }
     }
 
     private void processReviewWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
         document.setStatus("Pending for reviewer");
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForReview(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
                 "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
     }
@@ -362,18 +395,18 @@ public class AutomationWorkflowService {
         if (!userIds.isEmpty()) {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for acknowledger");
-            String documentUrl = generateDocumentUrl(document);
+            String documentUrl = generateDocumentUrlForAcknowledge(document);
             notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+                    "Document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
         }
     }
 
 
     private void processAcknowledgeWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
         document.setStatus("Pending for acknowledger");
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForAcknowledge(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                "Document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
     }
 
 
@@ -684,9 +717,18 @@ public class AutomationWorkflowService {
     }
 
 
-    public List<AutomationWorkflowTemplate> getAllWorkflowTemplates() {
-        // Directly return the list of templates without validating the enum values
-        return workflowTemplateRepository.findAllTemplates();
+    public List<AutomationWorkflowTemplateDto> getAllWorkflowTemplates() {
+        List<AutomationWorkflowTemplate> templates = workflowTemplateRepository.findAllTemplates();
+        return templates.stream()
+                .map(template -> new AutomationWorkflowTemplateDto(
+                       template.getId(),
+                        template.getRuleName(),
+                        template.getWorkflowProcessType(),
+                        template.getWorkflowType(),
+                        template.getCreateDate(),
+                        template.getUserIds()
+                ))
+                .collect(Collectors.toList());
     }
 
     private String getLoggedInUserEmail() {
@@ -760,5 +802,28 @@ public class AutomationWorkflowService {
         log.info("Found {} documents using workflow template ID: {}", count, workflowTemplateId);
         return count;
     }
+
+    public List<AutomationWorkflowTemplateDto> getWorkflowsByCreatedBy(String createdBy) {
+        log.info("Fetching workflows created by: {}", createdBy);
+        List<AutomationWorkflowTemplate> templates = workflowTemplateRepository.findByCreatedBy(createdBy);
+
+        if (templates.isEmpty()) {
+            log.warn("No workflows found created by: {}", createdBy);
+        } else {
+            log.info("Found {} workflows created by: {}", templates.size(), createdBy);
+        }
+
+        return templates.stream()
+                .map(template -> new AutomationWorkflowTemplateDto(
+                        template.getId(),
+                        template.getRuleName(),
+                        template.getWorkflowProcessType(),
+                        template.getWorkflowType(),
+                        template.getCreateDate(),
+                        template.getUserIds()
+                ))
+                .collect(Collectors.toList());
+    }
+
 
 }

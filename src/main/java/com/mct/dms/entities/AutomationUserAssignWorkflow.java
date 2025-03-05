@@ -12,7 +12,6 @@ import java.util.Date;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 //@Table(name = "user_document_assignment")
 
 public class AutomationUserAssignWorkflow {

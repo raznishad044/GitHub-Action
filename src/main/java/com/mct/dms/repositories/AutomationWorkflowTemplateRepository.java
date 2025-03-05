@@ -25,4 +25,7 @@ public interface AutomationWorkflowTemplateRepository extends JpaRepository<Auto
 
     @Query("SELECT w FROM AutomationWorkflowTemplate w JOIN w.users u WHERE u.id = :userId")
     List<AutomationWorkflowTemplate> findAllApprovalsByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT a FROM AutomationWorkflowTemplate a WHERE a.createdBy = :createdBy")
+    List<AutomationWorkflowTemplate> findByCreatedBy(@Param("createdBy") String createdBy);
 }

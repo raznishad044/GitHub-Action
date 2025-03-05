@@ -17,7 +17,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Data
 @Table(name = "form")
 public class Form {
 
@@ -50,4 +49,6 @@ public class Form {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private Date createDate;
+
+
 }

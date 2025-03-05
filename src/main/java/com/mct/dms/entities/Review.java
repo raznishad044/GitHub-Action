@@ -19,7 +19,6 @@ import org.hibernate.envers.Audited;
 @Entity
 @Getter
 @Setter
-@Data
 @Table(name = "review")
 @Audited
 public class Review {

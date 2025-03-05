@@ -25,7 +25,6 @@ import lombok.Setter;
 
 
 @Entity
-@Data
 @Getter
 @Setter
 @NoArgsConstructor

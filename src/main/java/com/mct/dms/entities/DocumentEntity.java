@@ -26,7 +26,6 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 @ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
-@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
         name = "document",
@@ -59,6 +58,7 @@ public class DocumentEntity {
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    //@JsonIgnore
     private Date createdDate;
 
     @ManyToOne
@@ -140,8 +140,6 @@ public class DocumentEntity {
     public byte[] getContent() {
         return new byte[0];
     }
-
-
-
-
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    public Date documentArchievedDate;
 }

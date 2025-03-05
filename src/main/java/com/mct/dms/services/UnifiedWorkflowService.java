@@ -59,6 +59,18 @@ public class UnifiedWorkflowService {
         return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId();
     }
 
+    private String generateDocumentUrlForView(DocumentEntity document) {
+        return "http://192.168.100.167:3000/view_req_notification/" + document.getId() ;
+    }
+
+    private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
+        return "http://192.168.100.167:3000/acknowledge_request/" + document.getId() ;
+    }
+
+    private String generateDocumentUrlForReview(DocumentEntity document) {
+        return "http://192.168.100.167:3000/review_request/" + document.getId() ;
+    }
+
 
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
 
@@ -135,7 +147,8 @@ public class UnifiedWorkflowService {
         document.setInitiator(initiator);
         document.setStatus("Pending for acknowledgment");
 
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForAcknowledge(document);
+        String documentUrls = generateDocumentUrlForView(document);
 
         // Save acknowledgment records for all users
         for (Long userId : userIds) {
@@ -156,7 +169,7 @@ public class UnifiedWorkflowService {
                 "You have been assigned to acknowledge the document: " + document.getFileName() + ". View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Acknowledgment process initiated for document: " + document.getFileName() + ". View it here: " + documentUrl);
+                "Acknowledgment process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
     }
@@ -172,7 +185,9 @@ public class UnifiedWorkflowService {
         document.setInitiator(initiator);
         document.setStatus("Pending acknowledgment");
 
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForAcknowledge(document);
+        String documentUrls = generateDocumentUrlForView(document);
+
         for (Long acknowledgerId : userIds) {
             User acknowledger = userRepository.findById(Math.toIntExact(acknowledgerId))
                     .orElseThrow(() -> new RuntimeException("Acknowledger not found"));
@@ -188,9 +203,8 @@ public class UnifiedWorkflowService {
             notificationService.sendNotificationToUsers(List.of(acknowledger.getId()), documentId, notificationMessage);
         }
 
-        String initiationMessage = "You have successfully initiated an acknowledgment process for document: " + document.getFileName() + ". View it here: " + documentUrl;
+        String initiationMessage = "You have successfully initiated an acknowledgment process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
-
         documentRepository.save(document);
     }
 
@@ -204,7 +218,8 @@ public class UnifiedWorkflowService {
 
         document.setInitiator(initiator);
         document.setStatus("Pending for review");
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForReview(document);
+        String documentUrls = generateDocumentUrlForView(document);
 
         for (Long reviewerId : userIds) {
             User reviewer = userRepository.findById(Math.toIntExact(reviewerId))
@@ -224,7 +239,7 @@ public class UnifiedWorkflowService {
                 "Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Review process initiated for document: " + document.getFileName() + ". View it here: " + documentUrl);
+                "Review process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
     }
@@ -239,7 +254,8 @@ public class UnifiedWorkflowService {
 
         document.setInitiator(initiator);
         document.setStatus("Pending for review");
-        String documentUrl = generateDocumentUrl(document);
+        String documentUrl = generateDocumentUrlForReview(document);
+        String documentUrls = generateDocumentUrlForView(document);
 
         // Notify each reviewer and create reviews
         for (Long reviewerId : userIds) {
@@ -259,7 +275,7 @@ public class UnifiedWorkflowService {
             notificationService.sendNotificationToUsers(List.of(reviewer.getId()), documentId, notificationMessage);
         }
 
-        String initiationMessage = "You have successfully initiated a review process for document: " + document.getFileName() + ". View it here: " + documentUrl;
+        String initiationMessage = "You have successfully initiated a review process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
 
         // Save the updated document
@@ -277,6 +293,7 @@ public class UnifiedWorkflowService {
         document.setInitiator(initiator);
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
+        String documentUrls = generateDocumentUrlForView(document);
 
         for (Long approverId : userIds) {
             User approver = userRepository.findById(Math.toIntExact(approverId))
@@ -296,7 +313,7 @@ public class UnifiedWorkflowService {
                 "Document '" + document.getFileName() + "' is pending for your approval. View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Approval process initiated for document: " + document.getFileName() + ". View it here: " + documentUrl);
+                "Approval process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
     }
@@ -313,6 +330,7 @@ public class UnifiedWorkflowService {
         document.setInitiator(initiator);
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
+        String documentUrls = generateDocumentUrlForView(document);
 
         for (Long approverId : userIds) {
             User approver = userRepository.findById(Math.toIntExact(approverId))
@@ -330,7 +348,7 @@ public class UnifiedWorkflowService {
             notificationService.sendNotificationToUsers(List.of(approver.getId()), documentId, notificationMessage);
         }
 
-        String initiationMessage = "You have successfully initiated an approval process for document: " + document.getFileName() + ". View it here: " + documentUrl;
+        String initiationMessage = "You have successfully initiated an approval process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
 
         documentRepository.save(document);
