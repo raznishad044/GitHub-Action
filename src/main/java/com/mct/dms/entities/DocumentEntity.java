@@ -26,7 +26,6 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 @ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
-@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
         name = "document",
