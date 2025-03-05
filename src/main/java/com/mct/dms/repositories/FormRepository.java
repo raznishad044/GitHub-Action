@@ -9,7 +9,7 @@ import com.mct.dms.entities.Form;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface FormRepository extends JpaRepository<Form, String> {
+public interface FormRepository extends JpaRepository<Form, Long> {
 
     //  Form findByTitle(String title);
 
