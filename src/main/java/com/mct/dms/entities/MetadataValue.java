@@ -10,7 +10,6 @@ import lombok.*;
 import lombok.extern.java.Log;
 import org.hibernate.envers.Audited;
 
-@Data
 
 @AllArgsConstructor
 @NoArgsConstructor

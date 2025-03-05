@@ -16,12 +16,14 @@ import lombok.*;
 public class DepartmentDtoList {
 
     private Long id;
-   
+
     private String departmentName;
-   
-    private User departmentHead; // Assuming we only need the name of the department head
+
+    private Long departmentHeadId;
+    private String departmentHeadFullName;
+    private String departmentHeadEmail; // Assuming we only need the name of the department head
     //  private List<String> userNames; // Assuming we only want the names of users in the department
- 
+
     private String createdBy;
 
     // List of users associated with this department

@@ -18,7 +18,6 @@ import jakarta.persistence.Transient;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
 public class Image {
 
 

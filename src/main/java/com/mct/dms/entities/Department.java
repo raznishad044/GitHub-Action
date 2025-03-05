@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.fasterxml.jackson.annotation.*;
 
+import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,7 +30,6 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -46,15 +46,17 @@ public class Department {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "department_head", referencedColumnName = "id", nullable = true)
+    @JsonIgnore
     private User departmentHead;
 
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY, cascade = CascadeType.ALL) // Corrected
+    @JsonManagedReference
     private List<User> users = new ArrayList<>();
 
     private String createdBy;
 
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
-    @JsonManagedReference
+    @JsonIgnore
     private Set<PermissionForDocument> permissions;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -66,4 +68,13 @@ public class Department {
     private Date modifiedDate;
 
     private String modifiedBy;
+
+    // Custom getter for departmentHead to return UserDto
+    @JsonProperty("departmentHead")
+    public DepartmentUserGetDto getDepartmentHeadDto() {
+        if (departmentHead != null) {
+            return new DepartmentUserGetDto(departmentHead.getId(), departmentHead.getEmail(), departmentHead.getFullName());
+        }
+        return null;
+    }
 }

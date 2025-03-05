@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 public class AutomationWorkflowTemplate {
 
     @Id

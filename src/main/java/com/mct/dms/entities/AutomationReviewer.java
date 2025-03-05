@@ -9,7 +9,6 @@ import org.hibernate.envers.Audited;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 //@Audited
 public class AutomationReviewer {
 

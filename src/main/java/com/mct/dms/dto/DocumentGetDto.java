@@ -20,6 +20,12 @@ import lombok.*;
 @Data
 public class DocumentGetDto {
 
+    public DocumentGetDto(Long id2, String fileName2, List<Long> collect, String createdBy2, Date createdDate2,
+            Long long1, String keyword2, String description2, BigDecimal version2, String comment2,
+            List<Long> notifyUserIds, String filePath2, Date modifiedDate2, Long long2) {
+        //TODO Auto-generated constructor stub
+    }
+
     private Long id;
 
     private String fileName;
@@ -45,8 +51,16 @@ public class DocumentGetDto {
 
     private String filePath;
 
+    private String fileUrl;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private Date modifiedDate;
 
     private Long folderId;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date documentArchievedDate;
+
+    public <R> DocumentGetDto(Long id, String fileName, R collect, String createdBy, Date createdDate, Long aLong, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUserIds, String filePath, Date modifiedDate, Long aLong1) {
+    }
 }

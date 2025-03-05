@@ -86,6 +86,12 @@ public class DocumentFileController {
         return ResponseEntity.ok(archivedDocs);
     }
 
+    @GetMapping("/user/archived")
+    public ResponseEntity<List<DocumentGetDto>> getArchivedDocumentsByCreatedBy(@RequestParam String createdBy) {
+        List<DocumentGetDto> archivedDocuments = documentFileService.getArchivedDocumentsByCreatedBy(createdBy);
+        return ResponseEntity.ok(archivedDocuments);
+    }
+
 
 
 }

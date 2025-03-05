@@ -17,7 +17,6 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 @ToString
 @Table(name="notification")
 public class Notification {

@@ -301,6 +301,39 @@ public class DocumentPermissionWithDataController {
         return ResponseEntity.ok(documents);
     }
 
+//    @PostMapping("/convert/{documentId}")
+//    public ResponseEntity<String> convertDocument(@PathVariable Long documentId, @RequestParam String targetExtension) {
+//        try {
+//            // Retrieve the original document
+//            DocumentEntity originalDocument = documentRepository.findById(documentId)
+//                    .orElseThrow(() -> new DocumentNotFoundException("Document not found"));
+//
+//            // Read the content of the original document
+//            byte[] originalContent = documentFileService.readDocumentContent(originalDocument);
+//
+//            // Convert the document to the desired format
+//            byte[] convertedContent = convertDocumentFormat(originalContent, targetExtension);
+//
+//            // Save the converted document
+//            String newFileName = originalDocument.getFileName().replaceFirst("[.][^.]+$", "") + "." + targetExtension;
+//            Path convertedFilePath = Paths.get(originalDocument.getFilePath()).getParent().resolve(newFileName);
+//            Files.write(convertedFilePath, convertedContent);
+//
+//            return ResponseEntity.ok("Document converted successfully to " + targetExtension);
+//        } catch (DocumentNotFoundException e) {
+//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
+//        } catch (IOException e) {
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error converting document.");
+//        }
+//    }
+//
+//    private byte[] convertDocumentFormat(byte[] originalContent, String targetExtension) {
+//        // Implement the logic to convert the document format
+//        // This might involve using a library like Apache POI, Aspose, or others
+//        // Return the converted content as a byte array
+//        return originalContent; // Placeholder for actual conversion logic
+//    }
+
 }
 
 

@@ -79,7 +79,9 @@ public class SecurityConfig {
                 "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/delivery/temp/**"
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/delivery/temp/**",
+                "/document-links/**"
+
         );
 
         List<String> swaggerEndpoints = Arrays.asList(

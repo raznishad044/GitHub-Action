@@ -8,7 +8,6 @@ import org.hibernate.envers.Audited;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Data
 public class AutomationApproval {
 
 

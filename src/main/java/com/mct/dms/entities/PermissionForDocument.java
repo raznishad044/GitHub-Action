@@ -23,7 +23,6 @@ import org.hibernate.envers.Audited;
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@Data
 @Audited
 public class PermissionForDocument {
 

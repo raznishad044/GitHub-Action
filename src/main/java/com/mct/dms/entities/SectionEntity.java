@@ -13,7 +13,6 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
-@Data
 @Table(name = "section")
 public class SectionEntity {
 

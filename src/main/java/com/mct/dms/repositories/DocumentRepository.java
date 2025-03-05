@@ -24,8 +24,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByKeyword(String keyword);
 
-     // List<DocumentEntity> findByDepartment_Name(String departmentName);
-     List<DocumentEntity> findByAssignToOwner(User user);
+    // List<DocumentEntity> findByDepartment_Name(String departmentName);
+    List<DocumentEntity> findByAssignToOwner(User user);
 
     List<DocumentEntity> findByAssignToDepartments(Department department);
 
@@ -55,9 +55,9 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
             "WHERE g.groupName = :groupName " +
             "AND l.labelName = :labelName " +
             "AND mv.value = :value")
-    List<DocumentEntity> findDocumentsByMetadata( @RequestBody String groupName,String labelName,String value);
+    List<DocumentEntity> findDocumentsByMetadata(@RequestBody String groupName, String labelName, String value);
 
-  //  Collection<? extends DocumentEntity> findByFolderId(Long folderId);
+    //  Collection<? extends DocumentEntity> findByFolderId(Long folderId);
 
     Collection<? extends DocumentEntity> findByFolderPath(String path);
 
@@ -88,9 +88,9 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByCreatedBy(String email);
 
-    @Query("SELECT d.filePath FROM DocumentEntity d WHERE d.id = :id")
-    String findPathById(@Param("id") Long documentId);
+    @Query("SELECT d FROM DocumentEntity d WHERE d.archived = true AND d.createdBy = :createdBy")
+    List<DocumentEntity> findArchivedDocumentsByCreatedBy(@Param("createdBy") String createdBy);
+
+
 }
-
-
 
