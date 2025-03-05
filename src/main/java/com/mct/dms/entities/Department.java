@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -18,10 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.envers.Audited;
 
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
@@ -31,6 +29,7 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -64,7 +63,7 @@ public class Department {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private LocalDateTime modifiedDate;
+    private Date modifiedDate;
 
     private String modifiedBy;
 }

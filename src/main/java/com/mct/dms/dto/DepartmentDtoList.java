@@ -5,17 +5,14 @@ import java.util.List;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.User;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
+@Data
 public class DepartmentDtoList {
 
     private Long id;

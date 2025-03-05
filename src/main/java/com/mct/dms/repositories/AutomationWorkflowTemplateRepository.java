@@ -3,6 +3,7 @@ package com.mct.dms.repositories;
 import com.mct.dms.entities.AutomationWorkflowTemplate;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,4 +18,11 @@ public interface AutomationWorkflowTemplateRepository extends JpaRepository<Auto
 
     @Query("SELECT a FROM AutomationWorkflowTemplate a")
     List<AutomationWorkflowTemplate> findAllTemplates();
+
+ //   Optional<AutomationWorkflowTemplate> findByDocumentId(Long documentId);
+
+  //  List<AutomationWorkflowTemplate> findByUserId(Long userId);
+
+    @Query("SELECT w FROM AutomationWorkflowTemplate w JOIN w.users u WHERE u.id = :userId")
+    List<AutomationWorkflowTemplate> findAllApprovalsByUserId(@Param("userId") Long userId);
 }

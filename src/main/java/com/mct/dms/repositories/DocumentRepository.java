@@ -1,19 +1,17 @@
 package com.mct.dms.repositories;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.User;
 import org.springframework.web.bind.annotation.RequestBody;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> {
@@ -45,7 +43,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d WHERE d.version = :version")
-    List<DocumentSearchDto> findByVersion(@Param("version") double version);
+    List<DocumentSearchDto> findByVersion(@Param("version") BigDecimal version);
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d WHERE d.createdDate BETWEEN :startDate AND :endDate")
@@ -85,6 +83,10 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 //    Optional<DocumentEntity> findByNameAndFolderPath(String name, String folderPath);
 
     boolean existsByFileNameAndFilePathAndCreatedBy(String fileName, String filePath, String createdBy);
+
+    List<DocumentEntity> findByWorkflowTemplate(AutomationWorkflowTemplate workflowTemplate);
+
+    List<DocumentEntity> findByCreatedBy(String email);
 }
 
 

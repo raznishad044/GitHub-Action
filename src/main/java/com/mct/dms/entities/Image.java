@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import java.util.List;
 
+import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.persistence.Entity;
@@ -11,16 +12,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Transient;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Data
 public class Image {
 
 

@@ -6,10 +6,7 @@ import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
@@ -17,6 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 public class AutomationWorkflowRequest {
 
     @NotNull(message = "Workflow Type is required")

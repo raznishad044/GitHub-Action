@@ -1,9 +1,6 @@
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 import java.util.Map;
@@ -11,6 +8,7 @@ import java.util.Map;
 @Getter
 @Setter@NoArgsConstructor
 @AllArgsConstructor
+@Data
 public class FormResponseDto {
 
     private String formName;

@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -38,8 +39,6 @@ public class FolderService {
     @Autowired
     private UserRepository userRepository;
 
-
-
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
@@ -52,7 +51,7 @@ public class FolderService {
     public Folder createFolder(FolderRequest folderRequest, Long parentId) throws IOException {
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
-        folder.setCreateDate(LocalDateTime.now());
+        folder.setCreateDate(new Date());
         folder.setCreatedBy(getLoggedInUsername());
 
         // Retrieve the user who is creating the folder
@@ -126,7 +125,10 @@ public class FolderService {
                 document.getCreatedBy(),
                 document.getCreatedDate(),
                 document.getVersion(),
-                document.getModifiedDate()
+                document.getModifiedDate(),
+                document.getKeyword(),
+                document.getDescription(),
+                document.getComment()
         );
     }
 
@@ -200,7 +202,11 @@ public class FolderService {
                 .map(document -> new FolderDto.DocumentFolderDto(
                         document.getId(),
                         document.getFileName(),
-                        document.getFilePath()))
+                        document.getFilePath(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getVersion(),
+                        document.getComment()))
                 .collect(Collectors.toList());
 
         return new FolderDto(
@@ -376,7 +382,10 @@ public class FolderService {
                         document.getCreatedBy(),
                         document.getCreatedDate(),
                         document.getVersion(),
-                        document.getModifiedDate()
+                        document.getModifiedDate(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getComment()
                 ))
                 .collect(Collectors.toList());
 
@@ -438,7 +447,7 @@ public class FolderService {
         myDrive.setLocalPath(userFolderPath);
         myDrive.setUser(user);
         myDrive.setCreatedBy(user.getEmail());
-        myDrive.setCreateDate(LocalDateTime.now());
+        myDrive.setCreateDate(new Date());
         myDrive.setArchived(false);
 
         return folderRepository.save(myDrive);
@@ -458,35 +467,13 @@ public class FolderService {
 
     @Transactional
     public List<FolderDto> getFoldersByUserId(Long userId) {
-        List<Folder> folders = folderRepository.findTopLevelFoldersByUserId(userId);
+        // Fetch only top-level folders for the user
+        List<Folder> folders = folderRepository.findByUserId(userId).stream()
+                .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
+                .collect(Collectors.toList());
+
         return folders.stream()
-                .map(folder -> {
-                    // Filter subfolders created by the user
-                    List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
-                            .filter(subfolder -> subfolder.getUser().getId().equals(userId))
-                            .map(subfolder -> new FolderDto.SubfolderDto(
-                                    subfolder.getId(),
-                                    subfolder.getName(),
-                                    subfolder.getLocalPath()))
-                            .collect(Collectors.toList());
-
-                    // Filter documents created by the user
-                    List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
-                            .filter(document -> document.getCreatedBy().equals(getLoggedInUsername()))
-                            .map(document -> new FolderDto.DocumentFolderDto(
-                                    document.getId(),
-                                    document.getFileName(),
-                                    document.getFilePath()))
-                            .collect(Collectors.toList());
-
-                    return new FolderDto(
-                            folder.getId(),
-                            folder.getName(),
-                            folder.getLocalPath(),
-                            subfolderDtos,
-                            documentDtos
-                    );
-                })
+                .map(this::convertToFoldersDto)
                 .collect(Collectors.toList());
     }
 
@@ -499,12 +486,16 @@ public class FolderService {
                         subfolder.getLocalPath()))
                 .collect(Collectors.toList());
 
-        List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
-                .filter(document -> !document.isArchived())
+        List<FolderDto.DocumentFolderDto> documentFolderDtos = folder.getDocuments().stream()
                 .map(document -> new FolderDto.DocumentFolderDto(
                         document.getId(),
                         document.getFileName(),
-                        document.getFilePath()))
+                        document.getFilePath(),
+                        document.getKeyword(),
+                        document.getDescription(),
+                        document.getVersion(),
+                        document.getComment()
+                ))
                 .collect(Collectors.toList());
 
         return new FolderDto(
@@ -512,8 +503,13 @@ public class FolderService {
                 folder.getName(),
                 folder.getLocalPath(),
                 subfolderDtos,
-                documentDtos
+                documentFolderDtos
         );
+    }
+
+    public List<Folder> getAllFolderBasedUserId(long userId)
+    {
+        return folderRepository.findByUserId(userId);
     }
 
 

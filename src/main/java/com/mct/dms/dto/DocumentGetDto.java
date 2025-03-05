@@ -1,24 +1,30 @@
 package com.mct.dms.dto;
 
-import java.sql.Date;
-import java.time.LocalDateTime;
+
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@Data
 public class DocumentGetDto {
+
+    public DocumentGetDto(Long id2, String fileName2, List<Long> collect, String createdBy2, Date createdDate2,
+            Long long1, String keyword2, String description2, BigDecimal version2, String comment2,
+            List<Long> notifyUserIds, String filePath2, Date modifiedDate2, Long long2) {
+        //TODO Auto-generated constructor stub
+    }
 
     private Long id;
 
@@ -36,8 +42,10 @@ public class DocumentGetDto {
     private String keyword;
 
     private String description;
+    @JsonSerialize(using = BigDecimalCustomDeserializer.class)
+    private BigDecimal version;
 
-    private double version;
+    private String comment;
 
     private List<Long> notifyUser;
 
@@ -46,7 +54,7 @@ public class DocumentGetDto {
     private String fileUrl;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime modifiedDate;
+    private Date modifiedDate;
 
-    // private List<User> users;
+    private Long folderId;
 }

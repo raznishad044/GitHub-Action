@@ -1,19 +1,20 @@
 package com.mct.dms.dto;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 public class DocumentRequestDto {
 
     private Long id;
@@ -37,7 +38,8 @@ public class DocumentRequestDto {
 
     private String description;
 
-    private double version;
+    @JsonSerialize(using = BigDecimalCustomDeserializer.class)
+    private BigDecimal version;
 
     // List of user IDs for notifications
     private List<Long> notifyUsers;

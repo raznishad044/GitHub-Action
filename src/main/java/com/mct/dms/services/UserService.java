@@ -120,7 +120,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
 
         user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
     log.info("Token expiry date set to: {}", user.getSetTokenExpiryDate());
-        user.setCreateDate(LocalDateTime.now());
+        user.setCreateDate(new Date());
         user.setCreatedBy(getLoggedInUserEmail());
     log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
         user = userRepository.save(user);
@@ -221,7 +221,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         user.setActive(false);
         user.setToken(UUID.randomUUID().toString());
         user.setCreatedBy(getLoggedInUserEmail());
-        user.setCreateDate(LocalDateTime.now());
+        user.setCreateDate(new Date());
         log.info("Creating user: {}, createdBy: {}, createDate: {}", email, user.getCreatedBy(), user.getCreateDate());
         return user;
     }
@@ -304,7 +304,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         }
 
         user.setModifiedBy(getLoggedInUserEmail());
-        user.setModifiedDate(LocalDateTime.now());
+        user.setModifiedDate(new Date());
 
         User updatedUser = userRepository.save(user);
         auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), getLoggedInUserEmail());
@@ -313,7 +313,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     }
 
     public List<InviteUserDTO> getAllUsers() {
-        List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
+        List<User> users = userRepository.findAllWithPasswordSet(); // Fetch UserEntity from DB
         List<InviteUserDTO> userDTOs = new ArrayList<>();
 
         for (User user : users) {
@@ -481,6 +481,17 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     public Optional<User> findUserById(final Integer id) {
 
         return userRepository.findById(id);
+    }
+
+    public List<InviteUserDTO> getAllUsersWithoutSetPassword() {
+        List<User> users = userRepository.findAll(); // Fetch UserEntity from DB
+        List<InviteUserDTO> userDTOs = new ArrayList<>();
+
+        for (User user : users) {
+            userDTOs.add(convertToDTO(user)); // Convert each UserEntity to InviteUserDTO
+        }
+
+        return userDTOs;
     }
 }
 

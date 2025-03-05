@@ -1,9 +1,6 @@
 package com.mct.dms.entities;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -11,7 +8,7 @@ import org.hibernate.envers.Audited;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-//@Audited
+@Data
 public class AutomationAcknowledge {
 
     @Id
@@ -19,14 +16,14 @@ public class AutomationAcknowledge {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "acknowledger_id", nullable = false)
+    @JoinColumn(name = "acknowledger_id")
     private User acknowledger;
 
     @ManyToOne
     @JoinColumn(name = "document_id")
     private DocumentEntity document;
 
-    @Column(name = "acknowledge_status", nullable = false)
+    @Column(name = "acknowledge_status")
     private String acknowledgeStatus; // Status of the acknowledgment (Approved/Rejected)
 
     @Column(name = "comments")

@@ -2,17 +2,14 @@ package com.mct.dms.dto;
 
 import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.entities.Group;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
+@Data
 public class UserDto extends AbstractModel {
 
     private Long id;

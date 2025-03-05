@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+import com.mct.dms.dto.UserAssignAutomationDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
@@ -19,14 +20,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -50,17 +51,20 @@ public class AutomationWorkflowService {
     @Autowired
     private NotificationService notificationService;
 
-
-
     @Autowired
     private DocumentRepository documentRepository;
 
     @Autowired
-    private AutomationWorkflowTemplateRepository workflowTemplateRepository;
+    private AutomationUserAssignWorkflowRepository automationUserAssignWorkflowRepository;
 
+    @Autowired
+    private AutomationWorkflowTemplateRepository workflowTemplateRepository;
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private DocumentFileService documentFileService;
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
@@ -73,7 +77,7 @@ public class AutomationWorkflowService {
 
 
     private String generateDocumentUrl(DocumentEntity document) {
-        return "http://192.168.100.167:8080/documents/" + document.getFilePath();
+        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId();
     }
 
 
@@ -96,7 +100,7 @@ public class AutomationWorkflowService {
         template.setUsers(users);
         String loggedInUserEmail = getLoggedInUserEmail();
         template.setCreatedBy(loggedInUserEmail);
-        template.setCreateDate(LocalDateTime.now()); // Set the createDate to the current date and time
+        template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
         auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
@@ -122,12 +126,16 @@ public class AutomationWorkflowService {
     }
 
     public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
+        log.info("Starting workflow assignment for document");
+        StringBuilder statusBuilder = new StringBuilder();
         if (request.getDocumentId() == null && (request.getFile() == null || request.getFile().isEmpty())) {
+            log.error("Validation failed: Either documentId or file must be provided");
             throw new IllegalArgumentException("Either documentId or file must be provided");
         }
         DocumentEntity document;
 
         if (request.getDocumentId() != null) {
+            log.info("Fetching existing document with ID: {}", request.getDocumentId());
             // Use existing document
             document = documentRepository.findById(request.getDocumentId())
                     .orElseThrow(() -> new RuntimeException("Document not found"));
@@ -135,6 +143,7 @@ public class AutomationWorkflowService {
 
             String fileName = request.getFile().getOriginalFilename();
             String folderPath = getFolderPathById(request.getFolderId());
+            log.info("Checking if file '{}' already exists in folder '{}'", fileName, folderPath);
 
             // Check if the file already exists in the repository
             if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUserEmail())) {
@@ -142,6 +151,7 @@ public class AutomationWorkflowService {
                 throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
             }
             // Upload new document
+            log.info("Uploading new document '{}'", fileName);
             document = new DocumentEntity();
             String fileNames = request.getFile().getOriginalFilename();
             String filePath = saveFile(request.getFile(),request.getFolderId());
@@ -149,16 +159,25 @@ public class AutomationWorkflowService {
             document.setFilePath(filePath);
             document.setCreatedBy(getLoggedInUserEmail());
             document.setCreatedDate(new Date());
-            documentRepository.save(document);
+            document.setVersion(BigDecimal.valueOf(1.0));
 
+            // Set the folder in the document entity
+            Folder folder = folderRepository.findById(request.getFolderId())
+                    .orElseThrow(() -> new RuntimeException("Folder not found"));
+            document.setFolder(folder);
+
+            documentRepository.save(document);
+            log.info("Document '{}' saved successfully with ID {}", fileName, document.getId());
             auditLogService.logAction("New document uploaded", "Document", document.getId(), document.getCreatedBy());
         } else {
+            log.error("Validation failed: Either documentId or file must be provided");
             throw new IllegalArgumentException("Either documentId or file must be provided");
         }
-
+        log.info("Fetching workflow template with ID: {}", request.getWorkflowTemplateId());
         AutomationWorkflowTemplate template = workflowTemplateRepository.findById(request.getWorkflowTemplateId())
                 .orElseThrow(() -> new RuntimeException("Workflow template not found"));
 
+        log.info("Fetching initiator user with ID: {}", request.getInitiatorUserId());
         User initiator = userRepository.findById(Math.toIntExact(request.getInitiatorUserId()))
                 .orElseThrow(() -> new RuntimeException("Initiator not found"));
         document.setInitiator(initiator);
@@ -170,14 +189,36 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
         workflowTemplateRepository.save(template);
 
+        log.info("Workflow assigned to document '{}'", document.getFileName());
         auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
 
         String documentUrl = generateDocumentUrl(document);
 
+        log.info("Sending notification to initiator '{}'", initiator.getEmail());
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                 "You have initiated the workflow for approval of document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
 
+        log.info("Processing workflow for document '{}'", document.getFileName());
         processWorkflow(document, template);
+
+
+        for (User user : template.getUsers()) {
+            log.info("Assigning user '{}' to workflow '{}'", user.getEmail(), template.getRuleName());
+            String userStatus = "Pending";
+            statusBuilder.append(userStatus);
+
+            AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+            assignment.setUser(user);
+            assignment.setWorkflowName(template.getRuleName());
+            assignment.setDocumentId(document.getId());
+            assignment.setInitiatedBy(document.getInitiator().getFullName());
+            assignment.setRequestDate(new Date());
+            assignment.setStatus(userStatus);
+            automationUserAssignWorkflowRepository.save(assignment);
+
+            log.info("User '{}' assigned successfully to document '{}'", user.getEmail(), document.getFileName());
+        }
+        log.info("Workflow assignment completed successfully for document '{}'", document.getFileName());
         return new AutomationWorkflowResponse("Workflow assigned to document successfully", document.getStatus());
     }
 
@@ -344,11 +385,16 @@ public class AutomationWorkflowService {
         if (template == null) {
             throw new RuntimeException("Workflow template not associated with document");
         }
-
-
         WorkflowType workflowType = template.getWorkflowType();
         WorkflowProcessType processType = template.getWorkflowProcessType();
 
+        AutomationUserAssignWorkflow assignment = automationUserAssignWorkflowRepository
+                .findByDocumentIdAndUserId(document.getId(), request.getUserId())
+                .orElseThrow(() -> new RuntimeException("User assignment not found"));
+
+        assignment.setStatus(request.getAction()); // Update the status based on the user's action
+
+        automationUserAssignWorkflowRepository.save(assignment);
         switch (workflowType) {
             case APPROVAL:
                 handleApproval(document, request.getUserId(), request.getAction(), processType);
@@ -365,27 +411,84 @@ public class AutomationWorkflowService {
 
         // Notify the initiator about the document status change
         // Notify the initiator only when the document status changes to Approved or Rejected
-        if ("Approved".equalsIgnoreCase(document.getStatus()) || "Rejected".equalsIgnoreCase(document.getStatus())) {
+//        if ("Approved".equalsIgnoreCase(document.getStatus()) || "Rejected".equalsIgnoreCase(document.getStatus())) {
+//
+//            document.setWorkflowTemplate(null);
+//            documentRepository.save(document);
+//
+//            User initiator = document.getInitiator();
+//            if (initiator != null) {
+//                notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
+//                        "Document '" + document.getFileName() + "' status changed to: " + document.getStatus());
+//            }
+//
+//
+//        // Notify all approvers if the document is approved or rejected
+//        List<Long> approverIds = template.getUserIds();
+//        String documentUrl = generateDocumentUrl(document);
+//        notificationService.sendNotificationToUsers(approverIds, document.getId(),
+//                "Document '" + document.getFileName() + "' has been " + document.getStatus() + ". You can view the document here: " + documentUrl);
+//    }
+//        return new AutomaticUserHandleResponse(true, "User action handled successfully", document.getStatus());
 
-            document.setWorkflowTemplate(null);
-            documentRepository.save(document);
+        boolean allUsersCompleted = checkAllUsersCompleted(document, workflowType);
 
-            User initiator = document.getInitiator();
-            if (initiator != null) {
-                notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                        "Document '" + document.getFileName() + "' status changed to: " + document.getStatus());
-            }
+        if (allUsersCompleted) {
+            updateDocumentStatus(document, workflowType);
+        } else {
+            document.setStatus("Pending");
+        }
 
+        documentRepository.save(document);
 
-        // Notify all approvers if the document is approved or rejected
-        List<Long> approverIds = template.getUserIds();
-        String documentUrl = generateDocumentUrl(document);
-        notificationService.sendNotificationToUsers(approverIds, document.getId(),
-                "Document '" + document.getFileName() + "' has been " + document.getStatus() + ". You can view the document here: " + documentUrl);
-    }
         return new AutomaticUserHandleResponse(true, "User action handled successfully", document.getStatus());
-
     }
+
+    private boolean checkAllUsersCompleted(DocumentEntity document, WorkflowType workflowType) {
+        switch (workflowType) {
+            case APPROVAL:
+                return approvalRepository.findByDocument(document).stream()
+                        .allMatch(a -> !"Pending".equalsIgnoreCase(a.getApprovalStatus()));
+            case REVIEWER:
+                return reviewerRepository.findByDocument(document).stream()
+                        .allMatch(r -> !"Pending".equalsIgnoreCase(r.getReviewStatus()));
+            case ACKNOWLEDGER:
+                return acknowledgerRepository.findByDocument(document).stream()
+                        .allMatch(a -> !"Pending".equalsIgnoreCase(a.getAcknowledgeStatus()));
+            default:
+                return false;
+        }
+    }
+
+    private void updateDocumentStatus(DocumentEntity document, WorkflowType workflowType) {
+        switch (workflowType) {
+            case APPROVAL:
+                if (approvalRepository.findByDocument(document).stream()
+                        .allMatch(a -> "Approved".equalsIgnoreCase(a.getApprovalStatus()))) {
+                    document.setStatus("Approved");
+                } else {
+                    document.setStatus("Rejected");
+                }
+                break;
+            case REVIEWER:
+                if (reviewerRepository.findByDocument(document).stream()
+                        .allMatch(r -> "Approved".equalsIgnoreCase(r.getReviewStatus()))) {
+                    document.setStatus("Reviewed");
+                } else {
+                    document.setStatus("Rejected");
+                }
+                break;
+            case ACKNOWLEDGER:
+                if (acknowledgerRepository.findByDocument(document).stream()
+                        .allMatch(a -> "Approved".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
+                    document.setStatus("Acknowledged");
+                } else {
+                    document.setStatus("Rejected");
+                }
+                break;
+        }
+    }
+
 
     private void handleApproval(DocumentEntity document, Long userId, String action, WorkflowProcessType processType) {
         if (processType == WorkflowProcessType.SERIAL) {
@@ -597,7 +700,7 @@ public class AutomationWorkflowService {
 
         template.setRuleName(request.getRuleName());
         template.setLastModifiedby(getLoggedInUserEmail());
-        template.setModifiedDate(LocalDateTime.now());
+        template.setModifiedDate(new Date());
 
         workflowTemplateRepository.save(template);
         auditLogService.logAction("Workflow template edited", "Template", template.getId(), template.getLastModifiedby());
@@ -613,11 +716,49 @@ public class AutomationWorkflowService {
         return new AutomationWorkflowResponse("Workflow template deleted successfully", "Deleted");
     }
 
+    public AutomationWorkflowTemplate getWorkflowTemplateById(Long workflowTemplateId) {
+        return workflowTemplateRepository.findById(workflowTemplateId)
+                .orElseThrow(() -> new RuntimeException("Workflow template not found"));
+    }
+
+    public List<UserAssignAutomationDto> getUserAssignments(Long userId) {
+        log.info("Fetching user assignments for user ID: {}", userId);
+        List<AutomationUserAssignWorkflow> assignments = automationUserAssignWorkflowRepository.findByUserId(userId);
+
+        if (assignments.isEmpty()) {
+            log.warn("No assignments found for user ID: {}", userId);
+        } else {
+            log.info("Found {} assignments for user ID: {}", assignments.size(), userId);
+        }
+
+        return assignments.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    private UserAssignAutomationDto convertToDto(AutomationUserAssignWorkflow assignment) {
+        if (assignment == null) {
+            log.error("Assignment is null, cannot convert to DTO.");
+            return null;
+        }
+        return new UserAssignAutomationDto(
+                assignment.getId(),
+                assignment.getWorkflowName(),
+                assignment.getDocumentId(),
+                assignment.getInitiatedBy(),
+                assignment.getStatus(),
+                assignment.getRequestDate()
+        );
+    }
+
+    public long countDocumentsUsingWorkflow(Long workflowTemplateId) {
+        log.info("Counting documents using workflow template ID: {}", workflowTemplateId);
+        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(workflowTemplateId)
+                .orElseThrow(() -> new RuntimeException("Workflow template not found"));
+
+        long count = documentRepository.findByWorkflowTemplate(template).size();
+        log.info("Found {} documents using workflow template ID: {}", count, workflowTemplateId);
+        return count;
+    }
 
 }
-
-
-
-
-
-

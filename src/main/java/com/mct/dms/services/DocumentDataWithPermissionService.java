@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import com.mct.dms.dto.DocumentGetDto;
+import com.mct.dms.dto.PermissionResponseDto;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.exceptions.FoldernotFoundException;
@@ -160,7 +162,7 @@ public class DocumentDataWithPermissionService {
         }
 
         DocumentEntity documentEntity = new DocumentEntity();
-        documentEntity.setVersion(1.0);
+        documentEntity.setVersion(BigDecimal.valueOf(1.0));
 
         // Get the current logged-in user's username
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -248,7 +250,9 @@ public class DocumentDataWithPermissionService {
     }
 
     private void incrementVersion(DocumentEntity documentEntity) {
-        documentEntity.setVersion(documentEntity.getVersion() + 0.1);
+        BigDecimal currentVersion = documentEntity.getVersion();
+        BigDecimal increment = BigDecimal.valueOf(0.1);
+        documentEntity.setVersion(currentVersion.add(increment));
     }
 
     private String getLoggedInUsername() {
@@ -391,7 +395,7 @@ public class DocumentDataWithPermissionService {
         document.setComment(comment);
         document.setDescription(description);
         document.setLastModifiedBy(loggedInUserEmail);
-        document.setModifiedDate(LocalDateTime.now());
+        document.setModifiedDate(new Date());
 
 
         // Save the updated document
@@ -465,7 +469,7 @@ public class DocumentDataWithPermissionService {
         }
 
         DocumentEntity documentEntity = new DocumentEntity();
-        documentEntity.setVersion(1.0);
+        documentEntity.setVersion(BigDecimal.valueOf(1.0));
 
         // Get the current logged-in user's username
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -493,10 +497,6 @@ public class DocumentDataWithPermissionService {
 
             documentEntity.setFilePath(fullFilePath.toString());
 
-//
-//        } catch (Exception e) {
-//            throw new RuntimeException("Failed to read file content: " + fileName, e);
-//        }
             // Save document and permissions
             DocumentEntity savedDocument = documentRepository.save(documentEntity);
 
@@ -570,7 +570,7 @@ public class DocumentDataWithPermissionService {
         return documentRepository.findByKeywordContainingIgnoreCase(keyword);
     }
 
-    public List<DocumentSearchDto> searchDocumentsByVersion(double version) {
+    public List<DocumentSearchDto> searchDocumentsByVersion(BigDecimal version) {
         return documentRepository.findByVersion(version);
     }
 
@@ -598,5 +598,51 @@ public class DocumentDataWithPermissionService {
         } else {
             throw new IllegalArgumentException("Document not found with ID: " + documentId);
         }
+    }
+
+    public List<PermissionResponseDto> getPermissionsByDocumentId(Long documentId) {
+        List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(documentId);
+        return permissions.stream().map(permission -> {
+            PermissionResponseDto dto = new PermissionResponseDto();
+            dto.setId(permission.getId());
+            dto.setDocumentName(permission.getDocument().getFileName());
+            dto.setUserId(permission.getUser() != null ? permission.getUser().getId() : null);
+            dto.setUserName(permission.getUser() != null ? permission.getUser().getFullName() : null);
+            dto.setEmail(permission.getUser()!=null ? permission.getUser().getEmail() :null);
+            dto.setDepartmentName(permission.getDepartment() != null ? permission.getDepartment().getDepartmentName() : null);
+            dto.setRole(permission.getRoles());
+            dto.setCanRead(permission.getCanRead());
+            dto.setCanWrite(permission.getCanWrite());
+            dto.setCanEdit(permission.getCanEdit());
+            dto.setCanDownload(permission.getCanDownload());
+            dto.setCanDelete(permission.getCanDelete());
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    public List<DocumentGetDto> getDocumentsByUserEmail(String email) {
+        List<DocumentEntity> documents = documentRepository.findByCreatedBy(email);
+        return documents.stream()
+                .map(this::convertToDocumentGetDto)
+                .collect(Collectors.toList());
+    }
+
+    private DocumentGetDto convertToDocumentGetDto(DocumentEntity document) {
+        return new DocumentGetDto(
+                document.getId(),
+                document.getFileName(),
+                document.getAssignToDepartments().stream().map(Department::getId).collect(Collectors.toList()),
+                document.getCreatedBy(),
+                document.getCreatedDate(),
+                document.getAssignToOwner() != null ? document.getAssignToOwner().getId() : null,
+                document.getKeyword(),
+                document.getDescription(),
+                document.getVersion(),
+                document.getComment(),
+                document.getNotifyUserIds(),
+                document.getFilePath(),
+                document.getModifiedDate(),
+                document.getFolder() != null ? document.getFolder().getId() : null
+        );
     }
 }

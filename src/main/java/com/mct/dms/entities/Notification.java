@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,17 +10,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 @ToString
 @Table(name="notification")
 public class Notification {
@@ -40,6 +38,6 @@ public class Notification {
 
     private String message;
 
-    private LocalDateTime timestamp;
+    private Date timestamp;
 
 }

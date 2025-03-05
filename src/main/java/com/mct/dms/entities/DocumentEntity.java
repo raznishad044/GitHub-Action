@@ -1,11 +1,13 @@
 package com.mct.dms.entities;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
@@ -17,12 +19,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -30,6 +26,7 @@ import lombok.ToString;
 @ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
         name = "document",
@@ -71,7 +68,8 @@ public class DocumentEntity {
     private String keyword;
     private String comment;
     private String description;
-    private double version;
+    @Column(name = "version", precision = 3,scale = 1)
+    private BigDecimal version;
 
     // ElementCollection to store user IDs for notifications
     @ElementCollection
@@ -86,10 +84,6 @@ public class DocumentEntity {
     @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
     // Prevent the document from serializing the related PermissionForDocument
     private Set<PermissionForDocument> permissions;
-
-//    @ManyToOne
-//    @JoinColumn(name = "current_acknowledger_id")
-//    private User currentAcknowledger;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "initiator_id", nullable = true)
@@ -132,7 +126,7 @@ public class DocumentEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private LocalDateTime modifiedDate;
+    private Date modifiedDate;
 
     @ManyToOne
     @JoinColumn(name = "manualWorkflow_id")

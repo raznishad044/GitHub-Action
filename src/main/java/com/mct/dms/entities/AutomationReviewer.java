@@ -1,10 +1,7 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -12,6 +9,7 @@ import org.hibernate.envers.Audited;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 //@Audited
 public class AutomationReviewer {
 
@@ -24,10 +22,10 @@ public class AutomationReviewer {
     private DocumentEntity document;
 
     @ManyToOne
-    @JoinColumn(name = "reviewer_id", nullable = false)
+    @JoinColumn(name = "reviewer_id")
     private User reviewer; // Reviewer details
 
-    @Column(name = "review_status", nullable = false)
+    @Column(name = "review_status")
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob

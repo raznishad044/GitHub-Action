@@ -27,4 +27,6 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
 
     @Query("SELECT f FROM Folder f WHERE f.user.id = :userId AND f.parentFolder IS NULL AND f.archived = false")
     List<Folder> findTopLevelFoldersByUserId(@Param("userId") Long userId);
+
+    List<Folder> findByUserId(Long userId);
 }

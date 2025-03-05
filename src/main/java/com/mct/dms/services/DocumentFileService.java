@@ -17,8 +17,6 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -102,10 +100,10 @@ public class DocumentFileService {
             Optional<DocumentEntity> existingFile = documentRepository.findByFileName(fileName);
             if (existingFile.isPresent()) {
                 documentEntity = existingFile.get();
-                documentEntity.setVersion(incrementVersion(documentEntity.getVersion()));
+                documentEntity.setVersion(BigDecimal.valueOf(incrementVersion(documentEntity.getVersion())));
             }
         } else {
-            documentEntity.setVersion(1.0);
+            documentEntity.setVersion(BigDecimal.valueOf(1.0));
         }
 
         // **Get the current logged-in user's username**
@@ -140,8 +138,8 @@ public class DocumentFileService {
         return documentRepository.save(documentEntity);
     }
 
-    private Double incrementVersion(Double currentVersion) {
-        BigDecimal newVersion = new BigDecimal(currentVersion).add(BigDecimal.valueOf(0.1));
+    private Double incrementVersion(BigDecimal currentVersion) {
+        BigDecimal newVersion = new BigDecimal(String.valueOf(currentVersion)).add(BigDecimal.valueOf(0.1));
         return newVersion.doubleValue();
     }
 
@@ -171,6 +169,7 @@ public class DocumentFileService {
             dto.setDescription(entity.getDescription());
             dto.setVersion(entity.getVersion());
             dto.setFilePath(entity.getFilePath());
+            dto.setComment(entity.getComment());
             dto.setModifiedDate(entity.getModifiedDate());
             return dto;
         }).collect(Collectors.toList());
@@ -367,41 +366,10 @@ public class DocumentFileService {
         return dto;
     }
 
-    @Value("${server.url}")
-    private String serverUrl;
+    public DocumentGetDto getDocumentById(Long documentId) {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-//    @Transactional
-//    public String generatePublicDocumentLink(Long id) {
-//        Optional<DocumentEntity> doc = documentRepository.findById(id);
-//        if (doc.isPresent()) {
-//            String fileUrl = serverUrl + "/documents/public/view/" + id;  // ✅ Public Link
-//
-//            // ✅ Database me save karna
-//            DocumentEntity document = doc.get();
-//            document.setFileUrl(fileUrl);
-//            documentRepository.save(document);
-//
-//            return fileUrl;
-//        } else {
-//            throw new RuntimeException("Document not found");
-//        }
-//    }
-
-    public Resource getDocumentById(Long id) {
-        Optional<DocumentEntity> doc = documentRepository.findById(id);
-        if (doc.isPresent()) {
-            DocumentEntity document = doc.get();
-            Path path = Paths.get(document.getFilePath());
-            try {
-                return new UrlResource(path.toUri());
-            } catch (MalformedURLException e) {
-                throw new RuntimeException("File not found", e);
-            }
-        } else {
-            throw new RuntimeException("Document not found");
-        }
+        return convertToDocumentGetDto(documentEntity);
     }
-
 }
-    
-

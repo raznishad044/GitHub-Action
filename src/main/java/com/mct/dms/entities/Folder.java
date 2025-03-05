@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -18,10 +19,6 @@ import lombok.Setter;
 
 @Data
 @Entity
-@Setter
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 
@@ -36,7 +33,7 @@ public class Folder {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private LocalDateTime createDate;
+    private Date createDate;
 
     @ManyToOne
     @JsonBackReference

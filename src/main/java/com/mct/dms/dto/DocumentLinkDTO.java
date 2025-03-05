@@ -1,5 +1,6 @@
 package com.mct.dms.dto;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,6 +28,11 @@ public class DocumentLinkDTO {
         this.version = version;
         this.description = description;
         this.comment = comment;
+    }
+
+    public DocumentLinkDTO(Long id2, String fileName2, String filePath2, String createdBy2, Date createdDate2,
+            BigDecimal version2, String description2, String comment2) {
+        //TODO Auto-generated constructor stub
     }
 
 
