@@ -3,8 +3,7 @@ package com.mct.dms.repositories;
 import java.util.List;
 import java.util.Optional;
 
-import com.mct.dms.entities.DocumentEntity;
-import jakarta.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -31,9 +30,5 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
     List<Department> findByDepartmentHead(User departmentHead);
 
-    @Modifying
-    @Transactional
-    @Query("UPDATE DocumentEntity d SET d.fileUrl = :fileUrl WHERE d.id = :id")
-    void updateFileUrl(@Param("id") Long id, @Param("fileUrl") String fileUrl);
 
  }

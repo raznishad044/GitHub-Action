@@ -62,7 +62,6 @@ public class DocumentEntity {
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    //@JsonIgnore
     private Date createdDate;
 
     @ManyToOne
@@ -147,4 +146,8 @@ public class DocumentEntity {
     public byte[] getContent() {
         return new byte[0];
     }
+
+
+
+
 }
