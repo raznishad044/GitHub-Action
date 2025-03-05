@@ -28,7 +28,7 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class User extends AbstractEntity {
+public class  User extends AbstractEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

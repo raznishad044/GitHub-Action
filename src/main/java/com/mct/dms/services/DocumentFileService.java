@@ -2,18 +2,18 @@ package com.mct.dms.services;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
+import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,8 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.validators.FileFormatValidator;
+//import com.mct.dms.impl.EmailServiceImpl;
+
 @Slf4j
 @Service
 public class DocumentFileService {
@@ -32,14 +32,14 @@ public class DocumentFileService {
     @Autowired
     private DocumentRepository documentRepository;
 
-    @Autowired
-    private DepartmentRepository departmentRepository;
+//    @Autowired
+//    private DepartmentRepository departmentRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+//    @Autowired
+//    private UserRepository userRepository;
 
-    @Autowired
-    private EmailServiceImpl emailService;
+//    @Autowired
+//    private EmailServiceImpl emailService;
 
     @Autowired
     private PermissionRepo permissionRepo;
