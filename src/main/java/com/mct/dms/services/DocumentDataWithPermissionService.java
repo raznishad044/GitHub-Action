@@ -645,4 +645,14 @@ public class DocumentDataWithPermissionService {
                 document.getFolder() != null ? document.getFolder().getId() : null
         );
     }
+
+//    public byte[] readDocumentContent(DocumentEntity document) throws IOException {
+//        Path documentPath = Paths.get(document.getFilePath());
+//
+//        if (!Files.exists(documentPath)) {
+//            throw new IOException("Document file not found at path: " + document.getFilePath());
+//        }
+//
+//        return Files.readAllBytes(documentPath);
+//    }
 }

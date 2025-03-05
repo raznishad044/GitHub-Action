@@ -1,6 +1,7 @@
 package com.mct.dms.controller;
 
 
+import com.mct.dms.dto.AutomationWorkflowTemplateDto;
 import com.mct.dms.dto.UserAssignAutomationDto;
 import com.mct.dms.entities.AutomationWorkflowTemplate;
 import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
@@ -28,9 +29,14 @@ public class AutomationWorkflowController {
 
 
     @GetMapping("/getTemplate")
-    public ResponseEntity<List<AutomationWorkflowTemplate>> getAllWorkflowTemplates() {
-        List<AutomationWorkflowTemplate> templates = automationWorkflowService.getAllWorkflowTemplates();
-        return ResponseEntity.ok(templates);
+
+    public ResponseEntity<List<AutomationWorkflowTemplateDto>> getAllWorkflowTemplates() {
+        try {
+            List<AutomationWorkflowTemplateDto> workflowTemplates = automationWorkflowService.getAllWorkflowTemplates();
+            return ResponseEntity.ok(workflowTemplates);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
     @PostMapping("/createTemplate")
@@ -110,6 +116,12 @@ public class AutomationWorkflowController {
         log.info("Received request to count documents using workflow template ID: {}", workflowTemplateId);
         long count = automationWorkflowService.countDocumentsUsingWorkflow(workflowTemplateId);
         return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/user/{createdBy}")
+    public ResponseEntity<List<AutomationWorkflowTemplateDto>> getWorkflowsByCreatedBy(@PathVariable String createdBy) {
+        List<AutomationWorkflowTemplateDto> workflows = automationWorkflowService.getWorkflowsByCreatedBy(createdBy);
+        return ResponseEntity.ok(workflows);
     }
 
 }

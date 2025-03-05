@@ -6,6 +6,7 @@ import com.mct.dms.entities.Folder;
 import com.mct.dms.services.FolderGetDto;
 import com.mct.dms.services.FolderService;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
+@Slf4j
 @RequestMapping("/folder")
 public class FolderController {
 
@@ -126,16 +128,40 @@ public class FolderController {
 
     @GetMapping("/userAll/{userId}")
     public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable Long userId) {
+        log.info("Fetching all folders for user ID: {}", userId);
+
         List<FolderDto> folders = folderService.getAllFoldersByUserId(userId);
+
+        if (folders.isEmpty()) {
+            log.warn("No folders found for user ID: {}", userId);
+        } else {
+            log.info("Found {} folders for user ID: {}", folders.size(), userId);
+        }
+
         return ResponseEntity.ok(folders);
     }
 
 
-//    @GetMapping("/getFolder/{userId}")
-//    public List<Folder> getAllFoldersByUserIds(@PathVariable Long userId) {
-//         return folderService.getAllFolderBasedUserId(userId);
-//
-//    }
+
+    @GetMapping("/user/{userId}/all")
+    public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable long userId) {
+        try {
+            List<FolderDto> folderDtos = folderService.getAllFolderBasedUserId(userId);
+            return ResponseEntity.ok(folderDtos);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
+    }
+
+    @GetMapping("/archived/user")
+    public ResponseEntity<List<FolderDto>> getArchivedFoldersByUserId(@RequestParam Long userId) {
+        try {
+            List<FolderDto> archivedFolders = folderService.getArchivedFoldersByUserId(userId);
+            return ResponseEntity.ok(archivedFolders);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
+    }
 
 
 }

@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Audited
-@Data
 @Table(name = "baseWorkflow")
 public class BaseWorkflow {
 

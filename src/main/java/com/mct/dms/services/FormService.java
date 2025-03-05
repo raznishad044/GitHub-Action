@@ -4,6 +4,7 @@ import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ import java.util.Date;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class FormService {
 
@@ -513,8 +515,32 @@ public class FormService {
 
     public List<Form> getAll()
     {
-         return formRepository.findAll();
+        return formRepository.findAll();
     }
+    public List<FormDto> getFormsByCreatedBy(String createdBy) {
+        log.info("Fetching forms created by user: {}", createdBy);
+
+        // Fetch forms created by the specified user
+        List<Form> forms = formRepository.findFormsByCreatedBy(createdBy);
+
+        return forms.stream()
+                .map(this::toFormDtos)
+                .collect(Collectors.toList());
+    }
+
+    private FormDto toFormDtos(Form form) {
+        FormDto formDto = new FormDto();
+        formDto.setId(form.getId());
+        formDto.setFormName(form.getFormName());
+        formDto.setUuid(form.getUuid());
+        formDto.setFormLink(form.getFormLink());
+        formDto.setDescription(form.getDescription());
+        formDto.setSections(form.getSections().stream()
+                .map(this::toSectionDto)
+                .collect(Collectors.toList()));
+        return formDto;
+    }
+
 
 
 }

@@ -235,6 +235,14 @@ public class FormController {
             return ResponseEntity.status(500).body("An error occurred while deleting the form.");
         }
     }
+
+
+
+    @GetMapping("/user")
+    public ResponseEntity<List<FormDto>> getFormsByCreatedBy(@RequestParam String createdBy) {
+        List<FormDto> forms = formService.getFormsByCreatedBy(createdBy);
+        return ResponseEntity.ok(forms);
+    }
 }
 
 

@@ -5,6 +5,8 @@ import java.util.Map;
 import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.services.AuditLogService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,10 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
@@ -71,16 +70,27 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
     }
 
-    @PostMapping("/setPassword")
-    public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
+    @PostMapping("/set-password")
+    public ResponseEntity<String> setPassword(
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody SetPasswordDTO passwordDTO
+    ) {
+        if (!authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body("Invalid token format");
+        }
+
+        // Extract token (remove "Bearer " prefix)
+        String token = authHeader.substring(7);
+        passwordDTO.setToken(token);
+
         try {
-            // Call the service to set the password
             registrationEmailService.setPassword(passwordDTO);
-            return ResponseEntity.ok("Password has been set successfully.");
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.ok("Password successfully updated.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
 
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
@@ -143,9 +153,13 @@ public class AuthController {
 
     // User logout
     @PostMapping("/signout")
-    public ResponseEntity<?> logoutUser() {
+    public ResponseEntity<?> logoutUser(HttpServletRequest  request) {
         // Clean the JWT token from the cookie
 
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
         // Retrieve the logged-in user's email
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";

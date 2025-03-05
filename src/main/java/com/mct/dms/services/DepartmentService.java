@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import com.mct.dms.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
 
+@Slf4j
 @Service
 public class DepartmentService {
 
@@ -39,7 +41,7 @@ public class DepartmentService {
     @Autowired
     private PermissionRepo permissionRepo;
 
-    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+
 
     @Autowired
     private AuditLogService auditLogService;
@@ -66,28 +68,46 @@ public class DepartmentService {
     }
 
     public List<DepartmentDtoList> getAllDepartments() {
-        return departmentRepository.findAll().stream().map(department -> {
+        log.info("Fetching all departments from the database.");
+
+        List<DepartmentDtoList> departmentDtos = departmentRepository.findAll().stream().map(department -> {
+            log.info("Processing department: ID={}, Name={}", department.getId(), department.getDepartmentName());
+
             DepartmentDtoList dto = new DepartmentDtoList();
             dto.setId(department.getId());
             dto.setDepartmentName(department.getDepartmentName());
-            dto.setDepartmentHead(department.getDepartmentHead());
+
+            // Set only departmentHeadId instead of entire departmentHead
+            if (department.getDepartmentHead() != null) {
+                dto.setDepartmentHeadId(department.getDepartmentHead().getId());
+                dto.setDepartmentHeadFullName(department.getDepartmentHead().getFullName());
+                dto.setDepartmentHeadEmail(department.getDepartmentHead().getEmail());
+            }
+
             dto.setCreatedBy(department.getCreatedBy());
 
-            // Initialize and map users explicitly
+            // Map users
             List<UserDto> userDtos = department.getUsers() != null
                     ? department.getUsers().stream().map(user -> {
-                        UserDto userDto = new UserDto();
-                        userDto.setId(user.getId());
-                        userDto.setFullName(user.getFullName());
-                        userDto.setEmail(user.getEmail());
-                        return userDto;
-                    }).collect(Collectors.toList())
+                log.info("Mapping user: ID={}, Name={}, Email={}", user.getId(), user.getFullName(), user.getEmail());
+                UserDto userDto = new UserDto();
+                userDto.setId(user.getId());
+                userDto.setFullName(user.getFullName());
+                userDto.setEmail(user.getEmail());
+                return userDto;
+            }).collect(Collectors.toList())
                     : List.of();
 
             dto.setUsers(userDtos);
 
+            log.info("Mapped {} users for department ID={}", userDtos.size(), department.getId());
+
             return dto;
         }).collect(Collectors.toList());
+
+        log.info("Successfully retrieved {} departments.", departmentDtos.size());
+
+        return departmentDtos;
     }
 
     /**

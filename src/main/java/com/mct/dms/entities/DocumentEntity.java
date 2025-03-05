@@ -141,4 +141,6 @@ public class DocumentEntity {
     public byte[] getContent() {
         return new byte[0];
     }
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    public Date documentArchievedDate;
 }

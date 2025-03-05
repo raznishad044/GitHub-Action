@@ -242,6 +242,7 @@ public class DocumentFileService {
             throw new IllegalStateException("Document is in use with an active workflow.");
         }
         document.setArchived(true);
+        document.setDocumentArchievedDate(new Date());
         documentRepository.save(document);
 
         // Archive associated permissions
@@ -371,5 +372,37 @@ public class DocumentFileService {
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
         return convertToDocumentGetDto(documentEntity);
+    }
+
+    public List<DocumentGetDto> getArchivedDocumentsByCreatedBy(String createdBy) {
+        log.info("Fetching archived documents created by user: {}", createdBy);
+
+        // Fetch archived documents created by the specified user
+        List<DocumentEntity> archivedDocuments = documentRepository.findArchivedDocumentsByCreatedBy(createdBy);
+
+        return archivedDocuments.stream()
+                .map(this::convertToDocumentGetDtos)
+                .collect(Collectors.toList());
+    }
+
+    private DocumentGetDto convertToDocumentGetDtos(DocumentEntity entity) {
+        DocumentGetDto dto = new DocumentGetDto();
+        dto.setId(entity.getId());
+        dto.setFileName(entity.getFileName());
+        dto.setAssignToDepartmentIds(entity.getAssignToDepartments()
+                .stream()
+                .map(Department::getId)
+                .toList());
+        dto.setCreatedBy(entity.getCreatedBy());
+        dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+        dto.setAssignToOwnerId(entity.getAssignToOwner() != null ?
+                entity.getAssignToOwner().getId() : null);
+        dto.setKeyword(entity.getKeyword());
+        dto.setDescription(entity.getDescription());
+        dto.setVersion(entity.getVersion());
+        dto.setFilePath(entity.getFilePath());
+        dto.setModifiedDate(entity.getModifiedDate());
+        dto.setDocumentArchievedDate(entity.getDocumentArchievedDate());
+        return dto;
     }
 }

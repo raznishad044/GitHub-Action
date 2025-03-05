@@ -49,4 +49,10 @@ public class DocumentGetDto {
     private Date modifiedDate;
 
     private Long folderId;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date documentArchievedDate;
+
+    public <R> DocumentGetDto(Long id, String fileName, R collect, String createdBy, Date createdDate, Long aLong, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUserIds, String filePath, Date modifiedDate, Long aLong1) {
+    }
 }

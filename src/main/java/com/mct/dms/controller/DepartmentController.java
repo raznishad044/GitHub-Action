@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import com.mct.dms.responseDto.DepartmentResponseDto;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,7 @@ import com.mct.dms.dto.DepartmentDto;
 import com.mct.dms.dto.DepartmentDtoList;
 import com.mct.dms.entities.Department;
 import com.mct.dms.services.DepartmentService;
-
+@Slf4j
 @RestController
 @RequestMapping("/department")
 public class DepartmentController {
@@ -46,9 +47,14 @@ public class DepartmentController {
 
     @GetMapping("/getAll")
     public List<DepartmentDtoList> getAllDepartments() {
-        return departmentService.getAllDepartments();
-    }
+        log.info("Received request to fetch all departments.");
 
+        List<DepartmentDtoList> departments = departmentService.getAllDepartments();
+
+        log.info("Successfully fetched {} departments.", departments.size());
+
+        return departments;
+    }
     /**
      * Update department
      */

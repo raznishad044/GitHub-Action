@@ -455,9 +455,20 @@ public class FolderService {
 
     @Transactional
     public List<FolderDto> getAllFoldersByUserId(Long userId) {
-        List<Folder> folders = folderRepository.findAll().stream()
-                .filter(folder -> folder.getUser().getId().equals(userId))
-                .collect(Collectors.toList());
+        List<Folder> folders;
+
+        if (userId == null) {
+            // If userId is null, retrieve all folders
+
+            folders = folderRepository.findAll().stream()
+                    .filter(folder -> !folder.isArchived() && folder.getParentFolder() == null)
+                    .collect(Collectors.toList());
+        } else {
+            // Retrieve folders for the specific user
+            folders = folderRepository.findByUserId(userId).stream()
+                    .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
+                    .collect(Collectors.toList());
+        }
 
         return folders.stream()
                 .map(this::convertToFolderDto)
@@ -467,15 +478,24 @@ public class FolderService {
 
     @Transactional
     public List<FolderDto> getFoldersByUserId(Long userId) {
+        log.info("Fetching folders for user ID: {}", userId);
+
         // Fetch only top-level folders for the user
         List<Folder> folders = folderRepository.findByUserId(userId).stream()
                 .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
                 .collect(Collectors.toList());
 
-        return folders.stream()
+        log.info("Found {} top-level folders for user ID: {}", folders.size(), userId);
+
+        List<FolderDto> folderDtos = folders.stream()
                 .map(this::convertToFoldersDto)
                 .collect(Collectors.toList());
+
+        log.info("Converted {} folders to DTOs for user ID: {}", folderDtos.size(), userId);
+
+        return folderDtos;
     }
+
 
     private FolderDto convertToFoldersDto(Folder folder) {
         List<FolderDto.SubfolderDto> subfolderDtos = folder.getSubfolders().stream()
@@ -507,12 +527,53 @@ public class FolderService {
         );
     }
 
-    public List<Folder> getAllFolderBasedUserId(long userId)
-    {
-        return folderRepository.findByUserId(userId);
+    public List<FolderDto> getAllFolderBasedUserId(long userId) {
+        List<Folder> folders = folderRepository.findByUserId(userId);
+        return folders.stream()
+                .flatMap(folder -> getAllFoldersRecursively(folder).stream())
+                .map(this::convertToFolderDtos)
+                .collect(Collectors.toList());
+    }
+
+    private List<Folder> getAllFoldersRecursively(Folder folder) {
+        List<Folder> allFolders = folder.getSubfolders().stream()
+                .flatMap(subfolder -> getAllFoldersRecursively(subfolder).stream())
+                .collect(Collectors.toList());
+        allFolders.add(folder);
+        return allFolders;
+    }
+
+    private FolderDto convertToFolderDtos(Folder folder) {
+        return new FolderDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getLocalPath(),
+                null,
+                null
+        );
     }
 
 
+    @Transactional
+    public List<FolderDto> getArchivedFoldersByUserId(Long userId) {
+        List<Folder> folders;
+
+        if (userId == null) {
+            // If userId is null, retrieve all archived folders
+            folders = folderRepository.findAll().stream()
+                    .filter(folder -> folder.isArchived() && folder.getParentFolder() == null)
+                    .collect(Collectors.toList());
+        } else {
+            // Retrieve archived folders for the specific user
+            folders = folderRepository.findByUserId(userId).stream()
+                    .filter(folder -> folder.isArchived() && folder.getParentFolder() == null)
+                    .collect(Collectors.toList());
+        }
+
+        return folders.stream()
+                .map(this::convertToFolderDto)
+                .collect(Collectors.toList());
+    }
 
 
 }
