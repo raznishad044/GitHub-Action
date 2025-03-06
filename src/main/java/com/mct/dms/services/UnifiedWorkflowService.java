@@ -8,6 +8,7 @@ import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
 import com.mct.dms.requestDto.UnifiedWorkflowRequest;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,6 +29,7 @@ import com.mct.dms.repositories.ReviewerRepository;
 import com.mct.dms.repositories.UserRepository;
 
 @Service
+@Slf4j
 public class UnifiedWorkflowService {
 
     @Autowired
@@ -74,6 +76,7 @@ public class UnifiedWorkflowService {
 
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
 
+        log.info("Starting processWorkflow for documentId: {}", request.getDocumentId());
         BaseWorkflow baseWorkflow = new BaseWorkflow();
         baseWorkflow.setDocumentId(request.getDocumentId());
         baseWorkflow.setInitiatorId(request.getInitiatorId());
@@ -100,7 +103,15 @@ public class UnifiedWorkflowService {
         }
         baseWorkflow.setTableName(tableName);
 
-        baseWorkflowRepository.save(baseWorkflow);
+
+        try {
+            baseWorkflowRepository.save(baseWorkflow);
+            log.info("BaseWorkflow saved successfully with ID: {}", baseWorkflow.getId());
+        } catch (Exception e) {
+            log.error("Error saving BaseWorkflow: {}", e.getMessage(), e);
+            throw new RuntimeException("Error saving BaseWorkflow", e);
+        }
+
         auditLogService.logAction("Workflow initiated", "Document", request.getDocumentId(), loggedInUserEmail);
 
         // Associate the BaseWorkflow with the DocumentEntity
@@ -172,6 +183,7 @@ public class UnifiedWorkflowService {
                 "Acknowledgment process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
+        auditLogService.logAction("Acknowledger serial process initiated", "Document", documentId, getLoggedInUserEmail());
     }
 
     private void processAcknowledgerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
@@ -206,6 +218,7 @@ public class UnifiedWorkflowService {
         String initiationMessage = "You have successfully initiated an acknowledgment process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
         documentRepository.save(document);
+        auditLogService.logAction("Acknowledger parallel process initiated", "Document", documentId, getLoggedInUserEmail());
     }
 
     private void processReviewerSerial(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
@@ -242,6 +255,7 @@ public class UnifiedWorkflowService {
                 "Review process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
+        auditLogService.logAction("Reviewer serial process initiated", "Document", documentId, getLoggedInUserEmail());
     }
 
     private void processReviewerParallel(Long initiatorId, Long documentId, List<Long> userIds,String comments) {
@@ -273,6 +287,7 @@ public class UnifiedWorkflowService {
 
             String notificationMessage = "Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl;
             notificationService.sendNotificationToUsers(List.of(reviewer.getId()), documentId, notificationMessage);
+            auditLogService.logAction("Reviewer parallel process initiated", "Document", documentId, getLoggedInUserEmail());
         }
 
         String initiationMessage = "You have successfully initiated a review process for document: " + document.getFileName() + ". View it here: " + documentUrls;
@@ -316,6 +331,7 @@ public class UnifiedWorkflowService {
                 "Approval process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
+        auditLogService.logAction("Approval serial process initiated", "Document", documentId, getLoggedInUserEmail());
     }
 
 
@@ -352,6 +368,8 @@ public class UnifiedWorkflowService {
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
 
         documentRepository.save(document);
+        auditLogService.logAction("Reviewer parallel process initiated", "Document", documentId, getLoggedInUserEmail());
+
     }
 
     public ManualWorkflowResponse processStatusUpdate(UnifiedStatusUpdateRequest request) {

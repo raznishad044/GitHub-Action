@@ -85,6 +85,9 @@ public class FormService {
         form.setCreateDate(new Date());
         formRepository.save(form);
 
+        auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
+
+
         // Map images by imageKey (from their filenames)
         Map<String, MultipartFile> imageMap = images.stream()
                 .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));

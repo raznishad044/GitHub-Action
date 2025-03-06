@@ -19,7 +19,9 @@ import com.itextpdf.layout.properties.VerticalAlignment;
 public class WatermarkService {
 
     public void addWatermark(String src, String dest, String watermarkText) throws IOException {
-        PdfReader pdfReader = new PdfReader(src);
+        try {
+
+            PdfReader pdfReader = new PdfReader(src);
         PdfWriter pdfWriter = new PdfWriter(dest);
         PdfDocument pdfDocument = new PdfDocument(pdfReader, pdfWriter);
 
@@ -56,9 +58,11 @@ public class WatermarkService {
             // Add watermark text with alignment and rotation
             canvas.showTextAligned(watermarkText, x, y, TextAlignment.CENTER, VerticalAlignment.MIDDLE, rotationAngle);
         }
-
-        // Close the PdfDocument
         pdfDocument.close();
-    }
+        } catch (IOException e) {
+            System.err.println("Error processing PDF: " + e.getMessage());
+            e.printStackTrace();
+        }
 
+}
 }

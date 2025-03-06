@@ -41,8 +41,6 @@ public class DepartmentService {
     @Autowired
     private PermissionRepo permissionRepo;
 
-
-
     @Autowired
     private AuditLogService auditLogService;
 

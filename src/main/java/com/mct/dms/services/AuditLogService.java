@@ -52,6 +52,15 @@ public class AuditLogService {
                 .collect(Collectors.toList());
     }
 
+    public List<AuditLogResponseDto> getLogsByEntityTypeAndUserEmail(String entityType, String userEmail) {
+        log.info("Fetching logs by entity type: {} and user email: {}", entityType, userEmail);
+        List<AuditLog> logs = auditLogRepository.findByEntityTypeAndUserEmail(entityType, userEmail);
+        if (logs.isEmpty()) {
+            log.warn("No logs found for entity type: {} and user email: {}", entityType, userEmail);
+        }
+        return logs.stream().map(this::convertToDto).collect(Collectors.toList());
+    }
+
 
     private AuditLogResponseDto convertToDto(AuditLog logEntity) {
         if (logEntity == null) {
@@ -69,16 +78,4 @@ public class AuditLogService {
         );
     }
 
-
-
-//    private AuditLogResponseDto convertToDto(AuditLog log) {
-//        return new AuditLogResponseDto(
-//                log.getId(),
-//                log.getAction(),
-//                log.getEntityType(),
-//                log.getEntityId(),
-//                log.getUserEmail(),
-//                log.getTimestamp()
-//        );
-//    }
 }

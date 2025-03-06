@@ -295,10 +295,34 @@ public class DocumentPermissionWithDataController {
         return ResponseEntity.ok(document);
     }
 
-    @GetMapping("/user/email/{email}")
+//    @GetMapping("/user/email/{email}")
+//    public ResponseEntity<List<DocumentGetDto>> getDocumentsByUserEmail(@PathVariable String email) {
+//        List<DocumentGetDto> documents = documentFileService.getDocumentsByUserEmail(email);
+//        return ResponseEntity.ok(documents);
+//    }
+
+    @GetMapping("/user/{email}")
     public ResponseEntity<List<DocumentGetDto>> getDocumentsByUserEmail(@PathVariable String email) {
-        List<DocumentGetDto> documents = documentFileService.getDocumentsByUserEmail(email);
-        return ResponseEntity.ok(documents);
+        log.info("Received request to get documents for user with email: {}", email);
+
+        if (email == null || email.isEmpty()) {
+            log.warn("Email is null or empty");
+            return ResponseEntity.badRequest().build();
+        }
+
+        try {
+            List<DocumentGetDto> documents = documentFileService.getDocumentsByUserEmail(email);
+            if (documents == null || documents.isEmpty()) {
+                log.info("No documents found for email: {}", email);
+                return ResponseEntity.noContent().build();
+            } else {
+                log.info("Found {} documents for email: {}", documents.size(), email);
+                return ResponseEntity.ok(documents);
+            }
+        } catch (Exception e) {
+            log.error("An error occurred while fetching documents for email: {}", email, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 //    @PostMapping("/convert/{documentId}")

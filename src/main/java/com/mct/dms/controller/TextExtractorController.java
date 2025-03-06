@@ -30,6 +30,7 @@ public class TextExtractorController {
     private final ITesseract tesseract;
     private final DocumentDataWithPermissionService documentService;
 
+
     @Autowired
     public TextExtractorController(DocumentDataWithPermissionService documentService) {
         this.documentService = documentService;
@@ -43,36 +44,66 @@ public class TextExtractorController {
     private AuditLogService auditLogService;
 
 
+
     @PostMapping("/upload")
     public String uploadFile(@RequestParam("documentId") Long documentId) {
-       try{
-           String filePath =documentService.getFilePathByDocumentId(documentId);
-           File file=new File(filePath);
+        try {
+            String filePath = documentService.getFilePathByDocumentId(documentId);
+            File file = new File(filePath);
 
-
-        try (PDDocument document = PDDocument.load(file)) {
-            PDFRenderer pdfRenderer = new PDFRenderer(document);
-            StringBuilder extractedText = new StringBuilder();
-
-            // Extract text from each page of the PDF
-            for (int page = 0; page < document.getNumberOfPages(); ++page) {
-                BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 300);
-                String pageText = tesseract.doOCR(pageImage);
-                extractedText.append(pageText).append("\n");
+            if (!isSupportedFileFormat(file)) {
+                return "Error: Unsupported file format. Only PDF files are supported.";
             }
+            // Log file path retrieval
+            logFilePathRetrieval(documentId, filePath);
 
-            // Retrieve the logged-in user's email
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String loggedInUserEmail = authentication.getName();
+            try (PDDocument document = PDDocument.load(file)) {
+                PDFRenderer pdfRenderer = new PDFRenderer(document);
+                StringBuilder extractedText = new StringBuilder();
 
-            // Log the action
-            auditLogService.logAction("EXTRACT_TEXT", "Document", documentId, loggedInUserEmail);
+                // Extract text from each page of the PDF
+                for (int page = 0; page < document.getNumberOfPages(); ++page) {
+                    BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 300);
+                    String pageText = tesseract.doOCR(pageImage);
+                    extractedText.append(pageText).append("\n");
+                }
 
-            return extractedText.toString(); // Return combined extracted text// Return combined extracted text
-        }
+                // Retrieve the logged-in user's email
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                String loggedInUserEmail = authentication.getName();
+
+                // Log the text extraction action
+                auditLogService.logAction("EXTRACT_TEXT", "Document", documentId, loggedInUserEmail);
+
+                return extractedText.toString(); // Return combined extracted text
+            }
         } catch (TesseractException | IOException e) {
+            // Log the error
+            logError(documentId, e.getMessage());
             return "Error: " + e.getMessage();
         }
+    }
+
+    private void logFilePathRetrieval(Long documentId, String filePath) {
+        String loggedInUserEmail = getLoggedInUserEmail();
+        auditLogService.logAction("RETRIEVE_FILE_PATH", "Document", documentId, loggedInUserEmail);
+        System.out.println("File path retrieved for document ID " + documentId + ": " + filePath);
+    }
+
+    private void logError(Long documentId, String errorMessage) {
+        String loggedInUserEmail = getLoggedInUserEmail();
+        auditLogService.logAction("ERROR", "Document", documentId, loggedInUserEmail);
+        System.err.println("Error for document ID " + documentId + ": " + errorMessage);
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null ? authentication.getName() : "Anonymous";
+    }
+
+    private boolean isSupportedFileFormat(File file) {
+        String fileName = file.getName().toLowerCase();
+        return fileName.endsWith(".pdf") || fileName.endsWith(".txt") || fileName.endsWith(".jpeg");
     }
 
 }

@@ -6,10 +6,7 @@ import com.mct.dms.services.AuditLogService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -36,5 +33,16 @@ public class AuditLogController {
     public ResponseEntity<List<AuditLogResponseDto>> getAllAuditLogs() {
         List<AuditLogResponseDto> auditLogs = auditLogService.getAll();
         return ResponseEntity.ok(auditLogs);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<AuditLogResponseDto>> getLogsByEntityTypeAndUserEmail(
+            @RequestParam String entityType,
+            @RequestParam String userEmail) {
+        List<AuditLogResponseDto> logs = auditLogService.getLogsByEntityTypeAndUserEmail(entityType, userEmail);
+        if (logs.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(logs);
     }
 }

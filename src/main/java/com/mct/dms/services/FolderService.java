@@ -42,6 +42,9 @@ public class FolderService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     private String getLoggedInUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName(); // Get the logged-in user name
@@ -84,7 +87,12 @@ public class FolderService {
         }
 
         folder.setLocalPath(folderDir.getAbsolutePath());
-        return folderRepository.save(folder);
+        Folder savedFolder = folderRepository.save(folder);
+
+        // Log the folder creation
+        auditLogService.logAction("Folder created", "Folder", savedFolder.getId(), getLoggedInUsername());
+
+        return savedFolder;
     }
 
     public FolderGetDto findById(Long id) {
@@ -243,7 +251,10 @@ public class FolderService {
                 .orElseThrow(() -> new IllegalArgumentException("Folder not found"));
 
         folder.setName(name);
-        return folderRepository.save(folder);
+        Folder updatedFolder = folderRepository.save(folder);
+        auditLogService.logAction("Folder updated", "Folder", updatedFolder.getId(), getLoggedInUsername());
+
+        return updatedFolder;
     }
 
 
@@ -279,11 +290,9 @@ public class FolderService {
         folder.setArchived(true);
         folderRepository.save(folder);
         folder.getDocuments().forEach(document -> documentFileService.archiveDocumentAndPermissions(document.getId()));
-
-        // Recursively archive subfolders and their documents
         folder.getSubfolders().forEach(this::archiveSubfolder);
 
-     //   folderRepository.save(folder);
+        auditLogService.logAction("Folder archived", "Folder", folderId, getLoggedInUsername());
     }
 
     private void archiveSubfolder(Folder subfolder) {
@@ -302,6 +311,7 @@ public class FolderService {
         folder.getDocuments().forEach(document -> documentFileService.restoreArchivedDocumentById(document.getId()));
         folder.getSubfolders().forEach(this::restoreSubfolder);
         folderRepository.save(folder);
+        auditLogService.logAction("Folder restored", "Folder", folderId, getLoggedInUsername());
     }
 
     private void restoreSubfolder(Folder subfolder) {
@@ -327,6 +337,7 @@ public class FolderService {
             }
 
             folderRepository.delete(folder);
+            auditLogService.logAction("Folder deleted", "Folder", folderId, getLoggedInUsername());
             log.info("Successfully deleted folder with ID: {} and all its contents", folderId);
         } catch (Exception e) {
             log.error("Failed to delete folder with ID: {}", folderId, e);

@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.AdminServices.config.TesseractConfig;
-import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 
 import net.sourceforge.tess4j.Tesseract;

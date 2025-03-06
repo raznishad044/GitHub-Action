@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -620,11 +619,40 @@ public class DocumentDataWithPermissionService {
         }).collect(Collectors.toList());
     }
 
+//    public List<DocumentGetDto> getDocumentsByUserEmail(String email) {
+//        log.info("Entering getDocumentsByUserEmail with email: {}", email);
+//        List<DocumentEntity> documents = documentRepository.findByCreatedBy(email);
+//        return documents.stream()
+//                .map(this::convertToDocumentGetDto)
+//                .collect(Collectors.toList());
+//    }
+
     public List<DocumentGetDto> getDocumentsByUserEmail(String email) {
-        List<DocumentEntity> documents = documentRepository.findByCreatedBy(email);
-        return documents.stream()
-                .map(this::convertToDocumentGetDto)
-                .collect(Collectors.toList());
+        log.info("Entering getDocumentsByUserEmail with email: {}", email);
+
+        if (email == null || email.isEmpty()) {
+            log.warn("Email is null or empty");
+            return Collections.emptyList();
+        }
+
+        List<DocumentGetDto> documentDtos = new ArrayList<>();
+        try {
+            List<DocumentEntity> documents = documentRepository.findByCreatedBy(email);
+            if (documents == null || documents.isEmpty()) {
+                log.info("No documents found for email: {}", email);
+            } else {
+                log.info("Found {} documents for email: {}", documents.size(), email);
+                for (DocumentEntity document : documents) {
+                    DocumentGetDto dto = convertToDocumentGetDto(document);
+                    documentDtos.add(dto);
+                }
+            }
+        } catch (Exception e) {
+            log.error("An error occurred while fetching documents for email: {}", email, e);
+        }
+
+        log.info("Exiting getDocumentsByUserEmail");
+        return documentDtos;
     }
 
     private DocumentGetDto convertToDocumentGetDto(DocumentEntity document) {

@@ -12,6 +12,7 @@ import com.mct.dms.requestDto.AutomationWorkflowRequest;
 import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import com.mct.dms.validators.FileFormatValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -122,8 +123,7 @@ public class AutomationWorkflowService {
         template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
-        auditLogService.logAction("Work" +
-                "flow assigned to document", "Document", null, template.getCreatedBy());
+        auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
         return new AutomationWorkflowResponse("Workflow template created successfully", "Pending");
     }
 
@@ -161,6 +161,9 @@ public class AutomationWorkflowService {
                     .orElseThrow(() -> new RuntimeException("Document not found"));
         } else if (request.getFile() != null && !request.getFile().isEmpty()) {
 
+            if (!FileFormatValidator.isSupportedFileType(request.getFile())) {
+                throw new IllegalArgumentException("File type of '" + request.getFile().getOriginalFilename() + "' is not supported.");
+            }
             String fileName = request.getFile().getOriginalFilename();
             String folderPath = getFolderPathById(request.getFolderId());
             log.info("Checking if file '{}' already exists in folder '{}'", fileName, folderPath);
@@ -428,6 +431,7 @@ public class AutomationWorkflowService {
         assignment.setStatus(request.getAction()); // Update the status based on the user's action
 
         automationUserAssignWorkflowRepository.save(assignment);
+        auditLogService.logAction("Updated status of document ", "Document", document.getId(), getLoggedInUserEmail());
         switch (workflowType) {
             case APPROVAL:
                 handleApproval(document, request.getUserId(), request.getAction(), processType);
@@ -468,6 +472,7 @@ public class AutomationWorkflowService {
 
         if (allUsersCompleted) {
             updateDocumentStatus(document, workflowType);
+            auditLogService.logAction("Document status updated", "Document", document.getId(), getLoggedInUserEmail());
         } else {
             document.setStatus("Pending");
         }
