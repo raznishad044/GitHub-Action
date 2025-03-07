@@ -23,6 +23,7 @@ import com.mct.dms.documentserver.models.enums.Type;
 import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
+import com.mct.dms.entities.DocumentEntity;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +62,7 @@ public class FileModel {
     private List<Mentions> usersForMentions;
     private List<UserInfo> usersInfo;
     private List<Protect> usersForProtect;
-
-
+//    private String editorUrl;
+//    private DocumentEntity fileName;
 
 }

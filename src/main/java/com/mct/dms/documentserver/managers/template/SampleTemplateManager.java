@@ -45,7 +45,7 @@ public class SampleTemplateManager implements TemplateManager {
     public List<Template> createTemplates(final String fileName) {
         List<Template> templates = List.of(
                 new Template("", "Blank", documentManager
-                        .getCreateUrl(fileName, false)), // create a blank template
+                        .getCreateUrl(fileName, true)), // create a blank template
                 new Template(getTemplateImageUrl(fileName), "With sample content", documentManager
                         .getCreateUrl(fileName,
                                 true)) // create a template with sample content using the template image

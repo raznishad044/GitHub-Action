@@ -44,31 +44,59 @@ public class Goback { // the settings for the Open file location menu button and
         this.fileStoragePathBuilder = fileStoragePathBuilder;
     }
 
-    @Value("${url.index}")
+//    @Value("${url.index}")
+//    private String indexMapping;
+//
+//    @Getter
+//    private String url; /*
+//                         * the absolute URL to the website address which will be opened
+//                         * when clicking the Open file location menu button
+//                         */
+//
+////    @PostConstruct
+////    private void init() {
+////        this.url = storagePathBuilder.getServerUrl(false) + indexMapping;
+////    }
+//@PostConstruct
+//private void init() {
+//    log.debug("Initializing Goback bean");
+//    if (fileStoragePathBuilder == null) {
+//        log.error("FileStoragePathBuilder is not initialized");
+//        throw new IllegalStateException("FileStoragePathBuilder is not initialized");
+//    }
+//    if (indexMapping == null) {
+//        log.error("indexMapping is not set");
+//        throw new IllegalStateException("indexMapping is not set");
+//    }
+//    this.url = fileStoragePathBuilder.getServerUrl(false) + indexMapping;
+//    log.info("Goback URL initialized: {}", this.url);
+//}
+
+
+
+
+    @Value("${frontend.base.url}")
+    private String baseUrl;
+
+    @Value("${url.frontend}")
     private String indexMapping;
 
     @Getter
-    private String url; /*
-                         * the absolute URL to the website address which will be opened
-                         * when clicking the Open file location menu button
-                         */
+    private String url;
 
-//    @PostConstruct
-//    private void init() {
-//        this.url = storagePathBuilder.getServerUrl(false) + indexMapping;
-//    }
-@PostConstruct
-private void init() {
-    log.debug("Initializing Goback bean");
-    if (fileStoragePathBuilder == null) {
-        log.error("FileStoragePathBuilder is not initialized");
-        throw new IllegalStateException("FileStoragePathBuilder is not initialized");
+    @PostConstruct
+    private void init() {
+        log.debug("Initializing Goback bean");
+        if (fileStoragePathBuilder == null) {
+            log.error("FileStoragePathBuilder is not initialized");
+            throw new IllegalStateException("FileStoragePathBuilder is not initialized");
+        }
+        if (indexMapping == null) {
+            log.error("indexMapping is not set");
+            throw new IllegalStateException("indexMapping is not set");
+        }
+        this.url = baseUrl + indexMapping;
+        log.info("Goback URL initialized: {}", this.url);
     }
-    if (indexMapping == null) {
-        log.error("indexMapping is not set");
-        throw new IllegalStateException("indexMapping is not set");
-    }
-    this.url = fileStoragePathBuilder.getServerUrl(false) + indexMapping;
-    log.info("Goback URL initialized: {}", this.url);
 }
-}
+

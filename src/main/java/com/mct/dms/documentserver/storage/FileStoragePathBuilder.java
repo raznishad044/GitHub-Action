@@ -36,7 +36,8 @@ public interface FileStoragePathBuilder {
     int getFileVersion(String historyPath, Boolean ifIndexPage); // get the file version
 
     String getForcesavePath(String fileName, Boolean create); /*
-                                                               * get the path where all the
-                                                               * forcely saved file versions are saved or create it
-                                                               */
+     * get the path where all the
+     * forcely saved file versions are saved or create it
+     */
+
 }

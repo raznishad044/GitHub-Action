@@ -43,7 +43,7 @@ public class Permission extends AbstractEntity {
     private Boolean modifyContentControl = true;
     private Boolean review = true;
     private Boolean chat = true;
-    private Boolean templates = true;
+    private Boolean templates = false;
     @ManyToMany
     private List<Group> reviewGroups;
     @ManyToMany

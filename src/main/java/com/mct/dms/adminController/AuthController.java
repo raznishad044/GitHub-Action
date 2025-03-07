@@ -5,8 +5,6 @@ import java.util.Map;
 import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.services.AuditLogService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -19,7 +17,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
@@ -70,17 +71,75 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
     }
 
-    @PostMapping("/set-password")
-    public ResponseEntity<String> setPassword(
-            @RequestBody SetPasswordDTO passwordDTO) {
-
+    @PostMapping("/setPassword")
+    public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
         try {
+            // Call the service to set the password
             registrationEmailService.setPassword(passwordDTO);
-            return ResponseEntity.ok("Password successfully set.");
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.ok("Password has been set successfully.");
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
+
+//    @PostMapping("/signin")
+//    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
+//        try {
+//            // Authenticate using email and password
+//            Authentication authentication = authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(
+//                            loginRequest.getEmail(),
+//                            loginRequest.getPassword()
+//                    )
+//            );
+//
+//            // Set the security context
+//            SecurityContextHolder.getContext().setAuthentication(authentication);
+//
+//            // Get user details from authentication
+//            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+//
+//            // Generate the JWT token and create a secure cookie
+//            ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
+//            response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+//
+//            List<String> roles = userDetails.getAuthorities().stream()
+//                    .map(GrantedAuthority::getAuthority)
+//                    .toList();
+//
+//            // Create the authentication response
+//            AuthResponseDTO authResponse =AuthResponseDTO.builder()
+//                    .id(userDetails.getId())
+//                    .uid(String.format("uid-%d", userDetails.getId())) // Add UID in format uid-{id}
+//                    .email(userDetails.getEmail())
+//                    .displayName(userDetails.getDisplayName())
+//                    .roles(roles)
+//                    .token(jwtCookie.getValue())
+//                    .active(userDetails.isActive())
+//                    .build();
+//
+//            auditLogService.logAction("AUTHENTICATE_USER_SUCCESS", "User", userDetails.getId(), userDetails.getEmail());
+//
+//            // Return success response
+//            return ResponseEntity.ok(Map.of(
+//                    "message", "User authenticated successfully",
+//                    "data", authResponse
+//            ));
+//
+//        } catch (BadCredentialsException e) {
+//            // Handle bad credentials (wrong email or password)
+//            boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
+//            String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
+//
+//            auditLogService.logAction("AUTHENTICATE_USER_FAILURE", "User", null, loginRequest.getEmail());
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(new MessageResponse(errorMessage));
+//        } catch (Exception e) {
+//            // Handle unexpected errors
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(new MessageResponse("Error: An unexpected error occurred"));
+//        }
+//    }
 
 
     @PostMapping("/signin")
@@ -104,14 +163,22 @@ public class AuthController {
             ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
             response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
 
+            // Create a separate cookie for the UID with only the numeric ID
+            ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
+                    .path("/")
+                    .maxAge(24 * 60 * 60) // 1 day
+                    .httpOnly(true)
+                    .build();
+            response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
+
             List<String> roles = userDetails.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .toList();
 
             // Create the authentication response
-            AuthResponseDTO authResponse =AuthResponseDTO.builder()
+            AuthResponseDTO authResponse = AuthResponseDTO.builder()
                     .id(userDetails.getId())
-                    .uid(String.format("uid-%d", userDetails.getId())) // Add UID in format uid-{id}
+                    .uid(String.valueOf(userDetails.getId())) // Use numeric ID for UID
                     .email(userDetails.getEmail())
                     .displayName(userDetails.getDisplayName())
                     .roles(roles)
@@ -144,13 +211,9 @@ public class AuthController {
 
     // User logout
     @PostMapping("/signout")
-    public ResponseEntity<?> logoutUser(HttpServletRequest  request) {
+    public ResponseEntity<?> logoutUser() {
         // Clean the JWT token from the cookie
 
-        HttpSession session = request.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
         // Retrieve the logged-in user's email
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";

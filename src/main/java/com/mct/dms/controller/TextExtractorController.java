@@ -11,6 +11,7 @@ import com.mct.dms.services.DocumentDataWithPermissionService;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,81 +30,57 @@ public class TextExtractorController {
 
     private final ITesseract tesseract;
     private final DocumentDataWithPermissionService documentService;
-
+    private final AuditLogService auditLogService;
 
     @Autowired
-    public TextExtractorController(DocumentDataWithPermissionService documentService) {
+    public TextExtractorController(DocumentDataWithPermissionService documentService,
+                                   AuditLogService auditLogService,
+                                   @Value("${tesseract.datapath}") String tessDataPath,
+                                   @Value("${tesseract.language}") String language) {
         this.documentService = documentService;
-        tesseract = new Tesseract();
-        tesseract.setDatapath("/usr/share/tesseract-ocr/4.00/tessdata"); // Path to tessdata directory
-        tesseract.setLanguage("hin+eng");
-      //  tesseract.setLanguage("asm+ben+bod+dog+guj+hin+eng+kan+kas+kok+mai+mal+mni+mar+nep+ori+pan+san+sat+snd+tam+kha+lus+tel+urd");
+        this.auditLogService = auditLogService;
+
+        this.tesseract = new Tesseract();
+        this.tesseract.setDatapath(tessDataPath);
+        this.tesseract.setLanguage(language);
     }
-
-    @Autowired
-    private AuditLogService auditLogService;
-
-
 
     @PostMapping("/upload")
     public String uploadFile(@RequestParam("documentId") Long documentId) {
         try {
+            // Get file path from document ID
             String filePath = documentService.getFilePathByDocumentId(documentId);
             File file = new File(filePath);
 
-            if (!isSupportedFileFormat(file)) {
-                return "Error: Unsupported file format. Only PDF files are supported.";
-            }
-            // Log file path retrieval
-            logFilePathRetrieval(documentId, filePath);
+            // Process the PDF and extract text
+            String extractedText = extractTextFromPDF(file);
 
-            try (PDDocument document = PDDocument.load(file)) {
-                PDFRenderer pdfRenderer = new PDFRenderer(document);
-                StringBuilder extractedText = new StringBuilder();
+            // Get the logged-in user's email
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String loggedInUserEmail = authentication.getName();
 
-                // Extract text from each page of the PDF
-                for (int page = 0; page < document.getNumberOfPages(); ++page) {
-                    BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 300);
-                    String pageText = tesseract.doOCR(pageImage);
-                    extractedText.append(pageText).append("\n");
-                }
+            // Log the extraction action
+            auditLogService.logAction("EXTRACT_TEXT", "Document", documentId, loggedInUserEmail);
 
-                // Retrieve the logged-in user's email
-                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-                String loggedInUserEmail = authentication.getName();
-
-                // Log the text extraction action
-                auditLogService.logAction("EXTRACT_TEXT", "Document", documentId, loggedInUserEmail);
-
-                return extractedText.toString(); // Return combined extracted text
-            }
-        } catch (TesseractException | IOException e) {
-            // Log the error
-            logError(documentId, e.getMessage());
-            return "Error: " + e.getMessage();
+            return extractedText;
+        } catch (IOException | TesseractException e) {
+            return "Error extracting text: " + e.getMessage();
         }
     }
 
-    private void logFilePathRetrieval(Long documentId, String filePath) {
-        String loggedInUserEmail = getLoggedInUserEmail();
-        auditLogService.logAction("RETRIEVE_FILE_PATH", "Document", documentId, loggedInUserEmail);
-        System.out.println("File path retrieved for document ID " + documentId + ": " + filePath);
-    }
+    private String extractTextFromPDF(File file) throws IOException, TesseractException {
+        try (PDDocument document = PDDocument.load(file)) {
+            PDFRenderer pdfRenderer = new PDFRenderer(document);
+            StringBuilder extractedText = new StringBuilder();
 
-    private void logError(Long documentId, String errorMessage) {
-        String loggedInUserEmail = getLoggedInUserEmail();
-        auditLogService.logAction("ERROR", "Document", documentId, loggedInUserEmail);
-        System.err.println("Error for document ID " + documentId + ": " + errorMessage);
-    }
+            // Extract text from each page
+            for (int page = 0; page < document.getNumberOfPages(); ++page) {
+                BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 300);
+                String pageText = tesseract.doOCR(pageImage);
+                extractedText.append(pageText).append("\n");
+            }
 
-    private String getLoggedInUserEmail() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null ? authentication.getName() : "Anonymous";
+            return extractedText.toString();
+        }
     }
-
-    private boolean isSupportedFileFormat(File file) {
-        String fileName = file.getName().toLowerCase();
-        return fileName.endsWith(".pdf") || fileName.endsWith(".txt") || fileName.endsWith(".jpeg");
-    }
-
 }
