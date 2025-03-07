@@ -67,6 +67,9 @@ public class UserService {
     @Autowired
     private FolderRepository folderRepository;
 
+    @Autowired
+    private AuditLogService autditLogService;
+
     public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
@@ -458,6 +461,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
 
         // Send the new token via email
         sendInvitationEmail(user.getEmail(), user.getFullName(), newToken);
+        auditLogService.logAction("RESEND_PASSWORD_TOKEN", "User", user.getId(), getLoggedInUserEmail());
     }
 
     public Optional<User> findUserByEmail(final String email) {

@@ -5,6 +5,8 @@ import java.security.SecureRandom;
 import java.util.Optional;
 
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.AuditLogRepository;
+import com.mct.dms.services.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +34,9 @@ public class ForgotService {
     private PasswordEncoder passwordEncoder;
 
     private String storedVerification;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     // Method to generate a 6-digit random code
     public String randomCode() {
@@ -61,6 +66,7 @@ public class ForgotService {
         helper.setSubject(subject);
         helper.setText(mailContent, true);
         javaMailSender.send(message);
+        auditLogService.logAction("SEND_EMAIL_VERIFY", "User", null, email);
     }
 
     public boolean verify(String verificationCode) {
@@ -84,6 +90,7 @@ public class ForgotService {
             User user = optionalUser.get();
             user.setPassword(passwordEncoder.encode(newPassword));
             userRepository.save(user);
+            auditLogService.logAction("PASSWORD_updated", "User", user.getId(), email);
             return true;
         }
         return false;

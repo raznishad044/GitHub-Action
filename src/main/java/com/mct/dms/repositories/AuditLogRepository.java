@@ -9,4 +9,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog,Long> {
     List<AuditLog> findByEntityType(String entityType);
 
     List<AuditLog> findByUserEmail(String userEmail);
+
+    List<AuditLog> findByEntityTypeAndUserEmail(String entityType, String userEmail);
 }

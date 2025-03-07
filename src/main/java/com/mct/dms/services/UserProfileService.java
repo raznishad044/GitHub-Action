@@ -7,12 +7,15 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Date;
 
+import com.mct.dms.exceptions.FileFormatNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,7 +36,14 @@ public class UserProfileService {
     @Value("${dms.base-folder-path.profile}")
     private String uploadPath;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     public UserProfileEntity uploadOrUpdateProfileImage(MultipartFile file, Long userId) throws IOException {
+
+        if (!isSupportedImageFormat(file)) {
+            throw new FileFormatNotFoundException("Unsupported image format. Only SVG, PNG, JPG, and JPEG are allowed.");
+        }
         UserProfileEntity userProfile = userProfileRepository.findByUserIds(userId)
                 .orElseGet(() -> {
                     UserProfileEntity newUserProfile = new UserProfileEntity();
@@ -59,7 +69,20 @@ public class UserProfileService {
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
         userProfile.setImagePath(filePath.toString());
-        return userProfileRepository.save(userProfile);
+        UserProfileEntity savedProfile = userProfileRepository.save(userProfile);
+
+        // Log the upload or update action
+        auditLogService.logAction("Profile image uploaded/updated", "UserProfile", userId, getLoggedInUserEmail());
+
+        return savedProfile;
+    }
+
+    private boolean isSupportedImageFormat(MultipartFile file) {
+        String contentType = file.getContentType();
+        return "image/svg+xml".equals(contentType) ||
+                "image/png".equals(contentType) ||
+                "image/jpeg".equals(contentType) ||
+                "image/jpg".equals(contentType);
     }
 
     // Fetch the profile image by userId
@@ -77,11 +100,13 @@ public class UserProfileService {
 
             // Determine the content type of the image
             String fileExtension = getFileExtension(filePath.toString());
-            String contentType = "image/jpeg"; // Default to jpeg, change if needed
-            if (fileExtension.equals("png")) {
+            String contentType = "image/jpeg"; // Default to jpeg
+            if (fileExtension.equalsIgnoreCase("png")) {
                 contentType = "image/png";
-            } else if (fileExtension.equals("jpg") || fileExtension.equals("jpeg")) {
+            } else if (fileExtension.equalsIgnoreCase("jpg") || fileExtension.equalsIgnoreCase("jpeg")) {
                 contentType = "image/jpeg";
+            } else if (fileExtension.equalsIgnoreCase("svg")) {
+                contentType = "image/svg+xml";
             }
 
             return ResponseEntity.ok()
@@ -118,12 +143,17 @@ public class UserProfileService {
 
             // Delete the profile image record from the database
             userProfileRepository.delete(profileImage);
+            auditLogService.logAction("Profile image deleted", "UserProfile", userId, getLoggedInUserEmail());
 
             return ResponseEntity.ok("Profile image deleted successfully for user ID: " + userId);
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error deleting profile image: " + e.getMessage());
         }
+    }
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName(); // Assuming the username is the email
     }
 
 }

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import javax.print.*;
 import javax.print.attribute.HashPrintRequestAttributeSet;
@@ -26,6 +28,9 @@ public class PrintManagementService {
 
     @Value("${dms.base-folder-path}")
     private String baseFolderPath;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     public ResponseEntity<?> printDocumentToSelectedPrinter(Long documentId, String printerName) {
         long startTime = System.currentTimeMillis();
@@ -49,8 +54,11 @@ public class PrintManagementService {
 
             long endTime = System.currentTimeMillis();
             System.out.println("Document printed successfully on printer: " + printerName + " in " + (endTime - startTime) + " ms");
+            auditLogService.logAction("Document printed successfully", "Document", documentId, getLoggedInUserEmail());
             return ResponseEntity.ok("Document printed successfully on printer: " + printerName);
         } catch (Exception e) {
+            auditLogService.logAction("Error printing document", "Document", documentId, getLoggedInUserEmail());
+
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error printing document: " + e.getMessage());
         }
     }
@@ -97,6 +105,11 @@ public class PrintManagementService {
 
     private String getFileExtension(String filePath) {
         return filePath.substring(filePath.lastIndexOf(".") + 1).toLowerCase();
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
     }
 }
 

@@ -50,14 +50,8 @@ public class DocumentFileService {
     @Autowired
     private NotificationRepository notificationRepository;
 
-
-    /**
-     * Save multiple files with validation.
-     *
-     * @param files list of files to save
-     * @return list of saved DocumentEntity objects
-     */
-
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Value("${dms.base-folder-path}")
     private String baseFolderPath;
@@ -75,6 +69,7 @@ public class DocumentFileService {
             // Save file and add the document entity to the list
             DocumentEntity documentEntity = saveFile(file);
             savedDocuments.add(documentEntity);
+            auditLogService.logAction("File saved", "Document", documentEntity.getId(), documentEntity.getCreatedBy());
         }
 
         return savedDocuments;
@@ -134,6 +129,8 @@ public class DocumentFileService {
             throw new RuntimeException("Failed to read file content: " + fileName, e);
         }
 
+        DocumentEntity savedDocument = documentRepository.save(documentEntity);
+        auditLogService.logAction("Document saved  successfully", "Document", savedDocument.getId(), loggedInUsername);
         // Save the document in the repository and return the saved document
         return documentRepository.save(documentEntity);
     }
@@ -214,6 +211,7 @@ public class DocumentFileService {
         }
 
         documentRepository.deleteById(id);
+        auditLogService.logAction("Document deleted", "Document", id, getLoggedInUserEmail());
     }
 
 
@@ -236,7 +234,12 @@ public class DocumentFileService {
 
             documentEntity.setFilePath(newFilePath.toString());
             documentEntity.setFolder(folder);
-            return documentRepository.save(documentEntity);
+            DocumentEntity movedDocument = documentRepository.save(documentEntity);
+
+            // Log the document move operation
+            auditLogService.logAction("Document moved", "Document", movedDocument.getId(), getLoggedInUserEmail());
+
+            return movedDocument;
         } catch (IOException e) {
             throw new RuntimeException("Failed to move document: " + documentEntity.getFileName(), e);
         }
@@ -259,7 +262,7 @@ public class DocumentFileService {
             permission.setArchived(true);
             permissionRepo.save(permission);
         }
-
+        auditLogService.logAction("Document archived successfully", "Document", documentId, getLoggedInUserEmail());
     }
 
     public void restoreArchivedDocumentById(Long documentId) {
@@ -280,6 +283,7 @@ public class DocumentFileService {
             permission.setArchived(false);
             permissionRepo.save(permission);
         }
+        auditLogService.logAction("Document restored from archived successfully", "Document", documentId, getLoggedInUserEmail());
     }
 
 //    public void deleteArchivedDocuments() {
@@ -317,6 +321,7 @@ public class DocumentFileService {
 
             log.info("Successfully deleted archived document with ID: {} and its physical file at {}",
                     documentId, document.getFilePath());
+            auditLogService.logAction("Archived document deleted", "Document", documentId, getLoggedInUserEmail());
 
         } catch (IOException e) {
             log.error("Failed to delete physical file for archived document ID: {}", documentId, e);
@@ -412,5 +417,10 @@ public class DocumentFileService {
         dto.setModifiedDate(entity.getModifiedDate());
         dto.setDocumentArchievedDate(entity.getDocumentArchievedDate());
         return dto;
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
     }
 }

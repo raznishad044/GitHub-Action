@@ -22,16 +22,20 @@ public class ResetPasswordService {
     @Autowired
     private PasswordEncoder passwordEncoder; // Inject the PasswordEncoder
 
-    // ------------------------------------------------------------------------
-    // Generate OTP and send email
+   @Autowired
+   public AuditLogService auditLogService;
+
     public String generateOtpForEmail(ResetPasswordRequestDto emailRequest) {
         User user = userRepository.getByEmail(emailRequest.getEmail());
         if (user != null) {
             Long otp = emailservice.sendOtp(emailRequest.getEmail());
             user.setOtp(otp);  // Store the OTP as Long
             userRepository.save(user);
+            auditLogService.logAction("OTP generated and sent", "User", user.getId(), emailRequest.getEmail());
+
             return "OTP sent successfully to your email.";
         }
+        auditLogService.logAction("OTP generation failed - Email not found", "User", null, emailRequest.getEmail());
         return "Email not found!";
     }
 
@@ -41,14 +45,15 @@ public class ResetPasswordService {
         User user = userRepository.getByEmail(email);
 
         if (user == null) {
+            auditLogService.logAction("OTP verification failed - Email not found", "User", null, email);
             return "Email not found!";
         }
 
-        // Check OTP
         if (!otp.equals(user.getOtp())) { // Compare the Long values
+            auditLogService.logAction("OTP verification failed - Invalid OTP", "User", user.getId(), email);
             return "Invalid OTP!";
         }
-
+        auditLogService.logAction("OTP verified successfully", "User", user.getId(), email);
         return "OTP verified successfully!";
     }
 
@@ -60,16 +65,19 @@ public class ResetPasswordService {
         User user = userRepository.getByEmail(email);
 
         if (user == null) {
+            auditLogService.logAction("Password update failed - Email not found", "User", null, email);
             return "Email not found!";
         }
 
         // Check if the old password matches the one stored in the database
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
             return "Old password is incorrect!";
         }
 
         // Validate new password and confirm password
         if (!newPassword.equals(confirmPassword)) {
+            auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
             return "New password and confirm password do not match!";
         }
 
@@ -78,7 +86,7 @@ public class ResetPasswordService {
         user.setPassword(encodedPassword); // Store the new encoded password
         user.setOtp(null); // Clear OTP after successful reset
         userRepository.save(user);
-
+        auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
         return "Password reset successfully!";
     }
 }
