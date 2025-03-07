@@ -181,6 +181,18 @@ public class EditorController {
         return new Locale("en");
     }
 
+//    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
+//        fileModel.setDataInsertImage(getInsertImage(directUrl));
+//        fileModel.setDataDocument(getCompareFile(directUrl));
+//        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
+//        fileModel.setUsersForMentions(getUserMentions(currentUser));
+//        fileModel.setUsersInfo(getUsersInfo(currentUser));
+//        fileModel.setUsersForProtect(getUserProtect(currentUser));
+//
+
+
+
     private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
         fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
         fileModel.setDataInsertImage(getInsertImage(directUrl));
@@ -190,6 +202,8 @@ public class EditorController {
         fileModel.setUsersInfo(getUsersInfo(currentUser));
         fileModel.setUsersForProtect(getUserProtect(currentUser));
 
+        // Disable the ability to create new documents
+        fileModel.getEditorConfig().setCanRequestCreateNew(false);
     }
     @SneakyThrows
     private String getInsertImage(final Boolean directUrl) {
@@ -214,7 +228,7 @@ public class EditorController {
         dataDocument.put("fileType", "docx");
         dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
         if (directUrl) {
-            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(false) + "/assets?name=sample.docx");
+            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
         }
 
         if (jwtManager.tokenEnabled()) {
@@ -230,7 +244,7 @@ public class EditorController {
         dataSpreadsheet.put("fileType", "csv");
         dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
         if (directUrl) {
-            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
+            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(true) + "/csv");
         }
 
         if (jwtManager.tokenEnabled()) {

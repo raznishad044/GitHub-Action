@@ -69,4 +69,7 @@ public class EditorConfig { /*
                                      * the presence or absence
                                      * of the templates in the <b>Create New...</b> menu option
                                      */
+
+  public void setCanRequestCreateNew(boolean b) {
+  }
 }

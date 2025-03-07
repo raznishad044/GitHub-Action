@@ -245,7 +245,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     }
 
     private void sendInvitationEmail(String email, String fullName, String token) {
-        String resetLink = "http://your-website.com/invite_user_pass?token=" + token;
+        String resetLink = "http://localhost:3002/invite_user_pass?token=" + token;
 
         String senderName = "DMS";  // Sender's name
         String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email

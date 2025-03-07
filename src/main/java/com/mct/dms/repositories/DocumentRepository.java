@@ -92,5 +92,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     List<DocumentEntity> findArchivedDocumentsByCreatedBy(@Param("createdBy") String createdBy);
 
 
+    @Query("SELECT d.filePath FROM DocumentEntity d WHERE d.id = :id")
+    String findPathById(@Param("id") Long documentId);
+
 }
 
