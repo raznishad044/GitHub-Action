@@ -37,6 +37,9 @@ DocumentDeliveryService {
     @Value("${spring.mail.username}")
     private String fromEmail;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
 
 
     public void sendDocuments(List<Long> documentIds, List<String> recipientEmails, String subject, String message, String senderName, String companyName) {
@@ -52,6 +55,7 @@ DocumentDeliveryService {
                     DocumentEntity documentEntity = documentRepository.findById(documentId)
                             .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
+                    auditLogService.logAction("Document retrieved for sending", "Document", documentId, senderName);
                     String documentPath = documentEntity.getFilePath();
                     if (documentPath == null || documentPath.isEmpty()) {
                         throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
@@ -69,6 +73,7 @@ DocumentDeliveryService {
                 System.err.println("Error sending email to " + recipientEmail + ": " + e.getMessage());
             }
         }
+        auditLogService.logAction("Document sending completed", "DocumentDelivery", null, senderName);
     }
 
     private String buildEmailContent(String message, String senderName, String companyName) {

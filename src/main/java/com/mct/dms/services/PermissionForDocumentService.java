@@ -33,19 +33,9 @@ public class PermissionForDocumentService {
     @Autowired
     private UserRepository userRepository;
 
-//    @Autowired
-//    private RedisTemplate<String, Object> redisTemplate;
+    @Autowired
+    private AuditLogService auditLogService;
 
-    /**
-     * Assigns individual permissions for multiple departments and users for a
-     * document.
-     *
-     * @param documentId The ID of the document.
-     * @param departmentIds The list of department IDs to assign permissions to.
-     * @param userIds The list of user IDs to assign permissions to.
-     * @param roles The list of roles for departments and users.
-     * @return List of created PermissionForDocument objects.
-     */
     @Transactional
     public List<PermissionForDocument> assignPermission(
             Long documentId,

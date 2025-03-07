@@ -72,20 +72,11 @@ public class AuthController {
 
     @PostMapping("/set-password")
     public ResponseEntity<String> setPassword(
-            @RequestHeader("Authorization") String authHeader,
-            @RequestBody SetPasswordDTO passwordDTO
-    ) {
-        if (!authHeader.startsWith("Bearer ")) {
-            return ResponseEntity.badRequest().body("Invalid token format");
-        }
-
-        // Extract token (remove "Bearer " prefix)
-        String token = authHeader.substring(7);
-        passwordDTO.setToken(token);
+            @RequestBody SetPasswordDTO passwordDTO) {
 
         try {
             registrationEmailService.setPassword(passwordDTO);
-            return ResponseEntity.ok("Password successfully updated.");
+            return ResponseEntity.ok("Password successfully set.");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

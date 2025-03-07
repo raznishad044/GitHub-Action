@@ -68,7 +68,7 @@ public class AutosummaryOFPdfFiles {
             String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
 
             // Log the action
-            auditLogService.logAction("SUMMARIZE_DOCUMENT", "Document", id, loggedInUserEmail);
+            auditLogService.logAction("SUMMARIZED_DOCUMENT", "Document", id, loggedInUserEmail);
 
             // Respond with the summary
             return ResponseEntity.ok(Map.of(
