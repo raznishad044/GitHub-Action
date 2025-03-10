@@ -88,6 +88,9 @@ public class FileController {
     @Value("${files.docservice.url.command}")
     private String docserviceUrlCommand;
 
+    @Value("${redirect.base.url}")
+    private String redirectBaseUrl;
+
     @Autowired
     private FileUtility fileUtility;
     @Autowired
@@ -709,7 +712,6 @@ public class FileController {
             @CookieValue(value = "uid", required = false) final String uid,
             HttpServletRequest request) {
 
-        // Specify if the sample data exists or not
         Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
 
         if (fileExt == null || fileExt.isEmpty()) {
@@ -723,7 +725,6 @@ public class FileController {
         }
 
         try {
-            // Find user by ID
             Optional<User> user = userService.findUserById(Integer.parseInt(uid));
             if (!user.isPresent()) {
                 if (isApiRequest(request)) {
@@ -735,7 +736,6 @@ public class FileController {
                 }
             }
 
-            // Create demo document with sample data
             String fileName = documentManager.createDemo(
                     fileExt,
                     sampleData,
@@ -753,17 +753,15 @@ public class FileController {
                 }
             }
 
-            String redirectUrl = "editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = redirectBaseUrl + "/documents/collaboration/create?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
-            // If it's an API request, return JSON
             if (isApiRequest(request)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", true);
                 response.put("fileName", fileName);
-//                response.put("redirectUrl", "/" + redirectUrl);
+                response.put("redirectUrl", redirectUrl);
                 return ResponseEntity.ok(response);
             } else {
-                // If it's a browser request, redirect
                 return "redirect:" + redirectUrl;
             }
 
@@ -784,7 +782,9 @@ public class FileController {
                 return "redirect:error.html?message=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
             }
         }
+
     }
+
 
     @GetMapping("/create-redirect")
     public String createRedirect(
@@ -814,7 +814,9 @@ public class FileController {
                 return "error.html";
             }
 
-            return "redirect:editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = redirectBaseUrl + "/documents/collaboration/create?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
+            return "redirect:" + redirectUrl;
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
             return "error.html";
