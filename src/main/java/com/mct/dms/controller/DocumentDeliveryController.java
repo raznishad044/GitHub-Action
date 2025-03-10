@@ -4,6 +4,7 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.DocumentDeliveryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -29,6 +30,10 @@ public class DocumentDeliveryController {
 
     @Autowired
     private DocumentRepository documentRepository;
+
+    @Value("${app.base-url-backend}")
+    private String baseUrl;
+
 
 
     @PostMapping("/send")
@@ -113,7 +118,7 @@ public class DocumentDeliveryController {
             }
 
             // Generate a link to the temporary file
-            String documentLink = "http://localhost:8080/delivery/temp/" + tempFile.getName();
+            String documentLink = baseUrl + "/delivery/temp/" + tempFile.getName();
             return ResponseEntity.ok(documentLink);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -150,11 +155,12 @@ public class DocumentDeliveryController {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        String downloadLink = "http://localhost:8080/delivery/download/" + documentId;
+        String downloadLink = baseUrl + "/delivery/download/" + documentId;
         documentDeliveryService.sendDownloadLink(email, downloadLink);
 
         return ResponseEntity.ok("Download link sent to " + email);
     }
+
     // 2️⃣ Download File with Token
     @GetMapping("/download/{documentId}")
     public ResponseEntity<Resource> downloadFile(@PathVariable Long documentId) throws MalformedURLException {

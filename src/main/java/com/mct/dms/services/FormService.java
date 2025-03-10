@@ -3,6 +3,7 @@ package com.mct.dms.services;
 import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -31,9 +32,6 @@ import java.util.stream.Collectors;
 @Service
 public class FormService {
 
-
-    private static final Logger logger = LoggerFactory.getLogger(FormService.class);
-
     @Autowired
     private FormRepository formRepository;
 
@@ -53,6 +51,11 @@ public class FormService {
     @Value("${dms.base-folder-path}")
     private String uploadPath;
 
+
+
+    @Value("${app.base-url-frontend}")
+    private String baseFormLink;
+
     @Autowired
     private FieldRepository fieldRepository;
 
@@ -66,7 +69,12 @@ public class FormService {
     private AuditLogService auditLogService;
 
 
-    private static final String BASE_FORM_LINK = "http://192.168.100.167:3000/dms_form/";
+    public   String BASE_FORM_LINK = baseFormLink + "/dms_form/";
+
+    @PostConstruct
+    public void init() {
+        BASE_FORM_LINK = baseFormLink + "/dms_form/";
+    }
 
 
     public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {
@@ -173,7 +181,7 @@ public class FormService {
 
                 // Ensure the column name is unique
                 if (columnNames.contains(columnName)) {
-                    logger.warn("Duplicate column name detected: {}. Skipping this field.", columnName);
+                    log.warn("Duplicate column name detected: {}. Skipping this field.", columnName);
                     continue;
                 }
                 columnNames.add(columnName);
@@ -230,9 +238,9 @@ public class FormService {
 
         try {
             jdbcTemplate.execute(createTableSql.toString());
-            logger.info("Table created for section with name: {}", fullTableName);
+            log.info("Table created for section with name: {}", fullTableName);
         } catch (Exception e) {
-            logger.error("Error creating table for section: {}", e.getMessage(), e);
+            log.error("Error creating table for section: {}", e.getMessage(), e);
             throw new RuntimeException("Error creating table for section: " + e.getMessage());
         }
     }
@@ -427,7 +435,7 @@ public class FormService {
         }
 
         String tableName = form.getFormName().replaceAll("\\s+", "_").toLowerCase();
-        logger.info("Querying table: {}", tableName);
+        log.info("Querying table: {}", tableName);
 
         // Retrieve responses from the database
         List<Map<String, Object>> responses = getFormResponses(tableName);
@@ -509,9 +517,9 @@ public class FormService {
         String sql = "DROP TABLE IF EXISTS " + tableName;
         try {
             jdbcTemplate.execute(sql);
-            logger.info("Dropped table: {}", tableName);
+            log.info("Dropped table: {}", tableName);
         } catch (Exception e) {
-            logger.error("Error dropping table: {}", e.getMessage(), e);
+            log.error("Error dropping table: {}", e.getMessage(), e);
             throw new RuntimeException("Error dropping table: " + e.getMessage());
         }
     }

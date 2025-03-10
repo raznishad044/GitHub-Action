@@ -77,29 +77,25 @@ public class AutomationWorkflowService {
     @Autowired
     private FolderRepository folderRepository;
 
-
-//    private String generateDocumentUrls(DocumentEntity document, Long workflowTemplateId) {
-//        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId() + "?workflowTemplateId=" + workflowTemplateId;
-//    }
-
+    @Value("${app.base-url-frontend}")
+    private String baseUrl;
 
     private String generateDocumentUrl(DocumentEntity document) {
-        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId() ;
+        return baseUrl + "/view_workflow_requests/" + document.getId();
     }
 
 
     private String generateDocumentUrlForView(DocumentEntity document) {
-        return "http://192.168.100.167:3000/view_req_notification/" + document.getId() ;
+        return baseUrl + "/view_req_notification/" + document.getId();
     }
 
     private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
-        return "http://192.168.100.167:3000/acknowledge_request/" + document.getId() ;
+        return baseUrl + "/acknowledge_request/" + document.getId();
     }
 
     private String generateDocumentUrlForReview(DocumentEntity document) {
-        return "http://192.168.100.167:3000/review_request/" + document.getId() ;
+        return baseUrl + "/review_request/" + document.getId();
     }
-
 
     public AutomationWorkflowResponse createWorkflowTemplate(AutomationWorkflowRequest request) {
         if (!isValidWorkflowType(request.getWorkflowType())) {
@@ -159,6 +155,11 @@ public class AutomationWorkflowService {
             // Use existing document
             document = documentRepository.findById(request.getDocumentId())
                     .orElseThrow(() -> new RuntimeException("Document not found"));
+
+            // Check if the document is already assigned to the specified workflow
+            if (document.getWorkflowTemplate() != null && document.getWorkflowTemplate().getId().equals(request.getWorkflowTemplateId())) {
+                throw new IllegalArgumentException("This document is already assigned to the specified workflow.");
+            }
         } else if (request.getFile() != null && !request.getFile().isEmpty()) {
 
             if (!FileFormatValidator.isSupportedFileType(request.getFile())) {
@@ -429,18 +430,18 @@ public class AutomationWorkflowService {
                 .orElseThrow(() -> new RuntimeException("User assignment not found"));
 
         assignment.setStatus(request.getAction()); // Update the status based on the user's action
-
+        assignment.setComment(request.getComment());
         automationUserAssignWorkflowRepository.save(assignment);
         auditLogService.logAction("Updated status of document ", "Document", document.getId(), getLoggedInUserEmail());
         switch (workflowType) {
             case APPROVAL:
-                handleApproval(document, request.getUserId(), request.getAction(), processType);
+                handleApproval(document, request.getUserId(), request.getAction(),request.getComment(), processType);
                 break;
             case REVIEWER:
-                handleReview(document,  request.getUserId(), request.getAction(), processType);
+                handleReview(document,  request.getUserId(), request.getAction(),request.getComment(), processType);
                 break;
             case ACKNOWLEDGER:
-                handleAcknowledgment(document,  request.getUserId(), request.getAction(), processType);
+                handleAcknowledgment(document,  request.getUserId(), request.getAction(),request.getComment(), processType);
                 break;
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
@@ -528,17 +529,18 @@ public class AutomationWorkflowService {
     }
 
 
-    private void handleApproval(DocumentEntity document, Long userId, String action, WorkflowProcessType processType) {
+    private void handleApproval(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialApproval(document, userId, action);
+            handleSerialApproval(document, userId, action,comment);
         } else {
-            handleParallelApproval(document, userId, action);
+            handleParallelApproval(document, userId, action,comment);
         }
     }
 
-    private void handleSerialApproval(DocumentEntity document, Long userId, String action) {
+    private void handleSerialApproval(DocumentEntity document, Long userId, String action, String comment) {
         AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         approval.setApprovalStatus(action);
+        approval.setComments(comment);
         approvalRepository.save(approval);
 
         if ("rejected".equalsIgnoreCase(action)) {
@@ -574,9 +576,10 @@ public class AutomationWorkflowService {
         return null;
     }
 
-    private void handleParallelApproval(DocumentEntity document, Long userId, String action) {
+    private void handleParallelApproval(DocumentEntity document, Long userId, String action, String comment) {
         AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         approval.setApprovalStatus(action);
+        approval.setComments(comment);
         approvalRepository.save(approval);
 
         List<AutomationApproval> approvals = approvalRepository.findByDocument(document);
@@ -593,17 +596,18 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
     }
 
-    private void handleReview(DocumentEntity document, Long userId, String action, WorkflowProcessType processType) {
+    private void handleReview(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialReview(document, userId, action);
+            handleSerialReview(document, userId, action,comment);
         } else {
-            handleParallelReview(document, userId, action);
+            handleParallelReview(document, userId, action,comment);
         }
     }
 
-    private void handleSerialReview(DocumentEntity document, Long userId, String action) {
+    private void handleSerialReview(DocumentEntity document, Long userId, String action, String comment) {
         AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         reviewer.setReviewStatus(action);
+        reviewer.setComments(comment);
         reviewerRepository.save(reviewer);
 
         if ("rejected".equalsIgnoreCase(action)) {
@@ -638,9 +642,10 @@ public class AutomationWorkflowService {
         return null;
     }
 
-    private void handleParallelReview(DocumentEntity document, Long userId, String action) {
+    private void handleParallelReview(DocumentEntity document, Long userId, String action, String comment) {
         AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         reviewer.setReviewStatus(action);
+        reviewer.setComments(comment);
         reviewerRepository.save(reviewer);
 
         List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
@@ -657,17 +662,18 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
     }
 
-    private void handleAcknowledgment(DocumentEntity document, Long userId, String action, WorkflowProcessType processType) {
+    private void handleAcknowledgment(DocumentEntity document, Long userId, String action,  String comment,WorkflowProcessType processType) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialAcknowledgment(document, userId, action);
+            handleSerialAcknowledgment(document, userId, action,comment);
         } else {
-            handleParallelAcknowledgment(document, userId, action);
+            handleParallelAcknowledgment(document, userId, action,comment);
         }
     }
 
-    private void handleSerialAcknowledgment(DocumentEntity document, Long userId, String action) {
+    private void handleSerialAcknowledgment(DocumentEntity document, Long userId, String action, String comment) {
         AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         acknowledge.setAcknowledgeStatus(action);
+        acknowledge.setComments(comment);
         acknowledgerRepository.save(acknowledge);
 
         if ("rejected".equalsIgnoreCase(action)) {
@@ -702,9 +708,10 @@ public class AutomationWorkflowService {
         return null;
     }
 
-    private void handleParallelAcknowledgment(DocumentEntity document, Long userId, String action) {
+    private void handleParallelAcknowledgment(DocumentEntity document, Long userId, String action, String comment) {
         AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
         acknowledge.setAcknowledgeStatus(action);
+        acknowledge.setComments(comment);
         acknowledgerRepository.save(acknowledge);
 
         List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);

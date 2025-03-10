@@ -39,5 +39,7 @@ public class AutomationUserAssignWorkflow {
 
     private Date requestDate;
 
+    private String comment;
+
 
 }

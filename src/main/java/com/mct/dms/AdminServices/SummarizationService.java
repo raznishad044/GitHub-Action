@@ -7,10 +7,14 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class SummarizationService {
+
+    @Value("${summarization.max-summary-length}")
+    private int maxSummaryLength;
 
     private static final Logger log = LoggerFactory.getLogger(SummarizationService.class);
 
@@ -42,10 +46,10 @@ public class SummarizationService {
         int summaryLength = 0;
 
         // While the summary length is less than the maximum length, add top sentences
-        while (!rankedSentences.isEmpty() && summaryLength < MAX_SUMMARY_LENGTH) {
+        while (!rankedSentences.isEmpty() && summaryLength < maxSummaryLength) {
             String sentence = rankedSentences.poll() + ". ";
             // Ensure adding this sentence doesn't exceed the max character limit
-            if (summaryLength + sentence.length() <= MAX_SUMMARY_LENGTH) {
+            if (summaryLength + sentence.length() <= maxSummaryLength) {
                 summary.append(sentence);
                 summaryLength += sentence.length();
             }
