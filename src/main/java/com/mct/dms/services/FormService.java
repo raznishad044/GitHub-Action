@@ -97,6 +97,7 @@ public class FormService {
 
 
         // Map images by imageKey (from their filenames)
+        git
         Map<String, MultipartFile> imageMap = images.stream()
                 .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
 
