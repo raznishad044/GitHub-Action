@@ -102,8 +102,6 @@ public class PermissionForDocumentService {
 
                     for (User user : usersInDepartment) {
                         assignPermissionToUser(document, user, departmentRole);
-                        String permissionKey = "permission:" + document.getId() + ":" + user.getId();
-//                        redisTemplate.opsForValue().set(permissionKey, departmentRole);
                         log.info("Cached permission for user {} in department {}: {}", user.getId(), department.getId(), departmentRole);
                     }
                 }

@@ -10,6 +10,7 @@ import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -56,21 +57,25 @@ public class UnifiedWorkflowService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Value("${app.base-url-frontend}")
+    private String baseUrlFrontend;
+
+
 
     private String generateDocumentUrl(DocumentEntity document) {
-        return "http://192.168.100.167:3000/view_workflow_requests/" + document.getId();
+        return baseUrlFrontend + "/view_workflow_requests/" + document.getId();
     }
 
     private String generateDocumentUrlForView(DocumentEntity document) {
-        return "http://192.168.100.167:3000/view_req_notification/" + document.getId() ;
+        return baseUrlFrontend + "/view_req_notification/" + document.getId();
     }
 
     private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
-        return "http://192.168.100.167:3000/acknowledge_request/" + document.getId() ;
+        return baseUrlFrontend + "/acknowledge_request/" + document.getId();
     }
 
     private String generateDocumentUrlForReview(DocumentEntity document) {
-        return "http://192.168.100.167:3000/review_request/" + document.getId() ;
+        return baseUrlFrontend + "/review_request/" + document.getId();
     }
 
 

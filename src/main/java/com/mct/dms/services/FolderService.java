@@ -42,6 +42,9 @@ public class FolderService {
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
+    @Value("${folder.default.name}")
+    private String defaultFolderName;
+
     @Autowired
     private AuditLogService auditLogService;
 
@@ -431,7 +434,7 @@ public class FolderService {
 
     public Folder createMyDriveFolder(User user) {
         // Construct the full folder path using the user's ID
-        String userFolderPath = baseFolderPath + File.separator + user.getId() + File.separator + "MyDrive";
+        String userFolderPath = baseFolderPath + File.separator + user.getId() + File.separator + defaultFolderName;
 
         // Create the directory if it does not exist
         File folder = new File(userFolderPath);

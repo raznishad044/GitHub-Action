@@ -46,6 +46,12 @@ public class UserService {
     @Autowired
     private JavaMailSender javaMailSender;
 
+    @Value("${email.sender.name}")
+    private String senderName;
+
+    @Value("${email.sender.address}")
+    private String senderEmail;
+
 
     @Autowired
     private GroupRepository groupRepository;
@@ -63,6 +69,9 @@ public class UserService {
 
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
+
+    @Value("${app.base-url-frontend}")
+    private String baseUrl;
 
     @Autowired
     private FolderRepository folderRepository;
@@ -248,10 +257,7 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     }
 
     private void sendInvitationEmail(String email, String fullName, String token) {
-        String resetLink = "http://your-website.com/invite_user_pass?token=" + token;
-
-        String senderName = "DMS";  // Sender's name
-        String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email
+        String resetLink = baseUrl + "/invite_user_pass?token=" + token;
 
         String emailContent = "<p>Dear " + fullName + ",</p>";
         emailContent += "<p>To set your password, please click the following link:</p>";
