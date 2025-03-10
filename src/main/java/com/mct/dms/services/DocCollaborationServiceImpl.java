@@ -65,9 +65,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();
 
-			audit.setFileUrl("http://192.168.100.167:8080/" + entity.getFilePath().replaceFirst("^/", ""));
+			audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
+
 		}
-		// audit.setFileUrl(docCollaboration.getFileUrl());
 		audit.setAction(Constants.INPROGRESS);
 		audit.setStatus(Constants.ACTIVE);
 		audit.setDocWorklowStatus(Constants.EDIT);
@@ -77,8 +77,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		audit.setCollaboratorLabel("L-1");
 		User userAccount = userRepository.getById(userId.intValue());
 		audit.setCollaboratorName(userAccount.getFullName());
-		audit.setUpdatedBy(docCollaboration.getCreatedBy());
-		// audit.setUpdatedBy(null);
 		docCollaborationAuditRepository.save(audit);
 
 		// use for notification
@@ -118,23 +116,37 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				.filter(entry -> entry.getValue().equals(docCollaborationAudit.getCollaboratorId()))
 				.map(Map.Entry::getKey).findFirst();
 
-		if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REJECT)) { // dry run -> L1
+		if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REJECT)) {
 
 			docCollaborationAudit.setAction(Constants.INPROGRESS);
 			docCollaborationAudit.setStatus(Constants.ACTIVE);
 			if (labelOpt.isPresent()) {
 				docCollaborationAudit.setCollaboratorLabel(labelOpt.get());
 			}
-			// docCollaborationAudit.setObserverId(docCollaborationAudit.getObserverId());
-			// docCollaborationAudit.setApproverId(docCollaborationAudit.getApproverId());
 			docCollaborationAudit.setObservers(docCollaborationAudit.getObservers());
 			docCollaborationAudit.setApprovers(docCollaborationAudit.getApprovers());
 
 			User userDetails = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			docCollaborationAudit.setCollaboratorName(userDetails.getFullName());
-			docCollaborationAudit.setUpdatedBy(userDetails.getFullName());
+			docCollaborationAudit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
+			// generat url
+			Optional<DocumentEntity> entityOptional = documentRepository
+					.findById(docCollaborationAudit.getDocumentId());
+			if (entityOptional.isPresent()) {
+				DocumentEntity entity = entityOptional.get();
+
+				// audit.setFileUrl("http://192.168.100.167:8080/" +
+				// entity.getFilePath().replaceFirst("^/", ""));
+				docCollaborationAudit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
+			}
+
 			// Step 1 : Store current audit of REJECT
 			docCollaborationAuditRepository.save(docCollaborationAudit);
+
+			// update updated by
+			docCollaborationAuditRepository.workflowUpdatedByInCollabAudit(docCollaborationAudit.getUpdatedBy(),
+					docCollaborationAudit.getDocCollaborationId());
+
 			// Step 2 : Update Status as In-Active for current collaborator
 			docCollaborationAuditRepository.updateRejectActionInCollabAudit(docCollaborationAudit.getCollaboratorId(),
 					docCollaborationAudit.getDocCollaborationId());
@@ -153,7 +165,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
 
-				audit.setFileUrl("http://192.168.100.167:8080/" + entity.getFilePath().replaceFirst("^/", ""));
+				// audit.setFileUrl("http://192.168.100.167:8080/" +
+				// entity.getFilePath().replaceFirst("^/", ""));
+				audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
 			}
 			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
@@ -166,8 +180,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			}
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
-			audit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
-
 			response = docCollaborationAuditRepository.save(audit);
 
 			// use for notification
@@ -189,14 +201,16 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			// generat url
-			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
+			Optional<DocumentEntity> documentEntity = documentRepository
+					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
 
-				audit.setFileUrl("http://192.168.100.167:8080/" + entity.getFilePath().replaceFirst("^/", ""));
+				// audit.setFileUrl("http://192.168.100.167:8080/" +
+				// entity.getFilePath().replaceFirst("^/", ""));
+				audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
 			}
 
-			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
 			audit.setStatus(Constants.ACTIVE);
 			audit.setDocWorklowStatus(Constants.REVIEW);
@@ -205,17 +219,15 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (labelOpt.isPresent()) {
 				audit.setCollaboratorLabel(labelOpt.get());
 			}
-			// audit.setObserverId(docCollaborationAudit.getObserverId());
-			// audit.setApproverId(docCollaborationAudit.getApproverId());
 			audit.setObservers(docCollaborationAudit.getObservers());
 			audit.setApprovers(docCollaborationAudit.getApprovers());
-			audit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
 
 			User userAccount = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			audit.setCollaboratorName(userAccount.getFullName());
-			// audit.setUpdatedBy(userAccount.getFullName());
 			response = docCollaborationAuditRepository.save(audit);
-
+			// Workflow updated by
+			docCollaborationAuditRepository.workflowUpdatedByInCollabAudit(docCollaborationAudit.getUpdatedBy(),
+					docCollaborationAudit.getDocCollaborationId());
 			// use for notification
 
 			List<Long> userId = new ArrayList<>();
@@ -229,7 +241,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			notificationService.sendNotificationToUsers(userId, docCollaboration.getDocumentId(),
 					"We have initiated the collaboration for review of document ID : "
 							+ docCollaboration.getDocumentId() + "'. You can view the document here: "
-							+ docCollaboration.getFileUrl());
+							+ audit.getFileUrl());
 
 		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.APPROVED)) {
 			// Step 1 : Store current audit as workflow status as 'APPROVED'
@@ -237,13 +249,15 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			// generat url
-			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
+			Optional<DocumentEntity> documentEntity = documentRepository
+					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
 
-				audit.setFileUrl("http://192.168.100.167:8080/" + entity.getFilePath().replaceFirst("^/", ""));
+				// audit.setFileUrl("http://192.168.100.167:8080/" +
+				// entity.getFilePath().replaceFirst("^/", ""));
+				audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
 			}
-			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.COMPLETE);
 			audit.setStatus(Constants.INACTIVE);
 			audit.setDocWorklowStatus(Constants.APPROVED);
@@ -252,8 +266,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (labelOpt.isPresent()) {
 				audit.setCollaboratorLabel(labelOpt.get());
 			}
-			// audit.setObserverId(docCollaborationAudit.getObserverId());
-			// audit.setApproverId(docCollaborationAudit.getApproverId());
 
 			// new added
 			audit.setObservers(docCollaborationAudit.getObservers());
@@ -264,6 +276,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setCollaboratorName(userAccount.getFullName());
 			response = docCollaborationAuditRepository.save(audit);
 			docCollaborationAuditRepository.updateRejectActionInCollabAudit(docCollaborationAudit.getCollaboratorId(),
+					docCollaborationAudit.getDocCollaborationId());
+			// Workflow updated by
+			docCollaborationAuditRepository.workflowUpdatedByInCollabAudit(docCollaborationAudit.getUpdatedBy(),
 					docCollaborationAudit.getDocCollaborationId());
 
 			// Step 2 : Lookup next collaborator for Doc Collaborator ID
@@ -285,13 +300,14 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 				// generat url
 				Optional<DocumentEntity> docEntityOptional = documentRepository
-						.findById(docCollaboration.getDocumentId());
+						.findById(docCollaborationAudit.getDocumentId());
 				if (docEntityOptional.isPresent()) {
 					DocumentEntity entity = docEntityOptional.get();
 
-					auditObj.setFileUrl("http://192.168.100.167:8080/" + entity.getFilePath().replaceFirst("^/", ""));
+					// auditObj.setFileUrl("http://192.168.100.167:8080/" +
+					// entity.getFilePath().replaceFirst("^/", ""));
+					auditObj.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
 				}
-				// auditObj.setFileUrl(docCollaboration.getFileUrl());
 				auditObj.setAction(Constants.INPROGRESS);
 				auditObj.setStatus(Constants.ACTIVE);
 				auditObj.setDocWorklowStatus(Constants.EDIT);
@@ -301,8 +317,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				auditObj.setCollaboratorLabel(nextLabel);
 				User userAcct = userRepository.getById(userId.intValue());
 				auditObj.setCollaboratorName(userAcct.getFullName());
-				auditObj.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
-				// auditObj.setUpdatedBy(null);
 				docCollaborationAuditRepository.save(auditObj);
 
 				// use for notification
@@ -318,7 +332,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				notificationService.sendNotificationToUsers(users, docCollaboration.getDocumentId(),
 						"We have initiated the collaboration for edit of document ID : "
 								+ docCollaboration.getDocumentId() + "'. You can view the document here: "
-								+ docCollaboration.getFileUrl());
+								+ auditObj.getFileUrl());
 
 			} else {
 				docCollaboration.setStatus(Constants.COMPLETE);

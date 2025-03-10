@@ -32,9 +32,7 @@ public class DocCollaborationAudit {
 	private String collaboratorName;
 	private List<Long> observers;
 	private List<Long> approvers;
-	// private Long observerId;
 	private Long documentId;
-	// private Long approverId;
 	private String fileUrl;
 	private String notify;
 	private String status; // active/Inactive
