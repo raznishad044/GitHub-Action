@@ -68,12 +68,24 @@ public class DefaultDocumentManager implements DocumentManager {
     private ServiceConverter serviceConverter;
 
     // get URL to the created file
+//    public String getCreateUrl(final String fileName, final Boolean sample) {
+//        String fileExt = fileUtility.getFileExtension(fileName);
+//        String url = storagePathBuilder.getServerUrl(true)
+//                + "/create?fileExt=" + fileExt + "&sample=" + sample;
+//        return url;
+//    }
+
+    @Override
     public String getCreateUrl(final String fileName, final Boolean sample) {
         String fileExt = fileUtility.getFileExtension(fileName);
-        String url = storagePathBuilder.getServerUrl(true)
-                + "/create?fileExt=" + fileExt + "&sample=" + sample;
+        // Change this:
+        // String url = storagePathBuilder.getServerUrl(true) + "/create?fileExt=" + fileExt + "&sample=" + sample;
+        // To this:
+        String url = storagePathBuilder.getServerUrl(true) + "/create-redirect?fileExt=" + fileExt + "&sample=" + sample;
         return url;
     }
+
+
 
     // get a file name with an index if the file with such a name already exists
     public String getCorrectName(final String fileName) {

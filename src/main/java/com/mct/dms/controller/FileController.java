@@ -46,12 +46,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.view.RedirectView;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -360,37 +362,505 @@ public class FileController {
         }
     }
 
+//    @GetMapping("/create")
+//    public String create(@RequestParam("fileExt")
+//                         final String fileExt, // create a sample file of the specified extension
+//                         @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//                         @CookieValue(value = "uid", required = false) final String uid,
+//                         final Model model) {
+//        // specify if the sample data exists or not
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//        if (fileExt != null) {
+//            try {
+//                Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
+//                if (!user.isPresent()) {
+//                    // if the user with the specified ID doesn't exist, an error occurs
+//                    throw new RuntimeException("Could not fine any user with id = " + uid);
+//                }
+//                String fileName = documentManager.createDemo(fileExt,
+//                        sampleData,
+//                        uid,
+//                        user.get().getFullName());  // create a demo document with the sample data
+//                if (fileName.isBlank() || fileName == null) {
+//                    throw new RuntimeException("You must have forgotten to add asset files");
+//                }
+//                return "redirect:editor?fileName=" + URLEncoder
+//                        .encode(fileName, StandardCharsets.UTF_8);  // redirect the request
+//            } catch (Exception ex) {
+//                model.addAttribute("error", ex.getMessage());
+//                return "error.html";
+//            }
+//        }
+//        return "redirect:/";
+//    }
+
+
+//    @GetMapping("/create")
+//    @ResponseBody
+//    public ResponseEntity<?> create(
+//            @RequestParam("fileExt") final String fileExt,
+//            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//            @CookieValue(value = "uid", required = false) final String uid) {
+//
+//        // Specify if the sample data exists or not
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//
+//        if (fileExt == null || fileExt.isEmpty()) {
+//            Map<String, String> response = new HashMap<>();
+//            response.put("error", "File extension is required");
+//            return ResponseEntity.badRequest().body(response);
+//        }
+//
+//        try {
+//            // Find user by ID
+//            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+//            if (!user.isPresent()) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", "Could not find any user with id = " + uid);
+//                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+//            }
+//
+//            // Create demo document with sample data
+//            String fileName = documentManager.createDemo(
+//                    fileExt,
+//                    sampleData,
+//                    uid,
+//                    user.get().getFullName()
+//            );
+//
+//            if (fileName == null || fileName.isBlank()) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", "Failed to create document. Asset files may be missing.");
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//            }
+//
+//            // Return the redirect URL for the frontend to handle
+//            String redirectUrl = "/editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+//
+//            Map<String, Object> response = new HashMap<>();
+//            response.put("success", true);
+//            response.put("fileName", fileName);
+//            response.put("redirectUrl", redirectUrl);
+//
+//            return ResponseEntity.ok(response);
+//
+//        } catch (NumberFormatException e) {
+//            Map<String, String> response = new HashMap<>();
+//            response.put("error", "Invalid user ID format");
+//            return ResponseEntity.badRequest().body(response);
+//        } catch (Exception e) {
+//            Map<String, String> response = new HashMap<>();
+//            response.put("error", e.getMessage());
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//        }
+//    }
+
+//    @GetMapping("/create")
+//    public Object create(
+//            @RequestParam("fileExt") final String fileExt,
+//            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//            @CookieValue(value = "uid", required = false) final String uid,
+//            HttpServletRequest request) {
+//
+//        // Specify if the sample data exists or not
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//
+//        if (fileExt == null || fileExt.isEmpty()) {
+//            if (isApiRequest(request)) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", "File extension is required");
+//                return ResponseEntity.badRequest().body(response);
+//            } else {
+//                return "redirect:error.html?message=File+extension+is+required";
+//            }
+//        }
+//
+//        try {
+//            // Find user by ID
+//            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+//            if (!user.isPresent()) {
+//                if (isApiRequest(request)) {
+//                    Map<String, String> response = new HashMap<>();
+//                    response.put("error", "Could not find any user with id = " + uid);
+//                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+//                } else {
+//                    return "redirect:error.html?message=User+not+found";
+//                }
+//            }
+//
+//            // Create demo document with sample data
+//            String fileName = documentManager.createDemo(
+//                    fileExt,
+//                    sampleData,
+//                    uid,
+//                    user.get().getFullName()
+//            );
+//
+//            if (fileName == null || fileName.isBlank()) {
+//                if (isApiRequest(request)) {
+//                    Map<String, String> response = new HashMap<>();
+//                    response.put("error", "Failed to create document. Asset files may be missing.");
+//                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//                } else {
+//                    return "redirect:error.html?message=Failed+to+create+document";
+//                }
+//            }
+//
+//            String redirectUrl = "editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+//
+//            // If it's an API request, return JSON
+//            if (isApiRequest(request)) {
+//                Map<String, Object> response = new HashMap<>();
+//                response.put("success", true);
+//                response.put("fileName", fileName);
+//                response.put("redirectUrl", "/" + redirectUrl);
+//                return ResponseEntity.ok(response);
+//            } else {
+//                // If it's a browser request, redirect
+//                return "redirect:" + redirectUrl;
+//            }
+//
+//        } catch (Exception e) {
+//            if (isApiRequest(request)) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", e.getMessage());
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//            } else {
+//                return "redirect:error.html?message=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Determines if the request is an API request based on the Accept header
+//     * or X-Requested-With header.
+//     *
+//     * @param request The HTTP request
+//     * @return true if it's an API request, false otherwise
+//     */
+//    private boolean isApiRequest(HttpServletRequest request) {
+//        String accept = request.getHeader("Accept");
+//        String requestedWith = request.getHeader("X-Requested-With");
+//
+//        return (accept != null && accept.contains("application/json")) ||
+//                "XMLHttpRequest".equals(requestedWith);
+//    }
+//
+//
+//    @GetMapping("/create-redirect")
+//    public RedirectView createWithRedirect(
+//            @RequestParam("fileExt") final String fileExt,
+//            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//            @CookieValue(value = "uid", required = false) final String uid,
+//            Model model) {
+//
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//
+//        try {
+//            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+//            if (!user.isPresent()) {
+//                throw new RuntimeException("Could not find any user with id = " + uid);
+//            }
+//
+//            String fileName = documentManager.createDemo(fileExt,
+//                    sampleData,
+//                    uid,
+//                    user.get().getFullName());  // create a demo document with the sample data
+//
+//            if (fileName.isBlank() || fileName == null) {
+//                throw new RuntimeException("You must have forgotten to add asset files");
+//            }
+//
+//            return new RedirectView("editor?fileName=" + URLEncoder
+//                    .encode(fileName, StandardCharsets.UTF_8));  // redirect the request
+//        } catch (Exception ex) {
+//            model.addAttribute("error", ex.getMessage());
+//            return new RedirectView("error.html");
+//        }
+//    }
+
+
+
+//    @GetMapping("/create")
+//    public Object create(
+//            @RequestParam("fileExt") final String fileExt,
+//            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//            @CookieValue(value = "uid", required = false) final String uid,
+//            HttpServletRequest request) {
+//
+//        // Specify if the sample data exists or not
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//
+//        if (fileExt == null || fileExt.isEmpty()) {
+//            if (isApiRequest(request)) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", "File extension is required");
+//                return ResponseEntity.badRequest().body(response);
+//            } else {
+//                return "redirect:error.html?message=File+extension+is+required";
+//            }
+//        }
+//
+//        try {
+//            // Find user by ID
+//            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+//            if (!user.isPresent()) {
+//                if (isApiRequest(request)) {
+//                    Map<String, String> response = new HashMap<>();
+//                    response.put("error", "Could not find any user with id = " + uid);
+//                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+//                } else {
+//                    return "redirect:error.html?message=User+not+found";
+//                }
+//            }
+//
+//            // Create demo document with sample data
+//            String fileName = documentManager.createDemo(
+//                    fileExt,
+//                    sampleData,
+//                    uid,
+//                    user.get().getFullName()
+//            );
+//
+//            if (fileName == null || fileName.isBlank()) {
+//                if (isApiRequest(request)) {
+//                    Map<String, String> response = new HashMap<>();
+//                    response.put("error", "Failed to create document. Asset files may be missing.");
+//                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//                } else {
+//                    return "redirect:error.html?message=Failed+to+create+document";
+//                }
+//            }
+//
+//            String redirectUrl = "editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+//
+//            // If it's an API request, return JSON
+//            if (isApiRequest(request)) {
+//                Map<String, Object> response = new HashMap<>();
+//                response.put("success", true);
+//                response.put("fileName", fileName);
+//                response.put("redirectUrl", "/" + redirectUrl);
+//                return ResponseEntity.ok(response);
+//            } else {
+//                // If it's a browser request, redirect
+//                return "redirect:" + redirectUrl;
+//            }
+//
+//        } catch (Exception e) {
+//            if (isApiRequest(request)) {
+//                Map<String, String> response = new HashMap<>();
+//                response.put("error", e.getMessage());
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+//            } else {
+//                return "redirect:error.html?message=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Determines if the request is an API request based on the Accept header
+//     * or X-Requested-With header.
+//     *
+//     * @param request The HTTP request
+//     * @return true if it's an API request, false otherwise
+//     */
+//    private boolean isApiRequest(HttpServletRequest request) {
+//        String accept = request.getHeader("Accept");
+//        String requestedWith = request.getHeader("X-Requested-With");
+//
+//        // If X-Requested-With header is present, it's definitely an API request
+//        if ("XMLHttpRequest".equals(requestedWith)) {
+//            return true;
+//        }
+//
+//        // If Accept header explicitly requests JSON and not HTML, it's an API request
+//        if (accept != null && accept.contains("application/json") && !accept.contains("text/html")) {
+//            return true;
+//        }
+//
+//        // Check for specific query parameter that can be added by frontend
+//        String apiParam = request.getParameter("api");
+//        if ("true".equals(apiParam)) {
+//            return true;
+//        }
+//
+//        // Check the User-Agent to help identify browser requests
+//        String userAgent = request.getHeader("User-Agent");
+//        if (userAgent != null && (
+//                userAgent.contains("Mozilla") ||
+//                        userAgent.contains("Chrome") ||
+//                        userAgent.contains("Safari") ||
+//                        userAgent.contains("Edge") ||
+//                        userAgent.contains("Firefox"))) {
+//            // It's likely a browser request
+//            return false;
+//        }
+//
+//        // Otherwise, assume it's a browser request
+//        return false;
+//    }
+
+
+
     @GetMapping("/create")
-    public String create(@RequestParam("fileExt")
-                         final String fileExt, // create a sample file of the specified extension
-                         @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
-                         @CookieValue(value = "uid", required = false) final String uid,
-                         final Model model) {
-        // specify if the sample data exists or not
+    public Object create(
+            @RequestParam("fileExt") final String fileExt,
+            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+            @CookieValue(value = "uid", required = false) final String uid,
+            HttpServletRequest request) {
+
+        // Specify if the sample data exists or not
         Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
-        if (fileExt != null) {
-            try {
-                Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
-                if (!user.isPresent()) {
-                    // if the user with the specified ID doesn't exist, an error occurs
-                    throw new RuntimeException("Could not fine any user with id = " + uid);
-                }
-                String fileName = documentManager.createDemo(fileExt,
-                        sampleData,
-                        uid,
-                        user.get().getFullName());  // create a demo document with the sample data
-                if (fileName.isBlank() || fileName == null) {
-                    throw new RuntimeException("You must have forgotten to add asset files");
-                }
-                return "redirect:editor?fileName=" + URLEncoder
-                        .encode(fileName, StandardCharsets.UTF_8);  // redirect the request
-            } catch (Exception ex) {
-                model.addAttribute("error", ex.getMessage());
-                return "error.html";
+
+        if (fileExt == null || fileExt.isEmpty()) {
+            if (isApiRequest(request)) {
+                Map<String, String> response = new HashMap<>();
+                response.put("error", "File extension is required");
+                return ResponseEntity.badRequest().body(response);
+            } else {
+                return "redirect:error.html?message=File+extension+is+required";
             }
         }
-        return "redirect:/";
+
+        try {
+            // Find user by ID
+            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+            if (!user.isPresent()) {
+                if (isApiRequest(request)) {
+                    Map<String, String> response = new HashMap<>();
+                    response.put("error", "Could not find any user with id = " + uid);
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+                } else {
+                    return "redirect:error.html?message=User+not+found";
+                }
+            }
+
+            // Create demo document with sample data
+            String fileName = documentManager.createDemo(
+                    fileExt,
+                    sampleData,
+                    uid,
+                    user.get().getFullName()
+            );
+
+            if (fileName == null || fileName.isBlank()) {
+                if (isApiRequest(request)) {
+                    Map<String, String> response = new HashMap<>();
+                    response.put("error", "Failed to create document. Asset files may be missing.");
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+                } else {
+                    return "redirect:error.html?message=Failed+to+create+document";
+                }
+            }
+
+            String redirectUrl = "editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
+            // If it's an API request, return JSON
+            if (isApiRequest(request)) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
+                response.put("fileName", fileName);
+//                response.put("redirectUrl", "/" + redirectUrl);
+                return ResponseEntity.ok(response);
+            } else {
+                // If it's a browser request, redirect
+                return "redirect:" + redirectUrl;
+            }
+
+        } catch (NumberFormatException e) {
+            if (isApiRequest(request)) {
+                Map<String, String> response = new HashMap<>();
+                response.put("error", "Invalid user ID format");
+                return ResponseEntity.badRequest().body(response);
+            } else {
+                return "redirect:error.html?message=Invalid+user+ID+format";
+            }
+        } catch (Exception e) {
+            if (isApiRequest(request)) {
+                Map<String, String> response = new HashMap<>();
+                response.put("error", e.getMessage());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            } else {
+                return "redirect:error.html?message=" + URLEncoder.encode(e.getMessage(), StandardCharsets.UTF_8);
+            }
+        }
     }
+
+    @GetMapping("/create-redirect")
+    public String createRedirect(
+            @RequestParam("fileExt") final String fileExt,
+            @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+            @CookieValue(value = "uid", required = false) final String uid,
+            Model model) {
+
+        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+
+        try {
+            Optional<User> user = userService.findUserById(Integer.parseInt(uid));
+            if (!user.isPresent()) {
+                model.addAttribute("error", "Could not find any user with id = " + uid);
+                return "error.html";
+            }
+
+            String fileName = documentManager.createDemo(
+                    fileExt,
+                    sampleData,
+                    uid,
+                    user.get().getFullName()
+            );
+
+            if (fileName == null || fileName.isBlank()) {
+                model.addAttribute("error", "Failed to create document. Asset files may be missing.");
+                return "error.html";
+            }
+
+            return "redirect:editor?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            model.addAttribute("error", e.getMessage());
+            return "error.html";
+        }
+    }
+
+
+    private boolean isApiRequest(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        String requestedWith = request.getHeader("X-Requested-With");
+
+        // If X-Requested-With header is present, it's definitely an API request
+        if ("XMLHttpRequest".equals(requestedWith)) {
+            return true;
+        }
+
+        // If Accept header explicitly requests JSON, it's an API request
+        if (accept != null && accept.contains("application/json") && !accept.contains("text/html")) {
+            return true;
+        }
+
+        // Check for specific query parameter that can be added by frontend
+        String apiParam = request.getParameter("api");
+        if ("true".equals(apiParam)) {
+            return true;
+        }
+
+        // Check the User-Agent to help identify browser requests
+        String userAgent = request.getHeader("User-Agent");
+        if (userAgent != null && (
+                userAgent.contains("Mozilla") ||
+                        userAgent.contains("Chrome") ||
+                        userAgent.contains("Safari") ||
+                        userAgent.contains("Edge") ||
+                        userAgent.contains("Firefox"))) {
+            // It's likely a browser request
+            return false;
+        }
+
+        // Otherwise, assume it's a browser request
+        return false;
+    }
+
+
+
+
 
     @GetMapping("/assets")
     public ResponseEntity<Resource> assets(@RequestParam("name")

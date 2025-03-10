@@ -24,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
+
 @Component
 @Scope("prototype")
 @Getter
@@ -58,4 +60,7 @@ public class Customization {
   private Boolean submitForm = true; // if the Submit form button is displayed or hidden
   private Boolean about = true;
   private Boolean feedback = true;
+
+  // Add plugins property to support toolbar customization
+  private HashMap<String, Object> plugins; // configuration for plugins including toolbar customizatio
 }
