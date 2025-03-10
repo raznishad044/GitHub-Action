@@ -47,7 +47,7 @@ public class EditorConfig { /*
                                                       */
   private String callbackUrl; // the absolute URL to the document storage service
   private HashMap<String, Object> coEditing = null;
-  private String createUrl; // the absolute URL of the document where it will be created and available after
+  private String createUrl = null; // the absolute URL of the document where it will be created and available after
                             // creation
   @Autowired
   private Customization customization; /*
@@ -70,6 +70,14 @@ public class EditorConfig { /*
                                      * of the templates in the <b>Create New...</b> menu option
                                      */
 
+  private boolean canRequestCreateNew = false;
+
   public void setCanRequestCreateNew(boolean b) {
+    this.canRequestCreateNew = b; // Update the field value
+  }
+
+  // Add a getter method if needed
+  public boolean getCanRequestCreateNew() {
+    return this.canRequestCreateNew;
   }
 }

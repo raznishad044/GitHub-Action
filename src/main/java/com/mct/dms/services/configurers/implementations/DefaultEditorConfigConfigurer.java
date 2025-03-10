@@ -39,6 +39,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 @Service
@@ -69,7 +70,10 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
 
         @SneakyThrows
         public void configure(final EditorConfig config,
-                        final DefaultFileWrapper wrapper) { // define the editorConfig configurer
+                        final DefaultFileWrapper wrapper) {// define the editorConfig configurer
+
+
+
                 if (wrapper.getActionData() != null) { // check if the actionData is not empty in the editorConfig
                                                        // wrapper
 
@@ -88,9 +92,39 @@ public class DefaultEditorConfigConfigurer implements EditorConfigConfigurer<Def
                 config.setCallbackUrl(documentManager.getCallback(fileName)); // set the callback URL to the
                                                                               // editorConfig
 
+                config.setCanRequestCreateNew(false);
+
                 // set the document URL where it will be created to the editorConfig if the user
                 // is not anonymous
-                config.setCreateUrl(userIsAnon ? null : documentManager.getCreateUrl(fileName, false));
+//                config.setCreateUrl(userIsAnon ? null : documentManager.getCreateUrl(fileName, false));
+                config.setCreateUrl(null);
+
+
+                // Add custom configuration to hide the "Create New" button
+                HashMap<String, Object> plugins = new HashMap<>();
+                plugins.put("pluginsData", new ArrayList<>());
+
+                // Create a plugins configuration to hide the "Create New" button
+                HashMap<String, Object> pluginsConfig = new HashMap<>();
+
+                // Define toolbar configuration to hide specific buttons
+                HashMap<String, Object> toolbar = new HashMap<>();
+
+                // Specify which buttons to hide
+                ArrayList<String> hideButtons = new ArrayList<>();
+                hideButtons.add("file:new");  // Hide the "Create New" button
+
+                toolbar.put("hideButtons", hideButtons);
+                pluginsConfig.put("toolbar", toolbar);
+
+                plugins.put("pluginsConfig", pluginsConfig);
+
+                // Add the plugins configuration to the editor config
+                config.getCustomization().setPlugins(plugins);
+
+
+
+
                 config.setLang(wrapper.getLang()); // set the language to the editorConfig
                 Boolean canEdit = wrapper.getCanEdit(); // check if the file of the specified type can be edited or not
                 Action action = wrapper.getAction(); // get the action parameter from the editorConfig wrapper
