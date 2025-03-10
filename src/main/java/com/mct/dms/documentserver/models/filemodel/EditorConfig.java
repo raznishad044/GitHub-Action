@@ -65,8 +65,11 @@ public class EditorConfig { /*
   private Mode mode; // the editor opening mode
   @Autowired
   private User user; // the user currently viewing or editing the document
-  private List<Template> templates; /*
+  private List<Template> templates =null; /*
                                      * the presence or absence
                                      * of the templates in the <b>Create New...</b> menu option
                                      */
+
+  public void setCanRequestCreateNew(boolean b) {
+  }
 }

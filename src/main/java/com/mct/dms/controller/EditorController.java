@@ -38,12 +38,17 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -85,15 +90,15 @@ public class EditorController {
 
     @GetMapping(path = "${url.editor}")
     @ResponseBody
-    public FileModel getEditorConfig(@RequestParam("fileName") final String fileName,
-                                     @RequestParam(value = "action", required = false) final String actionParam,
-                                     @RequestParam(value = "type", required = false) final String typeParam,
-                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
-                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
+    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
+                                                     @RequestParam(value = "action", required = false) final String actionParam,
+                                                     @RequestParam(value = "type", required = false) final String typeParam,
+                                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
+                                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+                                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
         User currentUser = getCurrentUser();
         if (currentUser == null) {
-            throw new IllegalStateException("User not authenticated");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
         Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
@@ -115,9 +120,8 @@ public class EditorController {
                         .build());
 
         configureModelAttributes(fileModel, directUrl, currentUser);
-        return fileModel;
+        return ResponseEntity.ok(fileModel);
     }
-
     private List<Mentions> getUserMentions(User currentUser) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (currentUser != null) {
@@ -177,6 +181,18 @@ public class EditorController {
         return new Locale("en");
     }
 
+//    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
+//        fileModel.setDataInsertImage(getInsertImage(directUrl));
+//        fileModel.setDataDocument(getCompareFile(directUrl));
+//        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
+//        fileModel.setUsersForMentions(getUserMentions(currentUser));
+//        fileModel.setUsersInfo(getUsersInfo(currentUser));
+//        fileModel.setUsersForProtect(getUserProtect(currentUser));
+//
+
+
+
     private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
         fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
         fileModel.setDataInsertImage(getInsertImage(directUrl));
@@ -185,8 +201,10 @@ public class EditorController {
         fileModel.setUsersForMentions(getUserMentions(currentUser));
         fileModel.setUsersInfo(getUsersInfo(currentUser));
         fileModel.setUsersForProtect(getUserProtect(currentUser));
-    }
 
+        // Disable the ability to create new documents
+        fileModel.getEditorConfig().setCanRequestCreateNew(false);
+    }
     @SneakyThrows
     private String getInsertImage(final Boolean directUrl) {
         Map<String, Object> dataInsertImage = new HashMap<>();
@@ -210,7 +228,7 @@ public class EditorController {
         dataDocument.put("fileType", "docx");
         dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
         if (directUrl) {
-            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(false) + "/assets?name=sample.docx");
+            dataDocument.put("directUrl", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
         }
 
         if (jwtManager.tokenEnabled()) {
@@ -226,7 +244,7 @@ public class EditorController {
         dataSpreadsheet.put("fileType", "csv");
         dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
         if (directUrl) {
-            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(false) + "/csv");
+            dataSpreadsheet.put("directUrl", storagePathBuilder.getServerUrl(true) + "/csv");
         }
 
         if (jwtManager.tokenEnabled()) {
