@@ -17,32 +17,28 @@ public interface DocCollaborationAuditRepository extends JpaRepository<DocCollab
 	@Query(value = "select * from doc_collaboration_audit where doc_collaboration_id = :docCollaborationId", nativeQuery = true)
 	List<DocCollaborationAudit> findByInitiateId(@Param("docCollaborationId") Long docCollaborationId); //
 
-	/*
-	 * @Query(value =
-	 * "select * from doc_collaboration_audit order by id desc limit 1,1",
-	 * nativeQuery = true) DocCollaborationAudit findSecondLastRecordById();
-	 */
-	/*
-	 * // USE
-	 * 
-	 * @Query(value =
-	 * "select * from doc_collaboration_audit where document_id = :documentId and status = :status"
-	 * , nativeQuery = true) List<DocCollaborationAudit>
-	 * findByDocumentIdAndStatus(@Param("documentId") Long documentId,
-	 * 
-	 * @Param("status") String status);
-	 */
 	@Query(value = "select * from doc_collaboration_audit where document_id = :documentId", nativeQuery = true)
 	List<DocCollaborationAudit> findByDocumentId(@Param("documentId") Long documentId);
-	
+
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE doc_collaboration_audit SET status='INACTIVE', action = 'COMPLETE'  WHERE collaborator_id = :collaboratorId AND doc_collaboration_id = :docCollaborationId", nativeQuery = true)
-	void updateRejectActionInCollabAudit(@Param("collaboratorId") Long collaboratorId, @Param("docCollaborationId") Long docCollaborationId);
+	void updateRejectActionInCollabAudit(@Param("collaboratorId") Long collaboratorId,
+			@Param("docCollaborationId") Long docCollaborationId);
 
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE doc_collaboration_audit SET status='INACTIVE', action='COMPLETE' WHERE doc_collaboration_id = :docCollaborationId", nativeQuery = true)
 	void updateCompleteActionInCollabAudit(Long docCollaborationId);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE doc_collaboration_audit SET updated_by = :updatedBy "
+			+ "WHERE doc_collaboration_id = :docCollaborationId AND id = "
+			+ "(SELECT id FROM (SELECT id FROM doc_collaboration_audit "
+			+ "WHERE doc_collaboration_id = :docCollaborationId " + "ORDER BY id DESC "
+			+ "LIMIT 1 OFFSET 1) subquery)", nativeQuery = true)
+	void workflowUpdatedByInCollabAudit(@Param("updatedBy") String updatedBy,
+			@Param("docCollaborationId") Long docCollaborationId);
 
 }
