@@ -10,6 +10,7 @@ import com.mct.dms.services.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,6 +39,16 @@ public class ForgotService {
     @Autowired
     private AuditLogService auditLogService;
 
+
+    @Value("${email.sender.name}")
+    private String senderName;
+
+    @Value("${email.sender.address}")
+    private String senderAddress;
+
+    @Value("${email.subject.set-password}")
+    private String subject;
+
     // Method to generate a 6-digit random code
     public String randomCode() {
         SecureRandom random = new SecureRandom();
@@ -50,18 +61,14 @@ public class ForgotService {
     public void sendEmailVerify(String email)
             throws UnsupportedEncodingException, MessagingException {
 
-        String subject = "Set your password";
-        String senderName = "DMS";
-
         String mailContent = "Dear user";
-
         mailContent = "This is your verification  code for forgot password <br>" + randomCode();
         mailContent += "<p>thankYou <br> with </p>";
 
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message);
 
-        helper.setFrom("LMS@maplecloudtechnologies.com", senderName);
+        helper.setFrom(senderAddress, senderName);
         helper.setTo(email);
         helper.setSubject(subject);
         helper.setText(mailContent, true);

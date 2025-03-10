@@ -12,6 +12,7 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -33,6 +34,16 @@ public class InviteUserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
+
+    @Value("${email.sender.name}")
+    private String senderName;
+
+    @Value("${email.sender.address}")
+    private String senderEmail;
+
+    @Value("${app.base-url-frontend}")
+    private String baseUrlFrontend;
+
 
     @Autowired
     @Qualifier("cacheManager")
@@ -291,14 +302,11 @@ public class InviteUserService {
     }
 
     private void sendInvitationEmail(String email, String fullName, String token) {
-        String resetLink = "http://your-website.com/invite_user_pass?token=" + token;
-
-        String senderName = "DMS";  // Sender's name
-        String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email
+        String setPasswordLink = baseUrlFrontend + "/invite_user_pass?token=" + token;
 
         String emailContent = "<p>Dear " + fullName + ",</p>";
-        emailContent += "<p>To set your password, please click the following link:</p>";
-        emailContent += "<p><a href=\"" + resetLink + "\">Set Password</a></p>";
+        emailContent += "<p>For set your password, please click the following link:</p>";
+        emailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
         emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
 
         try {

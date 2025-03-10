@@ -40,6 +40,9 @@ DocumentDeliveryService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Value("${app.base-url-backend}")
+    private String baseUrl;
+
 
 
     public void sendDocuments(List<Long> documentIds, List<String> recipientEmails, String subject, String message, String senderName, String companyName) {
@@ -111,7 +114,7 @@ DocumentDeliveryService {
             }
 
             // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
-            return "http://localhost:8080/delivery/" + documentId + "/download";
+            return baseUrl + "/delivery/" + documentId + "/download";
         }
 
 

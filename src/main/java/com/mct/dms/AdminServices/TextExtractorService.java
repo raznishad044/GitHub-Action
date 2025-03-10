@@ -13,6 +13,7 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.AdminServices.config.TesseractConfig;
@@ -23,6 +24,10 @@ import net.sourceforge.tess4j.TesseractException;
 
 @Service
 public class TextExtractorService {
+
+
+    @Value("${tesseract.datapath}")
+    private String tesseractDatapath;
 
     private static final Logger log = LoggerFactory.getLogger(TextExtractorService.class);
     private final Tesseract tesseract;

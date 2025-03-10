@@ -40,9 +40,18 @@ import jakarta.transaction.Transactional;
 public class RegistrationEmailService {
 
 
-    @Value("${app.base-url}")
+    @Value("${app.base-url-frontend}")
     private String baseUrl;
 
+
+    @Value("${email.sender.name}")
+    private String senderName;
+
+    @Value("${email.sender.address}")
+    private String senderEmail;
+
+    @Value("${email.subject.set-password}")
+    private String setPasswordSubject;
 
     private static final Logger log = LoggerFactory.getLogger(RegistrationEmailService.class);
 
@@ -101,7 +110,6 @@ public class RegistrationEmailService {
                             });
 
                 }
-
                 User adminRegistration = processUserInvitation(registration, adminGroup);
                 adminRegistrations.add(convertToDTO(adminRegistration));
 
@@ -119,7 +127,7 @@ public class RegistrationEmailService {
                 user.setOrganizationDomain(registration.getOrganizationDomain());
                 user.setDisplayName(registration.getDisplayName());
                 // Attempt to send the password-setting email
-                boolean emailSent = sendSetPasswordEmail(user);
+                boolean emailSent = sendSetPasswordEmail(adminRegistration);
 
                 if (!emailSent) {
                     throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
@@ -311,26 +319,18 @@ public class RegistrationEmailService {
         }
     }
 
-
-
-
-
-
-    public boolean sendSetPasswordEmail(AdminRegistration registrationEntity) {
+    public boolean sendSetPasswordEmail(User registrationEntity) {
         try {
             // Generate a token for the password reset link
             String token = UUID.randomUUID().toString();
             registrationEntity.setToken(token);
-            adminRepository.save(registrationEntity); // Save token to the database
+            userRepository.save(registrationEntity); // Save token to the database
 
             // Construct the set-password link
             String setPasswordLink = baseUrl + "/set_password?token=" + token;
 
 
-            // Prepare the email content
-            String subject = "Set Your Password";
-            String senderName = "DMS";
-            String senderEmail = "lms@maplecloudtechnologies.com";
+
 
             String mailContent = "<p>Dear User,</p>";
             mailContent += "<p>To set your password, please click the following link:</p>";
@@ -343,7 +343,7 @@ public class RegistrationEmailService {
 
             helper.setFrom(senderEmail, senderName); // Sender's email and name
             helper.setTo(registrationEntity.getEmail()); // Recipient's email
-            helper.setSubject(subject); // Email subject
+            helper.setSubject(setPasswordSubject); // Email subject
             helper.setText(mailContent, true); // Enable HTML content
 
             javaMailSender.send(message); // Send the email
@@ -404,15 +404,15 @@ public class RegistrationEmailService {
                 user.setToken(null); // Clear token
                 user.setSetTokenExpiryDate(null);
                 userRepository.save(user);
-
+                folderService.createMyDriveFolder(user);
                 // Update password in Admin table if an entry exists
-                Optional<AdminRegistration> optionalAdmin = adminRepository.findByEmail(user.getEmail());
-                if (optionalAdmin.isPresent()) {
-                    AdminRegistration admin = optionalAdmin.get();
-                    admin.setPassword(hashedPassword);
-                    adminRepository.save(admin);
-                    folderService.createMyDriveFolder(user);
-                }
+//                Optional<AdminRegistration> optionalAdmin = adminRepository.findByEmail(user.getEmail());
+//                if (optionalAdmin.isPresent()) {
+//                    AdminRegistration admin = optionalAdmin.get();
+//                    admin.setPassword(hashedPassword);
+//                    adminRepository.save(admin);
+
+                //}
             } else {
                 throw new IllegalArgumentException("Passwords do not match.");
             }
