@@ -68,6 +68,9 @@ public class AutomationWorkflowService {
     @Autowired
     private DocumentFileService documentFileService;
 
+    @Autowired
+    private AutomationWorkflowStatusRepository automationWorkflowStatusRepository;
+
     @Value("${dms.base-folder-path}") // Base folder path from application.properties
     private String baseFolderPath;
 
@@ -225,6 +228,15 @@ public class AutomationWorkflowService {
         }
         documentRepository.save(document);
         workflowTemplateRepository.save(template);
+
+        AutomationWorkflowStatus automationWorkflowStatus = new AutomationWorkflowStatus();
+        automationWorkflowStatus.setWorkflowType(template.getWorkflowType().name());
+        automationWorkflowStatus.setDocumentId(document.getId());
+        automationWorkflowStatus.setDocumentName(document.getFileName());
+        automationWorkflowStatus.setInitiatedBy(document.getInitiator().getEmail());
+        automationWorkflowStatus.setStatus("Pending");
+        automationWorkflowStatus.setCreatedDate(new Date());
+        automationWorkflowStatusRepository.save(automationWorkflowStatus);
 
         log.info("Workflow assigned to document '{}'", document.getFileName());
         auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
@@ -473,6 +485,8 @@ public class AutomationWorkflowService {
 
         if (allUsersCompleted) {
             updateDocumentStatus(document, workflowType);
+            updateWorkflowDetailsStatus(document.getId(), workflowType, "Completed");
+
             auditLogService.logAction("Document status updated", "Document", document.getId(), getLoggedInUserEmail());
         } else {
             document.setStatus("Pending");
@@ -497,6 +511,14 @@ public class AutomationWorkflowService {
             default:
                 return false;
         }
+    }
+
+    private void updateWorkflowDetailsStatus(Long documentId, WorkflowType workflowType, String status) {
+        AutomationWorkflowStatus workflowDetails = automationWorkflowStatusRepository.findByDocumentIdAndWorkflowType(documentId, workflowType.name())
+                .orElseThrow(() -> new RuntimeException("WorkflowDetails not found"));
+
+        workflowDetails.setStatus(status);
+        automationWorkflowStatusRepository.save(workflowDetails);
     }
 
     private void updateDocumentStatus(DocumentEntity document, WorkflowType workflowType) {
@@ -835,6 +857,10 @@ public class AutomationWorkflowService {
                         template.getUserIds()
                 ))
                 .collect(Collectors.toList());
+    }
+
+    public List<AutomationWorkflowStatus> getWorkflowsByInitiator(String initiatedBy) {
+        return automationWorkflowStatusRepository.findByInitiatedBy(initiatedBy);
     }
 
 

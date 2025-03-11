@@ -95,5 +95,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     @Query("SELECT d.filePath FROM DocumentEntity d WHERE d.id = :id")
     String findPathById(@Param("id") Long documentId);
 
+    @Query("SELECT COUNT(d) FROM DocumentEntity d JOIN d.assignToDepartments dept WHERE dept.id = :departmentId")
+    long countDocumentsByDepartmentId(@Param("departmentId") Long departmentId);
+
 }
 

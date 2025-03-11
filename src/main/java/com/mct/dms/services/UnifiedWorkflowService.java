@@ -1,12 +1,14 @@
 package com.mct.dms.services;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.mct.dms.entities.*;
+import com.mct.dms.repositories.*;
 import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
 import com.mct.dms.requestDto.UnifiedWorkflowRequest;
-import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,19 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.Acknowledge;
-import com.mct.dms.entities.Approval;
-import com.mct.dms.entities.BaseWorkflow;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Review;
-import com.mct.dms.entities.User;
 import com.mct.dms.enumerator.WorkflowType;
-import com.mct.dms.repositories.AcknowledgeRepository;
-import com.mct.dms.repositories.ApprovalRepository;
-import com.mct.dms.repositories.BaseWorkflowRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.ReviewerRepository;
-import com.mct.dms.repositories.UserRepository;
 
 @Service
 @Slf4j
@@ -57,6 +47,9 @@ public class UnifiedWorkflowService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private ManualWorkflowStatusRepository manualWorkflowStatusRepository;
+
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
 
@@ -80,8 +73,20 @@ public class UnifiedWorkflowService {
 
 
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
-
         log.info("Starting processWorkflow for documentId: {}", request.getDocumentId());
+
+        Optional<ManualWorkflowStatus> existingWorkflowStatus = manualWorkflowStatusRepository
+                .findByDocumentIdAndWorkflowType(request.getDocumentId(), request.getWorkflowType().name());
+
+        if (existingWorkflowStatus.isPresent()) {
+            ManualWorkflowStatus workflowStatus = existingWorkflowStatus.get();
+            if ("Pending".equalsIgnoreCase(workflowStatus.getStatus())) {
+                throw new RuntimeException("Workflow is already pending for this document.");
+            } else if ("Completed".equalsIgnoreCase(workflowStatus.getStatus())) {
+                throw new RuntimeException("This document is already approved.");
+            }
+        }
+
         BaseWorkflow baseWorkflow = new BaseWorkflow();
         baseWorkflow.setDocumentId(request.getDocumentId());
         baseWorkflow.setInitiatorId(request.getInitiatorId());
@@ -124,6 +129,15 @@ public class UnifiedWorkflowService {
                 .orElseThrow(() -> new RuntimeException("Document not found"));
         document.setWorkflowId(baseWorkflow);
         documentRepository.save(document);
+
+        ManualWorkflowStatus manualWorkflowStatus= new ManualWorkflowStatus();
+        manualWorkflowStatus.setWorkflowType(request.getWorkflowType().name());
+        manualWorkflowStatus.setDocumentId(request.getDocumentId());
+        manualWorkflowStatus.setDocumentName(document.getFileName());
+        manualWorkflowStatus.setInitiatedBy(document.getCreatedBy());
+        manualWorkflowStatus.setStatus("Pending");
+        manualWorkflowStatus.setCreatedDate(new Date());
+        manualWorkflowStatusRepository.save(manualWorkflowStatus);
 
         switch (request.getWorkflowType()) {
             case ACKNOWLEDGER:
@@ -419,8 +433,41 @@ public class UnifiedWorkflowService {
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
         }
+        updateManualWorkflowStatus(request.getDocumentId(),workflowType);
         auditLogService.logAction("Status updated", "Document", request.getDocumentId(), loggedInUserEmail);
         return new ManualWorkflowResponse(true, "Status updated successfully", document.getStatus());
+    }
+
+    private void updateManualWorkflowStatus(Long documentId, WorkflowType workflowType) {
+        ManualWorkflowStatus manualWorkflowStatus = manualWorkflowStatusRepository.findByDocumentIdAndWorkflowType(documentId, workflowType.name())
+                .orElseThrow(() -> new RuntimeException("ManualWorkflowStatus not found"));
+
+        boolean allCompleted = false;
+
+        switch (workflowType) {
+            case ACKNOWLEDGER:
+                List<Acknowledge> acknowledgments = acknowledgerRepository.findByDocumentId(documentId);
+                allCompleted = acknowledgments.stream().allMatch(a -> "Acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()));
+                break;
+            case REVIEWER:
+                List<Review> reviews = reviewerRepository.findByDocumentId(documentId);
+                allCompleted = reviews.stream().allMatch(r -> "Reviewed".equalsIgnoreCase(r.getReviewStatus()));
+                break;
+            case APPROVAL:
+                List<Approval> approvals = approvalRepository.findByDocumentId(documentId);
+                allCompleted = approvals.stream().allMatch(a -> "Approved".equalsIgnoreCase(a.getApprovalStatus()));
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid workflow type");
+        }
+
+        if (allCompleted) {
+            manualWorkflowStatus.setStatus("Completed");
+        } else {
+            manualWorkflowStatus.setStatus("In Progress");
+        }
+
+        manualWorkflowStatusRepository.save(manualWorkflowStatus);
     }
 
     public void processAcknowledgerSerialStatus(Long documentId, Long userId, String acknowledgmentStatus, String statusComments) {
@@ -895,4 +942,7 @@ public class UnifiedWorkflowService {
         return authentication.getName(); // Assuming the username is the email
     }
 
+    public List<ManualWorkflowStatus> getWorkflowsByInitiator(String initiatedBy) {
+        return manualWorkflowStatusRepository.findByInitiatedBy(initiatedBy);
+    }
 }
