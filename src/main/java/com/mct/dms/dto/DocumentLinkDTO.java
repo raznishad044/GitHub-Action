@@ -2,8 +2,12 @@ package com.mct.dms.dto;
 
 import java.math.BigDecimal;
 import java.util.Date;
+
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.collections4.bidimap.AbstractBidiMapDecorator;
 
 @Getter
 @Setter
@@ -14,12 +18,13 @@ public class DocumentLinkDTO {
     private String filePath;
     private String createdBy;
     private Date createdDate;
-    private double version;
+    @JsonSerialize(using = BigDecimalCustomDeserializer.class)
+    private BigDecimal version;
     private String description;
     private String comment;
 
     // Constructor
-    public DocumentLinkDTO(Long id, String fileName, String filePath, String createdBy, Date createdDate, double version,String description,String comment) {
+    public DocumentLinkDTO(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, String description, String comment) {
         this.id = id;
         this.fileName = fileName;
         this.filePath = filePath;
@@ -30,10 +35,7 @@ public class DocumentLinkDTO {
         this.comment = comment;
     }
 
-    public DocumentLinkDTO(Long id2, String fileName2, String filePath2, String createdBy2, Date createdDate2,
-            BigDecimal version2, String description2, String comment2) {
-        //TODO Auto-generated constructor stub
-    }
+
 
 
 }

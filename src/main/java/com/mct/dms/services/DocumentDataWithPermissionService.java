@@ -170,20 +170,16 @@ public class DocumentDataWithPermissionService {
         // Set document details
         documentEntity.setCreatedBy(loggedInUsername);
         documentEntity.setFileName(fileName);
-
         documentEntity.setCreatedDate(new Date());
-
-
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setComment(documentRequestDto.getComment());
         documentEntity.setDescription(documentRequestDto.getDescription());
 
-        // Retrieve and set the folder
         Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
                 .orElseThrow(() -> new FoldernotFoundException("Folder not found with ID: " + documentRequestDto.getFolderId()));
         documentEntity.setFolder(folder);
-        // Assign departments
+
         List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
         if (departments.isEmpty()) {
             throw new DepartmentNotFoundException("No departments found for the provided IDs.");
@@ -674,13 +670,10 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-//    public byte[] readDocumentContent(DocumentEntity document) throws IOException {
-//        Path documentPath = Paths.get(document.getFilePath());
-//
-//        if (!Files.exists(documentPath)) {
-//            throw new IOException("Document file not found at path: " + document.getFilePath());
-//        }
-//
-//        return Files.readAllBytes(documentPath);
-//    }
+    public long countDocumentsByDepartment(Long departmentId) {
+        log.info("Counting documents for department ID: {}", departmentId);
+        long documentCount = documentRepository.countDocumentsByDepartmentId(departmentId);
+        log.info("Department ID: {} has {} documents", departmentId, documentCount);
+        return documentCount;
+    }
 }
