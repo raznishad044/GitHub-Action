@@ -75,14 +75,22 @@ public class UnifiedWorkflowService {
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
         log.info("Starting processWorkflow for documentId: {}", request.getDocumentId());
 
+        if (request.getWorkflowType() == null) {
+            log.error("WorkflowType is null for documentId: {}", request.getDocumentId());
+            throw new IllegalArgumentException("WorkflowType must not be null");
+        }
+
+        log.debug("Workflow Request Details: {}", request);
         Optional<ManualWorkflowStatus> existingWorkflowStatus = manualWorkflowStatusRepository
                 .findByDocumentIdAndWorkflowType(request.getDocumentId(), request.getWorkflowType().name());
 
         if (existingWorkflowStatus.isPresent()) {
             ManualWorkflowStatus workflowStatus = existingWorkflowStatus.get();
             if ("Pending".equalsIgnoreCase(workflowStatus.getStatus())) {
+                log.warn("Workflow is already pending for documentId: {}", request.getDocumentId());
                 throw new RuntimeException("Workflow is already pending for this document.");
             } else if ("Completed".equalsIgnoreCase(workflowStatus.getStatus())) {
+                log.warn("Document is already approved for documentId: {}", request.getDocumentId());
                 throw new RuntimeException("This document is already approved.");
             }
         }
@@ -96,6 +104,8 @@ public class UnifiedWorkflowService {
         baseWorkflow.setStatus("Initiated");
         String loggedInUserEmail = getLoggedInUserEmail();
         baseWorkflow.setInitiatedBy(loggedInUserEmail);
+
+        log.info("Creating BaseWorkflow for documentId: {}", request.getDocumentId());
 
         String tableName;
         switch (request.getWorkflowType()) {
@@ -139,31 +149,41 @@ public class UnifiedWorkflowService {
         manualWorkflowStatus.setCreatedDate(new Date());
         manualWorkflowStatusRepository.save(manualWorkflowStatus);
 
+        log.info("ManualWorkflowStatus created for documentId: {}", request.getDocumentId());
+
         switch (request.getWorkflowType()) {
             case ACKNOWLEDGER:
                 if ("SERIAL".equalsIgnoreCase(request.getProcessType())) {
+                    log.info("Initiating serial acknowledgment process for documentId: {}", request.getDocumentId());
                     processAcknowledgerSerial(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 } else {
+                    log.info("Initiating parallel acknowledgment process for documentId: {}", request.getDocumentId());
                     processAcknowledgerParallel(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 }
                 break;
             case REVIEWER:
                 if ("SERIAL".equalsIgnoreCase(request.getProcessType())) {
+                    log.info("Initiating serial review process for documentId: {}", request.getDocumentId());
                     processReviewerSerial(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 } else {
+                    log.info("Initiating parallel review process for documentId: {}", request.getDocumentId());
                     processReviewerParallel(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 }
                 break;
             case APPROVAL:
                 if ("SERIAL".equalsIgnoreCase(request.getProcessType())) {
+                    log.info("Initiating serial approval process for documentId: {}", request.getDocumentId());
                     processApprovalSerial(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 } else {
+                    log.info("Initiating parallel approval process for documentId: {}", request.getDocumentId());
                     processApprovalParallel(request.getInitiatorId(), request.getDocumentId(), request.getUserIds(), request.getComments());
                 }
                 break;
             default:
+                log.error("Invalid workflow type: {}", request.getWorkflowType());
                 throw new IllegalArgumentException("Invalid workflow type");
         }
+        log.info("Workflow process completed for documentId: {}", request.getDocumentId());
         return null;
     }
 

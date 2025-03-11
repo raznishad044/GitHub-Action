@@ -13,6 +13,7 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -144,6 +145,7 @@ public class AutomationWorkflowService {
         return false;
     }
 
+    @Transactional
     public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
         log.info("Starting workflow assignment for document");
         StringBuilder statusBuilder = new StringBuilder();

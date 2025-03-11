@@ -1,6 +1,7 @@
 package com.mct.dms.requestDto;
 
 import com.mct.dms.enumerator.WorkflowType;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.List;
@@ -9,9 +10,9 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
 public class UnifiedWorkflowRequest {
 
+    @NotNull(message = "Workflow Type is required")
     private WorkflowType workflowType;
     private String processType;
     private Long initiatorId;
@@ -19,4 +20,5 @@ public class UnifiedWorkflowRequest {
     private List<Long> userIds;
     private String comments;
     private String initiatedBy;
+
 }

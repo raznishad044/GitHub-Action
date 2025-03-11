@@ -28,6 +28,12 @@ public class DocumentLinkService {
         DocumentEntity doc2 = documentRepository.findById(docId2)
                 .orElseThrow(() -> new RuntimeException("Document not found: " + docId2));
 
+        boolean alreadyLinked = documentLinkRepository.findByDocumentId(docId1).stream()
+                .anyMatch(link -> link.getLinkedDocument().getId().equals(docId2));
+
+        if (alreadyLinked) {
+            throw new RuntimeException("Documents are already linked: " + docId1 + " and " + docId2);
+        }
         DocumentLinkEntity link = new DocumentLinkEntity(doc1, doc2);
         documentLinkRepository.save(link);
     }
