@@ -71,19 +71,8 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
     }
 
-<<<<<<< HEAD
-//    @PostMapping("/set-password")
-//    public ResponseEntity<String> setPassword(
-//            @RequestBody SetPasswordDTO passwordDTO) {
-//
-//        try {
-//            registrationEmailService.setPassword(passwordDTO);
-//            return ResponseEntity.ok("Password successfully set.");
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        }
-//    }
-=======
+
+
     @PostMapping("/setPassword")
     public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
         try {
@@ -94,7 +83,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
->>>>>>> b5c81a6274920f4b68a4f7febbdc764b84af377e
+
 
 //    @PostMapping("/signin")
 //    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
