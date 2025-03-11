@@ -38,7 +38,7 @@ public class DocCollaboration {
 	private HashMap<String, Long> collaborators;
 	private List<Long> approvers;
 	private String notify;
-	private String fileUrl;
+	private String docVersion;
 	private String status;
 	private String createdBy = Constants.CREATED_BY;
 

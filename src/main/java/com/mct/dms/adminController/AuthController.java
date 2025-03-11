@@ -71,6 +71,11 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
     }
 
+<<<<<<< d4a9282c5d52e7fff98af4cedfc5c07ecc16a4af
+
+
+=======
+>>>>>>> 820620dc5fce82d095c64e6822eea7c19ce8b7c8
     @PostMapping("/setPassword")
     public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
         try {
