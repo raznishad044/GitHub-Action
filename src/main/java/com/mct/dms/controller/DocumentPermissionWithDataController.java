@@ -324,6 +324,12 @@ public class DocumentPermissionWithDataController {
         }
     }
 
+    @GetMapping("/countByDepartment/{departmentId}")
+    public ResponseEntity<Long> getDocumentCountByDepartment(@PathVariable Long departmentId) {
+        long count = documentFileService.countDocumentsByDepartment(departmentId);
+        return ResponseEntity.ok(count);
+    }
+
 //    @PostMapping("/convert/{documentId}")
 //    public ResponseEntity<String> convertDocument(@PathVariable Long documentId, @RequestParam String targetExtension) {
 //        try {
