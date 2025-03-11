@@ -12,6 +12,7 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
+import jakarta.transaction.Transactional;
 import org.apache.tomcat.util.http.fileupload.disk.DiskFileItemFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -75,6 +76,7 @@ public class WatermarkController {
 //}
 //    }
 
+    @Transactional
     @PostMapping("/add")
     public ResponseEntity<String> addWatermark(@RequestParam("documentId") Long documentId,
                                                @RequestParam("watermarkText") String watermarkText,

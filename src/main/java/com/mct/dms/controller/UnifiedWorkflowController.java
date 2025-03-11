@@ -20,11 +20,10 @@ public class UnifiedWorkflowController {
     private UnifiedWorkflowService unifiedWorkflowService;
 
 
-
-    @PostMapping("/process")
+     @PostMapping("/process")
     public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
-        ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
-        return ResponseEntity.ok(response);
+       ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
+        return ResponseEntity.ok(unifiedWorkflowService.processWorkflow(request));
     }
 
     @PostMapping("/update-status")
