@@ -96,8 +96,7 @@ public class FormService {
         auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
 
 
-        // Map images by imageKey (from their filenames)
-        git
+        // Map images by imageKey (from their filenames
         Map<String, MultipartFile> imageMap = images.stream()
                 .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
 

@@ -3,6 +3,7 @@ package com.mct.dms.controller;
 
 import com.mct.dms.dto.AutomationWorkflowTemplateDto;
 import com.mct.dms.dto.UserAssignAutomationDto;
+import com.mct.dms.entities.AutomationWorkflowStatus;
 import com.mct.dms.entities.AutomationWorkflowTemplate;
 import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
 import com.mct.dms.requestDto.AutomationWorkflowRequest;
@@ -122,6 +123,11 @@ public class AutomationWorkflowController {
     public ResponseEntity<List<AutomationWorkflowTemplateDto>> getWorkflowsByCreatedBy(@PathVariable String createdBy) {
         List<AutomationWorkflowTemplateDto> workflows = automationWorkflowService.getWorkflowsByCreatedBy(createdBy);
         return ResponseEntity.ok(workflows);
+    }
+
+    @GetMapping("/get/status")
+    public List<AutomationWorkflowStatus> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
+        return automationWorkflowService.getWorkflowsByInitiator(initiatedBy);
     }
 
 }

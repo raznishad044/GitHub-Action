@@ -33,17 +33,17 @@ public class DepartmentController {
     /**
      * Add a new department
      */
-    @PostMapping("/add")
-    public ResponseEntity<DepartmentResponseDto> addDepartment(@RequestBody DepartmentDto departmentDto) {
-        Department department = departmentService.addDepartment(departmentDto);
-        DepartmentResponseDto responseDto = new DepartmentResponseDto(
-                department.getId(),
-                department.getDepartmentName(),
-                "Department added successfully",
-                department.getCreatedBy()
-        );
-        return new ResponseEntity<>(responseDto, HttpStatus.OK);
-    }
+//    @PostMapping("/add")
+//    public ResponseEntity<DepartmentResponseDto> addDepartment(@RequestBody DepartmentDto departmentDto) {
+//        Department department = departmentService.addDepartment(departmentDto);
+//        DepartmentResponseDto responseDto = new DepartmentResponseDto(
+//                department.getId(),
+//                department.getDepartmentName(),
+//                "Department added successfully",
+//                department.getCreatedBy()
+//        );
+//        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+//    }
 
     @GetMapping("/getAll")
     public List<DepartmentDtoList> getAllDepartments() {
