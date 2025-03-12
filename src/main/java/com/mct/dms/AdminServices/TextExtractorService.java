@@ -2,12 +2,9 @@ package com.mct.dms.AdminServices;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Optional;
-
 import javax.imageio.ImageIO;
-
+import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
@@ -24,7 +21,6 @@ import net.sourceforge.tess4j.TesseractException;
 
 @Service
 public class TextExtractorService {
-
 
     @Value("${tesseract.datapath}")
     private String tesseractDatapath;
@@ -98,6 +94,7 @@ public class TextExtractorService {
         BufferedImage image = ImageIO.read(file);
         return tesseract.doOCR(image);
     }
+
 
 
 

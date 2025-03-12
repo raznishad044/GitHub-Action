@@ -6,7 +6,10 @@ import com.mct.dms.repositories.AuditLogRepository;
 import com.mct.dms.responseDto.AuditLogResponseDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -76,6 +79,17 @@ public class AuditLogService {
                 logEntity.getUserEmail(),
                 logEntity.getTimestamp()
         );
+    }
+
+    @Scheduled(cron = "0 0 0 * * ?") // Runs daily at midnight
+    public void deleteOldLogs() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.MONTH, -1); // Subtract one month
+        Date cutoffDate = calendar.getTime();
+
+        log.info("Deleting audit logs older than: {}", cutoffDate);
+        auditLogRepository.deleteLogsOlderThan(cutoffDate);
+        log.info("Old audit logs deleted successfully.");
     }
 
 }

@@ -32,13 +32,14 @@ public class DocCollaboration {
 	private Long initiatorId;
 	private String initiatorName;
 	private Long documentId;
+	private String documentName;
 	private List<Long> observers;
 	@JdbcTypeCode(SqlTypes.JSON) // Instructs Hibernate to treat this as a JSON field
 	@Column(columnDefinition = "JSON") // Optional: Ensure correct column type in the DB
 	private HashMap<String, Long> collaborators;
 	private List<Long> approvers;
 	private String notify;
-	private String fileUrl;
+	private String docVersion;
 	private String status;
 	private String createdBy = Constants.CREATED_BY;
 

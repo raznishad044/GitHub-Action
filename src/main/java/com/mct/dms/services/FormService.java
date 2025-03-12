@@ -77,6 +77,7 @@ public class FormService {
     }
 
 
+    @Transactional
     public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {
         // Create or retrieve the form
         Form form = formRepository.findByFormName(formName).orElse(new Form());

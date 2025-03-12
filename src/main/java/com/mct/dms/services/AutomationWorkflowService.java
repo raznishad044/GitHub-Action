@@ -13,6 +13,7 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,11 +36,8 @@ import java.util.stream.Collectors;
 @Service
 public class AutomationWorkflowService {
 
-
-
     @Autowired
     private UserRepository userRepository;
-
 
     @Autowired
     private AutomationAcknowledgeWorkflowRepository acknowledgerRepository;
@@ -144,6 +142,7 @@ public class AutomationWorkflowService {
         return false;
     }
 
+    @Transactional
     public AutomationWorkflowResponse assignWorkflowToDocument(AutomationAssignWorkflowRequest request) throws IOException {
         log.info("Starting workflow assignment for document");
         StringBuilder statusBuilder = new StringBuilder();
@@ -486,7 +485,7 @@ public class AutomationWorkflowService {
         if (allUsersCompleted) {
             updateDocumentStatus(document, workflowType);
             updateWorkflowDetailsStatus(document.getId(), workflowType, "Completed");
-
+            document.setWorkflowTemplate(null);
             auditLogService.logAction("Document status updated", "Document", document.getId(), getLoggedInUserEmail());
         } else {
             document.setStatus("Pending");

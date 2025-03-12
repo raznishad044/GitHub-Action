@@ -33,7 +33,10 @@ public class DocCollaborationAudit {
 	private List<Long> observers;
 	private List<Long> approvers;
 	private Long documentId;
-	private String fileUrl;
+	private String documentName;
+	private String docVersion;
+	private String workflowUrl;
+	private String workflowApprovalUrl;
 	private String notify;
 	private String status; // active/Inactive
 	private String action; // Inprogess/Complete

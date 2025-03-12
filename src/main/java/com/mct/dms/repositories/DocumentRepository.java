@@ -86,6 +86,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByWorkflowTemplate(AutomationWorkflowTemplate workflowTemplate);
 
+    @Query("SELECT d FROM DocumentEntity d WHERE d.createdBy = :email AND d.archived = false")
     List<DocumentEntity> findByCreatedBy(String email);
 
     @Query("SELECT d FROM DocumentEntity d WHERE d.archived = true AND d.createdBy = :createdBy")

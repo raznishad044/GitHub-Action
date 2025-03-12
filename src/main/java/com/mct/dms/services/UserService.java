@@ -257,7 +257,10 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
     }
 
     private void sendInvitationEmail(String email, String fullName, String token) {
+
         String resetLink = baseUrl + "/invite_user_pass?token=" + token;
+        String senderName = "DMS";  // Sender's name
+        String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email
 
         String emailContent = "<p>Dear " + fullName + ",</p>";
         emailContent += "<p>To set your password, please click the following link:</p>";

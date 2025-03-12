@@ -22,6 +22,7 @@ import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -145,6 +146,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
+    @Transactional
     public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
         // Validate file format
         if (!fileFormatValidator.isSupportedFileType(file)) {
@@ -447,6 +449,7 @@ public class DocumentDataWithPermissionService {
         return responseDtos;
     }
 
+    @Transactional
     public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
         log.info("Starting to save file: {}", file.getOriginalFilename());
 
