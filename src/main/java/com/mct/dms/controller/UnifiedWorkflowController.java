@@ -23,7 +23,7 @@ public class UnifiedWorkflowController {
      @PostMapping("/process")
     public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
        ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
-        return ResponseEntity.ok(unifiedWorkflowService.processWorkflow(request));
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/update-status")
@@ -31,7 +31,6 @@ public class UnifiedWorkflowController {
         ManualWorkflowResponse response = unifiedWorkflowService.processStatusUpdate(request);
         return ResponseEntity.ok(response);
     }
-
 
     @GetMapping("/status")
     public List<ManualWorkflowStatus> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
