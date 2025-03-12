@@ -36,11 +36,8 @@ import java.util.stream.Collectors;
 @Service
 public class AutomationWorkflowService {
 
-
-
     @Autowired
     private UserRepository userRepository;
-
 
     @Autowired
     private AutomationAcknowledgeWorkflowRepository acknowledgerRepository;
@@ -488,7 +485,7 @@ public class AutomationWorkflowService {
         if (allUsersCompleted) {
             updateDocumentStatus(document, workflowType);
             updateWorkflowDetailsStatus(document.getId(), workflowType, "Completed");
-
+            document.setWorkflowTemplate(null);
             auditLogService.logAction("Document status updated", "Document", document.getId(), getLoggedInUserEmail());
         } else {
             document.setStatus("Pending");

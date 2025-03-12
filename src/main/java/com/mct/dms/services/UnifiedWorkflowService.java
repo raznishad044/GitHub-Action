@@ -75,6 +75,7 @@ public class UnifiedWorkflowService {
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
         log.info("Starting processWorkflow for documentId: {}", request.getDocumentId());
 
+        log.debug("Workflow Request Details: {}", request);
         if (request.getWorkflowType() == null) {
             log.error("WorkflowType is null for documentId: {}", request.getDocumentId());
             throw new IllegalArgumentException("WorkflowType must not be null");
@@ -144,7 +145,7 @@ public class UnifiedWorkflowService {
         manualWorkflowStatus.setWorkflowType(request.getWorkflowType().name());
         manualWorkflowStatus.setDocumentId(request.getDocumentId());
         manualWorkflowStatus.setDocumentName(document.getFileName());
-        manualWorkflowStatus.setInitiatedBy(document.getCreatedBy());
+        manualWorkflowStatus.setInitiatedBy(loggedInUserEmail);
         manualWorkflowStatus.setStatus("Pending");
         manualWorkflowStatus.setCreatedDate(new Date());
         manualWorkflowStatusRepository.save(manualWorkflowStatus);

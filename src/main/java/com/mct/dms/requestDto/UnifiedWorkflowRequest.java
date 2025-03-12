@@ -10,6 +10,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class UnifiedWorkflowRequest {
 
     @NotNull(message = "Workflow Type is required")
