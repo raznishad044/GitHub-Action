@@ -448,7 +448,7 @@ public class FileController {
                 }
             }
 
-            String redirectUrl = redirectBaseUrl + "/documents/collaboration/create?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
             if (isApiRequest(request)) {
                 Map<String, Object> response = new HashMap<>();
@@ -509,7 +509,7 @@ public class FileController {
                 return "error.html";
             }
 
-            String redirectUrl = redirectBaseUrl + "/documents/collaboration/create?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
             return "redirect:" + redirectUrl;
         } catch (Exception e) {
