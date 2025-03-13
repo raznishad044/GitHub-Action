@@ -30,7 +30,9 @@ import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
 import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.UserService;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
@@ -46,6 +48,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -86,21 +89,41 @@ public class EditorController {
     @Autowired
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
 
+    @Autowired
+    private DocumentDataWithPermissionService documentService;
 
 
     @GetMapping(path = "${url.editor}")
     @ResponseBody
-    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
+    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("documentId") final Long documentId,
                                                      @RequestParam(value = "action", required = false) final String actionParam,
                                                      @RequestParam(value = "type", required = false) final String typeParam,
                                                      @RequestParam(value = "actionLink", required = false) final String actionLink,
                                                      @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
                                                      @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
+        // ✅ Step 1: Fetch the current logged-in user
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
+        // ✅ Step 2: Retrieve the document from the database using documentId
+        Optional<DocumentEntity> documentOptional = documentService.findById(documentId);
+        if (documentOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+
+        DocumentEntity document = documentOptional.get();
+        String filePath = document.getFilePath(); // ✅ Get the actual file path
+        System.out.println("Document ID: " + documentId);
+        System.out.println("Fetched File Path: " + filePath);
+
+
+        if (filePath == null || filePath.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+
+        // ✅ Step 3: Generate ONLYOFFICE Configuration
         Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
         Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
         Locale locale = resolveLocale(lang);
@@ -110,7 +133,7 @@ public class EditorController {
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
-                        .fileName(fileName)
+                        .fileName(new File(filePath).getName()) // ✅ Extract filename from filePath
                         .type(type)
                         .lang(locale.toLanguageTag())
                         .action(action)
@@ -120,8 +143,45 @@ public class EditorController {
                         .build());
 
         configureModelAttributes(fileModel, directUrl, currentUser);
+
+        // ✅ Step 4: Return the ONLYOFFICE configuration so frontend can open it
         return ResponseEntity.ok(fileModel);
     }
+
+//    @GetMapping(path = "${url.editor}")
+//    @ResponseBody
+//    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
+//                                                     @RequestParam(value = "action", required = false) final String actionParam,
+//                                                     @RequestParam(value = "type", required = false) final String typeParam,
+//                                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
+//                                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
+//                                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
+//        User currentUser = getCurrentUser();
+//        if (currentUser == null) {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+//        }
+//
+//        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
+//        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
+//        Locale locale = resolveLocale(lang);
+//
+//        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
+//                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
+//
+//        FileModel fileModel = fileConfigurer.getFileModel(
+//                DefaultFileWrapper.builder()
+//                        .fileName(fileName)
+//                        .type(type)
+//                        .lang(locale.toLanguageTag())
+//                        .action(action)
+//                        .user(currentUser)
+//                        .actionData(actionLink)
+//                        .isEnableDirectUrl(directUrl)
+//                        .build());
+//
+//        configureModelAttributes(fileModel, directUrl, currentUser);
+//        return ResponseEntity.ok(fileModel);
+//    }
     private List<Mentions> getUserMentions(User currentUser) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (currentUser != null) {
