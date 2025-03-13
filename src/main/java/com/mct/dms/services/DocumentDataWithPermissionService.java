@@ -383,7 +383,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentResponseDto editDocument(Long id,  String keyword, String comment, String description) {
+    public DocumentResponseDto editDocument(Long id, String keyword, String comment, String description) {
         DocumentEntity document = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found with ID: " + id));
 
@@ -606,7 +606,7 @@ public class DocumentDataWithPermissionService {
             dto.setDocumentName(permission.getDocument().getFileName());
             dto.setUserId(permission.getUser() != null ? permission.getUser().getId() : null);
             dto.setUserName(permission.getUser() != null ? permission.getUser().getFullName() : null);
-            dto.setEmail(permission.getUser()!=null ? permission.getUser().getEmail() :null);
+            dto.setEmail(permission.getUser() != null ? permission.getUser().getEmail() : null);
             dto.setDepartmentName(permission.getDepartment() != null ? permission.getDepartment().getDepartmentName() : null);
             dto.setRole(permission.getRoles());
             dto.setCanRead(permission.getCanRead());
@@ -678,5 +678,11 @@ public class DocumentDataWithPermissionService {
         long documentCount = documentRepository.countDocumentsByDepartmentId(departmentId);
         log.info("Department ID: {} has {} documents", departmentId, documentCount);
         return documentCount;
+    }
+
+
+
+    public Optional<DocumentEntity> findById(Long documentId) {
+        return documentRepository.findById(documentId);
     }
 }
