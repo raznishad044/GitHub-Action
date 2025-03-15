@@ -14,10 +14,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class FolderGetDto {
 
     private Long folderId;
@@ -26,20 +23,115 @@ public class FolderGetDto {
     private List<SubfolderDto> subfolders;
     private List<DocumentFolderDto> documents;
 
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Getter
-    @Setter
+    public Long getFolderId() {
+        return folderId;
+    }
+
+    public void setFolderId(Long folderId) {
+        this.folderId = folderId;
+    }
+
+    public String getFolderName() {
+        return folderName;
+    }
+
+    public void setFolderName(String folderName) {
+        this.folderName = folderName;
+    }
+
+    public String getFolderPath() {
+        return folderPath;
+    }
+
+    public void setFolderPath(String folderPath) {
+        this.folderPath = folderPath;
+    }
+
+    public List<SubfolderDto> getSubfolders() {
+        return subfolders;
+    }
+
+    public void setSubfolders(List<SubfolderDto> subfolders) {
+        this.subfolders = subfolders;
+    }
+
+    public List<DocumentFolderDto> getDocuments() {
+        return documents;
+    }
+
+    public void setDocuments(List<DocumentFolderDto> documents) {
+        this.documents = documents;
+    }
+
+    public FolderGetDto(Long folderId, String folderName, String folderPath, List<SubfolderDto> subfolders, List<DocumentFolderDto> documents) {
+        this.folderId = folderId;
+        this.folderName = folderName;
+        this.folderPath = folderPath;
+        this.subfolders = subfolders;
+        this.documents = documents;
+    }
+
+    public FolderGetDto() {
+    }
+
+    @Override
+    public String toString() {
+        return "FolderGetDto{" +
+                "folderId=" + folderId +
+                ", folderName='" + folderName + '\'' +
+                ", folderPath='" + folderPath + '\'' +
+                ", subfolders=" + subfolders +
+                ", documents=" + documents +
+                '}';
+    }
+
+
     public static class SubfolderDto {
         private Long id;
         private String name;
         private String localPath;
+
+        public Long getId() {
+            return id;
+        }
+
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getLocalPath() {
+            return localPath;
+        }
+
+        public void setLocalPath(String localPath) {
+            this.localPath = localPath;
+        }
+
+        public SubfolderDto(Long id, String name, String localPath) {
+            this.id = id;
+            this.name = name;
+            this.localPath = localPath;
+        }
+
+        @Override
+        public String toString() {
+            return "SubfolderDto{" +
+                    "id=" + id +
+                    ", name='" + name + '\'' +
+                    ", localPath='" + localPath + '\'' +
+                    '}';
+        }
     }
 
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Getter
-    @Setter
+
     public static class DocumentFolderDto {
         private Long id;
         private String fileName;
@@ -56,7 +148,113 @@ public class FolderGetDto {
         private String description;
         private String comment;
 
+        public Long getId() {
+            return id;
+        }
 
+        public void setId(Long id) {
+            this.id = id;
+        }
+
+        public String getFileName() {
+            return fileName;
+        }
+
+        public void setFileName(String fileName) {
+            this.fileName = fileName;
+        }
+
+        public String getFilePath() {
+            return filePath;
+        }
+
+        public void setFilePath(String filePath) {
+            this.filePath = filePath;
+        }
+
+        public String getCreatedBy() {
+            return createdBy;
+        }
+
+        public void setCreatedBy(String createdBy) {
+            this.createdBy = createdBy;
+        }
+
+        public Date getCreatedDate() {
+            return createdDate;
+        }
+
+        public void setCreatedDate(Date createdDate) {
+            this.createdDate = createdDate;
+        }
+
+        public BigDecimal getVersion() {
+            return version;
+        }
+
+        public void setVersion(BigDecimal version) {
+            this.version = version;
+        }
+
+        public Date getModifiedDate() {
+            return modifiedDate;
+        }
+
+        public void setModifiedDate(Date modifiedDate) {
+            this.modifiedDate = modifiedDate;
+        }
+
+        public String getKeyword() {
+            return keyword;
+        }
+
+        public void setKeyword(String keyword) {
+            this.keyword = keyword;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
+        }
+
+        public String getComment() {
+            return comment;
+        }
+
+        public void setComment(String comment) {
+            this.comment = comment;
+        }
+
+        public DocumentFolderDto(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, Date modifiedDate, String keyword, String description, String comment) {
+            this.id = id;
+            this.fileName = fileName;
+            this.filePath = filePath;
+            this.createdBy = createdBy;
+            this.createdDate = createdDate;
+            this.version = version;
+            this.modifiedDate = modifiedDate;
+            this.keyword = keyword;
+            this.description = description;
+            this.comment = comment;
+        }
+
+        @Override
+        public String toString() {
+            return "DocumentFolderDto{" +
+                    "id=" + id +
+                    ", fileName='" + fileName + '\'' +
+                    ", filePath='" + filePath + '\'' +
+                    ", createdBy='" + createdBy + '\'' +
+                    ", createdDate=" + createdDate +
+                    ", version=" + version +
+                    ", modifiedDate=" + modifiedDate +
+                    ", keyword='" + keyword + '\'' +
+                    ", description='" + description + '\'' +
+                    ", comment='" + comment + '\'' +
+                    '}';
+        }
     }
-
 }

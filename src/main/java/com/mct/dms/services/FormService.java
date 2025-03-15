@@ -2,10 +2,11 @@ package com.mct.dms.services;
 
 import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
+import com.mct.dms.exceptions.DuplicateColumnNameException;
+import com.mct.dms.exceptions.DuplicateFormNameException;
 import com.mct.dms.repositories.*;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,22 +16,21 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.Date;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@Slf4j
+
 @Service
 public class FormService {
+
+    private static final Logger log = LoggerFactory.getLogger(FormService.class);
 
     @Autowired
     private FormRepository formRepository;
@@ -51,8 +51,6 @@ public class FormService {
     @Value("${dms.base-folder-path}")
     private String uploadPath;
 
-
-
     @Value("${app.base-url-frontend}")
     private String baseFormLink;
 
@@ -68,38 +66,49 @@ public class FormService {
     @Autowired
     private AuditLogService auditLogService;
 
-
-    public   String BASE_FORM_LINK = baseFormLink + "/dms_form/";
+    public  String BASE_FORM_LINK = baseFormLink + "/dms_form/";
 
     @PostConstruct
-    public void init() {
-        BASE_FORM_LINK = baseFormLink + "/dms_form/";
+    public void init() {  BASE_FORM_LINK = baseFormLink + "/dms_form/";
     }
 
 
     @Transactional
     public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {
-        // Create or retrieve the form
-        Form form = formRepository.findByFormName(formName).orElse(new Form());
-        form.setFormName(formName);
-        form.setDescription(description);
-        String uuid = UUID.randomUUID().toString();
-        form.setUuid(uuid);
-        form.setFormLink(BASE_FORM_LINK + uuid);
+        try {
+            // Validate input data
+            if (formName == null || formName.isEmpty()) {
+                throw new IllegalArgumentException("Form name cannot be null or empty");
+            }
+            String loggedInUserEmail = getLoggedInUserEmail();
+
+            // Check for duplicate form name
+            if (formRepository.findByFormNameAndCreatedBy(formName, loggedInUserEmail).isPresent()) {
+                throw new RuntimeException("You already have a form with the name " + formName + ".");
+            }
+
+            Form form = new Form();
+            String uuid = UUID.randomUUID().toString();
+
+            // Append UUID to the form name
+            String uniqueFormName = formName + "_" + uuid.replaceAll("-", "");
+            form.setFormName(uniqueFormName);
+            form.setDescription(description);
+            form.setUuid(uuid);
+            form.setFormLink(BASE_FORM_LINK + uuid);
+            form.setCreatedBy(loggedInUserEmail);
+            form.setCreateDate(new Date());
+            formRepository.save(form);
+
+           auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
 
 
-        // Set createdBy to the logged-in user's email
-        String loggedInUserEmail = getLoggedInUserEmail();
-        form.setCreatedBy(loggedInUserEmail);
-        form.setCreateDate(new Date());
-        formRepository.save(form);
-
-        auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
-
-
-        // Map images by imageKey (from their filenames
-        Map<String, MultipartFile> imageMap = images.stream()
-                .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
+        // Check if images are provided
+        Map<String, MultipartFile> imageMap = Collections.emptyMap();
+        if (images != null && !images.isEmpty()) {
+            imageMap = images.stream()
+                    .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
+        }
 
         // Process each section and associate images
         for (SectionEntity section : sections) {
@@ -133,10 +142,11 @@ public class FormService {
             if (section.getTableEntities() != null) {
                 for (TableEntity tableEntity : section.getTableEntities()) {
                     if (tableEntity.getTableName() != null) {
+                        String tableNameWithUuid = tableEntity.getTableName() + "_" + uuid.replaceAll("-", "");
+                        tableEntity.setTableName(tableNameWithUuid);
+
                         tableEntity.setSectionEntity(section);
                         tableEntityRepository.save(tableEntity);
-
-                        // Create the table in the database
 
                         // Now save the TableQuestions
                         for (TableQuestion question : tableEntity.getTableQuestions()) {
@@ -155,26 +165,39 @@ public class FormService {
          createDynamicTable(form);
         auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
         return toFormDto(form);
+        } catch (IllegalArgumentException e) {
+            log.error("Validation error: {}", e.getMessage());
+            throw e; // Rethrow to trigger rollback
+        } catch (DuplicateFormNameException e) {
+            log.error("Duplicate form name error: {}", e.getMessage());
+            throw e; // Rethrow to trigger rollback
+        } catch (DuplicateColumnNameException e) {
+            log.error("Duplicate column name error: {}", e.getMessage());
+            throw e; // Rethrow to trigger rollback
+        }
     }
-
 
     @Transactional
     private void createDynamicTable(Form form) {
         String schemaName = env.getProperty("spring.datasource.schema", "public"); // Replace with your schema name
         String formName = form.getFormName();
+        String uuid = form.getUuid();
         System.out.println("Form name received: " + formName);
-
-        if (formName == null) {
-            throw new IllegalArgumentException("Form name cannot be null");
-        }
-        String tableName = formName.replaceAll("\\s+", "_").toLowerCase();
+        // Construct table name without UUID
+        String tableName = formName.replaceAll("[^a-zA-Z0-9_]", "_").toLowerCase();
         String fullTableName = schemaName + "." + tableName;
+
+        // Check if the table already exists
+        if (doesTableExist(fullTableName)) {
+            throw new RuntimeException("Table with name " + fullTableName + " already exists.");
+        }
 
         StringBuilder createTableSql = new StringBuilder(
                 "CREATE TABLE " + fullTableName + " (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_email VARCHAR(255)"
         );
 
         Set<String> columnNames = new HashSet<>();
+        List<String> duplicateColumns = new ArrayList<>();
 
         for (SectionEntity section : form.getSections()) {
             for (Field field : section.getFields()) {
@@ -182,47 +205,66 @@ public class FormService {
 
                 // Ensure the column name is unique
                 if (columnNames.contains(columnName)) {
-                    log.warn("Duplicate column name detected: {}. Skipping this field.", columnName);
-                    continue;
-                }
-                columnNames.add(columnName);
-                createTableSql.append(", ").append(columnName).append(" ");
+                    duplicateColumns.add(columnName);
+                    //  continue;
+                } else {
+                    columnNames.add(columnName);
+                    createTableSql.append(", ").append(columnName).append(" ");
 
-                switch (field.getType().toLowerCase()) {
-                    case "text":
-                        createTableSql.append("VARCHAR(255)");
-                        break;
-                    case "number":
-                        createTableSql.append("INT");
-                        break;
+                    switch (field.getType().toLowerCase()) {
+                        case "text":
+                            createTableSql.append("VARCHAR(255)");
+                            break;
+                        case "number":
+                            createTableSql.append("INT");
+                            break;
 
-                    case "radio":
-                        createTableSql.append("VARCHAR(255)");
-                        break;
-                    case "checkbox":
-                        createTableSql.append("TEXT");
-                        break;
-                    default:
-                        createTableSql.append("VARCHAR(255)");
-                        break;
+                        case "radio":
+                            createTableSql.append("VARCHAR(255)");
+                            break;
+                        case "checkbox":
+                            createTableSql.append("TEXT");
+                            break;
+                        default:
+                            createTableSql.append("VARCHAR(255)");
+                            break;
+                    }
                 }
             }
         }
         createTableSql.append(")");
 
+        // If there are duplicate columns, throw an exception
+        if (!duplicateColumns.isEmpty()) {
+            throw new DuplicateColumnNameException("Duplicate column names detected: " + String.join(", ", duplicateColumns) + ". Column names must be unique.");
+        }
+
         try {
             jdbcTemplate.execute(createTableSql.toString());
-            System.out.println("Table created with name: " + fullTableName);
+            log.info("Table created with name: {}", fullTableName);
         } catch (Exception e) {
-            System.err.println("Error creating table: " + e.getMessage());
+            log.error("Error creating table: {}", e.getMessage(), e);
             throw new RuntimeException("Error creating table: " + e.getMessage());
+        }
+    }
+    private boolean doesTableExist(String tableName) {
+        try (Connection connection = jdbcTemplate.getDataSource().getConnection()) {
+            DatabaseMetaData metaData = connection.getMetaData();
+            try (ResultSet rs = metaData.getTables(null, null, tableName, null)) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            log.error("Error checking if table exists: {}", e.getMessage(), e);
+            throw new RuntimeException("Error checking if table exists: " + e.getMessage());
         }
     }
 
     @Transactional
     private void createTableForSection(SectionEntity section,TableEntity tableEntity) {
         String schemaName = env.getProperty("spring.datasource.schema", "public");
-        String fullTableName = tableEntity.getTableName();
+       String uuid=section.getForm().getUuid();
+        String fullTableName = tableEntity.getTableName() ;
+
 
         StringBuilder createTableSql = new StringBuilder(
                 "CREATE TABLE IF NOT EXISTS " + fullTableName + " (id BIGINT AUTO_INCREMENT PRIMARY KEY, user_email VARCHAR(255)"
@@ -373,6 +415,7 @@ public class FormService {
             throw new IllegalArgumentException("Form not found with ID: " + formId);
         }
 
+        String uuid=form.getUuid();
         String tableName = form.getFormName().replaceAll("\\s+", "_").toLowerCase();
 
         // Save field answers

@@ -5,13 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import com.mct.dms.entities.User;
 
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
-@Setter
-@Getter
-@Data
 public class LoginResponse {
 
     private static final Logger log = LoggerFactory.getLogger(LoginResponse.class);
@@ -30,5 +24,29 @@ public class LoginResponse {
 
     public LoginResponse() {
 
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public void setStatus(Boolean status) {
+        this.status = status;
+    }
+
+    public void setRegistrationEntity(User registrationEntity) {
+        this.registrationEntity = registrationEntity;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public Boolean getStatus() {
+        return status;
+    }
+
+    public User getRegistrationEntity() {
+        return registrationEntity;
     }
 }

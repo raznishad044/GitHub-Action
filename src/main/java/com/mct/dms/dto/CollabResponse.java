@@ -20,7 +20,6 @@ package com.mct.dms.dto;
 
 import org.springframework.http.HttpStatus;
 
-import lombok.Data;
 
 /**
  * 
@@ -28,10 +27,62 @@ import lombok.Data;
  * @param <T>
  * A fixed format for all the collab responses.
  */
-@Data
+
 public class CollabResponse<T> {
 	private HttpStatus status;
 	private int statusCode;
 	private String message;
 	private T data;
+
+	public HttpStatus getStatus() {
+		return status;
+	}
+
+	public void setStatus(HttpStatus status) {
+		this.status = status;
+	}
+
+	public int getStatusCode() {
+		return statusCode;
+	}
+
+	public void setStatusCode(int statusCode) {
+		this.statusCode = statusCode;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public T getData() {
+		return data;
+	}
+
+	public void setData(T data) {
+		this.data = data;
+	}
+
+	public CollabResponse(HttpStatus status, int statusCode, String message, T data) {
+		this.status = status;
+		this.statusCode = statusCode;
+		this.message = message;
+		this.data = data;
+	}
+
+	public CollabResponse() {
+	}
+
+	@Override
+	public String toString() {
+		return "CollabResponse{" +
+				"status=" + status +
+				", statusCode=" + statusCode +
+				", message='" + message + '\'' +
+				", data=" + data +
+				'}';
+	}
 }

@@ -18,14 +18,40 @@
 
 package com.mct.dms.dto;
 
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
 public class Action {
     private String userid;
     private com.mct.dms.documentserver.models.enums.Action type;
+
+    public String getUserid() {
+        return userid;
+    }
+
+    public void setUserid(String userid) {
+        this.userid = userid;
+    }
+
+    public com.mct.dms.documentserver.models.enums.Action getType() {
+        return type;
+    }
+
+    public void setType(com.mct.dms.documentserver.models.enums.Action type) {
+        this.type = type;
+    }
+
+    public Action(String userid, com.mct.dms.documentserver.models.enums.Action type) {
+        this.userid = userid;
+        this.type = type;
+    }
+
+    public Action() {
+    }
+
+    @Override
+    public String toString() {
+        return "Action{" +
+                "userid='" + userid + '\'' +
+                ", type=" + type +
+                '}';
+    }
 }

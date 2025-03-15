@@ -3,14 +3,9 @@ package com.mct.dms.dto;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mct.dms.entities.MetadataType;
-import lombok.*;
 
 
-@Setter
-@AllArgsConstructor
-@Getter
-@NoArgsConstructor
-@Data
+
 public class MetadataTypeDTO {
     private Long id;
 
@@ -35,6 +30,38 @@ public class MetadataTypeDTO {
 
 
     public void setLabelId(Long id) {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public MetadataType.TypeEnum getType() {
+        return type;
+    }
+
+    public void setType(MetadataType.TypeEnum type) {
+        this.type = type;
+    }
+
+    public MetadataTypeDTO(Long id, MetadataType.TypeEnum type) {
+        this.id = id;
+        this.type = type;
+    }
+
+    public MetadataTypeDTO() {
+    }
+
+    @Override
+    public String toString() {
+        return "MetadataTypeDTO{" +
+                "id=" + id +
+                ", type=" + type +
+                '}';
     }
 }
 

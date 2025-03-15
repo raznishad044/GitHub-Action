@@ -20,9 +20,7 @@ public class NotificationService {
 
      private final SimpMessagingTemplate messagingTemplate;
 
-
-
-    @Autowired
+     @Autowired
     private NotificationRepository notificationRepository;
 
     @Autowired

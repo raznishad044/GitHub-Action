@@ -18,14 +18,41 @@
 
 package com.mct.dms.dto;
 
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
+
 public class Restore {
     private String fileName;
     private Integer version;
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public Restore(String fileName, Integer version) {
+        this.fileName = fileName;
+        this.version = version;
+    }
+
+    public Restore() {
+    }
+
+    @Override
+    public String toString() {
+        return "Restore{" +
+                "fileName='" + fileName + '\'' +
+                ", version=" + version +
+                '}';
+    }
 }

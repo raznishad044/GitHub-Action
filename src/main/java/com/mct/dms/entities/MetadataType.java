@@ -1,16 +1,14 @@
 package com.mct.dms.entities;
 
-import com.fasterxml.jackson.annotation.*;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
-import lombok.*;
 
 import java.util.List;
 
 
-@AllArgsConstructor
-@Setter
-@Getter
-@NoArgsConstructor
+
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Entity
 public class MetadataType {
@@ -35,6 +33,68 @@ public class MetadataType {
 
     public enum TypeEnum {
         EMAIL, INTEGER, TEXT, DATE, STRING, URL
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public TypeEnum getType() {
+        return type;
+    }
+
+    public void setType(TypeEnum type) {
+        this.type = type;
+    }
+
+    public String getTypeAsString() {
+        return typeAsString;
+    }
+
+    public void setTypeAsString(String typeAsString) {
+        this.typeAsString = typeAsString;
+    }
+
+    public MetadataLabel getLabel() {
+        return label;
+    }
+
+    public void setLabel(MetadataLabel label) {
+        this.label = label;
+    }
+
+    public List<MetadataValue> getValue() {
+        return value;
+    }
+
+    public void setValue(List<MetadataValue> value) {
+        this.value = value;
+    }
+
+    public MetadataType(Long id, TypeEnum type, String typeAsString, MetadataLabel label, List<MetadataValue> value) {
+        this.id = id;
+        this.type = type;
+        this.typeAsString = typeAsString;
+        this.label = label;
+        this.value = value;
+    }
+
+    public MetadataType() {
+    }
+
+    @Override
+    public String toString() {
+        return "MetadataType{" +
+                "id=" + id +
+                ", type=" + type +
+                ", typeAsString='" + typeAsString + '\'' +
+                ", label=" + label +
+                ", value=" + value +
+                '}';
     }
 }
 

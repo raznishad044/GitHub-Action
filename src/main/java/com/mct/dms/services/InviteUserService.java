@@ -10,6 +10,8 @@ import com.mct.dms.repositories.*;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +20,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,10 +29,13 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 
-@Slf4j
+
 @Service
 @Transactional
 public class InviteUserService {
+
+    private static final Logger log = LoggerFactory.getLogger(InviteUserService.class);
+
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
@@ -79,6 +85,9 @@ public class InviteUserService {
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
     }
+
+    @Autowired
+    private FolderService folderService;
 
 
 
@@ -145,9 +154,19 @@ public class InviteUserService {
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
-        user = userRepository.save(user);
-        sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
+        // Set the password
+        String rawPassword = invitation.getPassword();
+        if (rawPassword == null || rawPassword.isEmpty()) {
+            throw new IllegalArgumentException("Password must be provided for user " + invitation.getEmail());
+        }
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        String hashedPassword = passwordEncoder.encode(rawPassword);
+        user.setPassword(hashedPassword);
 
+        user = userRepository.save(user);
+
+        folderService.createMyDriveFolder(user);
+        sendInvitationEmail(user.getEmail(), user.getFullName());
         return user;
     }
 
@@ -249,8 +268,8 @@ public class InviteUserService {
         user.setFullName(fullName);
         user.setRole(role);
         user.setActive(true);
-        user.setToken(UUID.randomUUID().toString());
-        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
+//        user.setToken(UUID.randomUUID().toString());
+//        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         user.setCreateDate(new Date());
         user.setCreatedBy(getLoggedInUserEmail());
         user.setDescriptions(description);
@@ -301,12 +320,10 @@ public class InviteUserService {
         }
     }
 
-    private void sendInvitationEmail(String email, String fullName, String token) {
-        String setPasswordLink = baseUrlFrontend + "/invite_user_pass?token=" + token;
+        private void sendInvitationEmail(String email, String fullName) {
 
         String emailContent = "<p>Dear " + fullName + ",</p>";
-        emailContent += "<p>For set your password, please click the following link:</p>";
-        emailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
+        emailContent += "<p>You have been successfully registered with DMS</p>";
         emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
 
         try {
@@ -314,15 +331,38 @@ public class InviteUserService {
             MimeMessageHelper helper = new MimeMessageHelper(message);
             helper.setFrom(senderEmail, senderName);
             helper.setTo(email);
-            helper.setSubject("Set Your Password");
+            helper.setSubject("Registration completed");
             helper.setText(emailContent, true);
 
             javaMailSender.send(message);
-            log.info("Invitation email sent successfully.");
+           // log.info("Invitation email sent successfully.");
         } catch (UnsupportedEncodingException | MessagingException e) {
             log.error("Failed to send email: " + e.getMessage());
         }
     }
+
+//    private void sendInvitationEmail(String email, String fullName, String token) {
+//        String setPasswordLink = baseUrlFrontend + "/invite_user_pass?token=" + token;
+//
+//        String emailContent = "<p>Dear " + fullName + ",</p>";
+//        emailContent += "<p>For set your password, please click the following link:</p>";
+//        emailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
+//        emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
+//
+//        try {
+//            MimeMessage message = javaMailSender.createMimeMessage();
+//            MimeMessageHelper helper = new MimeMessageHelper(message);
+//            helper.setFrom(senderEmail, senderName);
+//            helper.setTo(email);
+//            helper.setSubject("Set Your Password");
+//            helper.setText(emailContent, true);
+//
+//            javaMailSender.send(message);
+//            log.info("Invitation email sent successfully.");
+//        } catch (UnsupportedEncodingException | MessagingException e) {
+//            log.error("Failed to send email: " + e.getMessage());
+//        }
+//    }
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -341,6 +381,7 @@ public class InviteUserService {
         dto.setEmail(user.getEmail());
         dto.setRole(user.getRole());
         dto.setActive(user.isActive());
+        dto.setPassword(user.getPassword());
         if (user.getDepartment() != null) {
             dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
         } else {

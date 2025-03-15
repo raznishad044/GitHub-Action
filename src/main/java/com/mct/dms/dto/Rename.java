@@ -18,15 +18,51 @@
 
 package com.mct.dms.dto;
 
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
 public class Rename {
     private String fileName;
     private String fileKey;
     private String fileType;
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public String getFileKey() {
+        return fileKey;
+    }
+
+    public void setFileKey(String fileKey) {
+        this.fileKey = fileKey;
+    }
+
+    public String getFileType() {
+        return fileType;
+    }
+
+    public void setFileType(String fileType) {
+        this.fileType = fileType;
+    }
+
+    public Rename(String fileName, String fileKey, String fileType) {
+        this.fileName = fileName;
+        this.fileKey = fileKey;
+        this.fileType = fileType;
+    }
+
+    public Rename() {
+    }
+
+    @Override
+    public String toString() {
+        return "Rename{" +
+                "fileName='" + fileName + '\'' +
+                ", fileKey='" + fileKey + '\'' +
+                ", fileType='" + fileType + '\'' +
+                '}';
+    }
 }

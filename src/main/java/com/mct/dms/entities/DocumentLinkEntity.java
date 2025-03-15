@@ -1,23 +1,10 @@
 package com.mct.dms.entities;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@AllArgsConstructor
 @Entity
 @Table(name = "document_links")
 public class DocumentLinkEntity {
@@ -45,4 +32,45 @@ public class DocumentLinkEntity {
         this.linkedDocument = linkedDocument;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public DocumentEntity getDocument() {
+        return document;
+    }
+
+    public void setDocument(DocumentEntity document) {
+        this.document = document;
+    }
+
+    public DocumentEntity getLinkedDocument() {
+        return linkedDocument;
+    }
+
+    public void setLinkedDocument(DocumentEntity linkedDocument) {
+        this.linkedDocument = linkedDocument;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "DocumentLinkEntity{" +
+                "id=" + id +
+                ", document=" + document +
+                ", linkedDocument=" + linkedDocument +
+                ", createdAt=" + createdAt +
+                '}';
+    }
 }

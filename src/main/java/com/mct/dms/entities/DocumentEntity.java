@@ -1,29 +1,19 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.*;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@ToString
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -142,4 +132,306 @@ public class DocumentEntity {
     }
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     public Date documentArchievedDate;
+
+  public Long getId() {
+    return id;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
+  }
+
+  public String getFileName() {
+    return fileName;
+  }
+
+  public void setFileName(String fileName) {
+    this.fileName = fileName;
+  }
+
+  public String getFilePath() {
+    return filePath;
+  }
+
+  public void setFilePath(String filePath) {
+    this.filePath = filePath;
+  }
+
+  public List<Department> getAssignToDepartments() {
+    return assignToDepartments;
+  }
+
+  public void setAssignToDepartments(List<Department> assignToDepartments) {
+    this.assignToDepartments = assignToDepartments;
+  }
+
+  public String getCreatedBy() {
+    return createdBy;
+  }
+
+  public void setCreatedBy(String createdBy) {
+    this.createdBy = createdBy;
+  }
+
+  public Date getCreatedDate() {
+    return createdDate;
+  }
+
+  public void setCreatedDate(Date createdDate) {
+    this.createdDate = createdDate;
+  }
+
+  public User getAssignToOwner() {
+    return assignToOwner;
+  }
+
+  public void setAssignToOwner(User assignToOwner) {
+    this.assignToOwner = assignToOwner;
+  }
+
+  public String getKeyword() {
+    return keyword;
+  }
+
+  public void setKeyword(String keyword) {
+    this.keyword = keyword;
+  }
+
+  public String getComment() {
+    return comment;
+  }
+
+  public void setComment(String comment) {
+    this.comment = comment;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public BigDecimal getVersion() {
+    return version;
+  }
+
+  public void setVersion(BigDecimal version) {
+    this.version = version;
+  }
+
+  public List<Long> getNotifyUserIds() {
+    return notifyUserIds;
+  }
+
+  public void setNotifyUserIds(List<Long> notifyUserIds) {
+    this.notifyUserIds = notifyUserIds;
+  }
+
+  public byte[] getFileData() {
+    return fileData;
+  }
+
+  public void setFileData(byte[] fileData) {
+    this.fileData = fileData;
+  }
+
+  public Set<PermissionForDocument> getPermissions() {
+    return permissions;
+  }
+
+  public void setPermissions(Set<PermissionForDocument> permissions) {
+    this.permissions = permissions;
+  }
+
+  public User getInitiator() {
+    return initiator;
+  }
+
+  public void setInitiator(User initiator) {
+    this.initiator = initiator;
+  }
+
+  public List<Approval> getApprovals() {
+    return approvals;
+  }
+
+  public void setApprovals(List<Approval> approvals) {
+    this.approvals = approvals;
+  }
+
+  public List<Review> getReviews() {
+    return reviews;
+  }
+
+  public void setReviews(List<Review> reviews) {
+    this.reviews = reviews;
+  }
+
+  public List<Acknowledge> getAcknowleder() {
+    return acknowleder;
+  }
+
+  public void setAcknowleder(List<Acknowledge> acknowleder) {
+    this.acknowleder = acknowleder;
+  }
+
+  public String getStatus() {
+    return status;
+  }
+
+  public void setStatus(String status) {
+    this.status = status;
+  }
+
+  public AutomationWorkflowTemplate getWorkflowTemplate() {
+    return workflowTemplate;
+  }
+
+  public void setWorkflowTemplate(AutomationWorkflowTemplate workflowTemplate) {
+    this.workflowTemplate = workflowTemplate;
+  }
+
+  public List<MetadataValue> getMetadataValues() {
+    return metadataValues;
+  }
+
+  public void setMetadataValues(List<MetadataValue> metadataValues) {
+    this.metadataValues = metadataValues;
+  }
+
+  public Folder getFolder() {
+    return folder;
+  }
+
+  public void setFolder(Folder folder) {
+    this.folder = folder;
+  }
+
+  public String getFolderPath() {
+    return folderPath;
+  }
+
+  public void setFolderPath(String folderPath) {
+    this.folderPath = folderPath;
+  }
+
+  public String getLastModifiedBy() {
+    return lastModifiedBy;
+  }
+
+  public void setLastModifiedBy(String lastModifiedBy) {
+    this.lastModifiedBy = lastModifiedBy;
+  }
+
+  public String getDownloadedBy() {
+    return downloadedBy;
+  }
+
+  public void setDownloadedBy(String downloadedBy) {
+    this.downloadedBy = downloadedBy;
+  }
+
+  public Date getModifiedDate() {
+    return modifiedDate;
+  }
+
+  public void setModifiedDate(Date modifiedDate) {
+    this.modifiedDate = modifiedDate;
+  }
+
+  public BaseWorkflow getWorkflowId() {
+    return workflowId;
+  }
+
+  public void setWorkflowId(BaseWorkflow workflowId) {
+    this.workflowId = workflowId;
+  }
+
+  public boolean isArchived() {
+    return archived;
+  }
+
+  public void setArchived(boolean archived) {
+    this.archived = archived;
+  }
+
+  public Date getDocumentArchievedDate() {
+    return documentArchievedDate;
+  }
+
+  public void setDocumentArchievedDate(Date documentArchievedDate) {
+    this.documentArchievedDate = documentArchievedDate;
+  }
+
+  public DocumentEntity(Long id, String fileName, String filePath, List<Department> assignToDepartments, String createdBy, Date createdDate, User assignToOwner, String keyword, String comment, String description, BigDecimal version, List<Long> notifyUserIds, byte[] fileData, Set<PermissionForDocument> permissions, User initiator, List<Approval> approvals, List<Review> reviews, List<Acknowledge> acknowleder, String status, AutomationWorkflowTemplate workflowTemplate, List<MetadataValue> metadataValues, Folder folder, String folderPath, String lastModifiedBy, String downloadedBy, Date modifiedDate, BaseWorkflow workflowId, boolean archived, Date documentArchievedDate) {
+    this.id = id;
+    this.fileName = fileName;
+    this.filePath = filePath;
+    this.assignToDepartments = assignToDepartments;
+    this.createdBy = createdBy;
+    this.createdDate = createdDate;
+    this.assignToOwner = assignToOwner;
+    this.keyword = keyword;
+    this.comment = comment;
+    this.description = description;
+    this.version = version;
+    this.notifyUserIds = notifyUserIds;
+    this.fileData = fileData;
+    this.permissions = permissions;
+    this.initiator = initiator;
+    this.approvals = approvals;
+    this.reviews = reviews;
+    this.acknowleder = acknowleder;
+    this.status = status;
+    this.workflowTemplate = workflowTemplate;
+    this.metadataValues = metadataValues;
+    this.folder = folder;
+    this.folderPath = folderPath;
+    this.lastModifiedBy = lastModifiedBy;
+    this.downloadedBy = downloadedBy;
+    this.modifiedDate = modifiedDate;
+    this.workflowId = workflowId;
+    this.archived = archived;
+    this.documentArchievedDate = documentArchievedDate;
+  }
+
+  public DocumentEntity() {
+  }
+
+  @Override
+  public String toString() {
+    return "DocumentEntity{" +
+            "id=" + id +
+            ", fileName='" + fileName + '\'' +
+            ", filePath='" + filePath + '\'' +
+            ", assignToDepartments=" + assignToDepartments +
+            ", createdBy='" + createdBy + '\'' +
+            ", createdDate=" + createdDate +
+            ", assignToOwner=" + assignToOwner +
+            ", keyword='" + keyword + '\'' +
+            ", comment='" + comment + '\'' +
+            ", description='" + description + '\'' +
+            ", version=" + version +
+            ", notifyUserIds=" + notifyUserIds +
+            ", fileData=" + Arrays.toString(fileData) +
+            ", permissions=" + permissions +
+            ", initiator=" + initiator +
+            ", approvals=" + approvals +
+            ", reviews=" + reviews +
+            ", acknowleder=" + acknowleder +
+            ", status='" + status + '\'' +
+            ", workflowTemplate=" + workflowTemplate +
+            ", metadataValues=" + metadataValues +
+            ", folder=" + folder +
+            ", folderPath='" + folderPath + '\'' +
+            ", lastModifiedBy='" + lastModifiedBy + '\'' +
+            ", downloadedBy='" + downloadedBy + '\'' +
+            ", modifiedDate=" + modifiedDate +
+            ", workflowId=" + workflowId +
+            ", archived=" + archived +
+            ", documentArchievedDate=" + documentArchievedDate +
+            '}';
+  }
 }

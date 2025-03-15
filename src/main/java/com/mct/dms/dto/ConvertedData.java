@@ -18,14 +18,42 @@
 
 package com.mct.dms.dto;
 
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
+
+
 public class ConvertedData {
     private String uri;
     private String fileType;
+
+    public String getUri() {
+        return uri;
+    }
+
+    public void setUri(String uri) {
+        this.uri = uri;
+    }
+
+    public String getFileType() {
+        return fileType;
+    }
+
+    public void setFileType(String fileType) {
+        this.fileType = fileType;
+    }
+
+    @Override
+    public String toString() {
+        return "ConvertedData{" +
+                "uri='" + uri + '\'' +
+                ", fileType='" + fileType + '\'' +
+                '}';
+    }
+
+    public ConvertedData(String uri, String fileType) {
+        this.uri = uri;
+        this.fileType = fileType;
+    }
+
+    public ConvertedData() {
+    }
 }

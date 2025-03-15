@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mct.dms.AdminServices.ForgotService;
+import com.mct.dms.AdminServices.ForgotPasswordService;
 
 import jakarta.mail.MessagingException;
 
@@ -19,7 +19,7 @@ import jakarta.mail.MessagingException;
 public class ForgotController {
 
     @Autowired
-    private ForgotService forgotService;
+    private ForgotPasswordService forgotService;
 
     @PostMapping("/sent-verification")
     public ResponseEntity<String> sendVerificationEmail(@RequestParam String email) {

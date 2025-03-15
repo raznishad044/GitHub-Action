@@ -1,13 +1,8 @@
 package com.mct.dms.entities;
+
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.envers.Audited;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class AutomationApproval {
 
 
@@ -30,4 +25,76 @@ public class AutomationApproval {
     private String comments;
 
     private String approvedBy;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public DocumentEntity getDocument() {
+        return document;
+    }
+
+    public void setDocument(DocumentEntity document) {
+        this.document = document;
+    }
+
+    public User getApprover() {
+        return approver;
+    }
+
+    public void setApprover(User approver) {
+        this.approver = approver;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public String getComments() {
+        return comments;
+    }
+
+    public void setComments(String comments) {
+        this.comments = comments;
+    }
+
+    public String getApprovedBy() {
+        return approvedBy;
+    }
+
+    public void setApprovedBy(String approvedBy) {
+        this.approvedBy = approvedBy;
+    }
+
+    public AutomationApproval(Long id, DocumentEntity document, User approver, String approvalStatus, String comments, String approvedBy) {
+        this.id = id;
+        this.document = document;
+        this.approver = approver;
+        this.approvalStatus = approvalStatus;
+        this.comments = comments;
+        this.approvedBy = approvedBy;
+    }
+
+    public AutomationApproval() {
+    }
+
+    @Override
+    public String toString() {
+        return "AutomationApproval{" +
+                "id=" + id +
+                ", document=" + document +
+                ", approver=" + approver +
+                ", approvalStatus='" + approvalStatus + '\'' +
+                ", comments='" + comments + '\'' +
+                ", approvedBy='" + approvedBy + '\'' +
+                '}';
+    }
 }
