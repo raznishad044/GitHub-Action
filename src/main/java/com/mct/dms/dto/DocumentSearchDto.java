@@ -10,15 +10,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 import com.mct.dms.entities.MetadataValue;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@Data
+
 public class DocumentSearchDto {
     private String fileName;
     private String createdBy;
@@ -46,5 +39,59 @@ public class DocumentSearchDto {
         this.createdDate = createdDate;
         this.version = version;
         this.metadataValues = metadataValues != null ? metadataValues : new ArrayList<>();
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Date getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public BigDecimal getVersion() {
+        return version;
+    }
+
+    public void setVersion(BigDecimal version) {
+        this.version = version;
+    }
+
+    public List<MetadataValue> getMetadataValues() {
+        return metadataValues;
+    }
+
+    public void setMetadataValues(List<MetadataValue> metadataValues) {
+        this.metadataValues = metadataValues;
+    }
+
+    public DocumentSearchDto() {
+    }
+
+    @Override
+    public String toString() {
+        return "DocumentSearchDto{" +
+                "fileName='" + fileName + '\'' +
+                ", createdBy='" + createdBy + '\'' +
+                ", createdDate=" + createdDate +
+                ", version=" + version +
+                ", metadataValues=" + metadataValues +
+                '}';
     }
 }

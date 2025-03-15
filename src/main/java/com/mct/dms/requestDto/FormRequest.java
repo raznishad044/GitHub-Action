@@ -5,11 +5,6 @@ import java.util.List;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
 public class FormRequest {
 
     private String formName;
@@ -143,5 +138,21 @@ public class FormRequest {
 
     public void setSections(List<SectionRequest> sections) {
         this.sections = sections;
+    }
+
+    public FormRequest(String formName, List<SectionRequest> sections) {
+        this.formName = formName;
+        this.sections = sections;
+    }
+
+    public FormRequest() {
+    }
+
+    @Override
+    public String toString() {
+        return "FormRequest{" +
+                "formName='" + formName + '\'' +
+                ", sections=" + sections +
+                '}';
     }
 }

@@ -10,18 +10,20 @@ import com.mct.dms.repositories.*;
 import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
 import com.mct.dms.requestDto.UnifiedWorkflowRequest;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
 import com.mct.dms.enumerator.WorkflowType;
 
 @Service
-@Slf4j
 public class UnifiedWorkflowService {
+
+    private static final Logger log = LoggerFactory.getLogger(UnifiedWorkflowService.class);
+
 
     @Autowired
     private UserRepository userRepository;
@@ -53,8 +55,6 @@ public class UnifiedWorkflowService {
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
 
-
-
     private String generateDocumentUrl(DocumentEntity document) {
         return baseUrlFrontend + "/view_workflow_requests/" + document.getId();
     }
@@ -70,7 +70,6 @@ public class UnifiedWorkflowService {
     private String generateDocumentUrlForReview(DocumentEntity document) {
         return baseUrlFrontend + "/review_request/" + document.getId();
     }
-
 
     public ManualWorkflowResponse processWorkflow(UnifiedWorkflowRequest request) {
         log.info("Starting processWorkflow for documentId: {}", request.getDocumentId());
@@ -123,7 +122,6 @@ public class UnifiedWorkflowService {
                 throw new IllegalArgumentException("Invalid workflow type");
         }
         baseWorkflow.setTableName(tableName);
-
 
         try {
             baseWorkflowRepository.save(baseWorkflow);
@@ -217,10 +215,10 @@ public class UnifiedWorkflowService {
         // Notify only the first user
         Long firstUserId = userIds.get(0);
         notificationService.sendNotificationToUsers(List.of(firstUserId), documentId,
-                "You have been assigned to acknowledge the document: " + document.getFileName() + ". View it here: " + documentUrl);
+                "In manual workflow, you have been assigned to acknowledge the document: " + document.getFileName() + ". View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Acknowledgment process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
+                "In manual workflow, acknowledgment process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
         auditLogService.logAction("Acknowledger serial process initiated", "Document", documentId, getLoggedInUserEmail());
@@ -251,11 +249,11 @@ public class UnifiedWorkflowService {
             acknowledge.setAcknowledgeStatus("Pending"); // Default status
             acknowledgerRepository.save(acknowledge);
 
-            String notificationMessage = "Document '" + document.getFileName() + "' is pending your acknowledgment.View it here: " + documentUrl;
+            String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your acknowledgment.View it here: " + documentUrl;
             notificationService.sendNotificationToUsers(List.of(acknowledger.getId()), documentId, notificationMessage);
         }
 
-        String initiationMessage = "You have successfully initiated an acknowledgment process for document: " + document.getFileName() + ". View it here: " + documentUrls;
+        String initiationMessage = "In manual workflow, You have successfully initiated an acknowledgment process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
         documentRepository.save(document);
         auditLogService.logAction("Acknowledger parallel process initiated", "Document", documentId, getLoggedInUserEmail());
@@ -289,10 +287,10 @@ public class UnifiedWorkflowService {
         // Notify the first reviewer only
         Long firstReviewerId = userIds.get(0);
         notificationService.sendNotificationToUsers(List.of(firstReviewerId), documentId,
-                "Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl);
+                "In manual workflow, Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Review process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
+                "In manual workflow, Review process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
         auditLogService.logAction("Reviewer serial process initiated", "Document", documentId, getLoggedInUserEmail());
@@ -325,12 +323,12 @@ public class UnifiedWorkflowService {
             reviewerRepository.save(review); // Save the review
 
 
-            String notificationMessage = "Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl;
+            String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your review. View it here: " + documentUrl;
             notificationService.sendNotificationToUsers(List.of(reviewer.getId()), documentId, notificationMessage);
             auditLogService.logAction("Reviewer parallel process initiated", "Document", documentId, getLoggedInUserEmail());
         }
 
-        String initiationMessage = "You have successfully initiated a review process for document: " + document.getFileName() + ". View it here: " + documentUrls;
+        String initiationMessage = "In manual workflow, You have successfully initiated a review process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
 
         // Save the updated document
@@ -365,10 +363,10 @@ public class UnifiedWorkflowService {
         // Notify the first approver only
         Long firstApproverId = userIds.get(0);
         notificationService.sendNotificationToUsers(List.of(firstApproverId), documentId,
-                "Document '" + document.getFileName() + "' is pending for your approval. View it here: " + documentUrl);
+                "In manual workflow, Document '" + document.getFileName() + "' is pending for your approval. View it here: " + documentUrl);
 
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId,
-                "Approval process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
+                "In manual workflow, Approval process initiated for document: " + document.getFileName() + ". View it here: " + documentUrls);
 
         documentRepository.save(document);
         auditLogService.logAction("Approval serial process initiated", "Document", documentId, getLoggedInUserEmail());
@@ -400,11 +398,11 @@ public class UnifiedWorkflowService {
             approvalRepository.save(approval);
 
 
-            String notificationMessage = "Document '" + document.getFileName() + "' is pending for your approval. View it here: " + documentUrl;
+            String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your approval. View it here: " + documentUrl;
             notificationService.sendNotificationToUsers(List.of(approver.getId()), documentId, notificationMessage);
         }
 
-        String initiationMessage = "You have successfully initiated an approval process for document: " + document.getFileName() + ". View it here: " + documentUrls;
+        String initiationMessage = "In manual workflow, You have successfully initiated an approval process for document: " + document.getFileName() + ". View it here: " + documentUrls;
         notificationService.sendNotificationToUsers(List.of(initiatorId), documentId, initiationMessage);
 
         documentRepository.save(document);
@@ -520,9 +518,9 @@ public class UnifiedWorkflowService {
                     .collect(Collectors.toList());
 
             notificationService.sendNotificationToUsers(participantIds, documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
             notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
 
             return;
         }
@@ -543,7 +541,7 @@ public class UnifiedWorkflowService {
                 User nextAcknowledger = userRepository.findById(Math.toIntExact(nextAcknowledgerId))
                         .orElseThrow(() -> new RuntimeException("Next acknowledger not found"));
 
-                String notificationMessage = "Document '" + document.getFileName() + "' is pending for your acknowledgment.";
+                String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your acknowledgment.";
                 notificationService.sendNotificationToUsers(List.of(nextAcknowledger.getId()), documentId, notificationMessage);
             } else {
                 if (existingAcknowledgments.stream().allMatch(a -> "Acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
@@ -553,9 +551,9 @@ public class UnifiedWorkflowService {
 
                     List<Long> participantIds = acknowledgerIds.stream().distinct().collect(Collectors.toList());
                     notificationService.sendNotificationToUsers(participantIds, documentId,
-                            "Document '" + document.getFileName() + "' has been fully acknowledged.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been fully acknowledged.");
                     notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                            "Document '" + document.getFileName() + "' has been fully acknowledged.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been fully acknowledged.");
                 }
             }
         }
@@ -604,27 +602,27 @@ public class UnifiedWorkflowService {
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been rejected by all acknowledgers: " + document.getFileName());
+                    "In manual workflow, The document has been rejected by all acknowledgers: " + document.getFileName());
         } else if (allApproved) {
             document.setStatus("Acknowledged");
             document.setWorkflowId(null);
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been acknowledged by all acknowledgers: " + document.getFileName());
+                    "In manual workflow, The document has been acknowledged by all acknowledgers: " + document.getFileName());
 
             List<Long> acknowledgerIds = acknowledgments.stream()
                     .map(ack -> ack.getAcknowledger().getId())
                     .toList();
             notificationService.sendNotificationToUsers(acknowledgerIds, document.getId(),
-                    "The document has been acknowledged by all acknowledgers: " + document.getFileName());
+                    "In manual workflow, The document has been acknowledged by all acknowledgers: " + document.getFileName());
         } else if (mixedStatus) {
             document.setStatus("Clarified");
             document.setWorkflowId(null);
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has mixed acknowledged and rejections, and its status is now clarified: " + document.getFileName());
+                    "In manual workflow, The document has mixed acknowledged and rejections, and its status is now clarified: " + document.getFileName());
         } else {
             document.setStatus("Pending acknowledgment");
             documentRepository.save(document);
@@ -660,9 +658,9 @@ public class UnifiedWorkflowService {
                     .distinct()
                     .collect(Collectors.toList());
             notificationService.sendNotificationToUsers(allParticipantIds, documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
             notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
 
             return; // Stop further processing
         }
@@ -685,7 +683,7 @@ public class UnifiedWorkflowService {
                 User nextReviewer = userRepository.findById(Math.toIntExact(nextReviewerId))
                         .orElseThrow(() -> new RuntimeException("Next reviewer not found"));
 
-                String notificationMessage = "Document '" + document.getFileName() + "' is pending for your review.";
+                String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your review.";
                 notificationService.sendNotificationToUsers(List.of(nextReviewer.getId()), documentId, notificationMessage);
 
                 // Create a Review record for the next reviewer if it doesn't already exist
@@ -707,9 +705,9 @@ public class UnifiedWorkflowService {
                     // Notify all participants about full review
                     List<Long> allParticipantIds = reviewerIds.stream().distinct().collect(Collectors.toList());
                     notificationService.sendNotificationToUsers(allParticipantIds, documentId,
-                            "Document '" + document.getFileName() + "' has been reviewed by all reviewers.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been reviewed by all reviewers.");
                     notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                            "Document '" + document.getFileName() + "' has been fully reviewed.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been fully reviewed.");
                 }
             }
         }
@@ -768,21 +766,21 @@ public class UnifiedWorkflowService {
             document.setWorkflowId(null);
             documentRepository.save(document);
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been rejected by all reviewers: " + document.getFileName());
+                    "In manual workflow, The document has been rejected by all reviewers: " + document.getFileName());
         } else if (allApproved) {
             // Update document status to "Reviewed"
             document.setStatus("Reviewed");
             document.setWorkflowId(null);
             documentRepository.save(document);
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been reviewed by all reviewers: " + document.getFileName());
+                    "In manual workflow, The document has been reviewed by all reviewers: " + document.getFileName());
         } else if (mixedStatus) {
             document.setStatus("Clarified");
             document.setWorkflowId(null);
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has mixed reviewed and rejections, and its status is now clarified: " + document.getFileName());
+                    "In manual workflow, The document has mixed reviewed and rejections, and its status is now clarified: " + document.getFileName());
         } else {
             document.setStatus("Pending for approval");
             documentRepository.save(document);
@@ -830,9 +828,9 @@ public class UnifiedWorkflowService {
                     .distinct()
                     .collect(Collectors.toList());
             notificationService.sendNotificationToUsers(allParticipantIds, documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
             notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                    "Document '" + document.getFileName() + "' has been rejected.");
+                    "In manual workflow, Document '" + document.getFileName() + "' has been rejected.");
 
             return; // Stop further processing
         }
@@ -855,7 +853,7 @@ public class UnifiedWorkflowService {
                 User nextApprover = userRepository.findById(Math.toIntExact(nextApproverId))
                         .orElseThrow(() -> new RuntimeException("Next approver not found"));
 
-                String notificationMessage = "Document '" + document.getFileName() + "' is pending for your approval.";
+                String notificationMessage = "In manual workflow, Document '" + document.getFileName() + "' is pending for your approval.";
                 notificationService.sendNotificationToUsers(List.of(nextApprover.getId()), documentId, notificationMessage);
 
                 // Create an Approval record for the next approver if it doesn't already exist
@@ -877,9 +875,9 @@ public class UnifiedWorkflowService {
                     // Notify all participants about full approval
                     List<Long> allParticipantIds = approverIds.stream().distinct().collect(Collectors.toList());
                     notificationService.sendNotificationToUsers(allParticipantIds, documentId,
-                            "Document '" + document.getFileName() + "' has been approved by all approvers.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been approved by all approvers.");
                     notificationService.sendNotificationToUsers(List.of(document.getInitiator().getId()), documentId,
-                            "Document '" + document.getFileName() + "' has been fully approved.");
+                            "In manual workflow, Document '" + document.getFileName() + "' has been fully approved.");
                 }
             }
         }
@@ -930,27 +928,27 @@ public class UnifiedWorkflowService {
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been rejected by all approvers: " + document.getFileName());
+                    "In manual workflow, The document has been rejected by all approvers: " + document.getFileName());
         } else if (allApproved) {
             document.setStatus("Approved");
             document.setWorkflowId(null);
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has been approved by all approvers: " + document.getFileName());
+                    "In manual workflow, The document has been approved by all approvers: " + document.getFileName());
 
             List<Long> approverIds = approvals.stream()
                     .map(appr -> appr.getApprover().getId())
                     .toList();
             notificationService.sendNotificationToUsers(approverIds, document.getId(),
-                    "The document has been approved by all approvers: " + document.getFileName());
+                    "In manual workflow, The document has been approved by all approvers: " + document.getFileName());
         } else if (mixedStatus) {
             document.setStatus("Clarified");
             document.setWorkflowId(null);
             documentRepository.save(document);
 
             notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                    "The document has mixed approvals and rejections, and its status is now clarified: " + document.getFileName());
+                    "In manual workflow, The document has mixed approvals and rejections, and its status is now clarified: " + document.getFileName());
         } else {
             document.setStatus("Pending for approval");
             documentRepository.save(document);

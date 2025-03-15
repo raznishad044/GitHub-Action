@@ -18,18 +18,31 @@
 
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@Data
+
 public class UserInfo {
     private Long id;
     private String name;
     private String email;
     private String image;
+
+    @Override
+    public String toString() {
+        return "UserInfo{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", email='" + email + '\'' +
+                ", image='" + image + '\'' +
+                '}';
+    }
+
+    public UserInfo(Long id, String name, String email, String image) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.image = image;
+    }
+
+    public UserInfo() {
+    }
 }

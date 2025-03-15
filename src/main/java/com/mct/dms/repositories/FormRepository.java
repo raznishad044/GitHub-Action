@@ -15,6 +15,8 @@ public interface FormRepository extends JpaRepository<Form, Long> {
 
     Optional<Form> findByFormName(String formName);
 
+    Optional<Form> findByFormNameAndCreatedBy(String formName, String createdBy);
+
     Form getFormById(Long  formId);
 
     Form getFormByFormName(String formName);

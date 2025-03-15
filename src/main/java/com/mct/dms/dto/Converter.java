@@ -19,15 +19,8 @@
 package com.mct.dms.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@Data
+
 public class Converter {
     @JsonProperty("filename")
     private String fileName;
@@ -35,4 +28,46 @@ public class Converter {
     private String filePass;
     @JsonProperty("lang")
     private String lang;
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public String getFilePass() {
+        return filePass;
+    }
+
+    public void setFilePass(String filePass) {
+        this.filePass = filePass;
+    }
+
+    public String getLang() {
+        return lang;
+    }
+
+    public void setLang(String lang) {
+        this.lang = lang;
+    }
+
+    public Converter(String fileName, String filePass, String lang) {
+        this.fileName = fileName;
+        this.filePass = filePass;
+        this.lang = lang;
+    }
+
+    public Converter() {
+    }
+
+    @Override
+    public String toString() {
+        return "Converter{" +
+                "fileName='" + fileName + '\'' +
+                ", filePass='" + filePass + '\'' +
+                ", lang='" + lang + '\'' +
+                '}';
+    }
 }

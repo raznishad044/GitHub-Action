@@ -1,19 +1,10 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "manual_workflow_status")
 public class ManualWorkflowStatus {
 
@@ -39,7 +30,85 @@ public class ManualWorkflowStatus {
     @Column(name = "created_date", nullable = false)
     private Date createdDate;
 
+    public Long getId() {
+        return id;
+    }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
 
+    public String getWorkflowType() {
+        return workflowType;
+    }
 
+    public void setWorkflowType(String workflowType) {
+        this.workflowType = workflowType;
+    }
+
+    public Long getDocumentId() {
+        return documentId;
+    }
+
+    public void setDocumentId(Long documentId) {
+        this.documentId = documentId;
+    }
+
+    public String getDocumentName() {
+        return documentName;
+    }
+
+    public void setDocumentName(String documentName) {
+        this.documentName = documentName;
+    }
+
+    public String getInitiatedBy() {
+        return initiatedBy;
+    }
+
+    public void setInitiatedBy(String initiatedBy) {
+        this.initiatedBy = initiatedBy;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Date getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public ManualWorkflowStatus(Long id, String workflowType, Long documentId, String documentName, String initiatedBy, String status, Date createdDate) {
+        this.id = id;
+        this.workflowType = workflowType;
+        this.documentId = documentId;
+        this.documentName = documentName;
+        this.initiatedBy = initiatedBy;
+        this.status = status;
+        this.createdDate = createdDate;
+    }
+
+    public ManualWorkflowStatus() {
+    }
+
+    @Override
+    public String toString() {
+        return "ManualWorkflowStatus{" +
+                "id=" + id +
+                ", workflowType='" + workflowType + '\'' +
+                ", documentId=" + documentId +
+                ", documentName='" + documentName + '\'' +
+                ", initiatedBy='" + initiatedBy + '\'' +
+                ", status='" + status + '\'' +
+                ", createdDate=" + createdDate +
+                '}';
+    }
 }

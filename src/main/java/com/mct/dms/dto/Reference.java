@@ -19,17 +19,63 @@
 package com.mct.dms.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Reference {
     private Boolean directUrl;
     private ReferenceData referenceData;
     private String path;
     private String link;
+
+    public Boolean getDirectUrl() {
+        return directUrl;
+    }
+
+    public void setDirectUrl(Boolean directUrl) {
+        this.directUrl = directUrl;
+    }
+
+    public ReferenceData getReferenceData() {
+        return referenceData;
+    }
+
+    public void setReferenceData(ReferenceData referenceData) {
+        this.referenceData = referenceData;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public void setPath(String path) {
+        this.path = path;
+    }
+
+    public String getLink() {
+        return link;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
+    }
+
+    public Reference(Boolean directUrl, ReferenceData referenceData, String path, String link) {
+        this.directUrl = directUrl;
+        this.referenceData = referenceData;
+        this.path = path;
+        this.link = link;
+    }
+
+    public Reference() {
+    }
+
+    @Override
+    public String toString() {
+        return "Reference{" +
+                "directUrl=" + directUrl +
+                ", referenceData=" + referenceData +
+                ", path='" + path + '\'' +
+                ", link='" + link + '\'' +
+                '}';
+    }
 }

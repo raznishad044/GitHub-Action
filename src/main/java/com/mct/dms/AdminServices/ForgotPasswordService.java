@@ -1,0 +1,105 @@
+package com.mct.dms.AdminServices;
+
+import java.io.UnsupportedEncodingException;
+import java.security.SecureRandom;
+import java.util.Optional;
+
+import com.mct.dms.entities.User;
+import com.mct.dms.services.AuditLogService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.mct.dms.repositories.UserRepository;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+
+@Service
+public class ForgotPasswordService {
+
+    private static final Logger log = LoggerFactory.getLogger(ForgotPasswordService.class);
+
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private JavaMailSender javaMailSender;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private String storedVerification;
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+
+    @Value("${email.sender.name}")
+    private String senderName;
+
+    @Value("${email.sender.address}")
+    private String senderAddress;
+
+    @Value("${email.subject.set-password}")
+    private String subject;
+
+    // Method to generate a 6-digit random code
+    public String randomCode() {
+        SecureRandom random = new SecureRandom();
+        int code = 100000 + random.nextInt(900000); // Generates a number between 100000 and 999999
+        storedVerification = String.valueOf(code);
+        System.out.println(storedVerification);
+        return storedVerification;
+    }
+
+    public void sendEmailVerify(String email)
+            throws UnsupportedEncodingException, MessagingException {
+
+        String mailContent = "Dear user";
+        mailContent = "This is your verification  code for forgot password <br>" + randomCode();
+        mailContent += "<p>thankYou <br> with </p>";
+
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message);
+
+        helper.setFrom(senderAddress, senderName);
+        helper.setTo(email);
+        helper.setSubject(subject);
+        helper.setText(mailContent, true);
+        javaMailSender.send(message);
+        auditLogService.logAction("SEND_EMAIL_VERIFY", "User", null, email);
+    }
+
+    public boolean verify(String verificationCode) {
+        return verificationCode.equals(storedVerification);
+    }
+
+    public boolean isEmailRegistered(String inputEmail) {
+
+        Optional<User> user = userRepository.findByEmail(inputEmail);
+        if (user != null) {
+            return true;
+        } else {
+            return false;
+        }
+
+    }
+
+    public boolean updatePassword(String email, String newPassword) {
+        Optional<User> optionalUser = userRepository.findByEmail(email);
+        if (optionalUser.isPresent()) {
+            User user = optionalUser.get();
+            user.setPassword(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+            auditLogService.logAction("PASSWORD_updated", "User", user.getId(), email);
+            return true;
+        }
+        return false;
+    }
+
+}

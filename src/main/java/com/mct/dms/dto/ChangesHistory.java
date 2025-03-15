@@ -18,14 +18,42 @@
 
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class ChangesHistory {
     private String created;
     private ChangesUser user;
+
+    public String getCreated() {
+        return created;
+    }
+
+    public void setCreated(String created) {
+        this.created = created;
+    }
+
+    public ChangesUser getUser() {
+        return user;
+    }
+
+    public void setUser(ChangesUser user) {
+        this.user = user;
+    }
+
+    public ChangesHistory(String created, ChangesUser user) {
+        this.created = created;
+        this.user = user;
+    }
+
+    public ChangesHistory() {
+    }
+
+    @Override
+    public String toString() {
+        return "ChangesHistory{" +
+                "created='" + created + '\'' +
+                ", user=" + user +
+                '}';
+    }
 }
+

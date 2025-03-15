@@ -24,6 +24,8 @@ import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,9 +43,10 @@ import com.mct.dms.entities.User;
 
 
 @Service
-@Slf4j
+
 public class DocumentDataWithPermissionService {
 
+    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
 
     @Autowired
     private DocumentRepository documentRepository;

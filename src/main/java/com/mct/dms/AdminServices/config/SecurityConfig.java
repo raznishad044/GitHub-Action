@@ -80,7 +80,7 @@ public class SecurityConfig {
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/delivery/temp/**","/print/**",
-                "/document-links/**"
+                "/document-links/**","/digital-signature/**"
 
         );
 

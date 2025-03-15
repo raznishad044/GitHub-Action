@@ -23,16 +23,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.*;
 
 import java.util.List;
 
 @Entity
 @Table(name = "`group`")
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
 public class Group extends AbstractEntity {
     @Column(unique = true)
     private String name;
@@ -40,8 +35,40 @@ public class Group extends AbstractEntity {
     @JsonIgnore
     private List<User> users;
 
-
     @OneToMany(mappedBy = "group")
     @JsonIgnore
     private List<AdminRegistration> adminRegistration;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<User> users) {
+        this.users = users;
+    }
+
+    public List<AdminRegistration> getAdminRegistration() {
+        return adminRegistration;
+    }
+
+    public void setAdminRegistration(List<AdminRegistration> adminRegistration) {
+        this.adminRegistration = adminRegistration;
+    }
+
+    @Override
+    public String toString() {
+        return "Group{" +
+                "name='" + name + '\'' +
+                ", users=" + users +
+                ", adminRegistration=" + adminRegistration +
+                '}';
+    }
 }

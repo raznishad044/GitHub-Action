@@ -1,34 +1,21 @@
 package com.mct.dms.entities;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mct.dms.enumerator.ERole;
-
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "admin")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
@@ -96,10 +83,182 @@ public class AdminRegistration  extends AbstractEntity{
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 
-    // public <E> User(String email, String password, ArrayList<E> es) {
-    // }
-    // public User(String email, String displayName, String fullName) {
-    // }
-    // public User(AdminRole providedRole) {
-    // }
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public @NonNull String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(@NonNull String fullName) {
+        this.fullName = fullName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public @NonNull String getEmail() {
+        return email;
+    }
+
+    public void setEmail(@NonNull String email) {
+        this.email = email;
+    }
+
+    public String getOrganizationName() {
+        return organizationName;
+    }
+
+    public void setOrganizationName(String organizationName) {
+        this.organizationName = organizationName;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public String getOrganizationDomain() {
+        return organizationDomain;
+    }
+
+    public void setOrganizationDomain(String organizationDomain) {
+        this.organizationDomain = organizationDomain;
+    }
+
+    public int getOrganizationSize() {
+        return organizationSize;
+    }
+
+    public void setOrganizationSize(int organizationSize) {
+        this.organizationSize = organizationSize;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
+    }
+
+    public ERole getRole() {
+        return role;
+    }
+
+    public void setRole(ERole role) {
+        this.role = role;
+    }
+
+    public Permission getPermissionForEditor() {
+        return permissionForEditor;
+    }
+
+    public void setPermissionForEditor(Permission permissionForEditor) {
+        this.permissionForEditor = permissionForEditor;
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public void setGroup(Group group) {
+        this.group = group;
+    }
+
+    public Boolean getFavorite() {
+        return favorite;
+    }
+
+    public void setFavorite(Boolean favorite) {
+        this.favorite = favorite;
+    }
+
+    public Boolean getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(Boolean avatar) {
+        this.avatar = avatar;
+    }
+
+    public List<String> getDescriptions() {
+        return descriptions;
+    }
+
+    public void setDescriptions(List<String> descriptions) {
+        this.descriptions = descriptions;
+    }
+
+    public LocalDateTime getTokenExpiryDate() {
+        return tokenExpiryDate;
+    }
+
+    public void setTokenExpiryDate(LocalDateTime tokenExpiryDate) {
+        this.tokenExpiryDate = tokenExpiryDate;
+    }
+
+    @Override
+    public String toString() {
+        return "AdminRegistration{" +
+                "id=" + id +
+                ", fullName='" + fullName + '\'' +
+                ", displayName='" + displayName + '\'' +
+                ", email='" + email + '\'' +
+                ", organizationName='" + organizationName + '\'' +
+                ", active=" + active +
+                ", organizationDomain='" + organizationDomain + '\'' +
+                ", organizationSize=" + organizationSize +
+                ", token='" + token + '\'' +
+                ", password='" + password + '\'' +
+                ", image='" + image + '\'' +
+                ", confirmPassword='" + confirmPassword + '\'' +
+                ", role=" + role +
+                ", permissionForEditor=" + permissionForEditor +
+                ", group=" + group +
+                ", favorite=" + favorite +
+                ", avatar=" + avatar +
+                ", descriptions=" + descriptions +
+                ", tokenExpiryDate=" + tokenExpiryDate +
+                '}';
+    }
 }

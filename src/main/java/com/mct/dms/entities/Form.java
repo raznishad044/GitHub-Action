@@ -1,30 +1,24 @@
 package com.mct.dms.entities;
 
-import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.*;
-import lombok.*;
-
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@ToString
-@Table(name = "form")
+@Table(name = "form", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"formName", "createdBy"})
+})
 public class Form {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //  @Column(unique=true)
     private String formName;
 
     @Column(unique = true)
@@ -50,5 +44,95 @@ public class Form {
     @JsonIgnore
     private Date createDate;
 
+    public Long getId() {
+        return id;
+    }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getFormName() {
+        return formName;
+    }
+
+    public void setFormName(String formName) {
+        this.formName = formName;
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
+
+    public void setUuid(String uuid) {
+        this.uuid = uuid;
+    }
+
+    public String getFormLink() {
+        return formLink;
+    }
+
+    public void setFormLink(String formLink) {
+        this.formLink = formLink;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<SectionEntity> getSections() {
+        return sections;
+    }
+
+    public void setSections(List<SectionEntity> sections) {
+        this.sections = sections;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Date getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(Date createDate) {
+        this.createDate = createDate;
+    }
+
+    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, Date createDate) {
+        this.id = id;
+        this.formName = formName;
+        this.uuid = uuid;
+        this.formLink = formLink;
+        this.description = description;
+        this.sections = sections;
+        this.createdBy = createdBy;
+        this.createDate = createDate;
+    }
+
+    public Form() {
+    }
+
+    @Override
+    public String toString() {
+        return "Form{" +
+                "id=" + id +
+                ", formName='" + formName + '\'' +
+                ", uuid='" + uuid + '\'' +
+                ", formLink='" + formLink + '\'' +
+                ", description='" + description + '\'' +
+                ", sections=" + sections +
+                ", createdBy='" + createdBy + '\'' +
+                ", createDate=" + createDate +
+                '}';
+    }
 }
