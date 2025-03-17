@@ -27,6 +27,8 @@ import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,9 +48,10 @@ import static java.util.Date.*;
 
 
 @Service
-@Slf4j
+
 public class DocumentDataWithPermissionService {
 
+    private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
 
     @Autowired
     private DocumentRepository documentRepository;
@@ -438,7 +441,7 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
-    public DocumentResponseDto editDocument(Long id,  String keyword, String comment, String description) {
+    public DocumentResponseDto editDocument(Long id, String keyword, String comment, String description) {
         DocumentEntity document = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found with ID: " + id));
 
@@ -859,7 +862,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             dto.setDocumentName(permission.getDocument().getFileName());
             dto.setUserId(permission.getUser() != null ? permission.getUser().getId() : null);
             dto.setUserName(permission.getUser() != null ? permission.getUser().getFullName() : null);
-            dto.setEmail(permission.getUser()!=null ? permission.getUser().getEmail() :null);
+            dto.setEmail(permission.getUser() != null ? permission.getUser().getEmail() : null);
             dto.setDepartmentName(permission.getDepartment() != null ? permission.getDepartment().getDepartmentName() : null);
             dto.setRole(permission.getRoles());
             dto.setCanRead(permission.getCanRead());
@@ -931,5 +934,11 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
         long documentCount = documentRepository.countDocumentsByDepartmentId(departmentId);
         log.info("Department ID: {} has {} documents", departmentId, documentCount);
         return documentCount;
+    }
+
+
+
+    public Optional<DocumentEntity> findById(Long documentId) {
+        return documentRepository.findById(documentId);
     }
 }

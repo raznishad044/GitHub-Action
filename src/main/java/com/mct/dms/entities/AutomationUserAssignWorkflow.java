@@ -1,17 +1,10 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
-import lombok.*;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 //@Table(name = "user_document_assignment")
 
 public class AutomationUserAssignWorkflow {
@@ -41,5 +34,95 @@ public class AutomationUserAssignWorkflow {
 
     private String comment;
 
+    public Long getId() {
+        return id;
+    }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public String getWorkflowName() {
+        return workflowName;
+    }
+
+    public void setWorkflowName(String workflowName) {
+        this.workflowName = workflowName;
+    }
+
+    public Long getDocumentId() {
+        return documentId;
+    }
+
+    public void setDocumentId(Long documentId) {
+        this.documentId = documentId;
+    }
+
+    public String getInitiatedBy() {
+        return initiatedBy;
+    }
+
+    public void setInitiatedBy(String initiatedBy) {
+        this.initiatedBy = initiatedBy;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public Date getRequestDate() {
+        return requestDate;
+    }
+
+    public void setRequestDate(Date requestDate) {
+        this.requestDate = requestDate;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
+    }
+
+    public AutomationUserAssignWorkflow(Long id, User user, String workflowName, Long documentId, String initiatedBy, String status, Date requestDate, String comment) {
+        this.id = id;
+        this.user = user;
+        this.workflowName = workflowName;
+        this.documentId = documentId;
+        this.initiatedBy = initiatedBy;
+        this.status = status;
+        this.requestDate = requestDate;
+        this.comment = comment;
+    }
+
+    public AutomationUserAssignWorkflow() {
+    }
+
+    @Override
+    public String toString() {
+        return "AutomationUserAssignWorkflow{" +
+                "id=" + id +
+                ", user=" + user +
+                ", workflowName='" + workflowName + '\'' +
+                ", documentId=" + documentId +
+                ", initiatedBy='" + initiatedBy + '\'' +
+                ", status='" + status + '\'' +
+                ", requestDate=" + requestDate +
+                ", comment='" + comment + '\'' +
+                '}';
+    }
 }

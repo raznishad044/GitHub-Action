@@ -30,7 +30,9 @@ import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
 import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.UserService;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
@@ -46,6 +48,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -86,6 +89,8 @@ public class EditorController {
     @Autowired
     private FileConfigurer<DefaultFileWrapper> fileConfigurer;
 
+    @Autowired
+    private DocumentDataWithPermissionService documentService;
 
 
     @GetMapping(path = "${url.editor}")

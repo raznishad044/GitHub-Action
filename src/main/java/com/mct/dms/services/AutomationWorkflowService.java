@@ -15,6 +15,8 @@ import com.mct.dms.responseDto.AutomationWorkflowResponse;
 import com.mct.dms.validators.FileFormatValidator;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -32,9 +34,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Slf4j
+
 @Service
 public class AutomationWorkflowService {
+
+    private static final Logger log = LoggerFactory.getLogger(AutomationWorkflowService.class);
 
     @Autowired
     private UserRepository userRepository;
@@ -103,7 +107,6 @@ public class AutomationWorkflowService {
             throw new IllegalArgumentException("Invalid workflow type: " + request.getWorkflowType());
         }
 
-        // Validate workflowProcessType
         if (!isValidWorkflowProcessType(request.getWorkflowProcessType())) {
             throw new IllegalArgumentException("Invalid workflow process type: " + request.getWorkflowProcessType());
         }
@@ -244,7 +247,7 @@ public class AutomationWorkflowService {
 
         log.info("Sending notification to initiator '{}'", initiator.getEmail());
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
-                "You have initiated the workflow for approval of document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
+                "You have initiated the automation workflow for document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
 
         log.info("Processing workflow for document '{}'", document.getFileName());
         processWorkflow(document, template);
@@ -378,7 +381,7 @@ public class AutomationWorkflowService {
             document.setStatus("Pending for approval");
             String documentUrl = generateDocumentUrl(document);
             notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+                    "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
         }
     }
 
@@ -386,7 +389,7 @@ public class AutomationWorkflowService {
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+                "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
     }
 
     private void processReviewWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
@@ -395,7 +398,7 @@ public class AutomationWorkflowService {
             document.setStatus("Pending for reviewer");
             String documentUrl = generateDocumentUrlForReview(document);
             notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                    "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
         }
     }
 
@@ -403,7 +406,7 @@ public class AutomationWorkflowService {
         document.setStatus("Pending for reviewer");
         String documentUrl = generateDocumentUrlForReview(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
     }
 
     private void processAcknowledgeWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
@@ -412,7 +415,7 @@ public class AutomationWorkflowService {
             document.setStatus("Pending for acknowledger");
             String documentUrl = generateDocumentUrlForAcknowledge(document);
             notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "Document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+                    "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
         }
     }
 
@@ -421,7 +424,7 @@ public class AutomationWorkflowService {
         document.setStatus("Pending for acknowledger");
         String documentUrl = generateDocumentUrlForAcknowledge(document);
         notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "Document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+                "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
     }
 
 
@@ -532,7 +535,7 @@ public class AutomationWorkflowService {
                 break;
             case REVIEWER:
                 if (reviewerRepository.findByDocument(document).stream()
-                        .allMatch(r -> "Approved".equalsIgnoreCase(r.getReviewStatus()))) {
+                        .allMatch(r -> "Reviewed".equalsIgnoreCase(r.getReviewStatus()))) {
                     document.setStatus("Reviewed");
                 } else {
                     document.setStatus("Rejected");
@@ -540,7 +543,7 @@ public class AutomationWorkflowService {
                 break;
             case ACKNOWLEDGER:
                 if (acknowledgerRepository.findByDocument(document).stream()
-                        .allMatch(a -> "Approved".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
+                        .allMatch(a -> "Acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
                     document.setStatus("Acknowledged");
                 } else {
                     document.setStatus("Rejected");
@@ -577,7 +580,7 @@ public class AutomationWorkflowService {
                 if (nextApproverId != null) {
                     String documentUrl = generateDocumentUrl(document);
                     notificationService.sendNotificationToUsers(List.of(nextApproverId), document.getId(),
-                            "Document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+                            "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
                 }
             }
         }
@@ -633,9 +636,9 @@ public class AutomationWorkflowService {
 
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
-        } else if ("approved".equalsIgnoreCase(action)) {
+        } else if ("reviewed".equalsIgnoreCase(action)) {
             List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
-            boolean allApproved = reviewers.stream().allMatch(r -> "approved".equalsIgnoreCase(r.getReviewStatus()));
+            boolean allApproved = reviewers.stream().allMatch(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus()));
             if (allApproved) {
                 document.setStatus("Reviewed");
             } else {
@@ -643,7 +646,7 @@ public class AutomationWorkflowService {
                 if (nextReviewerId != null) {
                     String documentUrl = generateDocumentUrl(document);
                     notificationService.sendNotificationToUsers(List.of(nextReviewerId), document.getId(),
-                            "Document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                            "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
                 }
             }
         }
@@ -670,7 +673,7 @@ public class AutomationWorkflowService {
         reviewerRepository.save(reviewer);
 
         List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
-        long approvedCount = reviewers.stream().filter(r -> "approved".equalsIgnoreCase(r.getReviewStatus())).count();
+        long approvedCount = reviewers.stream().filter(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus())).count();
         long rejectedCount = reviewers.stream().filter(r -> "rejected".equalsIgnoreCase(r.getReviewStatus())).count();
 
         if (approvedCount == reviewers.size()) {
@@ -699,17 +702,17 @@ public class AutomationWorkflowService {
 
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
-        } else if ("approved".equalsIgnoreCase(action)) {
+        } else if ("acknowledged".equalsIgnoreCase(action)) {
             List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);
-            boolean allApproved = acknowledgers.stream().allMatch(a -> "approved".equalsIgnoreCase(a.getAcknowledgeStatus()));
-            if (allApproved) {
+            boolean allAcknowledged  = acknowledgers.stream().allMatch(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()));
+            if (allAcknowledged ) {
                 document.setStatus("Acknowledged");
             } else {
                 Long nextAcknowledgerId = getNextAcknowledgerId(acknowledgers, userId);
                 if (nextAcknowledgerId != null) {
                     String documentUrl = generateDocumentUrl(document);
                     notificationService.sendNotificationToUsers(List.of(nextAcknowledgerId), document.getId(),
-                            "Document '" + document.getFileName() + "' is pending for your acknowledgment. You can view the document here: " + documentUrl);
+                            "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledgment. You can view the document here: " + documentUrl);
                 }
             }
         }
@@ -736,7 +739,7 @@ public class AutomationWorkflowService {
         acknowledgerRepository.save(acknowledge);
 
         List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);
-        long approvedCount = acknowledgers.stream().filter(a -> "approved".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
+        long approvedCount = acknowledgers.stream().filter(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
         long rejectedCount = acknowledgers.stream().filter(a -> "rejected".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
 
         if (approvedCount == acknowledgers.size()) {

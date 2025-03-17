@@ -18,16 +18,41 @@
 
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class SaveAs {
     private String title;
     private String url;
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public SaveAs(String title, String url) {
+        this.title = title;
+        this.url = url;
+    }
+
+    public SaveAs() {
+    }
+
+    @Override
+    public String toString() {
+        return "SaveAs{" +
+                "title='" + title + '\'' +
+                ", url='" + url + '\'' +
+                '}';
+    }
 }

@@ -15,6 +15,8 @@ import java.util.stream.Collectors;
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -28,6 +30,7 @@ import com.mct.dms.validators.FileFormatValidator;
 @Slf4j
 @Service
 public class DocumentFileService {
+    private static final Logger log = LoggerFactory.getLogger(DocumentFileService.class);
 
     @Autowired
     private DocumentRepository documentRepository;
@@ -345,6 +348,10 @@ public class DocumentFileService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
+        if (isDocumentLinked(documentId)) {
+            throw new IllegalStateException("Document is linked with other documents and cannot be delete. Firstly unlinked it then delete");
+        }
+
         if (document.getWorkflowId() != null || document.getWorkflowTemplate() != null) {
             throw new IllegalStateException("Document is in use with an active workflow.");
         }
@@ -359,6 +366,11 @@ public class DocumentFileService {
             permissionRepo.save(permission);
         }
         auditLogService.logAction("Document archived successfully", "Document", documentId, getLoggedInUserEmail());
+    }
+    public boolean isDocumentLinked(Long documentId) {
+        // Query the document_links table to check if the document is linked
+        List<DocumentLinkEntity> linkedDocuments = documentLinkRepository.findByLinkedDocumentId(documentId);
+        return !linkedDocuments.isEmpty();
     }
 
     public void restoreArchivedDocumentById(Long documentId) {

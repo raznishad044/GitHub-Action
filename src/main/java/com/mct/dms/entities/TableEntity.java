@@ -1,18 +1,11 @@
 package com.mct.dms.entities;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-import lombok.*;
 
 import java.util.Date;
 import java.util.List;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "tableEntity")
 public class TableEntity {
 
@@ -34,4 +27,75 @@ public class TableEntity {
 
     private Date createdDate;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTableName() {
+        return tableName;
+    }
+
+    public void setTableName(String tableName) {
+        this.tableName = tableName;
+    }
+
+    public String getTableTitle() {
+        return tableTitle;
+    }
+
+    public void setTableTitle(String tableTitle) {
+        this.tableTitle = tableTitle;
+    }
+
+    public SectionEntity getSectionEntity() {
+        return sectionEntity;
+    }
+
+    public void setSectionEntity(SectionEntity sectionEntity) {
+        this.sectionEntity = sectionEntity;
+    }
+
+    public List<TableQuestion> getTableQuestions() {
+        return tableQuestions;
+    }
+
+    public void setTableQuestions(List<TableQuestion> tableQuestions) {
+        this.tableQuestions = tableQuestions;
+    }
+
+    public Date getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public TableEntity(Long id, String tableName, String tableTitle, SectionEntity sectionEntity, List<TableQuestion> tableQuestions, Date createdDate) {
+        this.id = id;
+        this.tableName = tableName;
+        this.tableTitle = tableTitle;
+        this.sectionEntity = sectionEntity;
+        this.tableQuestions = tableQuestions;
+        this.createdDate = createdDate;
+    }
+
+    public TableEntity() {
+    }
+
+    @Override
+    public String toString() {
+        return "TableEntity{" +
+                "id=" + id +
+                ", tableName='" + tableName + '\'' +
+                ", tableTitle='" + tableTitle + '\'' +
+                ", sectionEntity=" + sectionEntity +
+                ", tableQuestions=" + tableQuestions +
+                ", createdDate=" + createdDate +
+                '}';
+    }
 }

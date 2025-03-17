@@ -1,22 +1,15 @@
 package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
 import jakarta.persistence.*;
-import lombok.*;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class AutomationWorkflowTemplate {
 
     @Id
@@ -61,4 +54,125 @@ public class AutomationWorkflowTemplate {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private Date modifiedDate;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public WorkflowType getWorkflowType() {
+        return workflowType;
+    }
+
+    public void setWorkflowType(WorkflowType workflowType) {
+        this.workflowType = workflowType;
+    }
+
+    public WorkflowProcessType getWorkflowProcessType() {
+        return workflowProcessType;
+    }
+
+    public void setWorkflowProcessType(WorkflowProcessType workflowProcessType) {
+        this.workflowProcessType = workflowProcessType;
+    }
+
+    public String getRuleName() {
+        return ruleName;
+    }
+
+    public void setRuleName(String ruleName) {
+        this.ruleName = ruleName;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public List<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<User> users) {
+        this.users = users;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getAssignedBy() {
+        return assignedBy;
+    }
+
+    public void setAssignedBy(String assignedBy) {
+        this.assignedBy = assignedBy;
+    }
+
+    public String getLastModifiedby() {
+        return lastModifiedby;
+    }
+
+    public void setLastModifiedby(String lastModifiedby) {
+        this.lastModifiedby = lastModifiedby;
+    }
+
+    public Date getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(Date createDate) {
+        this.createDate = createDate;
+    }
+
+    public Date getModifiedDate() {
+        return modifiedDate;
+    }
+
+    public void setModifiedDate(Date modifiedDate) {
+        this.modifiedDate = modifiedDate;
+    }
+
+    public AutomationWorkflowTemplate(Long id, WorkflowType workflowType, WorkflowProcessType workflowProcessType, String ruleName, String status, List<User> users, String createdBy, String assignedBy, String lastModifiedby, Date createDate, Date modifiedDate) {
+        this.id = id;
+        this.workflowType = workflowType;
+        this.workflowProcessType = workflowProcessType;
+        this.ruleName = ruleName;
+        this.status = status;
+        this.users = users;
+        this.createdBy = createdBy;
+        this.assignedBy = assignedBy;
+        this.lastModifiedby = lastModifiedby;
+        this.createDate = createDate;
+        this.modifiedDate = modifiedDate;
+    }
+
+    public AutomationWorkflowTemplate() {
+    }
+
+    @Override
+    public String toString() {
+        return "AutomationWorkflowTemplate{" +
+                "id=" + id +
+                ", workflowType=" + workflowType +
+                ", workflowProcessType=" + workflowProcessType +
+                ", ruleName='" + ruleName + '\'' +
+                ", status='" + status + '\'' +
+                ", users=" + users +
+                ", createdBy='" + createdBy + '\'' +
+                ", assignedBy='" + assignedBy + '\'' +
+                ", lastModifiedby='" + lastModifiedby + '\'' +
+                ", createDate=" + createDate +
+                ", modifiedDate=" + modifiedDate +
+                '}';
+    }
 }

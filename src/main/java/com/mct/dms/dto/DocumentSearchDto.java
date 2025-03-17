@@ -10,16 +10,10 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 import com.mct.dms.entities.MetadataValue;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@Data
+
 public class DocumentSearchDto {
+    private Long id;
     private String fileName;
     private String createdBy;
 
@@ -29,8 +23,17 @@ public class DocumentSearchDto {
     private BigDecimal version;
     private List<MetadataValue> metadataValues = new ArrayList<>();
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     // Constructor matching the query projection
-    public DocumentSearchDto(String fileName, String createdBy, Date createdDate, BigDecimal version) {
+    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate, BigDecimal version) {
+         this.id=id;
         this.fileName = fileName;
         this.createdBy = createdBy;
         this.createdDate = createdDate;
@@ -39,12 +42,68 @@ public class DocumentSearchDto {
     }
 
     // Constructor with all fields
-    public DocumentSearchDto(String fileName, String createdBy, Date createdDate,
+    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate,
                              BigDecimal version, List<MetadataValue> metadataValues) {
+       this.id=id;
         this.fileName = fileName;
         this.createdBy = createdBy;
         this.createdDate = createdDate;
         this.version = version;
         this.metadataValues = metadataValues != null ? metadataValues : new ArrayList<>();
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Date getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+
+    public BigDecimal getVersion() {
+        return version;
+    }
+
+    public void setVersion(BigDecimal version) {
+        this.version = version;
+    }
+
+    public List<MetadataValue> getMetadataValues() {
+        return metadataValues;
+    }
+
+    public void setMetadataValues(List<MetadataValue> metadataValues) {
+        this.metadataValues = metadataValues;
+    }
+
+    public DocumentSearchDto() {
+    }
+
+    @Override
+    public String toString() {
+        return "DocumentSearchDto{" +
+                "id=" + id +
+                ", fileName='" + fileName + '\'' +
+                ", createdBy='" + createdBy + '\'' +
+                ", createdDate=" + createdDate +
+                ", version=" + version +
+                ", metadataValues=" + metadataValues +
+                '}';
     }
 }

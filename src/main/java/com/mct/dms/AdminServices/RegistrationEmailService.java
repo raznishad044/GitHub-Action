@@ -83,23 +83,20 @@ public class RegistrationEmailService {
 
 
 
+
     @Transactional
     public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
-        // Check if the email already exists
         List<UserRequestDTO> adminRegistrations = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
 
-        UserRequestDTO userRequest = new UserRequestDTO();
-        if (adminRepository.existsByEmail(userRequest.getEmail())) {
-            throw new IllegalArgumentException("Error: Email is already in use!");
-        }
-
-
         for (UserRequestDTO registration : registrationRequestDTO) {
-
             try {
+                // Check if email already exists
+                if (userRepository.existsByEmail(registration.getEmail())) {
+                    throw new IllegalArgumentException("Error: Email is already in use!");
+                }
 
-
+                // Process user invitation
                 Group adminGroup = null;
                 if (registration.getGroupName() != null && !registration.getGroupName().trim().isEmpty()) {
                     adminGroup = groupRepository.findGroupByName(registration.getGroupName())
@@ -108,41 +105,46 @@ public class RegistrationEmailService {
                                 newGroup.setName(registration.getGroupName());
                                 return groupRepository.save(newGroup);
                             });
-
                 }
+
                 User adminRegistration = processUserInvitation(registration, adminGroup);
                 adminRegistrations.add(convertToDTO(adminRegistration));
 
+                // Send email (optional)
+                try {
+                    sendSetPasswordEmail(adminRegistration);
+                } catch (Exception e) {
+                    log.error("Email sending failed for {}: {}", registration.getEmail(), e.getMessage());
+                    // Email failed, but we continue with the registration
+                }
 
-                // Create and save User entity
+                // Save user in the database
                 AdminRegistration user = new AdminRegistration();
                 user.setEmail(registration.getEmail());
                 user.setFullName(registration.getFullName());
-//                user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
                 user.setActive(false);
-//                user.setCreateDate(LocalDateTime.now());
                 user.setRole(ERole.SUPER_ADMIN);
                 user.setOrganizationSize(registration.getOrganizationSize());
                 user.setOrganizationName(registration.getOrganizationName());
                 user.setOrganizationDomain(registration.getOrganizationDomain());
                 user.setDisplayName(registration.getDisplayName());
-                // Attempt to send the password-setting email
-                boolean emailSent = sendSetPasswordEmail(adminRegistration);
 
-                if (!emailSent) {
-                    throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
-                }
-                // Save the user only if the email was sent successfully
-                AdminRegistration savedUser = adminRepository.save(user);
+                adminRepository.save(user);
                 auditLogService.logAction("INVITED USERS", "USER", adminRegistration.getId(), loggedInUserEmail);
+
             } catch (Exception e) {
-                log.error("Failed to process invitation for user: {} - {}",
-                        registration.getEmail(), e.getMessage());
+                log.error("Failed to process invitation for user: {} - {}", registration.getEmail(), e.getMessage());
             }
         }
-        return adminRegistrations;
 
+        if (adminRegistrations.isEmpty()) {
+            throw new IllegalStateException("User registration failed. Email is already in use");
+        }
+
+        return adminRegistrations;
     }
+
+
 
     private User processUserInvitation( UserRequestDTO adminRegistrations, Group adminGroup) {
         validateInputs(adminRegistrations);
@@ -269,7 +271,6 @@ public class RegistrationEmailService {
         adminRegistration.setFavorite(favoriteDoc);
         adminRegistration.setAvatar(avatar);
 
-
         Group adminGroup = groupRepository.findGroupByName(group)
                 .orElseGet(()-> groupServices.createGroup(group));
 
@@ -296,9 +297,6 @@ public class RegistrationEmailService {
 
         userRepository.save(adminRegistration);
         return adminRegistration;
-
-
-
     }
 
     private void validateInputs(UserRequestDTO invitation) {
@@ -321,20 +319,9 @@ public class RegistrationEmailService {
 
     public boolean sendSetPasswordEmail(User registrationEntity) {
         try {
-            // Generate a token for the password reset link
-            String token = UUID.randomUUID().toString();
-            registrationEntity.setToken(token);
-            userRepository.save(registrationEntity); // Save token to the database
-
-            // Construct the set-password link
-            String setPasswordLink = baseUrl + "/set_password?token=" + token;
-
-
-
-
-            String mailContent = "<p>Dear User,</p>";
-            mailContent += "<p>To set your password, please click the following link:</p>";
-            mailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
+            // Construct the registration confirmation message
+            String mailContent = "<p>Dear " + registrationEntity.getFullName() + ",</p>";
+            mailContent += "<p>You have been successfully registered with DMS.</p>";
             mailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
 
             // Create and configure the MIME message
@@ -343,16 +330,47 @@ public class RegistrationEmailService {
 
             helper.setFrom(senderEmail, senderName); // Sender's email and name
             helper.setTo(registrationEntity.getEmail()); // Recipient's email
-            helper.setSubject(setPasswordSubject); // Email subject
+            helper.setSubject("Registration Confirmation"); // Email subject
             helper.setText(mailContent, true); // Enable HTML content
 
             javaMailSender.send(message); // Send the email
             return true; // Email sent successfully
         } catch (UnsupportedEncodingException | MessagingException | MailSendException e) {
-            System.out.println("Failed to send email: " + e.getMessage());
+            log.error("Failed to send registration confirmation email: {}", e.getMessage());
             return false; // Email sending failed
         }
     }
+
+//    public boolean sendSetPasswordEmail(User registrationEntity) {
+//        try {
+//            // Generate a token for the password reset link
+//            String token = UUID.randomUUID().toString();
+//            registrationEntity.setToken(token);
+//            userRepository.save(registrationEntity); // Save token to the database
+//
+//            // Construct the set-password link
+//            String setPasswordLink = baseUrl + "/set_password?token=" + token;
+//            String mailContent = "<p>Dear User,</p>";
+//            mailContent += "<p>To set your password, please click the following link:</p>";
+//            mailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
+//            mailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
+//
+//            // Create and configure the MIME message
+//            MimeMessage message = javaMailSender.createMimeMessage();
+//            MimeMessageHelper helper = new MimeMessageHelper(message);
+//
+//            helper.setFrom(senderEmail, senderName); // Sender's email and name
+//            helper.setTo(registrationEntity.getEmail()); // Recipient's email
+//            helper.setSubject(setPasswordSubject); // Email subject
+//            helper.setText(mailContent, true); // Enable HTML content
+//
+//            javaMailSender.send(message); // Send the email
+//            return true; // Email sent successfully
+//        } catch (UnsupportedEncodingException | MessagingException | MailSendException e) {
+//            System.out.println("Failed to send email: " + e.getMessage());
+//            return false; // Email sending failed
+//        }
+//    }
 
 
 
@@ -438,6 +456,7 @@ public class RegistrationEmailService {
         dto.setEmail(adminRegistration.getEmail());
         dto.setRole(adminRegistration.getRole());
         dto.setActive(adminRegistration.isActive());
+        dto.setToken(adminRegistration.getToken());
         System.out.println("Converted user to DTO: " + dto);
         return dto;
     }

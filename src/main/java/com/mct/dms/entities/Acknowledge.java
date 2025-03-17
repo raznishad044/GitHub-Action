@@ -11,15 +11,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.*;
 import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "acknowledge")
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
 @Audited
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
@@ -47,4 +42,86 @@ public class Acknowledge {
     private String statusComments;
 
     private String acknowledgedBy;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getAcknowledger() {
+        return acknowledger;
+    }
+
+    public void setAcknowledger(User acknowledger) {
+        this.acknowledger = acknowledger;
+    }
+
+    public DocumentEntity getDocument() {
+        return document;
+    }
+
+    public void setDocument(DocumentEntity document) {
+        this.document = document;
+    }
+
+    public String getAcknowledgeStatus() {
+        return acknowledgeStatus;
+    }
+
+    public void setAcknowledgeStatus(String acknowledgeStatus) {
+        this.acknowledgeStatus = acknowledgeStatus;
+    }
+
+    public String getComments() {
+        return comments;
+    }
+
+    public void setComments(String comments) {
+        this.comments = comments;
+    }
+
+    public String getStatusComments() {
+        return statusComments;
+    }
+
+    public void setStatusComments(String statusComments) {
+        this.statusComments = statusComments;
+    }
+
+    public String getAcknowledgedBy() {
+        return acknowledgedBy;
+    }
+
+    public void setAcknowledgedBy(String acknowledgedBy) {
+        this.acknowledgedBy = acknowledgedBy;
+    }
+
+    public Acknowledge(Long id, User acknowledger, DocumentEntity document, String acknowledgeStatus, String comments, String statusComments, String acknowledgedBy) {
+        this.id = id;
+        this.acknowledger = acknowledger;
+        this.document = document;
+        this.acknowledgeStatus = acknowledgeStatus;
+        this.comments = comments;
+        this.statusComments = statusComments;
+        this.acknowledgedBy = acknowledgedBy;
+    }
+
+    public Acknowledge() {
+    }
+
+    @Override
+    public String toString() {
+        return "Acknowledge{" +
+                "id=" + id +
+                ", acknowledger=" + acknowledger +
+                ", document=" + document +
+                ", acknowledgeStatus='" + acknowledgeStatus + '\'' +
+                ", comments='" + comments + '\'' +
+                ", statusComments='" + statusComments + '\'' +
+                ", acknowledgedBy='" + acknowledgedBy + '\'' +
+                '}';
+    }
 }

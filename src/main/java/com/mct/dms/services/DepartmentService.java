@@ -25,9 +25,11 @@ import com.mct.dms.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
 
-@Slf4j
+
 @Service
 public class DepartmentService {
+
+    private static final Logger log = LoggerFactory.getLogger(DepartmentService.class);
 
     @Autowired
     private DepartmentRepository departmentRepository;

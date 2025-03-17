@@ -1,5 +1,6 @@
 package com.mct.dms.adminController;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import com.mct.dms.dto.AuthResponseDTO;
@@ -66,10 +67,21 @@ public class AuthController {
      * @return ResponseEntity with registered users.
      */
     @PostMapping("/signup")
-    public ResponseEntity<List<UserRequestDTO>> registerUsers(@RequestBody List<UserRequestDTO> userRequests) {
-        List<UserRequestDTO> registeredUsers = registrationEmailService.registerUser(userRequests);
-        return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
+    public ResponseEntity<?> registerUsers(@RequestBody List<UserRequestDTO> userRequests) {
+        try {
+            List<UserRequestDTO> registeredUsers = registrationEmailService.registerUser(userRequests);
+            return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
+        } catch (IllegalStateException e) {
+            // If a specific error occurs (like email already exists), return 400 Bad Request
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        } catch (Exception e) {
+            // Catch any unexpected errors and return 500 Internal Server Error
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Something went wrong. Please try again."));
+        }
     }
+
 
 
 

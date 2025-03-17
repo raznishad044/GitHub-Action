@@ -1,35 +1,19 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.*;
+import com.mct.dms.dto.DepartmentUserGetDto;
+import jakarta.persistence.*;
+import org.hibernate.envers.Audited;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.annotation.*;
-
-import com.mct.dms.dto.DepartmentUserGetDto;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import lombok.*;
-import org.hibernate.envers.Audited;
-
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Entity
-@Setter
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -76,5 +60,107 @@ public class Department {
             return new DepartmentUserGetDto(departmentHead.getId(), departmentHead.getEmail(), departmentHead.getFullName());
         }
         return null;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getDepartmentName() {
+        return departmentName;
+    }
+
+    public void setDepartmentName(String departmentName) {
+        this.departmentName = departmentName;
+    }
+
+    public User getDepartmentHead() {
+        return departmentHead;
+    }
+
+    public void setDepartmentHead(User departmentHead) {
+        this.departmentHead = departmentHead;
+    }
+
+    public List<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<User> users) {
+        this.users = users;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Set<PermissionForDocument> getPermissions() {
+        return permissions;
+    }
+
+    public void setPermissions(Set<PermissionForDocument> permissions) {
+        this.permissions = permissions;
+    }
+
+    public LocalDateTime getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(LocalDateTime createDate) {
+        this.createDate = createDate;
+    }
+
+    public Date getModifiedDate() {
+        return modifiedDate;
+    }
+
+    public void setModifiedDate(Date modifiedDate) {
+        this.modifiedDate = modifiedDate;
+    }
+
+    public String getModifiedBy() {
+        return modifiedBy;
+    }
+
+    public void setModifiedBy(String modifiedBy) {
+        this.modifiedBy = modifiedBy;
+    }
+
+    public Department(Long id, String departmentName, User departmentHead, List<User> users, String createdBy, Set<PermissionForDocument> permissions, LocalDateTime createDate, Date modifiedDate, String modifiedBy) {
+        this.id = id;
+        this.departmentName = departmentName;
+        this.departmentHead = departmentHead;
+        this.users = users;
+        this.createdBy = createdBy;
+        this.permissions = permissions;
+        this.createDate = createDate;
+        this.modifiedDate = modifiedDate;
+        this.modifiedBy = modifiedBy;
+    }
+
+    public Department() {
+    }
+
+    @Override
+    public String toString() {
+        return "Department{" +
+                "id=" + id +
+                ", departmentName='" + departmentName + '\'' +
+                ", departmentHead=" + departmentHead +
+                ", users=" + users +
+                ", createdBy='" + createdBy + '\'' +
+                ", permissions=" + permissions +
+                ", createDate=" + createDate +
+                ", modifiedDate=" + modifiedDate +
+                ", modifiedBy='" + modifiedBy + '\'' +
+                '}';
     }
 }

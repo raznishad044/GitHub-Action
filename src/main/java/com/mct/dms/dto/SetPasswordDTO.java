@@ -1,17 +1,12 @@
 package com.mct.dms.dto;
 
-import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-@Setter
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
+
 public class SetPasswordDTO {
 
     private static final Logger log = LoggerFactory.getLogger(SetPasswordDTO.class);
@@ -26,6 +21,47 @@ public class SetPasswordDTO {
     @NotBlank(message = "Confirm password cannot be empty")
     private String confirmPassword;
 
-    // Constructors, getters, and setters
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
+    }
+
+    public SetPasswordDTO(String token, String password, String confirmPassword) {
+        this.token = token;
+        this.password = password;
+        this.confirmPassword = confirmPassword;
+    }
+
+    public SetPasswordDTO() {
+    }
+
+    @Override
+    public String toString() {
+        return "SetPasswordDTO{" +
+                "token='" + token + '\'' +
+                ", password='" + password + '\'' +
+                ", confirmPassword='" + confirmPassword + '\'' +
+                '}';
+    }
+// Constructors, getters, and setters
     // Optionally, you can add logic to ensure password and confirmPassword match
 }

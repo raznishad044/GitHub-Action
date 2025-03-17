@@ -1,26 +1,12 @@
 package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import lombok.*;
+import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "approval")
 @Audited
-@NoArgsConstructor
-@AllArgsConstructor
-@Getter
-@Setter
 public class Approval {
 
      @Id
@@ -46,4 +32,85 @@ public class Approval {
 
     private String approvedBy;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public User getApprover() {
+        return approver;
+    }
+
+    public void setApprover(User approver) {
+        this.approver = approver;
+    }
+
+    public DocumentEntity getDocument() {
+        return document;
+    }
+
+    public void setDocument(DocumentEntity document) {
+        this.document = document;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public String getComments() {
+        return comments;
+    }
+
+    public void setComments(String comments) {
+        this.comments = comments;
+    }
+
+    public String getStatusComments() {
+        return statusComments;
+    }
+
+    public void setStatusComments(String statusComments) {
+        this.statusComments = statusComments;
+    }
+
+    public String getApprovedBy() {
+        return approvedBy;
+    }
+
+    public void setApprovedBy(String approvedBy) {
+        this.approvedBy = approvedBy;
+    }
+
+    public Approval(Long id, User approver, DocumentEntity document, String approvalStatus, String comments, String statusComments, String approvedBy) {
+        this.id = id;
+        this.approver = approver;
+        this.document = document;
+        this.approvalStatus = approvalStatus;
+        this.comments = comments;
+        this.statusComments = statusComments;
+        this.approvedBy = approvedBy;
+    }
+
+    public Approval() {
+    }
+
+    @Override
+    public String toString() {
+        return "Approval{" +
+                "id=" + id +
+                ", approver=" + approver +
+                ", document=" + document +
+                ", approvalStatus='" + approvalStatus + '\'' +
+                ", comments='" + comments + '\'' +
+                ", statusComments='" + statusComments + '\'' +
+                ", approvedBy='" + approvedBy + '\'' +
+                '}';
+    }
 }

@@ -12,6 +12,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +23,11 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-@Slf4j
+
 public class MetadataSearchService {
+
+    private static final Logger log = LoggerFactory.getLogger(MetadataSearchService.class);
+
 
     @Autowired
     private MetadataGroupRepo metadataGroupRepo;
@@ -81,6 +86,7 @@ public class MetadataSearchService {
                             .orElse(null);
 
                     return new DocumentCustomDTO(
+                            doc.getId(),
                             doc.getFileName(),
                             doc.getCreatedBy(),
                             doc.getCreatedDate().toString(),

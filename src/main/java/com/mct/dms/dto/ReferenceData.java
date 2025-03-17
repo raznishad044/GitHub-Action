@@ -18,14 +18,41 @@
 
 package com.mct.dms.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class ReferenceData {
     private String fileKey;
     private String instanceId;
+
+    public String getFileKey() {
+        return fileKey;
+    }
+
+    public void setFileKey(String fileKey) {
+        this.fileKey = fileKey;
+    }
+
+    public String getInstanceId() {
+        return instanceId;
+    }
+
+    public void setInstanceId(String instanceId) {
+        this.instanceId = instanceId;
+    }
+
+    public ReferenceData(String fileKey, String instanceId) {
+        this.fileKey = fileKey;
+        this.instanceId = instanceId;
+    }
+
+    public ReferenceData() {
+    }
+
+    @Override
+    public String toString() {
+        return "ReferenceData{" +
+                "fileKey='" + fileKey + '\'' +
+                ", instanceId='" + instanceId + '\'' +
+                '}';
+    }
 }

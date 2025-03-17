@@ -20,15 +20,10 @@ package com.mct.dms.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mct.dms.documentserver.models.filemodel.User;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class History {
     @JsonProperty("serverVersion")
     private String serverVersion;
@@ -37,4 +32,64 @@ public class History {
     private String created;
     private User user;
     private List<ChangesHistory> changes;
+
+    public String getServerVersion() {
+        return serverVersion;
+    }
+
+    public void setServerVersion(String serverVersion) {
+        this.serverVersion = serverVersion;
+    }
+
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public String getCreated() {
+        return created;
+    }
+
+    public void setCreated(String created) {
+        this.created = created;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public List<ChangesHistory> getChanges() {
+        return changes;
+    }
+
+    public void setChanges(List<ChangesHistory> changes) {
+        this.changes = changes;
+    }
+
+    public History(String serverVersion, String key, Integer version, String created, User user, List<ChangesHistory> changes) {
+        this.serverVersion = serverVersion;
+        this.key = key;
+        this.version = version;
+        this.created = created;
+        this.user = user;
+        this.changes = changes;
+    }
+
+    public History() {
+    }
 }

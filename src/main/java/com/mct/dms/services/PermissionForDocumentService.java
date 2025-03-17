@@ -7,6 +7,8 @@ import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,10 +18,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@Slf4j
 public class PermissionForDocumentService {
 
 
+    private static final Logger log = LoggerFactory.getLogger(PermissionForDocumentService.class);
 
     @Autowired
     private PermissionRepo permissionForDocumentRepository;

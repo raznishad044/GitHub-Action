@@ -2,7 +2,6 @@ package com.mct.dms.services;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -30,7 +29,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class DocCollaborationServiceImpl implements DocCollaborationService {
-	
+
 	@Value("${collab.workflow.url}")
 	private String collabWorkflowUrl;
 
@@ -47,6 +46,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	/**
 	 * insert initial task details
 	 */
+
+
+	private String generateDocumentUrlForView(DocumentEntity document) {
+		return collabWorkflowUrl + "/collaboration_workflow/" ;
+	}
+
 	@Override
 	public DocCollaboration startCollaboration(DocCollaboration docCollaboration)
 			throws IllegalAccessException, InvocationTargetException {
@@ -54,8 +59,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 		// Step1 : Store Collaboration
 		docCollaboration.setStatus(Constants.ACTIVE);
-		User user = userRepository.getById(Math.toIntExact(docCollaboration.getInitiatorId()));
-		docCollaboration.setInitiatorName(user.getFullName());
+		User initiator = userRepository.getById(Math.toIntExact(docCollaboration.getInitiatorId()));
+		docCollaboration.setInitiatorName(initiator.getFullName());
 		DocCollaboration collaboration = docCollaborationRepository.save(docCollaboration);
 
 		// Step 2 : STORE Initial Audit for L1 with EDIT workflow status
@@ -67,16 +72,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		// new added
 		audit.setObservers(docCollaboration.getObservers());
 		audit.setApprovers(docCollaboration.getApprovers());
-		// generat url
+		// generate url
 		Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();
 
-		//	audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-		//	audit.setFileUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-			audit.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-		//	audit.setWorkflowApprovalUrl(collabWorkflowUrl +"/collaboration_request/"+ entity.getId());
-			
+			audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 
 		}
 		audit.setAction(Constants.INPROGRESS);
@@ -90,58 +91,29 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		audit.setCollaboratorName(userAccount.getFullName());
 		docCollaborationAuditRepository.save(audit);
 
-		// use for notification
-
-	//	List<Long> users = new ArrayList<>();
-		//Set<Long> userSet = new HashSet<>();
-		//userSet.add(docCollaboration.getInitiatorId());
-		//userSet.addAll(docCollaboration.getObservers());
-		//userSet.addAll(docCollaboration.getCollaborators().values());
-		//userSet.addAll(docCollaboration.getApprovers());
-		// set convert to list
-	//	users.addAll(userSet);
-		//notificationService.sendNotificationToUsers(users, docCollaboration.getDocumentId(),
-			//	"We have initiated the collaboration for edit of document ID : " + docCollaboration.getDocumentId()+"and documentName: "+ docCollaboration.getDocumentName()
-				//		+ "'. You can view the document here: " + audit.getWorkflowUrl());
-		
 		List<Long> collaboratorsUsers = new ArrayList<>();
 		Set<Long> collaboratorsUsersSet = new HashSet<>();
 		collaboratorsUsersSet.add(audit.getCollaboratorId());
 		collaboratorsUsers.addAll(collaboratorsUsersSet);
-		
-		/*
-		 * List<Long> observersUsers = new ArrayList<>(); Set<Long> observersUsersSet =
-		 * new HashSet<>(); observersUsersSet.addAll((docCollaboration.getObservers()));
-		 * observersUsers.addAll(observersUsersSet);
-		 */
-		/*
-		 * List<Long> approverUsers = new ArrayList<>(); Set<Long> approverUsersSet =
-		 * new HashSet<>(); approverUsersSet.addAll(docCollaboration.getApprovers());
-		 * approverUsers.addAll(approverUsersSet);
-		 */	
-		if(collaboratorsUsers!=null) {
+
+		if (collaboratorsUsers != null) {
 			notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaboration.getDocumentId(),
-				"We have initiated the collaboration for edit of document name : " + docCollaboration.getDocumentName()
-						+ "'. You can get workflow URL here: " + audit.getWorkflowUrl());
-		
-		} /*
-			 * else if(docCollaboration.getObservers()!=null) {
-			 * notificationService.sendNotificationToUsers(observersUsers,
-			 * docCollaboration.getDocumentId(),
-			 * "We have initiated the collaboration for review of document name : "+
-			 * docCollaboration.getDocumentName() + "'. You can get workflow URL here: " +
-			 * audit.getWorkflowUrl());
-			 * 
-			 * }else if(docCollaboration.getApprovers()!=null) {
-			 * notificationService.sendNotificationToUsers(approverUsers,
-			 * docCollaboration.getDocumentId(),
-			 * "We have initiated the collaboration for reject/approved of document name : "
-			 * + docCollaboration.getDocumentName() + "'. You can get workflow URL here: " +
-			 * audit.getWorkflowApprovalUrl());
-			 * 
-			 * }
-			 */
-			
+					"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+							+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
+
+
+		}
+
+		String documentViewUrl = documentEntity.map(this::generateDocumentUrlForView).orElse("");
+
+// Send notification to initiator
+		notificationService.sendNotificationToUsers(
+				Collections.singletonList(initiator.getId()),
+				docCollaboration.getDocumentId(),
+				"You have initiated a collaboration for the : '"
+						+ docCollaboration.getDocumentName()
+						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
+		);
 		return collaboration;
 	}
 
@@ -178,19 +150,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			User userDetails = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			docCollaborationAudit.setCollaboratorName(userDetails.getFullName());
 			docCollaborationAudit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
-			// generat url
-			Optional<DocumentEntity> entityOptional = documentRepository
-					.findById(docCollaborationAudit.getDocumentId());
-			if (entityOptional.isPresent()) {
-				DocumentEntity entity = entityOptional.get();
-
-				// audit.setFileUrl("http://192.168.100.167:8080/" +
-				// entity.getFilePath().replaceFirst("^/", ""));
-				//docCollaborationAudit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-				//docCollaborationAudit.setworkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				docCollaborationAudit.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				
-			}
 
 			// Step 1 : Store current audit of REJECT
 			docCollaborationAuditRepository.save(docCollaborationAudit);
@@ -218,14 +177,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-
-				// audit.setFileUrl("http://192.168.100.167:8080/" +
-				// entity.getFilePath().replaceFirst("^/", ""));
-				//audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-			//	audit.setFileUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				audit.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				audit.setWorkflowApprovalUrl(collabWorkflowUrl +"/collaboration_request/"+ entity.getId());
-				
+				audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 			}
 			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
@@ -241,76 +193,36 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			response = docCollaborationAuditRepository.save(audit);
 
 			// use for notification
-			
+
 			List<Long> collaboratorsUsers = new ArrayList<>();
 			Set<Long> collaboratorsUsersSet = new HashSet<>();
 			collaboratorsUsersSet.add(docCollaborationAudit.getCollaboratorId());
 			collaboratorsUsers.addAll(collaboratorsUsersSet);
-			
-			List<Long> observersUsers = new ArrayList<>();
-			Set<Long> observersUsersSet = new HashSet<>();
-			observersUsersSet.addAll((docCollaborationAudit.getObservers()));
-			observersUsers.addAll(observersUsersSet);
-			
-			List<Long> approverUsers = new ArrayList<>();
-			Set<Long> approverUsersSet = new HashSet<>();
-			approverUsersSet.addAll(docCollaborationAudit.getApprovers());
-			approverUsers.addAll(approverUsersSet);
 
-			if(docCollaboration.getCollaborators().values()!=null) {
+			if (docCollaboration.getCollaborators().values() != null) {
 				notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
-					"We have initiated the collaboration for edit of document name : " + docCollaborationAudit.getDocumentName()
-							+ "'. You can get workflow URL here: " + audit.getWorkflowUrl());
-			
-			} else if(docCollaboration.getObservers()!=null) {
-				notificationService.sendNotificationToUsers(observersUsers, docCollaboration.getDocumentId(),
-						"We have initiated the collaboration for review and approved of document name : "+ docCollaboration.getDocumentName()
-								+ "'. You can get workflow URL here: " + audit.getWorkflowUrl());
-				
-			}else if(docCollaboration.getApprovers()!=null) {
-				notificationService.sendNotificationToUsers(approverUsers, docCollaboration.getDocumentId(),
-						"We have initiated the collaboration for reject/approved of document name : "+ docCollaboration.getDocumentName()
-								+ "'. You can get workflow URL here: " + audit.getWorkflowApprovalUrl());
-				
-			}
-				
-			
+						"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+								+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
-			/*
-			 * List<Long> userId = new ArrayList<>(); Set<Long> userIds = new HashSet<>();
-			 * userIds.add(docCollaboration.getInitiatorId());
-			 * userIds.addAll(docCollaboration.getObservers());
-			 * userIds.addAll(docCollaboration.getCollaborators().values());
-			 * userIds.addAll(docCollaboration.getApprovers()); // set convert to list
-			 * userId.addAll(userIds); notificationService.sendNotificationToUsers(userId,
-			 * docCollaboration.getDocumentId(),
-			 * "We have initiated the collaboration for edit of document ID : " +
-			 * docCollaboration.getDocumentId() + "'. You can view the document here: " +
-			 * audit.getWorkflowUrl());
-			 */
-			
-			
-				
-			
-			
+			}
+
 		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.REVIEW)) {
 			DocCollaborationAudit audit = new DocCollaborationAudit();
 			audit.setDocCollaborationId(docCollaborationAudit.getDocCollaborationId());
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			audit.setDocumentName(docCollaborationAudit.getDocumentName());
 			audit.setDocVersion(docCollaborationAudit.getDocVersion());
-			// generat url
+			// generate url
 			Optional<DocumentEntity> documentEntity = documentRepository
 					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-
-				// audit.setFileUrl("http://192.168.100.167:8080/" +
-				// entity.getFilePath().replaceFirst("^/", ""));
-				//audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-				//audit.setFileUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				audit.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-				audit.setWorkflowApprovalUrl(collabWorkflowUrl +"/collaboration_request/"+ entity.getId());
+				if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
+					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+				} else if (docCollaborationAudit.getApprovers() != null
+						&& !docCollaborationAudit.getApprovers().isEmpty()) {
+					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
+				}
 			}
 
 			audit.setAction(Constants.INPROGRESS);
@@ -331,43 +243,35 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			docCollaborationAuditRepository.workflowUpdatedByInCollabAudit(docCollaborationAudit.getUpdatedBy(),
 					docCollaborationAudit.getDocCollaborationId());
 			// use for notification
-
-			/*
-			 * List<Long> userId = new ArrayList<>(); Set<Long> userIds = new HashSet<>();
-			 * userIds.add(docCollaboration.getInitiatorId());
-			 * userIds.addAll(docCollaboration.getObservers());
-			 * userIds.addAll(docCollaboration.getCollaborators().values());
-			 * userIds.addAll(docCollaboration.getApprovers()); // set convert to list
-			 * userId.addAll(userIds); notificationService.sendNotificationToUsers(userId,
-			 * docCollaboration.getDocumentId(),
-			 * "We have initiated the collaboration for review of document ID : " +
-			 * docCollaboration.getDocumentId() + "'. You can view the document here: " +
-			 * audit.getWorkflowUrl());
-			 */
-			
 			List<Long> observersUser = new ArrayList<>();
 			Set<Long> observersUsersSet = new HashSet<>();
 			observersUsersSet.addAll((docCollaborationAudit.getObservers()));
 			observersUser.addAll(observersUsersSet);
-			
+
 			List<Long> approverUsers = new ArrayList<>();
 			Set<Long> approverUsersSet = new HashSet<>();
 			approverUsersSet.addAll(docCollaborationAudit.getApprovers());
 			approverUsers.addAll(approverUsersSet);
-			
-			  if(docCollaborationAudit.getObservers()!=null) {
-					notificationService.sendNotificationToUsers(observersUser, docCollaboration.getDocumentId(),
-							"We have initiated the collaboration for review and approved of document name : "+ docCollaboration.getDocumentName()
-									+ "'. You can get workflow URL here: " + audit.getWorkflowApprovalUrl());
-					
-			  }else if(docCollaborationAudit.getApprovers()!=null) {
-					notificationService.sendNotificationToUsers(approverUsers, docCollaboration.getDocumentId(),
-							"We have initiated the collaboration for reject/approved of document name : "+ docCollaboration.getDocumentName()
-									+ "'. You can get workflow URL here: " + audit.getWorkflowApprovalUrl());
-					
-				}
-			  
-			
+
+			if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
+				notificationService.sendNotificationToUsers(observersUser, docCollaborationAudit.getDocumentId(),
+						"A document review has been initiated for: '"
+								+ docCollaborationAudit.getDocumentName()
+								+ "'. You have been assigned as an observer. You can view the document here: "
+								+ audit.getWorkflowReviewUrl());
+
+
+			} else if (docCollaborationAudit.getApprovers() != null
+					&& !docCollaborationAudit.getApprovers().isEmpty()) {
+				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
+						"A document approval has been initiated for: '"
+								+ docCollaborationAudit.getDocumentName()
+								+ "'. You have been assigned as an approver. You can view the document here: "
+								+ audit.getWorkflowReviewUrl());
+
+
+			}
+
 		} else if (docCollaborationAudit.getDocWorklowStatus().equals(Constants.APPROVED)) {
 			// Step 1 : Store current audit as workflow status as 'APPROVED'
 			DocCollaborationAudit audit = new DocCollaborationAudit();
@@ -375,17 +279,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			audit.setDocumentName(docCollaborationAudit.getDocumentName());
 			audit.setDocVersion(docCollaborationAudit.getDocVersion());
-			// generat url
-			Optional<DocumentEntity> documentEntity = documentRepository
-					.findById(docCollaborationAudit.getDocumentId());
-			if (documentEntity.isPresent()) {
-				DocumentEntity entity = documentEntity.get();
 
-				// audit.setFileUrl("http://192.168.100.167:8080/" +
-				// entity.getFilePath().replaceFirst("^/", ""));
-				//audit.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-				audit.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-			}
 			audit.setAction(Constants.COMPLETE);
 			audit.setStatus(Constants.INACTIVE);
 			audit.setDocWorklowStatus(Constants.APPROVED);
@@ -424,7 +318,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				auditObj.setDocumentId(docCollaboration.getDocumentId());
 				auditObj.setDocumentName(docCollaborationAudit.getDocumentName());
 				auditObj.setDocVersion(docCollaborationAudit.getDocVersion());
-				
+
 				// new added
 				auditObj.setObservers(docCollaboration.getObservers());
 				auditObj.setApprovers(docCollaboration.getApprovers());
@@ -434,13 +328,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.findById(docCollaborationAudit.getDocumentId());
 				if (docEntityOptional.isPresent()) {
 					DocumentEntity entity = docEntityOptional.get();
+					auditObj.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 
-					// auditObj.setFileUrl("http://192.168.100.167:8080/" +
-					// entity.getFilePath().replaceFirst("^/", ""));
-				//	auditObj.setFileUrl("http://192.168.100.167:3000/collaoration_appoval/" + entity.getId());
-				//	auditObj.setFileUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-					auditObj.setWorkflowUrl(collabWorkflowUrl +"/collaboration_workflow/"+ entity.getId());
-					auditObj.setWorkflowApprovalUrl(collabWorkflowUrl +"/collaboration_request/"+ entity.getId());
 				}
 				auditObj.setAction(Constants.INPROGRESS);
 				auditObj.setStatus(Constants.ACTIVE);
@@ -455,52 +344,19 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 				// use for notification
 
-				/*
-				 * List<Long> users = new ArrayList<>(); Set<Long> userSet = new HashSet<>();
-				 * userSet.add(docCollaboration.getInitiatorId());
-				 * userSet.addAll(docCollaboration.getObservers());
-				 * userSet.addAll(docCollaboration.getCollaborators().values());
-				 * userSet.addAll(docCollaboration.getApprovers()); // set convert to list
-				 * users.addAll(userSet); notificationService.sendNotificationToUsers(users,
-				 * docCollaboration.getDocumentId(),
-				 * "We have initiated the collaboration for edit of document ID : " +
-				 * docCollaboration.getDocumentId() + "'. You can view the document here: " +
-				 * auditObj.getWorkflowUrl());
-				 */
-				
 				List<Long> collaboratorsUsers = new ArrayList<>();
 				Set<Long> collaboratorsUsersSet = new HashSet<>();
 				collaboratorsUsersSet.add(auditObj.getCollaboratorId());
 				collaboratorsUsers.addAll(collaboratorsUsersSet);
-				
-				List<Long> observersUsers = new ArrayList<>();
-				Set<Long> observersUsersSet = new HashSet<>();
-				observersUsersSet.addAll((docCollaborationAudit.getObservers()));
-				observersUsers.addAll(observersUsersSet);
-				
-				List<Long> approverUsers = new ArrayList<>();
-				Set<Long> approverUsersSet = new HashSet<>();
-				approverUsersSet.addAll(docCollaborationAudit.getApprovers());
-				approverUsers.addAll(approverUsersSet);
 
-				if(docCollaborationAudit.getCollaboratorId()!=null) {
-					notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
-						"We have initiated the collaboration for edit of document name : " + docCollaborationAudit.getDocumentName()
-								+ "'. You can get workflow URL here: " + auditObj.getWorkflowUrl());
-				
-				} else if(docCollaborationAudit.getObservers()!=null) {
-					notificationService.sendNotificationToUsers(observersUsers, docCollaboration.getDocumentId(),
-							"We have initiated the collaboration for review and approved of document name : "+ docCollaboration.getDocumentName()
-									+ "'. You can get workflow URL here: " + auditObj.getWorkflowApprovalUrl());
-					
-				}else if(docCollaborationAudit.getApprovers()!=null) {
-					notificationService.sendNotificationToUsers(approverUsers, docCollaboration.getDocumentId(),
-							"We have initiated the collaboration for reject/approved of document name : "+ docCollaboration.getDocumentName()
-									+ "'. You can get workflow URL here: " + auditObj.getWorkflowApprovalUrl());
-					
+				if (docCollaborationAudit.getCollaboratorId() != null) {
+					notificationService.sendNotificationToUsers(collaboratorsUsers,
+							docCollaborationAudit.getDocumentId(),
+							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
+
 				}
-				
-				
+
 			} else {
 				docCollaboration.setStatus(Constants.COMPLETE);
 				docCollaborationRepository.saveAndFlush(docCollaboration);
@@ -508,19 +364,13 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.updateCompleteActionInCollabAudit(docCollaborationAudit.getDocCollaborationId());
 				log.info("Collaboration has been completed for Document ID : " + docCollaboration.getDocumentId()
 						+ " and marked all the required status in Audit records as COMPLETED");
-			
-		
-			}
-			}
-		
-			return response;
 
+			}
 		}
-		
-		
-		
-	
-	
+
+		return response;
+
+	}
 
 	// optional: use
 	// use for fetch all audit collaboration
@@ -555,36 +405,5 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		return Optional.ofNullable(docCollaborationAuditRepository.findByInitiateId(initiateId))
 				.orElse(Collections.emptyList());
 	}
-	
-	
-	/*
-	 * /////// // Utility method to handle notification sending logic private void
-	 * sendNotificationIfNotNull(Collection<Long> userCollection, String
-	 * notificationType, Long documentId, String documentName, String workflowUrl) {
-	 * if (userCollection != null && !userCollection.isEmpty()) { List<Long>
-	 * usersList = new ArrayList<>(userCollection); // Convert to List only when
-	 * needed String notificationMessage = String.format(
-	 * "We have initiated the collaboration for %s of document name: '%s'. You can get workflow URL here: %s"
-	 * , notificationType, documentName, workflowUrl );
-	 * notificationService.sendNotificationToUsers(usersList, documentId,
-	 * notificationMessage); } }
-	 * 
-	 * public void handleCollaborationNotifications(DocCollaboration
-	 * docCollaboration, Audit audit) { // Sending notification to Collaborators
-	 * sendNotificationIfNotNull( docCollaboration.getCollaborators().values(),
-	 * "edit", docCollaboration.getDocumentId(), docCollaboration.getDocumentName(),
-	 * audit.getWorkflowUrl() );
-	 * 
-	 * // Sending notification to Observers sendNotificationIfNotNull(
-	 * docCollaboration.getObservers(), "review", docCollaboration.getDocumentId(),
-	 * docCollaboration.getDocumentName(), audit.getWorkflowUrl() );
-	 * 
-	 * // Sending notification to Approvers sendNotificationIfNotNull(
-	 * docCollaboration.getApprovers(), "reject/approve",
-	 * docCollaboration.getDocumentId(), docCollaboration.getDocumentName(),
-	 * audit.getWorkflowUrl() ); }
-	 */
-	
-	
-	
+
 }
