@@ -27,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.impl.EmailServiceImpl;
 import com.mct.dms.validators.FileFormatValidator;
-@Slf4j
+
 @Service
 public class DocumentFileService {
     private static final Logger log = LoggerFactory.getLogger(DocumentFileService.class);
@@ -55,6 +55,9 @@ public class DocumentFileService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private DocumentLinkRepository documentLinkRepository;
 
     @Value("${files.storage}")
     private String baseFolderPath;

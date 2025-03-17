@@ -61,7 +61,6 @@ import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 @Slf4j
 //@RequestMapping("/fileEditor") // Define a base path for the API
 @Controller
-@CrossOrigin("*")
 public class EditorController {
 
     @Value("${files.docservice.url.site}")
