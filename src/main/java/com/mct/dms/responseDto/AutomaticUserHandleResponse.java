@@ -1,7 +1,5 @@
 package com.mct.dms.responseDto;
 
-import lombok.*;
-
 public class AutomaticUserHandleResponse {
 
     private boolean success;

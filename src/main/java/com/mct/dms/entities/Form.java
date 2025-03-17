@@ -44,6 +44,30 @@ public class Form {
     @JsonIgnore
     private Date createDate;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String signedContent;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String digitalSignature;
+
+    public String getDigitalSignature() {
+        return digitalSignature;
+    }
+
+    public String getSignedContent() {
+        return signedContent;
+    }
+
+    public void setSignedContent(String signedContent) {
+        this.signedContent = signedContent;
+    }
+
+    public void setDigitalSignature(String digitalSignature) {
+        this.digitalSignature = digitalSignature;
+    }
+
     public Long getId() {
         return id;
     }
@@ -108,17 +132,6 @@ public class Form {
         this.createDate = createDate;
     }
 
-    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, Date createDate) {
-        this.id = id;
-        this.formName = formName;
-        this.uuid = uuid;
-        this.formLink = formLink;
-        this.description = description;
-        this.sections = sections;
-        this.createdBy = createdBy;
-        this.createDate = createDate;
-    }
-
     public Form() {
     }
 
@@ -133,6 +146,20 @@ public class Form {
                 ", sections=" + sections +
                 ", createdBy='" + createdBy + '\'' +
                 ", createDate=" + createDate +
+                ", signedContent='" + signedContent + '\'' +
                 '}';
+    }
+
+    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, Date createDate, String signedContent, String digitalSignature) {
+        this.id = id;
+        this.formName = formName;
+        this.uuid = uuid;
+        this.formLink = formLink;
+        this.description = description;
+        this.sections = sections;
+        this.createdBy = createdBy;
+        this.createDate = createDate;
+        this.signedContent = signedContent;
+        this.digitalSignature = digitalSignature;
     }
 }

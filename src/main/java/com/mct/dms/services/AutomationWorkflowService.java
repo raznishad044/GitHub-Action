@@ -535,7 +535,7 @@ public class AutomationWorkflowService {
                 break;
             case REVIEWER:
                 if (reviewerRepository.findByDocument(document).stream()
-                        .allMatch(r -> "Approved".equalsIgnoreCase(r.getReviewStatus()))) {
+                        .allMatch(r -> "Reviewed".equalsIgnoreCase(r.getReviewStatus()))) {
                     document.setStatus("Reviewed");
                 } else {
                     document.setStatus("Rejected");
@@ -543,7 +543,7 @@ public class AutomationWorkflowService {
                 break;
             case ACKNOWLEDGER:
                 if (acknowledgerRepository.findByDocument(document).stream()
-                        .allMatch(a -> "Approved".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
+                        .allMatch(a -> "Acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()))) {
                     document.setStatus("Acknowledged");
                 } else {
                     document.setStatus("Rejected");
@@ -636,9 +636,9 @@ public class AutomationWorkflowService {
 
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
-        } else if ("approved".equalsIgnoreCase(action)) {
+        } else if ("reviewed".equalsIgnoreCase(action)) {
             List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
-            boolean allApproved = reviewers.stream().allMatch(r -> "approved".equalsIgnoreCase(r.getReviewStatus()));
+            boolean allApproved = reviewers.stream().allMatch(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus()));
             if (allApproved) {
                 document.setStatus("Reviewed");
             } else {
@@ -673,7 +673,7 @@ public class AutomationWorkflowService {
         reviewerRepository.save(reviewer);
 
         List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
-        long approvedCount = reviewers.stream().filter(r -> "approved".equalsIgnoreCase(r.getReviewStatus())).count();
+        long approvedCount = reviewers.stream().filter(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus())).count();
         long rejectedCount = reviewers.stream().filter(r -> "rejected".equalsIgnoreCase(r.getReviewStatus())).count();
 
         if (approvedCount == reviewers.size()) {
@@ -702,10 +702,10 @@ public class AutomationWorkflowService {
 
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
-        } else if ("approved".equalsIgnoreCase(action)) {
+        } else if ("acknowledged".equalsIgnoreCase(action)) {
             List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);
-            boolean allApproved = acknowledgers.stream().allMatch(a -> "approved".equalsIgnoreCase(a.getAcknowledgeStatus()));
-            if (allApproved) {
+            boolean allAcknowledged  = acknowledgers.stream().allMatch(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()));
+            if (allAcknowledged ) {
                 document.setStatus("Acknowledged");
             } else {
                 Long nextAcknowledgerId = getNextAcknowledgerId(acknowledgers, userId);
@@ -739,7 +739,7 @@ public class AutomationWorkflowService {
         acknowledgerRepository.save(acknowledge);
 
         List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);
-        long approvedCount = acknowledgers.stream().filter(a -> "approved".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
+        long approvedCount = acknowledgers.stream().filter(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
         long rejectedCount = acknowledgers.stream().filter(a -> "rejected".equalsIgnoreCase(a.getAcknowledgeStatus())).count();
 
         if (approvedCount == acknowledgers.size()) {

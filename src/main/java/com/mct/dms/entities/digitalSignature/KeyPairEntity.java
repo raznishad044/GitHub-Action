@@ -19,6 +19,9 @@ public class KeyPairEntity {
     @Column(columnDefinition = "LONGTEXT")
     private String publicKey;
 
+    @Column(unique = true)
+    private String userEmail;
+
     public Long getId() {
         return id;
     }
@@ -37,6 +40,14 @@ public class KeyPairEntity {
 
     public String getPublicKey() {
         return publicKey;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
     }
 
     public KeyPairEntity(Long id, String privateKey, String publicKey) {

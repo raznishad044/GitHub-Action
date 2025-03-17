@@ -1,10 +1,6 @@
 package com.mct.dms.requestDto;
 
-import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
-
-import lombok.Getter;
-import lombok.Setter;
 
 public class ImageRequest {
 

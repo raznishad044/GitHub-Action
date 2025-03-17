@@ -56,6 +56,9 @@ public class DocumentFileService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private DocumentLinkRepository documentLinkRepository;
+
     @Value("${dms.base-folder-path}")
     private String baseFolderPath;
 
@@ -252,6 +255,10 @@ public class DocumentFileService {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
+        if (isDocumentLinked(documentId)) {
+            throw new IllegalStateException("Document is linked with other documents and cannot be delete. Firstly unlinked it then delete");
+        }
+
         if (document.getWorkflowId() != null || document.getWorkflowTemplate() != null) {
             throw new IllegalStateException("Document is in use with an active workflow.");
         }
@@ -266,6 +273,11 @@ public class DocumentFileService {
             permissionRepo.save(permission);
         }
         auditLogService.logAction("Document archived successfully", "Document", documentId, getLoggedInUserEmail());
+    }
+    public boolean isDocumentLinked(Long documentId) {
+        // Query the document_links table to check if the document is linked
+        List<DocumentLinkEntity> linkedDocuments = documentLinkRepository.findByLinkedDocumentId(documentId);
+        return !linkedDocuments.isEmpty();
     }
 
     public void restoreArchivedDocumentById(Long documentId) {

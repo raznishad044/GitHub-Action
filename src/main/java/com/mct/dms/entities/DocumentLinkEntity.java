@@ -24,7 +24,6 @@ public class DocumentLinkEntity {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    // Constructors, Getters, Setters
     public DocumentLinkEntity() {}
 
     public DocumentLinkEntity(DocumentEntity document, DocumentEntity linkedDocument) {

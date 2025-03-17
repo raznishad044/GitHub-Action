@@ -2,8 +2,6 @@ package com.mct.dms.requestDto;
 
 import java.util.List;
 
-import lombok.*;
-
 public class FieldRequest {
 
     private String question;

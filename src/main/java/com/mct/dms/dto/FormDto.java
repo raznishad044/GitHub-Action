@@ -1,5 +1,8 @@
 package com.mct.dms.dto;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Lob;
+
 import java.util.List;
 
 
@@ -11,6 +14,18 @@ public class FormDto {
     private List<SectionDto> sections;
     private String description;
     private String formLink;
+
+    private String digitalSignature;
+
+    private String signedContent;
+
+    public String getSignedContent() {
+        return signedContent;
+    }
+
+    public void setSignedContent(String signedContent) {
+        this.signedContent = signedContent;
+    }
 
     public Long getId() {
         return id;
@@ -59,6 +74,27 @@ public class FormDto {
     public void setFormLink(String formLink) {
         this.formLink = formLink;
     }
+    public String getDigitalSignature() {
+        return digitalSignature;
+    }
+
+    public void setDigitalSignature(String digitalSignature) {
+        this.digitalSignature = digitalSignature;
+    }
+
+    public FormDto() {
+    }
+
+    public FormDto(Long id, String formName, String uuid, List<SectionDto> sections, String description, String formLink, String digitalSignature, String signedContent) {
+        this.id = id;
+        this.formName = formName;
+        this.uuid = uuid;
+        this.sections = sections;
+        this.description = description;
+        this.formLink = formLink;
+        this.digitalSignature = digitalSignature;
+        this.signedContent = signedContent;
+    }
 
     @Override
     public String toString() {
@@ -69,18 +105,8 @@ public class FormDto {
                 ", sections=" + sections +
                 ", description='" + description + '\'' +
                 ", formLink='" + formLink + '\'' +
+                ", digitalSignature='" + digitalSignature + '\'' +
+                ", signedContent='" + signedContent + '\'' +
                 '}';
-    }
-
-    public FormDto(Long id, String formName, String uuid, List<SectionDto> sections, String description, String formLink) {
-        this.id = id;
-        this.formName = formName;
-        this.uuid = uuid;
-        this.sections = sections;
-        this.description = description;
-        this.formLink = formLink;
-    }
-
-    public FormDto() {
     }
 }

@@ -66,7 +66,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		// new added
 		audit.setObservers(docCollaboration.getObservers());
 		audit.setApprovers(docCollaboration.getApprovers());
-		// generat url
+		// generate url
 		Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();

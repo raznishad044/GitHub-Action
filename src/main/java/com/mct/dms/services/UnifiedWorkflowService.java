@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import com.mct.dms.entities.*;
 import com.mct.dms.repositories.*;
 import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
@@ -23,7 +22,6 @@ import com.mct.dms.enumerator.WorkflowType;
 public class UnifiedWorkflowService {
 
     private static final Logger log = LoggerFactory.getLogger(UnifiedWorkflowService.class);
-
 
     @Autowired
     private UserRepository userRepository;
@@ -748,7 +746,6 @@ public class UnifiedWorkflowService {
             throw new RuntimeException("Invalid approval status. It should be either 'Approved' or 'Rejected'.");
         }
 
-        // Save the updated review
         reviewerRepository.save(review);
 
         // Check the current review statuses
@@ -787,9 +784,6 @@ public class UnifiedWorkflowService {
         }
     }
 
-    /**
-     * Helper method to get all reviewer IDs for a given document.
-     */
     private List<Long> reviewerIds(DocumentEntity document) {
         // Fetch all reviews for the given document
         List<Review> reviews = reviewerRepository.findByDocumentId(document.getId());

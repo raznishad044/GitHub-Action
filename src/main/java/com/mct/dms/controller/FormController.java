@@ -12,10 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -31,20 +28,18 @@ public class FormController {
     @Autowired
     private ObjectMapper objectMapper;
 
-
-
-
     @PostMapping("/create")
     public ResponseEntity<FormDto> createDynamicForm(
             @RequestParam String formName,
             @RequestParam String description,
             @RequestParam("sections") String sectionsJson,
-            @RequestParam(value = "images", required = false) List<MultipartFile> images) {
+            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+            @RequestParam String digitalSignatureText) {
 
         // Deserialize sections JSON to List<SectionEntity>
         List<SectionEntity> sections = parseSectionsJson(sectionsJson);
 
-        FormDto formDto = formService.createDynamicForm(formName,description, sections, images);
+        FormDto formDto = formService.createDynamicForm(formName,description, sections, images,digitalSignatureText);
         return ResponseEntity.ok(formDto);
     }
 
@@ -88,6 +83,10 @@ public class FormController {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        // Decode the Base64-encoded digital signature
+//        byte[] decodedSignature = Base64.getDecoder().decode(form.getDigitalSignature());
+//        formDto.setDigitalSignature(Arrays.toString(decodedSignature));
+        formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));
