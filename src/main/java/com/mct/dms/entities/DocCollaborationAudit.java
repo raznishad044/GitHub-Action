@@ -35,7 +35,8 @@ public class DocCollaborationAudit {
 	private Long documentId;
 	private String documentName;
 	private String docVersion;
-	private String workflowUrl;
+	private String workflowEditUrl;
+	private String workflowReviewUrl;
 	private String workflowApprovalUrl;
 	private String notify;
 	private String status; // active/Inactive
