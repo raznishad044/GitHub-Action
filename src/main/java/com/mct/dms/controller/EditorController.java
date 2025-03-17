@@ -61,7 +61,6 @@ import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 @Slf4j
 //@RequestMapping("/fileEditor") // Define a base path for the API
 @Controller
-@CrossOrigin("*")
 public class EditorController {
 
     @Value("${files.docservice.url.site}")
@@ -95,35 +94,17 @@ public class EditorController {
 
     @GetMapping(path = "${url.editor}")
     @ResponseBody
-    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("documentId") final Long documentId,
+    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
                                                      @RequestParam(value = "action", required = false) final String actionParam,
                                                      @RequestParam(value = "type", required = false) final String typeParam,
                                                      @RequestParam(value = "actionLink", required = false) final String actionLink,
                                                      @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
                                                      @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
-        // ✅ Step 1: Fetch the current logged-in user
         User currentUser = getCurrentUser();
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
 
-        // ✅ Step 2: Retrieve the document from the database using documentId
-        Optional<DocumentEntity> documentOptional = documentService.findById(documentId);
-        if (documentOptional.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
-
-        DocumentEntity document = documentOptional.get();
-        String filePath = document.getFilePath(); // ✅ Get the actual file path
-        System.out.println("Document ID: " + documentId);
-        System.out.println("Fetched File Path: " + filePath);
-
-
-        if (filePath == null || filePath.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
-        }
-
-        // ✅ Step 3: Generate ONLYOFFICE Configuration
         Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
         Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
         Locale locale = resolveLocale(lang);
@@ -133,7 +114,7 @@ public class EditorController {
 
         FileModel fileModel = fileConfigurer.getFileModel(
                 DefaultFileWrapper.builder()
-                        .fileName(new File(filePath).getName()) // ✅ Extract filename from filePath
+                        .fileName(fileName)
                         .type(type)
                         .lang(locale.toLanguageTag())
                         .action(action)
@@ -143,45 +124,9 @@ public class EditorController {
                         .build());
 
         configureModelAttributes(fileModel, directUrl, currentUser);
-
-        // ✅ Step 4: Return the ONLYOFFICE configuration so frontend can open it
         return ResponseEntity.ok(fileModel);
     }
 
-//    @GetMapping(path = "${url.editor}")
-//    @ResponseBody
-//    public ResponseEntity<FileModel> getEditorConfig(@RequestParam("fileName") final String fileName,
-//                                                     @RequestParam(value = "action", required = false) final String actionParam,
-//                                                     @RequestParam(value = "type", required = false) final String typeParam,
-//                                                     @RequestParam(value = "actionLink", required = false) final String actionLink,
-//                                                     @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
-//                                                     @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
-//        User currentUser = getCurrentUser();
-//        if (currentUser == null) {
-//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-//        }
-//
-//        Action action = actionParam != null ? Action.valueOf(actionParam) : Action.edit;
-//        Type type = typeParam != null ? Type.valueOf(typeParam) : Type.desktop;
-//        Locale locale = resolveLocale(lang);
-//
-//        currentUser.setImage(currentUser.getAvatar() != null && currentUser.getAvatar() ?
-//                storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + currentUser.getId() + ".png" : null);
-//
-//        FileModel fileModel = fileConfigurer.getFileModel(
-//                DefaultFileWrapper.builder()
-//                        .fileName(fileName)
-//                        .type(type)
-//                        .lang(locale.toLanguageTag())
-//                        .action(action)
-//                        .user(currentUser)
-//                        .actionData(actionLink)
-//                        .isEnableDirectUrl(directUrl)
-//                        .build());
-//
-//        configureModelAttributes(fileModel, directUrl, currentUser);
-//        return ResponseEntity.ok(fileModel);
-//    }
     private List<Mentions> getUserMentions(User currentUser) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (currentUser != null) {
@@ -313,6 +258,48 @@ public class EditorController {
 
         return objectMapper.writeValueAsString(dataSpreadsheet);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //    @GetMapping(path = "${url.editor}")
 //    public String index(@RequestParam("fileName") final String fileName,
 //                        @RequestParam(value = "action", required = false) final String actionParam,

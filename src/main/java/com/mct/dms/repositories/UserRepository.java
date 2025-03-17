@@ -59,6 +59,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findAllWithPasswordSet();
 
 
+
+
 //    List<User> findAllById(List<Long> userIds);
 
  //   List<Long> userIds = Arrays.asList(1L, 2L, 3L);

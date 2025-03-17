@@ -48,6 +48,8 @@ public class Folder {
     @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
+    public void removeDocument(DocumentEntity document) {
+    }
     public Long getId() {
         return id;
     }

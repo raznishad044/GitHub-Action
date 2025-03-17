@@ -6,11 +6,14 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import com.mct.dms.dto.DocumentGetDto;
 import com.mct.dms.dto.PermissionResponseDto;
+import com.mct.dms.enumerator.ERole;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.exceptions.FoldernotFoundException;
@@ -41,6 +44,8 @@ import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.Roles;
 import com.mct.dms.entities.User;
 
+import static java.util.Date.*;
+
 
 @Service
 
@@ -69,7 +74,8 @@ public class DocumentDataWithPermissionService {
     @Autowired
     private PermissionRepo permissionRepo;
 
-    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+
+    @Value("${files.storage}") // Base folder path from application.properties
     private String baseFolderPath;
 
     @Value("${dms.base-downloaded-file-path}")
@@ -138,6 +144,7 @@ public class DocumentDataWithPermissionService {
         }
     }
 
+
     private void assignPermissionToUser(DocumentEntity document, User user, String role) {
         // Create PermissionForDocument and set its properties
         PermissionForDocument permission = new PermissionForDocument();
@@ -149,83 +156,131 @@ public class DocumentDataWithPermissionService {
         permissionRepo.save(permission);
     }
 
+//    @Transactional
+//    public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
+//        // Validate file format
+//        if (!fileFormatValidator.isSupportedFileType(file)) {
+//            throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
+//        }
+//
+//        String fileName = file.getOriginalFilename();
+//        String folderPath = getFolderPathById(documentRequestDto.getFolderId());
+//
+//        // Check if the file already exists in the repository
+//        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUsername())) {
+//            log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
+//            throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
+//        }
+//
+//        DocumentEntity documentEntity = new DocumentEntity();
+//        documentEntity.setVersion(BigDecimal.valueOf(1.0));
+//
+//        // Get the current logged-in user's username
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        String loggedInUsername = authentication.getName();
+//
+//        // Set document details
+//        documentEntity.setCreatedBy(loggedInUsername);
+//        documentEntity.setFileName(fileName);
+//        documentEntity.setCreatedDate(new Date());
+//        documentEntity.setFileName(file.getOriginalFilename());
+//        documentEntity.setKeyword(documentRequestDto.getKeyword());
+//        documentEntity.setComment(documentRequestDto.getComment());
+//        documentEntity.setDescription(documentRequestDto.getDescription());
+//
+//        Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
+//                .orElseThrow(() -> new FoldernotFoundException("Folder not found with ID: " + documentRequestDto.getFolderId()));
+//        documentEntity.setFolder(folder);
+//
+//        List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
+//        if (departments.isEmpty()) {
+//            throw new DepartmentNotFoundException("No departments found for the provided IDs.");
+//        }
+//        documentEntity.setAssignToDepartments(departments);
+//
+//        // Assign owner
+//        User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
+//                .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
+//        documentEntity.setAssignToOwner(owner);
+//        documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
+//
+//        // Save file content
+//        try {
+//            String folderPaths = getFolderPathById(documentRequestDto.getFolderId());
+//            Path filePath = Paths.get(folderPath, file.getOriginalFilename());
+//            Files.createDirectories(filePath.getParent());
+//            Files.write(filePath, file.getBytes());
+//            documentEntity.setFilePath(filePath.toString());
+//        } catch (IOException e) {
+//            throw new RuntimeException("Failed to save file: " + file.getOriginalFilename(), e);
+//        }
+//
+//        // Save document and permissions
+//        DocumentEntity savedDocument = documentRepository.save(documentEntity);
+//        assignPermissions(savedDocument, owner, documentRequestDto);
+//
+//        auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
+//        // Send notifications
+//        sendNotificationEmails(savedDocument);
+//
+//        return new DocumentResponseDto(
+//                savedDocument.getId(),
+//                savedDocument.getFileName(),
+//                savedDocument.getFilePath(),
+//                savedDocument.getCreatedBy(),
+//                savedDocument.getCreatedDate(),
+//                savedDocument.getVersion(),
+//                "SUCCESS",
+//                "Document saved successfully."
+//        );
+//    }
+
     @Transactional
     public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
-        // Validate file format
-        if (!fileFormatValidator.isSupportedFileType(file)) {
-            throw new IllegalArgumentException("Unsupported file type: " + file.getOriginalFilename());
-        }
-
-        String fileName = file.getOriginalFilename();
-        String folderPath = getFolderPathById(documentRequestDto.getFolderId());
-
-        // Check if the file already exists in the repository
-        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUsername())) {
-            log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
-            throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
-        }
-
-        DocumentEntity documentEntity = new DocumentEntity();
-        documentEntity.setVersion(BigDecimal.valueOf(1.0));
-
-        // Get the current logged-in user's username
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUsername = authentication.getName();
-
-        // Set document details
-        documentEntity.setCreatedBy(loggedInUsername);
-        documentEntity.setFileName(fileName);
-        documentEntity.setCreatedDate(new Date());
-        documentEntity.setFileName(file.getOriginalFilename());
-        documentEntity.setKeyword(documentRequestDto.getKeyword());
-        documentEntity.setComment(documentRequestDto.getComment());
-        documentEntity.setDescription(documentRequestDto.getDescription());
-
-        Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
-                .orElseThrow(() -> new FoldernotFoundException("Folder not found with ID: " + documentRequestDto.getFolderId()));
-        documentEntity.setFolder(folder);
-
-        List<Department> departments = departmentRepository.findAllById(documentRequestDto.getAssignToDepartmentIds());
-        if (departments.isEmpty()) {
-            throw new DepartmentNotFoundException("No departments found for the provided IDs.");
-        }
-        documentEntity.setAssignToDepartments(departments);
-
-        // Assign owner
-        User owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId()))
-                .orElseThrow(() -> new IllegalArgumentException("Owner not found: " + documentRequestDto.getAssignToOwnerId()));
-        documentEntity.setAssignToOwner(owner);
-        documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
-
-        // Save file content
         try {
-            String folderPaths = getFolderPathById(documentRequestDto.getFolderId());
-            Path filePath = Paths.get(folderPath, file.getOriginalFilename());
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, file.getBytes());
-            documentEntity.setFilePath(filePath.toString());
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to save file: " + file.getOriginalFilename(), e);
+            String createdBy = getLoggedInUsername();
+            LocalDate createdDate = LocalDate.now();
+            BigDecimal version = BigDecimal.valueOf(1.0);
+
+            String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+            String filePath = baseFolderPath + "/" + uniqueFileName;
+
+            File destinationFile = new File(filePath);
+            file.transferTo(destinationFile);
+
+            DocumentEntity documentEntity = new DocumentEntity();
+            documentEntity.setFileName(file.getOriginalFilename());
+            documentEntity.setFilePath(filePath);
+            documentEntity.setCreatedBy(createdBy);
+            documentEntity.setCreatedDate(java.sql.Date.valueOf(createdDate));
+            documentEntity.setVersion(version);
+            documentEntity.setKeyword(documentRequestDto.getKeyword());
+            documentEntity.setDescription(documentRequestDto.getDescription());
+            documentEntity.setAssignToDepartments(documentRequestDto.getAssignToDepartmentIds().stream()
+                    .map(departmentRepository::findById)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
+                    .collect(Collectors.toList()));
+            documentEntity.setAssignToOwner(userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null));
+
+            documentRepository.save(documentEntity);
+
+            auditLogService.logAction("Document uploaded", "Document", documentEntity.getId(), createdBy);
+
+            return new DocumentResponseDto(
+                    documentEntity.getId(),
+                    documentEntity.getFileName(),
+                    documentEntity.getFilePath(),
+                    documentEntity.getCreatedBy(),
+                    new Date(),
+                    documentEntity.getVersion(),
+                    "SUCCESS",
+                    "Document saved successfully."
+            );
+        } catch (Exception e) {
+            log.error("Error saving document", e);
+            throw new RuntimeException("Error saving document.", e);
         }
-
-        // Save document and permissions
-        DocumentEntity savedDocument = documentRepository.save(documentEntity);
-        assignPermissions(savedDocument, owner, documentRequestDto);
-
-        auditLogService.logAction("New document uploaded", "Document", savedDocument.getId(), savedDocument.getCreatedBy());
-        // Send notifications
-        sendNotificationEmails(savedDocument);
-
-        return new DocumentResponseDto(
-                savedDocument.getId(),
-                savedDocument.getFileName(),
-                savedDocument.getFilePath(),
-                savedDocument.getCreatedBy(),
-                savedDocument.getCreatedDate(),
-                savedDocument.getVersion(),
-                "SUCCESS",
-                "Document saved successfully."
-        );
     }
 
 
@@ -417,40 +472,238 @@ public class DocumentDataWithPermissionService {
         );
     }
 
-    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
-        List<DocumentBulkUploadResponse> responseDtos = new ArrayList<>();
+//    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
+//        List<DocumentBulkUploadResponse> responseDtos = new ArrayList<>();
+//
+//        for (MultipartFile file : files) {
+//            try {
+//                log.info("Validating file: {}", file.getOriginalFilename());
+//                if (!fileFormatValidator.isSupportedFileType(file)) {
+//                    throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
+//                }
+//
+//                DocumentResponseDto documentResponseDto = saveFile(file, folderId);
+//                log.info("Document saved with ID: {}", documentResponseDto.getId());
+//                // Create a successful response DTO
+//                DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
+//                        documentResponseDto.getId(),
+//                        documentResponseDto.getFileName(),
+//                        documentResponseDto.getFilePath(),
+//                        documentResponseDto.getCreatedBy(),
+//                        documentResponseDto.getCreatedDate(),
+//                        documentResponseDto.getVersion(),
+//                        "SUCCESS",
+//                        "Document uploaded successfully."
+//                );
+//                responseDtos.add(responseDto);
+//
+//            } catch (DuplicateDocumentException e) {
+//                log.error("Duplicate document error for file '{}': {}", file.getOriginalFilename(), e.getMessage());
+//                throw e; // Let the global exception handler handle this
+//
+//            }
+//        }
+//
+//        return responseDtos;
+//    }
 
-        for (MultipartFile file : files) {
-            try {
-                log.info("Validating file: {}", file.getOriginalFilename());
-                if (!fileFormatValidator.isSupportedFileType(file)) {
-                    throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
-                }
+//    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
+//        List<DocumentBulkUploadResponse> responses = new ArrayList<>();
+//        Optional<Folder> folderOptional = folderRepository.findById(folderId);
+//
+//        if (!folderOptional.isPresent()) {
+//            log.error("Folder not found with ID: " + folderId);
+//            return responses;
+//        }
+//
+//        Folder folder = folderOptional.get();
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        String username = auth.getName();
+//        Optional<User> userOptional = userRepository.findByUsername(username);
+//
+//        if (!userOptional.isPresent()) {
+//            log.error("User not found: " + username);
+//            return responses;
+//        }
+//
+//        User user = userOptional.get();
+//
+//        for (MultipartFile file : files) {
+//            try {
+//                // Validate file format
+//                if (!FileFormatValidator.isSupportedFileType(file)) {
+//                    log.warn("Invalid file format: " + file.getOriginalFilename());
+//                    responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Invalid file format"));
+//                    continue;
+//                }
+//
+//                // Define the target path in the base directory
+//                Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
+//
+//                // Save the file to the base directory
+//                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//                // Create and save the document entity
+//                DocumentEntity document = new DocumentEntity();
+//                document.setFileName(file.getOriginalFilename());
+//                document.setFilePath(targetPath.toString());
+//                document.setUser(user);
+//                document.setUploadDate(new Date());
+//                document.setFolder(folder);
+//
+//                documentRepository.save(document);
+//
+//                // Handle permissions
+//                PermissionForDocument permission = new PermissionForDocument();
+//                permission.setDocument(document);
+//                permission.setUser(user);
+//                permissionRepo.save(permission);
+//
+//                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded successfully"));
+//                log.info("File saved successfully: " + file.getOriginalFilename());
+//
+//            } catch (IOException e) {
+//                log.error("Error saving file: " + file.getOriginalFilename(), e);
+//                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
+//            }
+//        }
+//
+//        return responses;
+//    }
 
-                DocumentResponseDto documentResponseDto = saveFile(file, folderId);
-                log.info("Document saved with ID: {}", documentResponseDto.getId());
-                // Create a successful response DTO
-                DocumentBulkUploadResponse responseDto = new DocumentBulkUploadResponse(
-                        documentResponseDto.getId(),
-                        documentResponseDto.getFileName(),
-                        documentResponseDto.getFilePath(),
-                        documentResponseDto.getCreatedBy(),
-                        documentResponseDto.getCreatedDate(),
-                        documentResponseDto.getVersion(),
-                        "SUCCESS",
-                        "Document uploaded successfully."
-                );
-                responseDtos.add(responseDto);
 
-            } catch (DuplicateDocumentException e) {
-                log.error("Duplicate document error for file '{}': {}", file.getOriginalFilename(), e.getMessage());
-                throw e; // Let the global exception handler handle this
+//    public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
+//        List<DocumentBulkUploadResponse> responses = new ArrayList<>();
+//
+//        // Check if the folder exists
+//        Optional<Folder> folderOptional = folderRepository.findById(folderId);
+//        if (!folderOptional.isPresent()) {
+//            log.error("Folder not found with ID: " + folderId);
+//            return responses;
+//        }
+//        Folder folder = folderOptional.get();
+//
+//        // Get the logged-in user's details
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        String email = auth.getName();
+//        Optional<User> userOptional = userRepository.findByEmail(email);
+//
+//        if (!userOptional.isPresent()) {
+//            log.error("User not found: " + email);
+//            return responses;
+//        }
+//
+//        User user = userOptional.get();
+////         Roles role = user.getRole(); // Assuming User has a getRole() method
+//
+//        for (MultipartFile file : files) {
+//            try {
+//                // Validate file format
+//                if (!FileFormatValidator.isSupportedFileType(file)) {
+//                    log.warn("Invalid file format: " + file.getOriginalFilename());
+//                    responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Invalid file format"));
+//                    continue;
+//                }
+//
+//                // Define the target path in the base directory
+//                Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
+//
+//                // Save the file to the base directory
+//                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//                // Create and save the document entity
+//                DocumentEntity document = new DocumentEntity();
+//                document.setFileName(file.getOriginalFilename());
+//                document.setFilePath(targetPath.toString());
+//                document.setUser(user);
+//                document.setUploadDate(new Date());
+//                document.setFolder(folder);
+//                documentRepository.save(document);
+//
+//                // Handle permissions
+//                PermissionForDocument permission = new PermissionForDocument();
+//                permission.setDocument(document);
+//                permission.setUser(user);
+////                permission.setRoles(role); // Set role if available
+//                permissionRepo.save(permission);
+//
+//                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded successfully"));
+//                log.info("File saved successfully: " + file.getOriginalFilename());
+//
+//            } catch (IOException e) {
+//                log.error("Error saving file: " + file.getOriginalFilename(), e);
+//                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
+//            }
+//        }
+//
+//        return responses;
+//    }
 
-            }
-        }
 
-        return responseDtos;
+public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
+    List<DocumentBulkUploadResponse> responses = new ArrayList<>();
+
+    // Check if the folder exists
+    Optional<Folder> folderOptional = folderRepository.findById(folderId);
+    if (!folderOptional.isPresent()) {
+        log.error("Folder not found with ID: " + folderId);
+        return responses;
     }
+    Folder folder = folderOptional.get();
+
+    // Get the logged-in user's details
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    String email = auth.getName();
+    Optional<User> userOptional = userRepository.findByEmail(email);
+
+    if (!userOptional.isPresent()) {
+        log.error("User not found: " + email);
+        return responses;
+    }
+
+    User user = userOptional.get();
+
+    for (MultipartFile file : files) {
+        try {
+            // Validate file format
+            if (!FileFormatValidator.isSupportedFileType(file)) {
+                log.warn("Invalid file format: " + file.getOriginalFilename());
+                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Invalid file format"));
+                continue;
+            }
+
+            // Define the target path in the base directory
+            Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
+
+            // Save the file to the base directory
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+            // Create and save the document entity
+            DocumentEntity document = new DocumentEntity();
+            document.setFileName(file.getOriginalFilename());
+            document.setFilePath(targetPath.toString());
+            document.setUser(user);
+            document.setUploadDate(new Date());
+            document.setVersion(BigDecimal.valueOf(1.0));
+            document.setCreatedBy(user.getEmail());
+            document.setCreatedDate(new Date());
+            document.setFolder(folder);
+            documentRepository.save(document);
+
+            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded successfully"));
+            log.info("File saved successfully: " + file.getOriginalFilename());
+
+        } catch (IOException e) {
+            log.error("Error saving file: " + file.getOriginalFilename(), e);
+            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
+        }
+    }
+
+    return responses;
+}
+
+
+
 
     @Transactional
     public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
@@ -657,7 +910,7 @@ public class DocumentDataWithPermissionService {
         return documentDtos;
     }
 
-    private DocumentGetDto convertToDocumentGetDto(DocumentEntity document) {
+    public DocumentGetDto convertToDocumentGetDto(DocumentEntity document) {
         return new DocumentGetDto(
                 document.getId(),
                 document.getFileName(),

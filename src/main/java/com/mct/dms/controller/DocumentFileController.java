@@ -1,8 +1,13 @@
 package com.mct.dms.controller;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import com.mct.dms.dto.ApiResponse;
+import com.mct.dms.entities.Folder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,11 +29,29 @@ public class DocumentFileController {
     @Autowired
     private DocumentFileService documentFileService;
 
+//    @PostMapping("/upload")
+//    public ResponseEntity<List<DocumentEntity>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
+//        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
+//        return ResponseEntity.ok(savedDocuments);
+//    }
+
     @PostMapping("/upload")
-    public ResponseEntity<List<DocumentEntity>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
-        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
-        return ResponseEntity.ok(savedDocuments);
+    public ResponseEntity<List<DocumentGetDto>> uploadFiles(@RequestParam("files") List<MultipartFile> files, Folder folderId) {
+        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files,folderId);
+
+        List<DocumentGetDto> documentDtos = savedDocuments.stream()
+                .map(doc -> {
+                    // Ensure assignToDepartments is not null before calling stream()
+                    if (doc.getAssignToDepartments() == null) {
+                        doc.setAssignToDepartments(new ArrayList<>()); // Initialize if null
+                    }
+                    return documentFileService.convertToDocumentGetDto(doc);
+                })
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(documentDtos);
     }
+
 
     @GetMapping("/getAll")
     public ResponseEntity<List<DocumentGetDto>> getAllDocuments() {
@@ -41,10 +64,27 @@ public class DocumentFileController {
         return documentFileService.findByKeyword(keyword);
     }
 
-    @DeleteMapping("/delete/{id}")
-    public void deleteById(@PathVariable Long id) {
+//    @DeleteMapping("/delete/{id}")
+//    public void deleteById(@PathVariable Long id) {
+//
+//        documentFileService.deleteById(id);
+//    }
 
-        documentFileService.deleteById(id);
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<ApiResponse> deleteById(@PathVariable Long id) {
+        try {
+            documentFileService.deleteById(id);
+            return ResponseEntity.ok(new ApiResponse(true, "Document deleted successfully."));
+        } catch (IllegalArgumentException e) {
+            // Handle case where document is not found
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(false, e.getMessage()));
+        } catch (IllegalStateException e) {
+            // Handle case where document cannot be deleted due to mappings
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse(false, e.getMessage()));
+        } catch (Exception e) {
+            // Handle any other unexpected exceptions
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse(false, "An unexpected error occurred: " + e.getMessage()));
+        }
     }
 
 

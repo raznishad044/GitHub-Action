@@ -111,4 +111,7 @@ public class DocumentResponseDto {
                 ", message='" + message + '\'' +
                 '}';
     }
+
+    public DocumentResponseDto(String failure, String s) {
+    }
 }

@@ -12,6 +12,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+
+
+
+
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Audited(targetAuditMode = NOT_AUDITED)
@@ -122,8 +126,33 @@ public class DocumentEntity {
     @JoinColumn(name = "manualWorkflow_id")
     private BaseWorkflow workflowId;
 
+  public User getUser() {
+    return user;
+  }
 
-    @Column(name = "archived", nullable = false)
+  public void setUser(User user) {
+    this.user = user;
+  }
+
+  public Date getUploadDate() {
+    return uploadDate;
+  }
+
+  public void setUploadDate(Date uploadDate) {
+    this.uploadDate = uploadDate;
+  }
+
+  // New fields
+  @ManyToOne
+  @JoinColumn(name = "user_id", nullable = false)
+  private User user;
+
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+  private Date uploadDate;
+
+
+
+  @Column(name = "archived", nullable = false)
     @Audited
     private boolean archived = false; // New field to indicate if the document is archive
 
