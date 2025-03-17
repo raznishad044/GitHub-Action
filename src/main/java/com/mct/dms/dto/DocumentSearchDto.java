@@ -13,6 +13,7 @@ import com.mct.dms.entities.MetadataValue;
 
 
 public class DocumentSearchDto {
+    private Long id;
     private String fileName;
     private String createdBy;
 
@@ -22,8 +23,17 @@ public class DocumentSearchDto {
     private BigDecimal version;
     private List<MetadataValue> metadataValues = new ArrayList<>();
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     // Constructor matching the query projection
-    public DocumentSearchDto(String fileName, String createdBy, Date createdDate, BigDecimal version) {
+    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate, BigDecimal version) {
+         this.id=id;
         this.fileName = fileName;
         this.createdBy = createdBy;
         this.createdDate = createdDate;
@@ -32,8 +42,9 @@ public class DocumentSearchDto {
     }
 
     // Constructor with all fields
-    public DocumentSearchDto(String fileName, String createdBy, Date createdDate,
+    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate,
                              BigDecimal version, List<MetadataValue> metadataValues) {
+       this.id=id;
         this.fileName = fileName;
         this.createdBy = createdBy;
         this.createdDate = createdDate;
@@ -87,7 +98,8 @@ public class DocumentSearchDto {
     @Override
     public String toString() {
         return "DocumentSearchDto{" +
-                "fileName='" + fileName + '\'' +
+                "id=" + id +
+                ", fileName='" + fileName + '\'' +
                 ", createdBy='" + createdBy + '\'' +
                 ", createdDate=" + createdDate +
                 ", version=" + version +

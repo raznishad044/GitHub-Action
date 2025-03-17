@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 
 
 public class DocumentCustomDTO {
+    private Long id;
     private String fileName;
     private String createdBy;
     private String createdDate;
@@ -73,7 +74,16 @@ public class DocumentCustomDTO {
         this.fullName = fullName;
     }
 
-    public DocumentCustomDTO(String fileName, String createdBy, String createdDate, BigDecimal version, String value, String departmentName, String fullName) {
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public DocumentCustomDTO(Long id, String fileName, String createdBy, String createdDate, BigDecimal version, String value, String departmentName, String fullName) {
+        this.id = id;
         this.fileName = fileName;
         this.createdBy = createdBy;
         this.createdDate = createdDate;
@@ -83,13 +93,11 @@ public class DocumentCustomDTO {
         this.fullName = fullName;
     }
 
-    public DocumentCustomDTO() {
-    }
-
     @Override
     public String toString() {
         return "DocumentCustomDTO{" +
-                "fileName='" + fileName + '\'' +
+                "id=" + id +
+                ", fileName='" + fileName + '\'' +
                 ", createdBy='" + createdBy + '\'' +
                 ", createdDate='" + createdDate + '\'' +
                 ", version=" + version +
@@ -97,5 +105,8 @@ public class DocumentCustomDTO {
                 ", departmentName='" + departmentName + '\'' +
                 ", fullName='" + fullName + '\'' +
                 '}';
+    }
+
+    public DocumentCustomDTO() {
     }
 }

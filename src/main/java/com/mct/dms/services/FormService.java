@@ -1,13 +1,28 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.*;
-import com.mct.dms.entities.*;
-import com.mct.dms.exceptions.DuplicateColumnNameException;
-import com.mct.dms.exceptions.DuplicateFormNameException;
-import com.mct.dms.repositories.*;
-import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
-import jakarta.annotation.PostConstruct;
-import jakarta.transaction.Transactional;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,16 +32,31 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.KeyPair;
-import java.sql.*;
-import java.util.*;
-import java.util.Date;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+
+import com.mct.dms.dto.FieldDto;
+import com.mct.dms.dto.FormDto;
+import com.mct.dms.dto.ImageDto;
+import com.mct.dms.dto.SectionDto;
+import com.mct.dms.dto.TableEntityDto;
+import com.mct.dms.dto.TableQuestionDto;
+import com.mct.dms.entities.Field;
+import com.mct.dms.entities.Form;
+import com.mct.dms.entities.Image;
+import com.mct.dms.entities.SectionEntity;
+import com.mct.dms.entities.TableEntity;
+import com.mct.dms.entities.TableQuestion;
+import com.mct.dms.exceptions.DuplicateColumnNameException;
+import com.mct.dms.exceptions.DuplicateFormNameException;
+import com.mct.dms.repositories.FieldRepository;
+import com.mct.dms.repositories.FormRepository;
+import com.mct.dms.repositories.ImageRepository;
+import com.mct.dms.repositories.SectionRepository;
+import com.mct.dms.repositories.TableEntityRepository;
+import com.mct.dms.repositories.TableQuestionRepository;
+import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 
 
 @Service
@@ -111,71 +141,71 @@ public class FormService {
             form.setDigitalSignature(digitalSignature);
             form.setSignedContent(digitalSignatureText);
 
-           auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
+            auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
 
 
-        // Check if images are provided
-        Map<String, MultipartFile> imageMap = Collections.emptyMap();
-        if (images != null && !images.isEmpty()) {
-            imageMap = images.stream()
-                    .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
-        }
+            // Check if images are provided
+            Map<String, MultipartFile> imageMap = Collections.emptyMap();
+            if (images != null && !images.isEmpty()) {
+                imageMap = images.stream()
+                        .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
+            }
 
-        // Process each section and associate images
-        for (SectionEntity section : sections) {
-            section.setForm(form); // Associate section with form
-            sectionRepository.save(section);
-            if (section.getImages() != null) {
-                for (Image image : section.getImages()) {
-                    MultipartFile file = imageMap.get(image.getImageKey());
-                    if (file != null) {
-                        // Save file and update image details
-                        String filePath = saveImageToFileSystem(file, image.getImageKey());
-                        image.setFilePath(filePath);
-                        image.setOriginalFileName(file.getOriginalFilename());
-                        image.setSection(section);
-                        imageRepository.save(image);
+            // Process each section and associate images
+            for (SectionEntity section : sections) {
+                section.setForm(form); // Associate section with form
+                sectionRepository.save(section);
+                if (section.getImages() != null) {
+                    for (Image image : section.getImages()) {
+                        MultipartFile file = imageMap.get(image.getImageKey());
+                        if (file != null) {
+                            // Save file and update image details
+                            String filePath = saveImageToFileSystem(file, image.getImageKey());
+                            image.setFilePath(filePath);
+                            image.setOriginalFileName(file.getOriginalFilename());
+                            image.setSection(section);
+                            imageRepository.save(image);
+                        }
                     }
                 }
-            }
 
-            // Associate fields with the section
-            for (Field field : section.getFields()) {
+                // Associate fields with the section
+                for (Field field : section.getFields()) {
 
-                field.setSection(section);
-                fieldRepository.save(field);
+                    field.setSection(section);
+                    fieldRepository.save(field);
 
-            }
+                }
 
-            //  sectionRepository.save(section); // Save section in the DB
+                //  sectionRepository.save(section); // Save section in the DB
 
 
-            if (section.getTableEntities() != null) {
-                for (TableEntity tableEntity : section.getTableEntities()) {
-                    if (tableEntity.getTableName() != null) {
-                        String tableNameWithUuid = tableEntity.getTableName() + "_" + uuid.replaceAll("-", "");
-                        tableEntity.setTableName(tableNameWithUuid);
+                if (section.getTableEntities() != null) {
+                    for (TableEntity tableEntity : section.getTableEntities()) {
+                        if (tableEntity.getTableName() != null) {
+                            String tableNameWithUuid = tableEntity.getTableName() + "_" + uuid.replaceAll("-", "");
+                            tableEntity.setTableName(tableNameWithUuid);
 
-                        tableEntity.setSectionEntity(section);
-                        tableEntityRepository.save(tableEntity);
+                            tableEntity.setSectionEntity(section);
+                            tableEntityRepository.save(tableEntity);
 
-                        // Now save the TableQuestions
-                        for (TableQuestion question : tableEntity.getTableQuestions()) {
-                            question.setTableEntity(tableEntity);
-                            createTableForSection(section, tableEntity);
-                            tableQuestionRepository.save(question);
+                            // Now save the TableQuestions
+                            for (TableQuestion question : tableEntity.getTableQuestions()) {
+                                question.setTableEntity(tableEntity);
+                                createTableForSection(section, tableEntity);
+                                tableQuestionRepository.save(question);
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Save the form with the associated sections
-        form.setSections(sections);
-        formRepository.save(form);
-         createDynamicTable(form);
-        auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
-        return toFormDto(form);
+            // Save the form with the associated sections
+            form.setSections(sections);
+            formRepository.save(form);
+            createDynamicTable(form);
+            auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
+            return toFormDto(form);
         } catch (IllegalArgumentException e) {
             log.error("Validation error: {}", e.getMessage());
             throw e; // Rethrow to trigger rollback
@@ -276,7 +306,7 @@ public class FormService {
     @Transactional
     private void createTableForSection(SectionEntity section,TableEntity tableEntity) {
         String schemaName = env.getProperty("spring.datasource.schema", "public");
-       String uuid=section.getForm().getUuid();
+        String uuid=section.getForm().getUuid();
         String fullTableName = tableEntity.getTableName() ;
 
 
@@ -335,8 +365,8 @@ public class FormService {
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
         // Decode the Base64-encoded digital signature
-        String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
-        formDto.setDigitalSignature(decodedSignature);
+        //  String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
+        formDto.setDigitalSignature(form.getDigitalSignature());
         formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
@@ -385,7 +415,7 @@ public class FormService {
         tableEntityDto.setTableQuestions(tableEntity.getTableQuestions().stream()
                 .map(this::toTableQuestionDto)
                 .collect(Collectors.toList()));
-                return tableEntityDto; }
+        return tableEntityDto; }
 
     private TableQuestionDto toTableQuestionDto(TableQuestion tableQuestion) {
         TableQuestionDto tableQuestionDto = new TableQuestionDto();
@@ -501,7 +531,7 @@ public class FormService {
 
         // Retrieve responses from the database
         List<Map<String, Object>> responses = getFormResponses(tableName);
-      //  logger.info("Retrieved responses: {}", responses);
+        //  logger.info("Retrieved responses: {}", responses);
 
         Map<String, List<Map<String, Object>>> sectionResponses = new HashMap<>();
         for (SectionEntity section : form.getSections()) {
@@ -556,19 +586,19 @@ public class FormService {
                 tableQuestionRepository.deleteAll(tableEntity.getTableQuestions());
 
             }   // Delete table entities
-                tableEntityRepository.deleteAll(section.getTableEntities());
+            tableEntityRepository.deleteAll(section.getTableEntities());
 
-                // Delete fields
-                fieldRepository.deleteAll(section.getFields());
+            // Delete fields
+            fieldRepository.deleteAll(section.getFields());
 
-                // Delete images
-                imageRepository.deleteAll(section.getImages());
-            }
+            // Delete images
+            imageRepository.deleteAll(section.getImages());
+        }
 
-            // Delete sections
-            sectionRepository.deleteAll(form.getSections());
+        // Delete sections
+        sectionRepository.deleteAll(form.getSections());
 
-            // Delete related entities
+        // Delete related entities
         formRepository.delete(form);
 
         auditLogService.logAction("DELETE_FORM", "Form", formId, loggedInUserEmail);
@@ -609,8 +639,20 @@ public class FormService {
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
         // Decode the Base64-encoded digital signature
-        String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
-        formDto.setDigitalSignature(decodedSignature);
+        //  String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
+        // Decode the Base64-encoded digital signature only if it's not null
+        if (form.getDigitalSignature() != null && !form.getDigitalSignature().isEmpty()) {
+            try {
+                String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()), StandardCharsets.UTF_8);
+                formDto.setDigitalSignature(decodedSignature);
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid Base64 string: {}", form.getDigitalSignature(), e);
+                formDto.setDigitalSignature("Invalid Signature");
+            }
+        } else {
+            formDto.setDigitalSignature(null); // or set a default value if needed
+        }
+
         formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
