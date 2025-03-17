@@ -83,21 +83,20 @@ public class RegistrationEmailService {
 
 
 
+
     @Transactional
     public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
-        // Check if the email already exists
         List<UserRequestDTO> adminRegistrations = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
 
-        UserRequestDTO userRequest = new UserRequestDTO();
-        if (adminRepository.existsByEmail(userRequest.getEmail())) {
-            throw new IllegalArgumentException("Error: Email is already in use!");
-        }
-
-        for
-         (UserRequestDTO registration : registrationRequestDTO) {
-
+        for (UserRequestDTO registration : registrationRequestDTO) {
             try {
+                // Check if email already exists
+                if (userRepository.existsByEmail(registration.getEmail())) {
+                    throw new IllegalArgumentException("Error: Email is already in use!");
+                }
+
+                // Process user invitation
                 Group adminGroup = null;
                 if (registration.getGroupName() != null && !registration.getGroupName().trim().isEmpty()) {
                     adminGroup = groupRepository.findGroupByName(registration.getGroupName())
@@ -106,13 +105,20 @@ public class RegistrationEmailService {
                                 newGroup.setName(registration.getGroupName());
                                 return groupRepository.save(newGroup);
                             });
-
                 }
+
                 User adminRegistration = processUserInvitation(registration, adminGroup);
                 adminRegistrations.add(convertToDTO(adminRegistration));
 
+                // Send email (optional)
+                try {
+                    sendSetPasswordEmail(adminRegistration);
+                } catch (Exception e) {
+                    log.error("Email sending failed for {}: {}", registration.getEmail(), e.getMessage());
+                    // Email failed, but we continue with the registration
+                }
 
-                // Create and save User entity
+                // Save user in the database
                 AdminRegistration user = new AdminRegistration();
                 user.setEmail(registration.getEmail());
                 user.setFullName(registration.getFullName());
@@ -122,23 +128,23 @@ public class RegistrationEmailService {
                 user.setOrganizationName(registration.getOrganizationName());
                 user.setOrganizationDomain(registration.getOrganizationDomain());
                 user.setDisplayName(registration.getDisplayName());
-                // Attempt to send simple registration mail
-                boolean emailSent = sendSetPasswordEmail(adminRegistration);
 
-                if (!emailSent) {
-                    throw new IllegalArgumentException("Email sending failed. Registration aborted. Please check if your email is correct.");
-                }
-                // Save the user only if the email was sent successfully
-                AdminRegistration savedUser = adminRepository.save(user);
+                adminRepository.save(user);
                 auditLogService.logAction("INVITED USERS", "USER", adminRegistration.getId(), loggedInUserEmail);
+
             } catch (Exception e) {
-                log.error("Failed to process invitation for user: {} - {}",
-                        registration.getEmail(), e.getMessage());
+                log.error("Failed to process invitation for user: {} - {}", registration.getEmail(), e.getMessage());
             }
         }
-        return adminRegistrations;
 
+        if (adminRegistrations.isEmpty()) {
+            throw new IllegalStateException("User registration failed. Email is already in use");
+        }
+
+        return adminRegistrations;
     }
+
+
 
     private User processUserInvitation( UserRequestDTO adminRegistrations, Group adminGroup) {
         validateInputs(adminRegistrations);

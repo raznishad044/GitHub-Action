@@ -46,6 +46,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	/**
 	 * insert initial task details
 	 */
+
+
+	private String generateDocumentUrlForView(DocumentEntity document) {
+		return collabWorkflowUrl + "/collaboration_workflow/" ;
+	}
+
 	@Override
 	public DocCollaboration startCollaboration(DocCollaboration docCollaboration)
 			throws IllegalAccessException, InvocationTargetException {
@@ -53,8 +59,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 		// Step1 : Store Collaboration
 		docCollaboration.setStatus(Constants.ACTIVE);
-		User user = userRepository.getById(Math.toIntExact(docCollaboration.getInitiatorId()));
-		docCollaboration.setInitiatorName(user.getFullName());
+		User initiator = userRepository.getById(Math.toIntExact(docCollaboration.getInitiatorId()));
+		docCollaboration.setInitiatorName(initiator.getFullName());
 		DocCollaboration collaboration = docCollaborationRepository.save(docCollaboration);
 
 		// Step 2 : STORE Initial Audit for L1 with EDIT workflow status
@@ -92,11 +98,22 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 		if (collaboratorsUsers != null) {
 			notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaboration.getDocumentId(),
-					"We have initiated the collaboration to edit the document : '" + docCollaboration.getDocumentName()
-							+ "'. You can view the document here: " + audit.getWorkflowEditUrl());
+					"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+							+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
+
 
 		}
 
+		String documentViewUrl = documentEntity.map(this::generateDocumentUrlForView).orElse("");
+
+// Send notification to initiator
+		notificationService.sendNotificationToUsers(
+				Collections.singletonList(initiator.getId()),
+				docCollaboration.getDocumentId(),
+				"You have initiated a collaboration for the : '"
+						+ docCollaboration.getDocumentName()
+						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
+		);
 		return collaboration;
 	}
 
@@ -184,9 +201,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaboration.getCollaborators().values() != null) {
 				notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
-						"We have initiated the collaboration to edit the document : '"
-								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
-								+ audit.getWorkflowEditUrl());
+						"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+								+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
 			}
 
@@ -196,7 +212,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			audit.setDocumentName(docCollaborationAudit.getDocumentName());
 			audit.setDocVersion(docCollaborationAudit.getDocVersion());
-			// generat url
+			// generate url
 			Optional<DocumentEntity> documentEntity = documentRepository
 					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
@@ -239,16 +255,20 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
 				notificationService.sendNotificationToUsers(observersUser, docCollaborationAudit.getDocumentId(),
-						"We have initiated collaboration for the review of the document :  '"
-								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
+						"A document review has been initiated for: '"
+								+ docCollaborationAudit.getDocumentName()
+								+ "'. You have been assigned as an observer. You can view the document here: "
 								+ audit.getWorkflowReviewUrl());
+
 
 			} else if (docCollaborationAudit.getApprovers() != null
 					&& !docCollaborationAudit.getApprovers().isEmpty()) {
 				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
-						"We have initiated the collaboration for approval of the document  : '"
-								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
-								+ audit.getWorkflowApprovalUrl());
+						"A document approval has been initiated for: '"
+								+ docCollaborationAudit.getDocumentName()
+								+ "'. You have been assigned as an approver. You can view the document here: "
+								+ audit.getWorkflowReviewUrl());
+
 
 			}
 
@@ -332,9 +352,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				if (docCollaborationAudit.getCollaboratorId() != null) {
 					notificationService.sendNotificationToUsers(collaboratorsUsers,
 							docCollaborationAudit.getDocumentId(),
-							"We have initiated the collaboration to edit the document : '"
-									+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
-									+ auditObj.getWorkflowEditUrl());
+							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
 				}
 

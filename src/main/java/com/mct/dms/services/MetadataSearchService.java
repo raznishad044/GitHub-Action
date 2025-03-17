@@ -86,6 +86,7 @@ public class MetadataSearchService {
                             .orElse(null);
 
                     return new DocumentCustomDTO(
+                            doc.getId(),
                             doc.getFileName(),
                             doc.getCreatedBy(),
                             doc.getCreatedDate().toString(),
