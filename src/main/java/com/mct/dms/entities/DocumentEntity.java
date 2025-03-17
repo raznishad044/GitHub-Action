@@ -144,7 +144,7 @@ public class DocumentEntity {
 
   // New fields
   @ManyToOne
-  @JoinColumn(name = "user_id", nullable = false)
+  @JoinColumn(name = "user_id", nullable = true)
   private User user;
 
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
@@ -152,7 +152,7 @@ public class DocumentEntity {
 
 
 
-  @Column(name = "archived", nullable = false)
+  @Column(name = "archived", nullable = true)
     @Audited
     private boolean archived = false; // New field to indicate if the document is archive
 

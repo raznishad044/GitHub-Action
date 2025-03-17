@@ -242,31 +242,48 @@ public class DocumentDataWithPermissionService {
             LocalDate createdDate = LocalDate.now();
             BigDecimal version = BigDecimal.valueOf(1.0);
 
+            // Generate a unique file name and save the file
             String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
             String filePath = baseFolderPath + "/" + uniqueFileName;
-
             File destinationFile = new File(filePath);
             file.transferTo(destinationFile);
 
+            // Create and populate the DocumentEntity
             DocumentEntity documentEntity = new DocumentEntity();
             documentEntity.setFileName(file.getOriginalFilename());
             documentEntity.setFilePath(filePath);
             documentEntity.setCreatedBy(createdBy);
-            documentEntity.setCreatedDate(java.sql.Date.valueOf(createdDate));
+            documentEntity.setCreatedDate(new Date());
             documentEntity.setVersion(version);
             documentEntity.setKeyword(documentRequestDto.getKeyword());
             documentEntity.setDescription(documentRequestDto.getDescription());
-            documentEntity.setAssignToDepartments(documentRequestDto.getAssignToDepartmentIds().stream()
+
+            // Set assigned departments
+            List<Department> departments = documentRequestDto.getAssignToDepartmentIds().stream()
                     .map(departmentRepository::findById)
                     .filter(Optional::isPresent)
                     .map(Optional::get)
-                    .collect(Collectors.toList()));
-            documentEntity.setAssignToOwner(userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null));
+                    .collect(Collectors.toList());
+            documentEntity.setAssignToDepartments(departments);
 
+            // Set assigned owner if provided, otherwise set a default user
+            User owner = null;
+            if (documentRequestDto.getAssignToOwnerId() != null) {
+                owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null);
+            }
+            if (owner == null) {
+                owner = userRepository.findByEmail("defaultUser").orElseThrow(() ->
+                        new RuntimeException("Default user not found"));
+            }
+            documentEntity.setAssignToOwner(owner);
+
+            // Save the document entity
             documentRepository.save(documentEntity);
 
+            // Log the action
             auditLogService.logAction("Document uploaded", "Document", documentEntity.getId(), createdBy);
 
+            // Return a response DTO
             return new DocumentResponseDto(
                     documentEntity.getId(),
                     documentEntity.getFileName(),
@@ -282,7 +299,6 @@ public class DocumentDataWithPermissionService {
             throw new RuntimeException("Error saving document.", e);
         }
     }
-
 
 //    private boolean isDocumentUnique(String name, String folderPath) {
 //        return !documentRepository.findByNameAndFolderPath(name, folderPath).isPresent();
