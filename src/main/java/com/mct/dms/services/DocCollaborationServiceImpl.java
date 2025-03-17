@@ -71,7 +71,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();
 
-			audit.setWorkflowUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+			audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 
 		}
 		audit.setAction(Constants.INPROGRESS);
@@ -92,8 +92,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 		if (collaboratorsUsers != null) {
 			notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaboration.getDocumentId(),
-					"We have initiated the collaboration to edit the document : " + docCollaboration.getDocumentName()
-							+ ". You can view the document here: " + audit.getWorkflowUrl());
+					"We have initiated the collaboration to edit the document : '" + docCollaboration.getDocumentName()
+							+ "'. You can view the document here: " + audit.getWorkflowEditUrl());
 
 		}
 
@@ -133,14 +133,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			User userDetails = userRepository.getById(docCollaborationAudit.getCollaboratorId().intValue());
 			docCollaborationAudit.setCollaboratorName(userDetails.getFullName());
 			docCollaborationAudit.setUpdatedBy(docCollaborationAudit.getUpdatedBy());
-			// generat url
-			Optional<DocumentEntity> entityOptional = documentRepository
-					.findById(docCollaborationAudit.getDocumentId());
-			if (entityOptional.isPresent()) {
-				DocumentEntity entity = entityOptional.get();
-				docCollaborationAudit.setWorkflowUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
-
-			}
 
 			// Step 1 : Store current audit of REJECT
 			docCollaborationAuditRepository.save(docCollaborationAudit);
@@ -168,7 +160,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-				audit.setWorkflowUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+				audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 			}
 			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
@@ -192,9 +184,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaboration.getCollaborators().values() != null) {
 				notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
-						"We have initiated the collaboration to edit the document : "
-								+ docCollaborationAudit.getDocumentName() + ". You can view the document here: "
-								+ audit.getWorkflowUrl());
+						"We have initiated the collaboration to edit the document : '"
+								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
+								+ audit.getWorkflowEditUrl());
 
 			}
 
@@ -209,7 +201,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-				audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
+				if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
+					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+				} else if (docCollaborationAudit.getApprovers() != null
+						&& !docCollaborationAudit.getApprovers().isEmpty()) {
+					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
+				}
 			}
 
 			audit.setAction(Constants.INPROGRESS);
@@ -242,15 +239,15 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
 				notificationService.sendNotificationToUsers(observersUser, docCollaborationAudit.getDocumentId(),
-						"We have initiated collaboration for the review of the document :  "
-								+ docCollaborationAudit.getDocumentName() + ". You can view the document here: "
-								+ audit.getWorkflowApprovalUrl());
+						"We have initiated collaboration for the review of the document :  '"
+								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
+								+ audit.getWorkflowReviewUrl());
 
 			} else if (docCollaborationAudit.getApprovers() != null
 					&& !docCollaborationAudit.getApprovers().isEmpty()) {
 				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
-						"We have initiated the collaboration for approval of the document  : "
-								+ docCollaborationAudit.getDocumentName() + ". You can view the document here: "
+						"We have initiated the collaboration for approval of the document  : '"
+								+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
 								+ audit.getWorkflowApprovalUrl());
 
 			}
@@ -262,13 +259,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			audit.setDocumentId(docCollaborationAudit.getDocumentId());
 			audit.setDocumentName(docCollaborationAudit.getDocumentName());
 			audit.setDocVersion(docCollaborationAudit.getDocVersion());
-			// generat url
-			Optional<DocumentEntity> documentEntity = documentRepository
-					.findById(docCollaborationAudit.getDocumentId());
-			if (documentEntity.isPresent()) {
-				DocumentEntity entity = documentEntity.get();
-				audit.setWorkflowUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
-			}
+
 			audit.setAction(Constants.COMPLETE);
 			audit.setStatus(Constants.INACTIVE);
 			audit.setDocWorklowStatus(Constants.APPROVED);
@@ -317,7 +308,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.findById(docCollaborationAudit.getDocumentId());
 				if (docEntityOptional.isPresent()) {
 					DocumentEntity entity = docEntityOptional.get();
-					auditObj.setWorkflowUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+					auditObj.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
 
 				}
 				auditObj.setAction(Constants.INPROGRESS);
@@ -341,9 +332,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				if (docCollaborationAudit.getCollaboratorId() != null) {
 					notificationService.sendNotificationToUsers(collaboratorsUsers,
 							docCollaborationAudit.getDocumentId(),
-							"We have initiated the collaboration to edit the document : "
-									+ docCollaborationAudit.getDocumentName() + ". You can view the document here: "
-									+ auditObj.getWorkflowUrl());
+							"We have initiated the collaboration to edit the document : '"
+									+ docCollaborationAudit.getDocumentName() + "'. You can view the document here: "
+									+ auditObj.getWorkflowEditUrl());
 
 				}
 
