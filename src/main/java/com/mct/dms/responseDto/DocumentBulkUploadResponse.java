@@ -28,4 +28,7 @@ public class DocumentBulkUploadResponse {
 
     public DocumentBulkUploadResponse(Long id, String fileName, String success, String s) {
     }
+
+    public DocumentBulkUploadResponse(String originalFilename, boolean b, String invalidFileFormat) {
+    }
 }

@@ -37,4 +37,5 @@ public class DefaultFileWrapper {
     private String actionData;
     private Boolean canEdit;
     private Boolean isEnableDirectUrl;
+    private String filePath; // Add this line
 }

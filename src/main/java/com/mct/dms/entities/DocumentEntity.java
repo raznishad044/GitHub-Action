@@ -132,8 +132,17 @@ public class DocumentEntity {
     @JoinColumn(name = "manualWorkflow_id")
     private BaseWorkflow workflowId;
 
+  // New fields
+  @ManyToOne
+  @JoinColumn(name = "user_id", nullable = false)
+  private User user;
 
-    @Column(name = "archived", nullable = false)
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+  private Date uploadDate;
+
+
+
+  @Column(name = "archived", nullable = false)
     @Audited
     private boolean archived = false; // New field to indicate if the document is archive
 

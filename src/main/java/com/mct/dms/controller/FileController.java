@@ -33,11 +33,17 @@ import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.dto.*;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.services.UserService;
+import com.mct.dms.validators.FileFormatValidator;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.fileupload.FileItem;
+import org.apache.commons.fileupload.disk.DiskFileItem;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -67,11 +73,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static java.lang.Double.*;
-
+@Slf4j
 @CrossOrigin("*")
 @Controller
 public class FileController {
@@ -82,6 +89,9 @@ public class FileController {
     @Value("${filesize-max}")
     private String filesizeMax;
 
+    @Autowired
+    private FolderRepository folderRepository;
+
     @Value("${files.docservice.url.site}")
     private String docserviceUrlSite;
 
@@ -90,6 +100,9 @@ public class FileController {
 
     @Value("${redirect.base.url}")
     private String redirectBaseUrl;
+
+    @Value("${files.storage}")
+    private String baseFolderPath;
 
     @Autowired
     private FileUtility fileUtility;
@@ -656,30 +669,94 @@ public class FileController {
 //    }
 
 
+//    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+//        try {
+//            String fileName = documentManager.getCorrectName(body.getTitle());
+//            String curExt = fileUtility.getFileExtension(fileName);
+//
+//            if (!fileUtility.getFileExts().contains(curExt)) {
+//                return "{\"error\":\"File type is not supported\"}";
+//            }
+//
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
+//                return "{\"error\":\"File size is incorrect\"}";
+//            }
+//
+//            // Save the file to the specified location
+//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
+//            storageMutator.createFile(filePath, stream);
+//
+//            // Retrieve the current document version if it exists
+//            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(BigDecimal.valueOf(1.0));
+//
+//            // Increment the version
+//            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
+//
+//            // Retrieve user email based on uid
+//            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+//            String userEmail = optionalUser.map(User::getEmail).orElse("unknown@example.com");
+//
+//            // Create a new DocumentEntity
+//            DocumentEntity newDocument = new DocumentEntity();
+//            newDocument.setFileName(fileName);
+//            newDocument.setFilePath(filePath.toString());
+//            newDocument.setCreatedBy(userEmail); // Set the email as createdBy
+//            newDocument.setCreatedDate(new Date());
+//            newDocument.setVersion(newVersion);
+//
+//            // Save the new document entity to the database
+//            documentRepository.save(newDocument);
+//
+//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
+//
+
     @PostMapping("/saveas")
     @ResponseBody
     public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
         try {
-            String fileName = documentManager.getCorrectName(body.getTitle());
-            String curExt = fileUtility.getFileExtension(fileName);
-
-            if (!fileUtility.getFileExts().contains(curExt)) {
-                return "{\"error\":\"File type is not supported\"}";
+            // Retrieve user email based on uid
+            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+            if (!optionalUser.isPresent()) {
+                throw new IllegalArgumentException("User not found for UID:" + uid);
             }
+            User user = optionalUser.get();
+            String userEmail = user.getEmail();
 
+            // Create a MultipartFile from the URL
             URL url = new URL(body.getUrl());
             java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
             InputStream stream = connection.getInputStream();
 
-            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
-                return "{\"error\":\"File size is incorrect\"}";
+            // Convert InputStream to MultipartFile
+            MultipartFile multipartFile = convertInputStreamToMultipartFile(stream, body.getTitle());
+
+            // Validate file format
+            if (!FileFormatValidator.isSupportedFileType(multipartFile)) {
+                log.warn("Invalid file format: " + multipartFile.getOriginalFilename());
+                return "{\"error\":\"Invalid file format\"}";
             }
 
-            // Save the file to the specified location
-            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
-            storageMutator.createFile(filePath, stream);
+            // Define the target path in the base directory
+            Path targetPath = Paths.get(baseFolderPath, multipartFile.getOriginalFilename());
+
+            // Save the file to the base directory
+            Files.copy(multipartFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
             // Retrieve the current document version if it exists
+            String fileName = multipartFile.getOriginalFilename(); // Initialize fileName
             BigDecimal currentVersion = documentRepository.findByFileName(fileName)
                     .map(DocumentEntity::getVersion)
                     .orElse(BigDecimal.valueOf(1.0));
@@ -687,26 +764,84 @@ public class FileController {
             // Increment the version
             BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
 
-            // Retrieve user email based on uid
-            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
-            String userEmail = optionalUser.map(User::getEmail).orElse("unknown@example.com");
+            // Create and save the document entity
+            DocumentEntity document = new DocumentEntity();
+            document.setFileName(fileName);
+            document.setFilePath(targetPath.toString());
+            document.setCreatedBy(userEmail);
+            document.setCreatedDate(new Date());
+            document.setVersion(newVersion);
+            document.setUser(user);
 
-            // Create a new DocumentEntity
-            DocumentEntity newDocument = new DocumentEntity();
-            newDocument.setFileName(fileName);
-            newDocument.setFilePath(filePath.toString());
-            newDocument.setCreatedBy(userEmail); // Set the email as createdBy
-            newDocument.setCreatedDate(new Date());
-            newDocument.setVersion(newVersion);
+            // Use a default folder or retrieve based on some logic
+            Folder defaultFolder = folderRepository.findById(1L).orElseThrow(() -> new IllegalArgumentException("Default folder not found"));
+            document.setFolder(defaultFolder);
 
-            // Save the new document entity to the database
-            documentRepository.save(newDocument);
+            documentRepository.save(document);
 
-            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
+            log.info("File saved successfully: " + fileName);
+            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
+
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("Error saving document", e);
             return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
         }
+    }
+
+    private MultipartFile convertInputStreamToMultipartFile(InputStream inputStream, String fileName) throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        int nRead;
+        byte[] data = new byte[16384];
+        while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, nRead);
+        }
+        buffer.flush();
+
+        return new MultipartFile() {
+            @Override
+            public String getName() {
+                return fileName;
+            }
+
+            @Override
+            public String getOriginalFilename() {
+                return fileName;
+            }
+
+            @Override
+            public String getContentType() {
+                try {
+                    return Files.probeContentType(Path.of(fileName));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+            @Override
+            public boolean isEmpty() {
+                return buffer.size() == 0;
+            }
+
+            @Override
+            public long getSize() {
+                return buffer.size();
+            }
+
+            @Override
+            public byte[] getBytes() throws IOException {
+                return buffer.toByteArray();
+            }
+
+            @Override
+            public InputStream getInputStream() throws IOException {
+                return new ByteArrayInputStream(buffer.toByteArray());
+            }
+
+            @Override
+            public void transferTo(File dest) throws IOException, IllegalStateException {
+                Files.write(dest.toPath(), buffer.toByteArray());
+            }
+        };
     }
 
 

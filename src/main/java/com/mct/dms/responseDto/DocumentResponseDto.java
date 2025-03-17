@@ -27,4 +27,7 @@ public class DocumentResponseDto {
     private BigDecimal version;
     private String status;
     private String message;
+
+    public DocumentResponseDto(String failure, String s) {
+    }
 }

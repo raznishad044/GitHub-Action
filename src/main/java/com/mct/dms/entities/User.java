@@ -103,6 +103,10 @@ public class  User extends AbstractEntity {
     private List<String> descriptions;
     private Boolean avatar =false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "roles", nullable = false)
+    private Roles roles;
+
 
 
 

@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface FolderRepository extends JpaRepository<Folder,Long> {
 
 
-    Optional<Folder> findByName(String name);
+    Folder findByName(String name);
 
     @Query("SELECT f FROM Folder f LEFT JOIN FETCH f.documents WHERE f.id = :id")
     Optional<Folder> findByIdWithDocuments(@Param("id") Long id);

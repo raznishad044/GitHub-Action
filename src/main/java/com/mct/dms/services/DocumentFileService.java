@@ -53,27 +53,94 @@ public class DocumentFileService {
     @Autowired
     private AuditLogService auditLogService;
 
-    @Value("${dms.base-folder-path}")
+    @Value("${files.storage}")
     private String baseFolderPath;
 
-    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
+//    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
+//        List<DocumentEntity> savedDocuments = new ArrayList<>();
+//
+//        // Validate all files' formats and process them
+//        for (MultipartFile file : files) {
+//            // Validate file format
+//            if (!FileFormatValidator.isSupportedFileType(file)) {
+//                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
+//            }
+//
+//            // Save file and add the document entity to the list
+//            DocumentEntity documentEntity = saveFile(file);
+//            savedDocuments.add(documentEntity);
+//            auditLogService.logAction("File saved", "Document", documentEntity.getId(), documentEntity.getCreatedBy());
+//        }
+//
+//        return savedDocuments;
+//    }
+
+
+    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files,  Folder folderId ) {
         List<DocumentEntity> savedDocuments = new ArrayList<>();
 
-        // Validate all files' formats and process them
-        for (MultipartFile file : files) {
-            // Validate file format
-            if (!FileFormatValidator.isSupportedFileType(file)) {
-                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
-            }
+        // Check if the folder exists
+        Optional<Folder> folderOptional = folderRepository.findById(folderId.getId());
+        if (!folderOptional.isPresent()) {
+            log.error("Folder not found with ID: " + folderId);
+            return savedDocuments;
+        }
+        Folder folder = folderOptional.get();
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Optional<User> userOptional = userRepository.findByEmail(email);
 
-            // Save file and add the document entity to the list
-            DocumentEntity documentEntity = saveFile(file);
-            savedDocuments.add(documentEntity);
-            auditLogService.logAction("File saved", "Document", documentEntity.getId(), documentEntity.getCreatedBy());
+        if (!userOptional.isPresent()) {
+            log.error("User not found: " + email);
+            return savedDocuments;
+        }
+
+        User user = userOptional.get();
+
+        for (MultipartFile file : files) {
+            try {
+                // Validate file format
+                if (!FileFormatValidator.isSupportedFileType(file)) {
+                    log.warn("Invalid file format: " + file.getOriginalFilename());
+                    continue;
+                }
+
+                // Define the target path in the base directory
+                Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
+
+                // Save the file to the base directory
+                Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+
+                // Create and save the document entity
+                DocumentEntity document = new DocumentEntity();
+                document.setFileName(file.getOriginalFilename());
+                document.setFilePath(targetPath.toString());
+                document.setUser(user);
+                document.setUploadDate(new Date());
+                document.setCreatedDate(new Date());// Ensure createdDate is set
+                document.setCreatedBy(user.getEmail());
+                document.setVersion(BigDecimal.valueOf(1.0));
+                document.setFolder(folder);
+
+                // Ensure assignToDepartments is initialized before use
+                if (document.getAssignToDepartments() == null) {
+                    document.setAssignToDepartments(new ArrayList<>());
+                }
+
+                documentRepository.save(document);
+                savedDocuments.add(document);
+
+                log.info("File saved successfully: " + file.getOriginalFilename());
+
+            } catch (IOException e) {
+                log.error("Error saving file: " + file.getOriginalFilename(), e);
+            }
         }
 
         return savedDocuments;
     }
+
+
 
     /**
      * Saves a single file and returns the document details.
@@ -204,16 +271,45 @@ public class DocumentFileService {
     }
 
 
+//    public void deleteById(Long id) {
+//        List<String> mappings = checkDocumentMappings(id);
+//        if (!mappings.isEmpty()) {
+//            throw new IllegalStateException("Cannot delete document. It is mapped to: " + String.join(", ", mappings));
+//        }
+//
+//        documentRepository.deleteById(id);
+//        auditLogService.logAction("Document deleted", "Document", id, getLoggedInUserEmail());
+//    }
+
+
     public void deleteById(Long id) {
+        DocumentEntity document = documentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + id));
+
+        // Check if the document is mapped to any folders
         List<String> mappings = checkDocumentMappings(id);
         if (!mappings.isEmpty()) {
-            throw new IllegalStateException("Cannot delete document. It is mapped to: " + String.join(", ", mappings));
+            // Remove or reassign mappings here
+            for (String mapping : mappings) {
+                // Example: Remove the mapping from the folder
+                Folder folder = folderRepository.findByName(mapping);
+                if (folder != null) {
+                    folder.removeDocument(document);
+                    folderRepository.save(folder);
+                }
+            }
         }
 
-        documentRepository.deleteById(id);
-        auditLogService.logAction("Document deleted", "Document", id, getLoggedInUserEmail());
+        // Proceed with deletion if mappings have been addressed
+        try {
+            deletePhysicalFile(document.getFilePath());
+            documentRepository.delete(document);
+            log.info("Successfully deleted document with ID: {}", id);
+        } catch (IOException e) {
+            log.error("Failed to delete physical file for document ID: {}", id, e);
+            throw new RuntimeException("Failed to delete physical file: " + e.getMessage(), e);
+        }
     }
-
 
     public DocumentEntity moveDocumentToFolder(Long documentId, Long folderId) {
         DocumentEntity documentEntity = documentRepository.findById(documentId)
@@ -360,7 +456,7 @@ public class DocumentFileService {
                 .collect(Collectors.toList());
     }
 
-    private DocumentGetDto convertToDocumentGetDto(DocumentEntity entity) {
+    public DocumentGetDto convertToDocumentGetDto(DocumentEntity entity) {
         DocumentGetDto dto = new DocumentGetDto();
         dto.setId(entity.getId());
         dto.setFileName(entity.getFileName());

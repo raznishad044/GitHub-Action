@@ -122,6 +122,7 @@ public class EditorController {
         configureModelAttributes(fileModel, directUrl, currentUser);
         return ResponseEntity.ok(fileModel);
     }
+
     private List<Mentions> getUserMentions(User currentUser) {
         List<Mentions> usersForMentions = new ArrayList<>();
         if (currentUser != null) {
@@ -253,6 +254,48 @@ public class EditorController {
 
         return objectMapper.writeValueAsString(dataSpreadsheet);
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 //    @GetMapping(path = "${url.editor}")
 //    public String index(@RequestParam("fileName") final String fileName,
 //                        @RequestParam(value = "action", required = false) final String actionParam,
