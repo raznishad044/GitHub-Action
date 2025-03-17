@@ -1,8 +1,5 @@
 package com.mct.dms.responseDto;
 
-import lombok.*;
-
-
 public class DepartmentResponseDto {
 
     private Long id;

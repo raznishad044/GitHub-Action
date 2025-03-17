@@ -5,6 +5,7 @@ import com.mct.dms.entities.*;
 import com.mct.dms.exceptions.DuplicateColumnNameException;
 import com.mct.dms.exceptions.DuplicateFormNameException;
 import com.mct.dms.repositories.*;
+import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.KeyPair;
 import java.sql.*;
 import java.util.*;
 import java.util.Date;
@@ -66,15 +68,21 @@ public class FormService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private FormSignatureService  formSignatureService ; // Inject DigitalSignatureService
+
+
     public  String BASE_FORM_LINK = baseFormLink + "/dms_form/";
 
     @PostConstruct
     public void init() {  BASE_FORM_LINK = baseFormLink + "/dms_form/";
     }
 
+    @Autowired
+    private KeyPairRepository keyPairRepository;
 
     @Transactional
-    public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images) {
+    public FormDto createDynamicForm(String formName, String description, List<SectionEntity> sections, List<MultipartFile> images, String digitalSignatureText) {
         try {
             // Validate input data
             if (formName == null || formName.isEmpty()) {
@@ -98,7 +106,10 @@ public class FormService {
             form.setFormLink(BASE_FORM_LINK + uuid);
             form.setCreatedBy(loggedInUserEmail);
             form.setCreateDate(new Date());
-            formRepository.save(form);
+            String digitalSignature = formSignatureService.signForm(digitalSignatureText, loggedInUserEmail);
+
+            form.setDigitalSignature(digitalSignature);
+            form.setSignedContent(digitalSignatureText);
 
            auditLogService.logAction("Form created", "Form", form.getId(), loggedInUserEmail);
 
@@ -174,6 +185,9 @@ public class FormService {
         } catch (DuplicateColumnNameException e) {
             log.error("Duplicate column name error: {}", e.getMessage());
             throw e; // Rethrow to trigger rollback
+        }catch (Exception e) {
+            log.error("Error creating form: {}", e.getMessage());
+            throw new RuntimeException("Error creating form: " + e.getMessage());
         }
     }
 
@@ -320,11 +334,15 @@ public class FormService {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        // Decode the Base64-encoded digital signature
+        String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
+        formDto.setDigitalSignature(decodedSignature);
+        formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));
-        return formDto; }
-
+        return formDto;
+    }
 
     private SectionDto toSectionDto(SectionEntity section) {
         SectionDto sectionDto = new SectionDto();
@@ -590,12 +608,15 @@ public class FormService {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        // Decode the Base64-encoded digital signature
+        String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
+        formDto.setDigitalSignature(decodedSignature);
+        formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));
         return formDto;
     }
-
 
 
 }

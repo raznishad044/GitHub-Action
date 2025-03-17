@@ -1,6 +1,5 @@
 package com.mct.dms.requestDto;
 
-import lombok.*;
 
 public class UnifiedStatusUpdateRequest {
 
