@@ -1,17 +1,23 @@
 package com.mct.dms.entities;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.mct.dms.constant.Constants;
-import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
 @Entity
 public class DocCollaborationAudit {
@@ -133,12 +139,20 @@ public class DocCollaborationAudit {
 		this.docVersion = docVersion;
 	}
 
-	public String getWorkflowUrl() {
-		return workflowUrl;
+	public String getWorkflowEditUrl() {
+		return workflowEditUrl;
 	}
 
-	public void setWorkflowUrl(String workflowUrl) {
-		this.workflowUrl = workflowUrl;
+	public void setWorkflowEditUrl(String workflowEditUrl) {
+		this.workflowEditUrl = workflowEditUrl;
+	}
+
+	public String getWorkflowReviewUrl() {
+		return workflowReviewUrl;
+	}
+
+	public void setWorkflowReviewUrl(String workflowReviewUrl) {
+		this.workflowReviewUrl = workflowReviewUrl;
 	}
 
 	public String getWorkflowApprovalUrl() {
@@ -205,7 +219,12 @@ public class DocCollaborationAudit {
 		this.modifiedDate = modifiedDate;
 	}
 
-	public DocCollaborationAudit(Long id, Long docCollaborationId, Long collaboratorId, String collaboratorLabel, String collaboratorName, List<Long> observers, List<Long> approvers, Long documentId, String documentName, String docVersion, String workflowUrl, String workflowApprovalUrl, String notify, String status, String action, String docWorklowStatus, String updatedBy, LocalDateTime creationDate, LocalDateTime modifiedDate) {
+	public DocCollaborationAudit(Long id, Long docCollaborationId, Long collaboratorId, String collaboratorLabel,
+			String collaboratorName, List<Long> observers, List<Long> approvers, Long documentId, String documentName,
+			String docVersion, String workflowEditUrl, String workflowReviewUrl, String workflowApprovalUrl,
+			String notify, String status, String action, String docWorklowStatus, String updatedBy,
+			LocalDateTime creationDate, LocalDateTime modifiedDate) {
+		super();
 		this.id = id;
 		this.docCollaborationId = docCollaborationId;
 		this.collaboratorId = collaboratorId;
@@ -216,7 +235,8 @@ public class DocCollaborationAudit {
 		this.documentId = documentId;
 		this.documentName = documentName;
 		this.docVersion = docVersion;
-		this.workflowUrl = workflowUrl;
+		this.workflowEditUrl = workflowEditUrl;
+		this.workflowReviewUrl = workflowReviewUrl;
 		this.workflowApprovalUrl = workflowApprovalUrl;
 		this.notify = notify;
 		this.status = status;
@@ -228,30 +248,31 @@ public class DocCollaborationAudit {
 	}
 
 	public DocCollaborationAudit() {
+		super();
+
 	}
 
 	@Override
 	public String toString() {
-		return "DocCollaborationAudit{" +
-				"id=" + id +
-				", docCollaborationId=" + docCollaborationId +
-				", collaboratorId=" + collaboratorId +
-				", collaboratorLabel='" + collaboratorLabel + '\'' +
-				", collaboratorName='" + collaboratorName + '\'' +
-				", observers=" + observers +
-				", approvers=" + approvers +
-				", documentId=" + documentId +
-				", documentName='" + documentName + '\'' +
-				", docVersion='" + docVersion + '\'' +
-				", workflowUrl='" + workflowUrl + '\'' +
-				", workflowApprovalUrl='" + workflowApprovalUrl + '\'' +
-				", notify='" + notify + '\'' +
-				", status='" + status + '\'' +
-				", action='" + action + '\'' +
-				", docWorklowStatus='" + docWorklowStatus + '\'' +
-				", updatedBy='" + updatedBy + '\'' +
-				", creationDate=" + creationDate +
-				", modifiedDate=" + modifiedDate +
-				'}';
+		return "DocCollaborationAudit [id=" + id + ", docCollaborationId=" + docCollaborationId + ", collaboratorId="
+				+ collaboratorId + ", collaboratorLabel=" + collaboratorLabel + ", collaboratorName=" + collaboratorName
+				+ ", observers=" + observers + ", approvers=" + approvers + ", documentId=" + documentId
+				+ ", documentName=" + documentName + ", docVersion=" + docVersion + ", workflowEditUrl="
+				+ workflowEditUrl + ", workflowReviewUrl=" + workflowReviewUrl + ", workflowApprovalUrl="
+				+ workflowApprovalUrl + ", notify=" + notify + ", status=" + status + ", action=" + action
+				+ ", docWorklowStatus=" + docWorklowStatus + ", updatedBy=" + updatedBy + ", creationDate="
+				+ creationDate + ", modifiedDate=" + modifiedDate + ", getId()=" + getId()
+				+ ", getDocCollaborationId()=" + getDocCollaborationId() + ", getCollaboratorId()="
+				+ getCollaboratorId() + ", getCollaboratorLabel()=" + getCollaboratorLabel()
+				+ ", getCollaboratorName()=" + getCollaboratorName() + ", getObservers()=" + getObservers()
+				+ ", getApprovers()=" + getApprovers() + ", getDocumentId()=" + getDocumentId() + ", getDocumentName()="
+				+ getDocumentName() + ", getDocVersion()=" + getDocVersion() + ", getWorkflowEditUrl()="
+				+ getWorkflowEditUrl() + ", getWorkflowReviewUrl()=" + getWorkflowReviewUrl()
+				+ ", getWorkflowApprovalUrl()=" + getWorkflowApprovalUrl() + ", getNotify()=" + getNotify()
+				+ ", getStatus()=" + getStatus() + ", getAction()=" + getAction() + ", getDocWorklowStatus()="
+				+ getDocWorklowStatus() + ", getUpdatedBy()=" + getUpdatedBy() + ", getCreationDate()="
+				+ getCreationDate() + ", getModifiedDate()=" + getModifiedDate() + ", getClass()=" + getClass()
+				+ ", hashCode()=" + hashCode() + ", toString()=" + super.toString() + "]";
 	}
+
 }
