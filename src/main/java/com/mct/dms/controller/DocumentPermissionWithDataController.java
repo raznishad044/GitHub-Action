@@ -20,10 +20,13 @@ import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.DocumentFileService;
+import com.mct.dms.util.AESFileEncryptionUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -33,6 +36,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.crypto.SecretKey;
 
 @Slf4j
 @RestController
@@ -378,6 +383,42 @@ public class DocumentPermissionWithDataController {
 //        // Return the converted content as a byte array
 //        return originalContent; // Placeholder for actual conversion logic
 //    }
+
+    @GetMapping("/decrypt/{documentId}")
+    public ResponseEntity<String> decryptDocument(@PathVariable Long documentId) {
+        try {
+            // Fetch document details
+            Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+            if (!documentOptional.isPresent()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found");
+            }
+
+            DocumentEntity document = documentOptional.get();
+            Path filePath = Paths.get(document.getFilePath());
+
+            // Read the encrypted file
+            byte[] encryptedData = Files.readAllBytes(filePath);
+
+            // Retrieve stored encryption key from database
+            String encodedKey = document.getEncryptionKey(); // Ensure this field exists in DocumentEntity
+            if (encodedKey == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Encryption key not found");
+            }
+
+            SecretKey secretKey = AESFileEncryptionUtil.decodeKey(encodedKey);
+
+            // Decrypt the file content
+            byte[] decryptedData = AESFileEncryptionUtil.decryptFile(encryptedData, secretKey);
+
+            // Overwrite the encrypted file with the decrypted content
+            Files.write(filePath, decryptedData);
+
+            return ResponseEntity.ok("File decrypted successfully at: " + filePath.toString());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error decrypting the file: " + e.getMessage());
+        }
+    }
+
 
 }
 
