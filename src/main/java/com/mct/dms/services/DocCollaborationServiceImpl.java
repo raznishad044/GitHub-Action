@@ -52,6 +52,10 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		return collabWorkflowUrl + "/collaboration_workflow/" ;
 	}
 
+	private String generateDocumentUrlForOberserver(DocumentEntity document) {
+		return collabWorkflowUrl + "/collaboration_observed/" ;
+	}
+
 	@Override
 	public DocCollaboration startCollaboration(DocCollaboration docCollaboration)
 			throws IllegalAccessException, InvocationTargetException {
@@ -253,12 +257,13 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			approverUsersSet.addAll(docCollaborationAudit.getApprovers());
 			approverUsers.addAll(approverUsersSet);
 
+			String documentObserver = documentEntity.map(this::generateDocumentUrlForOberserver).orElse("");
+
 			if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
 				notificationService.sendNotificationToUsers(observersUser, docCollaborationAudit.getDocumentId(),
-						"A document review has been initiated for '"
-								+ docCollaborationAudit.getDocumentName()
+						"A document review has been initiated for '" + docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an observer. You can view the document here: "
-								+ audit.getWorkflowReviewUrl());
+								+ documentObserver + docCollaborationAudit.getDocumentId());
 
 
 			} else if (docCollaborationAudit.getApprovers() != null
