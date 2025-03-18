@@ -98,7 +98,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 		if (collaboratorsUsers != null) {
 			notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaboration.getDocumentId(),
-					"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+					"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
 							+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
 
@@ -201,7 +201,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaboration.getCollaborators().values() != null) {
 				notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
-						"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+						"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
 								+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
 			}
@@ -255,7 +255,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 			if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
 				notificationService.sendNotificationToUsers(observersUser, docCollaborationAudit.getDocumentId(),
-						"A document review has been initiated for: '"
+						"A document review has been initiated for '"
 								+ docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an observer. You can view the document here: "
 								+ audit.getWorkflowReviewUrl());
@@ -264,7 +264,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			} else if (docCollaborationAudit.getApprovers() != null
 					&& !docCollaborationAudit.getApprovers().isEmpty()) {
 				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
-						"A document approval has been initiated for: '"
+						"A document approval has been initiated for '"
 								+ docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an approver. You can view the document here: "
 								+ audit.getWorkflowReviewUrl());
@@ -352,7 +352,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				if (docCollaborationAudit.getCollaboratorId() != null) {
 					notificationService.sendNotificationToUsers(collaboratorsUsers,
 							docCollaborationAudit.getDocumentId(),
-							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document: '"
+							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
 									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
 
 				}
