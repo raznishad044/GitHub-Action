@@ -19,6 +19,7 @@
 package com.mct.dms.documentserver.storage;
 
 import com.mct.dms.documentserver.util.file.FileUtility;
+import com.mct.dms.entities.User;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.SneakyThrows;
@@ -50,6 +51,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -154,7 +156,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
                     out.write(bytes, 0, read); // write bytes to the output stream
                 }
                 out.flush(); // force write data to the output stream that can be cached in the current
-                             // thread
+                // thread
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -179,7 +181,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
         Path filePathWithoutExt = fileName.contains(File.separator)
                 ? Paths.get(filenameWithoutExt)
                 : Paths
-                        .get(getStorageLocation() + filenameWithoutExt); // get the path to the file without extension
+                .get(getStorageLocation() + filenameWithoutExt); // get the path to the file without extension
 
         // delete the specified file; for directories, recursively delete any nested
         // directories or files as well
@@ -274,7 +276,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
         }
 
         createDirectory(path); // create a new directory where all the forcely saved file versions will be
-                               // saved
+        // saved
 
         directory = directory + fileName;
         path = Paths.get(directory);
@@ -284,7 +286,6 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
 
         return directory;
     }
-
 
 
     // load file as a resource
@@ -331,8 +332,8 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
 
     @SneakyThrows
     public void createMeta(final String fileName,
-            final String uid,
-            final String uname) { // create the file meta information
+                           final String uid,
+                           final String uname) { // create the file meta information
         String histDir = getHistoryDir(getFileLocation(fileName)); // get the history directory
 
         Path path = Paths.get(histDir); // get the path to the history directory
@@ -405,9 +406,9 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
                     .map(Path::getFileName) // get file names
                     .map(Path::toString) // and convert them into strings
                     .collect(Collectors.toSet()).size(); /*
-                                                          * convert stream into set
-                                                          * and get its size which specifies the file version
-                                                          */
+             * convert stream into set
+             * and get its size which specifies the file version
+             */
         } catch (IOException e) {
             e.printStackTrace();
             return 0;

@@ -89,6 +89,13 @@ public class  User extends AbstractEntity {
     private List<String> descriptions;
     private Boolean avatar =false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "roles", nullable = false)
+    private Roles roles;
+
+
+
+
     public void configure(final long idParam, final String fullNameParam, final Group groupParam) {
         this.id = idParam;
         this.fullName = fullNameParam;

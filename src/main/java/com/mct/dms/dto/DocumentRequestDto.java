@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
+import jakarta.validation.constraints.NotNull;
 
 public class DocumentRequestDto {
 
@@ -24,6 +25,7 @@ public class DocumentRequestDto {
     private Date createdDate;
 
     // Owner user ID
+    @NotNull(message = "assignToOwnerId cannot be null")
     private Long assignToOwnerId;
 
     private String keyword;
@@ -206,5 +208,8 @@ public class DocumentRequestDto {
                 ", notifiedUserRoles=" + notifiedUserRoles +
                 ", folderId=" + folderId +
                 '}';
+    }
+
+    public void setFilePath(String filePath) {
     }
 }

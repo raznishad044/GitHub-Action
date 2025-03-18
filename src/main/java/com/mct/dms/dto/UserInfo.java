@@ -58,16 +58,6 @@ public class UserInfo {
         this.image = image;
     }
 
-    @Override
-    public String toString() {
-        return "UserInfo{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", email='" + email + '\'' +
-                ", image='" + image + '\'' +
-                '}';
-    }
-
     public UserInfo(Long id, String name, String email, String image) {
         this.id = id;
         this.name = name;
@@ -76,5 +66,15 @@ public class UserInfo {
     }
 
     public UserInfo() {
+    }
+
+    @Override
+    public String toString() {
+        return "UserInfo{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", email='" + email + '\'' +
+                ", image='" + image + '\'' +
+                '}';
     }
 }
