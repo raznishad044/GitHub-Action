@@ -693,7 +693,9 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     }
     Folder folder = folderOptional.get();
 
-    // Get the logged-in user's details
+    log.info("Received folderId: " + folderId);
+    log.info("Checking authentication...");
+
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     String email = auth.getName();
     Optional<User> userOptional = userRepository.findByEmail(email);
@@ -755,14 +757,11 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Encryption failed"));
         }
     }
-
+    log.info("Responses: {}", responses);
     return responses;
 }
 
-
-
-
-    @Transactional
+@Transactional
     public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
         log.info("Starting to save file: {}", file.getOriginalFilename());
 

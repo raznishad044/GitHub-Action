@@ -114,7 +114,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		notificationService.sendNotificationToUsers(
 				Collections.singletonList(initiator.getId()),
 				docCollaboration.getDocumentId(),
-				"You have initiated a collaboration for the : '"
+				"You have initiated a collaboration for the '"
 						+ docCollaboration.getDocumentName()
 						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
 		);
