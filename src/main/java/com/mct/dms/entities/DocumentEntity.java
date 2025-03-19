@@ -22,8 +22,8 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Entity
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
-        name = "document",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"created_by", "file_path", "file_name"})
+name = "document",
+uniqueConstraints = @UniqueConstraint(columnNames = {"created_by", "file_path", "file_name"})
 )
 
 public class DocumentEntity {
