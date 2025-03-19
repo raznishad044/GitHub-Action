@@ -114,7 +114,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		notificationService.sendNotificationToUsers(
 				Collections.singletonList(initiator.getId()),
 				docCollaboration.getDocumentId(),
-				"You have initiated a collaboration for the : '"
+				"You have initiated a collaboration for the '"
 						+ docCollaboration.getDocumentName()
 						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
 		);
@@ -272,7 +272,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						"A document approval has been initiated for '"
 								+ docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an approver. You can view the document here: "
-								+ audit.getWorkflowReviewUrl());
+								+ audit.getWorkflowApprovalUrl());
 
 
 			}
@@ -358,7 +358,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 					notificationService.sendNotificationToUsers(collaboratorsUsers,
 							docCollaborationAudit.getDocumentId(),
 							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
-									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
+									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + auditObj.getWorkflowEditUrl());
 
 				}
 
