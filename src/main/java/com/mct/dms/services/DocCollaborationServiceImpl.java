@@ -264,8 +264,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						"A document review has been initiated for '" + docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an observer. You can view the document here: "
 								+ documentObserver + docCollaborationAudit.getDocumentId());
-
-
 			} else if (docCollaborationAudit.getApprovers() != null
 					&& !docCollaborationAudit.getApprovers().isEmpty()) {
 				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
