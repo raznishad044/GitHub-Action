@@ -89,6 +89,30 @@ public class  User extends AbstractEntity {
     private List<String> descriptions;
     private Boolean avatar =false;
 
+//    @Enumerated(EnumType.STRING)
+//    @Column(name = "roles", nullable = true)
+//    private Roles roles;
+
+
+
+
+    public void configure(final long idParam, final String fullNameParam, final Group groupParam) {
+        this.id = idParam;
+        this.fullName = fullNameParam;
+        this.group = groupParam;
+        this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
+    }
+
+    @Override
+    public Long getId() {
+        return id;
+    }
+
+    @Override
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getFullName() {
         return fullName;
     }
@@ -264,26 +288,6 @@ public class  User extends AbstractEntity {
     public void setAvatar(Boolean avatar) {
         this.avatar = avatar;
     }
-
-    public void configure(final long idParam, final String fullNameParam, final Group groupParam) {
-        this.id = idParam;
-        this.fullName = fullNameParam;
-        this.group = groupParam;
-        this.image = storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + this.id + ".png";
-    }
-
-    @Override
-    public Long getId() {
-        return id;
-    }
-
-    @Override
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-
-
 
     @Override
     public String toString() {

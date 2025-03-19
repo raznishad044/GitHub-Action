@@ -54,8 +54,17 @@ public class DocumentEntity {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     //@JsonIgnore
     private Date createdDate;
+  private String encryptionKey;
 
-    @ManyToOne
+  public String getEncryptionKey() {
+    return encryptionKey;
+  }
+
+  public void setEncryptionKey(String encryptionKey) {
+    this.encryptionKey = encryptionKey;
+  }
+
+  @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
 

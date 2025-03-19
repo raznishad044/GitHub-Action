@@ -380,16 +380,16 @@ public class AutomationWorkflowService {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for approval");
             String documentUrl = generateDocumentUrl(document);
-            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+//                    "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
         }
     }
 
     private void processApprovalWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
-        notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+//        notificationService.sendNotificationToUsers(userIds, document.getId(),
+//                "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
     }
 
     private void processReviewWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
@@ -397,16 +397,16 @@ public class AutomationWorkflowService {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for reviewer");
             String documentUrl = generateDocumentUrlForReview(document);
-            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+//                    "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
         }
     }
 
     private void processReviewWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
         document.setStatus("Pending for reviewer");
         String documentUrl = generateDocumentUrlForReview(document);
-        notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+//        notificationService.sendNotificationToUsers(userIds, document.getId(),
+//                "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
     }
 
     private void processAcknowledgeWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
@@ -414,8 +414,8 @@ public class AutomationWorkflowService {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for acknowledger");
             String documentUrl = generateDocumentUrlForAcknowledge(document);
-            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-                    "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+//                    "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
         }
     }
 
@@ -423,8 +423,8 @@ public class AutomationWorkflowService {
     private void processAcknowledgeWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
         document.setStatus("Pending for acknowledger");
         String documentUrl = generateDocumentUrlForAcknowledge(document);
-        notificationService.sendNotificationToUsers(userIds, document.getId(),
-                "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+//        notificationService.sendNotificationToUsers(userIds, document.getId(),
+//                "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
     }
 
 

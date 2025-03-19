@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -20,10 +21,14 @@ import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.DocumentFileService;
+import com.mct.dms.util.AESFileEncryptionUtil;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -33,6 +38,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.crypto.SecretKey;
 
 @Slf4j
 @RestController
@@ -379,9 +386,77 @@ public class DocumentPermissionWithDataController {
 //        return originalContent; // Placeholder for actual conversion logic
 //    }
 
+    @GetMapping("/decrypt/{documentId}")
+    public ResponseEntity<String> decryptDocument(@PathVariable Long documentId) {
+        try {
+            // Fetch document details
+            Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+            if (!documentOptional.isPresent()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found");
+            }
+
+            DocumentEntity document = documentOptional.get();
+            Path filePath = Paths.get(document.getFilePath());
+
+            // Read the encrypted file
+            byte[] encryptedData = Files.readAllBytes(filePath);
+
+            // Retrieve stored encryption key from database
+            String encodedKey = document.getEncryptionKey(); // Ensure this field exists in DocumentEntity
+            if (encodedKey == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Encryption key not found");
+            }
+
+            SecretKey secretKey = AESFileEncryptionUtil.decodeKey(encodedKey);
+
+            // Decrypt the file content
+            byte[] decryptedData = AESFileEncryptionUtil.decryptFile(encryptedData, secretKey);
+
+            // Overwrite the encrypted file with the decrypted content
+            Files.write(filePath, decryptedData);
+
+            return ResponseEntity.ok("File decrypted successfully at: " + filePath.toString());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error decrypting the file: " + e.getMessage());
+        }
+    }
+
+    @Transactional
+    @PostMapping("/encrypt/{documentId}")
+    public ResponseEntity<String> encryptDocument(@PathVariable Long documentId) {
+        try {
+            // Fetch the document
+            Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+            if (!documentOptional.isPresent()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
+            }
+
+            DocumentEntity document = documentOptional.get();
+            Path filePath = Paths.get(document.getFilePath());
+
+            // Read file bytes
+            byte[] fileBytes = Files.readAllBytes(filePath);
+
+            // Generate encryption key
+            SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
+
+            // Encrypt file
+            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey);
+
+            // Overwrite the original file with encrypted content
+            Files.write(filePath, encryptedBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+
+            // Store the encryption key as a Base64 string in the database
+            String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey);
+            document.setEncryptionKey(encodedKey);
+            documentRepository.save(document);
+
+            return ResponseEntity.ok("Document encrypted successfully.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error encrypting document.");
+        }
+    }
+
 }
-
-
-
 
 

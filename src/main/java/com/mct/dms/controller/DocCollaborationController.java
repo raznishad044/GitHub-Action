@@ -84,14 +84,42 @@ public class DocCollaborationController {
 	 * @return DocCollaborationAudit
 	 * @throws InvocationTargetException
 	 * @throws IllegalAccessException
-	 */
+	 */	
+
 	@PostMapping("audit")
-	public ResponseEntity<DocCollaborationAudit> addCollabAuditOperation(
+	public ResponseEntity<CollabResponse<DocCollaborationAudit>> addCollabAuditOperation(
 			@RequestBody DocCollaborationAudit docCollaborationAudit)
 			throws IllegalAccessException, InvocationTargetException {
-		logger.info("Add audit collaboration for document: {}", docCollaborationAudit);
-		DocCollaborationAudit addCollabAudit = docCollaborationService.addCollabAuditOperation(docCollaborationAudit);
-		return ResponseEntity.ok(addCollabAudit);
+
+		logger.info("Adding audit collaboration for document ID: {}", docCollaborationAudit.getDocumentId());
+
+		CollabResponse<DocCollaborationAudit> response = new CollabResponse<>();
+
+		String status = docCollaborationAudit.getDocWorklowStatus();
+
+		if (!isValidWorkflowStatus(status)) {
+			response.setData(docCollaborationAudit);
+			response.setStatus(HttpStatus.BAD_REQUEST);
+			response.setStatusCode(400);
+			response.setMessage("Invalid workflow status. Please provide a valid workflow status.");
+		} else {
+			DocCollaborationAudit addCollabAudit = docCollaborationService
+					.addCollabAuditOperation(docCollaborationAudit);
+			response.setData(addCollabAudit);
+			response.setStatus(HttpStatus.OK);
+			response.setStatusCode(200);
+			response.setMessage("Collaboration audit workflow successfully created.");
+		}
+
+		return ResponseEntity.status(response.getStatus()).body(response);
+	}
+
+	/**
+	 * Checks if the given workflow status is invalid.
+	 */
+	private boolean isValidWorkflowStatus(String status) {
+		return status != null && (Constants.REVIEW.equals(status) || Constants.REJECT.equals(status)
+				|| Constants.APPROVED.equals(status));
 	}
 
 	// optional: use

@@ -1,6 +1,7 @@
 package com.mct.dms.services;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -24,6 +25,7 @@ import com.mct.dms.dto.DocumentRequestDto;
 import com.mct.dms.dto.DocumentSearchDto;
 import com.mct.dms.entities.*;
 import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.util.AESFileEncryptionUtil;
 import com.mct.dms.validators.FileFormatValidator;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,8 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.Roles;
 import com.mct.dms.entities.User;
+
+import javax.crypto.SecretKey;
 
 import static java.util.Date.*;
 
@@ -245,8 +249,16 @@ public class DocumentDataWithPermissionService {
             // Generate a unique file name and save the file
             String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
             String filePath = baseFolderPath + "/" + uniqueFileName;
-            File destinationFile = new File(filePath);
-            file.transferTo(destinationFile);
+
+            // Encrypt the file and save
+            SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
+            byte[] encryptedBytes = encryptAndSaveFile(file, secretKey, filePath);
+
+            // Store the encryption key as a Base64 string
+            String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey);
+
+//            File destinationFile = new File(filePath);
+//            file.transferTo(destinationFile);
 
             // Create and populate the DocumentEntity
             DocumentEntity documentEntity = new DocumentEntity();
@@ -258,6 +270,7 @@ public class DocumentDataWithPermissionService {
             documentEntity.setKeyword(documentRequestDto.getKeyword());
             documentEntity.setDescription(documentRequestDto.getDescription());
 
+            documentEntity.setEncryptionKey(encodedKey);
             // Set assigned departments
             List<Department> departments = documentRequestDto.getAssignToDepartmentIds().stream()
                     .map(departmentRepository::findById)
@@ -298,6 +311,19 @@ public class DocumentDataWithPermissionService {
             log.error("Error saving document", e);
             throw new RuntimeException("Error saving document.", e);
         }
+    }
+
+    private byte[] encryptAndSaveFile(MultipartFile file, SecretKey secretKey, String filePath) throws Exception {
+        byte[] fileBytes = file.getBytes();
+        byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey);
+
+        // Save encrypted file
+        File destinationFile = new File(filePath);
+        try (FileOutputStream fos = new FileOutputStream(destinationFile)) {
+            fos.write(encryptedBytes);
+        }
+
+        return encryptedBytes;
     }
 
 //    private boolean isDocumentUnique(String name, String folderPath) {
@@ -667,7 +693,9 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     }
     Folder folder = folderOptional.get();
 
-    // Get the logged-in user's details
+    log.info("Received folderId: " + folderId);
+    log.info("Checking authentication...");
+
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     String email = auth.getName();
     Optional<User> userOptional = userRepository.findByEmail(email);
@@ -691,8 +719,19 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             // Define the target path in the base directory
             Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
 
-            // Save the file to the base directory
-            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+            // Ensure the directory exists
+            Files.createDirectories(targetPath.getParent());
+
+            // Generate AES Secret Key (but store it securely)
+            SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
+            String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey); // Storeable key
+
+            // Encrypt the file
+            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(file.getBytes(), secretKey);
+
+            // Save encrypted file
+            Files.write(targetPath, encryptedBytes);
+            log.info("Encrypted file saved: " + file.getOriginalFilename());
 
             // Create and save the document entity
             DocumentEntity document = new DocumentEntity();
@@ -704,24 +743,25 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             document.setCreatedBy(user.getEmail());
             document.setCreatedDate(new Date());
             document.setFolder(folder);
+            document.setEncryptionKey(encodedKey); // Save encrypted key
             documentRepository.save(document);
 
-            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded successfully"));
-            log.info("File saved successfully: " + file.getOriginalFilename());
+            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded and encrypted successfully"));
+            log.info("File encrypted and saved successfully: " + file.getOriginalFilename());
 
         } catch (IOException e) {
             log.error("Error saving file: " + file.getOriginalFilename(), e);
             responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
+        } catch (Exception e) {
+            log.error("Error encrypting/saving file: " + file.getOriginalFilename(), e);
+            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Encryption failed"));
         }
     }
-
+    log.info("Responses: {}", responses);
     return responses;
 }
 
-
-
-
-    @Transactional
+@Transactional
     public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {
         log.info("Starting to save file: {}", file.getOriginalFilename());
 

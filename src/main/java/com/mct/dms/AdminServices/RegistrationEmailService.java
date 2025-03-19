@@ -138,7 +138,7 @@ public class RegistrationEmailService {
         }
 
         if (adminRegistrations.isEmpty()) {
-            throw new IllegalStateException("User registration failed. Email is already in use");
+            throw new IllegalStateException("User registration failed. Registration aborted");
         }
 
         return adminRegistrations;
@@ -171,7 +171,7 @@ public class RegistrationEmailService {
             adminRegistration.setGroup(adminGroup);
         }
 
-
+      //  adminRegistration.setRoles(Collections.singletonList(ERole.SUPER_ADMIN);
         return adminRegistration;
     }
 
