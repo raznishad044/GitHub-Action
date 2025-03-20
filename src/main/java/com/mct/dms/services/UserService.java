@@ -69,7 +69,7 @@ public class UserService {
     @Autowired
     private FolderService folderService;
 
-    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    @Value("${files.storage}") // Base folder path from application.properties
     private String baseFolderPath;
 
     @Value("${app.base-url-frontend}")

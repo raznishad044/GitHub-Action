@@ -170,11 +170,14 @@ public class DocCollaborationController {
 				response.setStatus(HttpStatus.OK);
 				response.setStatusCode(200);
 				response.setMessage("A Collaboration is already running for Document ID:" + docId);
+				return ResponseEntity.ok(response);
 			} else {
 				response.setData(null);
 				response.setStatus(HttpStatus.BAD_REQUEST);
 				response.setStatusCode(400);
 				response.setMessage("No Collaboration exists for Document ID:" + docId);
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
 			}
 
 		} catch (Exception e) {
@@ -184,10 +187,10 @@ public class DocCollaborationController {
 			response.setData(null);
 			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 			response.setStatusCode(500);
-			return ResponseEntity.ok().body(response);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 
-		return ResponseEntity.ok().body(response);
+
 	}
 
 	// step 3: use
@@ -204,11 +207,13 @@ public class DocCollaborationController {
 				response.setStatus(HttpStatus.OK);
 				response.setStatusCode(200);
 				response.setMessage("Collaboration Audit details of Document ID:" + docId);
+				return ResponseEntity.ok(response);
 			} else {
 				response.setData(null);
 				response.setStatus(HttpStatus.BAD_REQUEST);
 				response.setStatusCode(400);
 				response.setMessage("No Audit details as there's No Collaboration exists for Document ID:" + docId);
+				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
 			}
 
 		} catch (Exception e) {
@@ -218,9 +223,8 @@ public class DocCollaborationController {
 			response.setData(null);
 			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 			response.setStatusCode(500);
-			return ResponseEntity.ok().body(response);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
-		return ResponseEntity.ok().body(response);
 	}
 
 }
