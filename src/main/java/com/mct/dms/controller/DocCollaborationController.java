@@ -21,6 +21,7 @@ import com.mct.dms.dto.CollabResponse;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocCollaborationRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.DocCollaborationService;
 
@@ -36,6 +37,7 @@ public class DocCollaborationController {
 
 	private final DocCollaborationService docCollaborationService;
 	private final DocumentRepository documentRepository;
+	private final DocCollaborationRepository docCollaborationRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
 	// 1 step : use
@@ -52,6 +54,13 @@ public class DocCollaborationController {
 	public ResponseEntity<CollabResponse<DocCollaboration>> startCollaboration(
 			@RequestBody DocCollaboration docCollaboration) throws IllegalAccessException, InvocationTargetException {
 		logger.info("Initiating collaboration for document: {}", docCollaboration);
+		DocCollaboration collaborationById = docCollaborationRepository
+				.findCollabInitiateByDocId(docCollaboration.getDocumentId());
+		if (collaborationById != null && collaborationById.getDocumentId().equals(docCollaboration.getDocumentId())) {
+			throw new RuntimeException(
+					"Collaboration already existed for Document ID: " + docCollaboration.getDocumentId());
+		}
+
 		Optional<DocumentEntity> optional = documentRepository.findById(docCollaboration.getDocumentId());
 		DocumentEntity docEntity = optional.orElseThrow(() -> new EntityNotFoundException(
 				"Document with ID " + docCollaboration.getDocumentId() + " not found."));
