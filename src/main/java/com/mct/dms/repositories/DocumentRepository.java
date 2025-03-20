@@ -112,7 +112,10 @@ List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail,
                                           @Param("departments") List<Department> departments);
 
                                       //    List<DocumentEntity> findByCreatedBy(String createdBy);
-          List<DocumentEntity> findByIdIn(List<Long> documentIds);
-                                          
+                                      @Query("SELECT d FROM DocumentEntity d WHERE d.id IN :ids AND d.archived = false")
+                                      List<DocumentEntity> findActiveDocuments(@Param("ids") List<Long> ids);
+
+
+
 }
 

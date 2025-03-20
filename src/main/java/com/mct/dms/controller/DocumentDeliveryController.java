@@ -2,6 +2,7 @@ package com.mct.dms.controller;
 
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.requestDto.ForwordDocumentRequest;
 import com.mct.dms.services.DocumentDeliveryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -176,6 +177,12 @@ public class DocumentDeliveryController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath.getFileName() + "\"")
                 .body(resource);
+    }
+
+    @PostMapping("/forward")
+    public ResponseEntity<String> forwardDocument(@RequestBody ForwordDocumentRequest request) {
+        documentDeliveryService.forwardDocument(request);
+        return ResponseEntity.ok("Document forwarded successfully.");
     }
 }
 

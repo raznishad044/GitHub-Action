@@ -8,6 +8,8 @@ import java.util.Set;
 
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
+
+import org.hibernate.envers.NotAudited;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -127,6 +129,7 @@ public class DocumentEntity {
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
+  @NotAudited
     @JsonIgnore
     @OneToMany(mappedBy = "document", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<MetadataValue> metadataValues;

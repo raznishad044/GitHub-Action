@@ -1042,7 +1042,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
                 .collect(Collectors.toList());
     
         // Step 4: Fetch documents where the user has permissions
-        List<DocumentEntity> permittedDocuments = documentRepository.findByIdIn(permittedDocumentIds);
+        List<DocumentEntity> permittedDocuments = documentRepository.findActiveDocuments(permittedDocumentIds);
     
         // Step 5: Convert to DTOs
         return permittedDocuments.stream().map(document -> new DocumentResponseDto(
