@@ -99,5 +99,20 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     @Query("SELECT COUNT(d) FROM DocumentEntity d JOIN d.assignToDepartments dept WHERE dept.id = :departmentId")
     long countDocumentsByDepartmentId(@Param("departmentId") Long departmentId);
 
+
+    @Query("SELECT d FROM DocumentEntity d " +
+       "LEFT JOIN d.assignToDepartments dep " +
+       "LEFT JOIN PermissionForDocument pfd ON pfd.document = d " +
+       "WHERE d.createdBy = :userEmail " + // Now using email instead of username
+       "   OR d.assignToOwner = :user " +
+       "   OR dep IN :departments " +
+       "   OR pfd.user = :user")
+List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail, 
+                                          @Param("user") User user,
+                                          @Param("departments") List<Department> departments);
+
+                                      //    List<DocumentEntity> findByCreatedBy(String createdBy);
+          List<DocumentEntity> findByIdIn(List<Long> documentIds);
+                                          
 }
 

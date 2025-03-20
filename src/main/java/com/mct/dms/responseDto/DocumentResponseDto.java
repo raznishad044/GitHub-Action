@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 public class DocumentResponseDto {
@@ -20,6 +21,7 @@ public class DocumentResponseDto {
     private BigDecimal version;
     private String status;
     private String message;
+
 
     public Long getId() {
         return id;
@@ -98,6 +100,7 @@ public class DocumentResponseDto {
         this.message = message;
     }
 
+   
     @Override
     public String toString() {
         return "DocumentResponseDto{" +

@@ -19,11 +19,14 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
+import com.mct.dms.services.AutomationWorkflowService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.util.AESFileEncryptionUtil;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -41,7 +44,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.crypto.SecretKey;
 
-@Slf4j
 @RestController
 @RequestMapping("/documents")
 public class DocumentPermissionWithDataController {
@@ -60,79 +62,13 @@ public class DocumentPermissionWithDataController {
     @Autowired
     private DocumentFileService fileService;
 
-
+    private static final Logger log = LoggerFactory.getLogger(DocumentPermissionWithDataController.class);
 
 
 
 
     @Autowired
     private DepartmentRepository departmentRepository;
-//    @PostMapping("/save")
-//    public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
-//            @RequestParam("assignToDepartmentIds") List<Long> assignToDepartmentIds,
-//            @RequestParam("assignToOwnerId") Long assignToOwnerId,
-//            @RequestParam("keyword") String keyword,
-//            @RequestParam("comment") String comment,
-//            @RequestParam("notifyUsers") List<Long> notifyUsers,
-//            @RequestParam("file") MultipartFile file,
-//            @RequestParam("description") String description,
-//            @RequestParam("departmentRoles") List<String> departmentRoles,
-//            @RequestParam("notifiedUserRoles") List<String> notifiedUserRoles,
-//            @RequestParam("folderId") Long folderId
-//    ) {
-//
-//        log.debug("Received assignToDepartmentIds: {}", assignToDepartmentIds);
-//        log.debug("Received assignToOwnerId: {}", assignToOwnerId);
-//        log.debug("Received notifyUsers: {}", notifyUsers);
-//        try {
-//
-//            // Automatically set the fields
-//            String createdBy = getLoggedInUsername(); // Get the current logged-in user
-//            LocalDate createdDate = LocalDate.now(); // Set current date
-//            Double version = 1.0; // Set initial version for new documents
-//
-//            // Create the DTO and set values from user input
-//            DocumentRequestDto documentRequestDto = new DocumentRequestDto();
-//            documentRequestDto.setId(null); // Create a new document, so id is null
-//            documentRequestDto.setAssignToDepartmentIds(assignToDepartmentIds);
-//            documentRequestDto.setCreatedBy(createdBy);
-//            documentRequestDto.setCreatedDate(java.sql.Date.valueOf(createdDate)); // Convert LocalDate to Date
-//            documentRequestDto.setAssignToOwnerId(assignToOwnerId);
-//            documentRequestDto.setKeyword(keyword);
-//            documentRequestDto.setComment(comment);
-//            documentRequestDto.setVersion(BigDecimal.valueOf(version)); // Initial version
-//            documentRequestDto.setNotifyUsers(notifyUsers);
-//            documentRequestDto.setDescription(description);
-//            documentRequestDto.setDepartmentRoles(departmentRoles);
-//            documentRequestDto.setNotifiedUserRoles(notifiedUserRoles);
-//            documentRequestDto.setFolderId(folderId);
-//
-//            DocumentResponseDto savedDocument = documentFileService.saveDocument(documentRequestDto, file);
-//            return new ResponseEntity<>(savedDocument, HttpStatus.CREATED);
-//        } catch (DuplicateDocumentException e) {
-//            return ResponseEntity.status(HttpStatus.CONFLICT)
-//                    .body(new DocumentResponseDto(null, null, null, null, null, null, "CONFLICT", "Document with the same name already exists."));
-//        } catch (FoldernotFoundException e) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//                    .body(new DocumentResponseDto(null, null, null, null, null, null, "NOT_FOUND", "Folder with the specified ID does not exist."));
-//        }
-//        catch (DepartmentNotFoundException e) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-//                    .body(new DocumentResponseDto(null, null, null, null, null, null, "NOT_FOUND", e.getMessage()));
-//        } catch (IllegalArgumentException e) {
-//            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
-//        } catch (Exception e) {
-//            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
-//    }
-//
-
-
-    private String getLoggedInUsername() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName(); // Get the logged-in user name
-    }
-
 
     @PostMapping("/save")
     public ResponseEntity<DocumentResponseDto> saveDocumentWithFileAndData(
@@ -168,7 +104,6 @@ public class DocumentPermissionWithDataController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document file not found.");
         }
 
-        // Determine the destination folder path using folderId
         Optional<Folder> folderOptional = folderRepository.findById(folderId);
         if (!folderOptional.isPresent()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Destination folder not found.");
@@ -178,10 +113,8 @@ public class DocumentPermissionWithDataController {
         Path destinationPath = Paths.get(folder.getLocalPath(), document.getFileName());
 
         try {
-            // Move or copy the document to the destination folder
             Files.copy(documentPath, destinationPath);
 
-            // Set headers for file download
             HttpHeaders headers = new HttpHeaders();
             headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + document.getFileName() + "\"");
 
@@ -203,7 +136,6 @@ public class DocumentPermissionWithDataController {
             @RequestBody DocumentEditPermissionDto request) {
 
         try {
-            // Call the service to edit document permissions
             documentDataWithPermissionService.editDocumentPermissions(
                     documentId,
                     request.getDepartmentIds(),
@@ -353,39 +285,6 @@ public class DocumentPermissionWithDataController {
         return ResponseEntity.ok(count);
     }
 
-//    @PostMapping("/convert/{documentId}")
-//    public ResponseEntity<String> convertDocument(@PathVariable Long documentId, @RequestParam String targetExtension) {
-//        try {
-//            // Retrieve the original document
-//            DocumentEntity originalDocument = documentRepository.findById(documentId)
-//                    .orElseThrow(() -> new DocumentNotFoundException("Document not found"));
-//
-//            // Read the content of the original document
-//            byte[] originalContent = documentFileService.readDocumentContent(originalDocument);
-//
-//            // Convert the document to the desired format
-//            byte[] convertedContent = convertDocumentFormat(originalContent, targetExtension);
-//
-//            // Save the converted document
-//            String newFileName = originalDocument.getFileName().replaceFirst("[.][^.]+$", "") + "." + targetExtension;
-//            Path convertedFilePath = Paths.get(originalDocument.getFilePath()).getParent().resolve(newFileName);
-//            Files.write(convertedFilePath, convertedContent);
-//
-//            return ResponseEntity.ok("Document converted successfully to " + targetExtension);
-//        } catch (DocumentNotFoundException e) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
-//        } catch (IOException e) {
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error converting document.");
-//        }
-//    }
-//
-//    private byte[] convertDocumentFormat(byte[] originalContent, String targetExtension) {
-//        // Implement the logic to convert the document format
-//        // This might involve using a library like Apache POI, Aspose, or others
-//        // Return the converted content as a byte array
-//        return originalContent; // Placeholder for actual conversion logic
-//    }
-
     @GetMapping("/decrypt/{documentId}")
     public ResponseEntity<String> decryptDocument(@PathVariable Long documentId) {
         try {
@@ -414,6 +313,7 @@ public class DocumentPermissionWithDataController {
 
             // Overwrite the encrypted file with the decrypted content
             Files.write(filePath, decryptedData);
+            document.setEncrypted(false);
 
             return ResponseEntity.ok("File decrypted successfully at: " + filePath.toString());
         } catch (Exception e) {
@@ -449,12 +349,30 @@ public class DocumentPermissionWithDataController {
             // Store the encryption key as a Base64 string in the database
             String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey);
             document.setEncryptionKey(encodedKey);
+            document.setEncrypted(true);
             documentRepository.save(document);
 
             return ResponseEntity.ok("Document encrypted successfully.");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error encrypting document.");
         }
+    }
+
+    @GetMapping("/encryption-status/{documentId}")
+    public ResponseEntity<Map<String, Object>> getEncryptionStatus(@PathVariable Long documentId) {
+        boolean isEncrypted = documentDataWithPermissionService.isDocumentEncrypted(documentId);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("documentId", documentId);
+        response.put("isEncrypted", isEncrypted);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/user-access/{userId}")
+    public ResponseEntity<List<DocumentResponseDto>> getDocumentsByUserAccess(@PathVariable Long userId) {
+        List<DocumentResponseDto> documents = documentDataWithPermissionService.getDocumentsByUserAccess(userId);
+        return ResponseEntity.ok(documents);
     }
 
 }
