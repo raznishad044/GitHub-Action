@@ -31,6 +31,10 @@ public class FolderRequest {
         this.parentId = parentId;
     }
 
+    public FolderRequest(String name) {
+        this.name = name;
+    }
+
     public FolderRequest() {
     }
 

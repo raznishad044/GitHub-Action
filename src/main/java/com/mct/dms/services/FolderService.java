@@ -2,7 +2,6 @@ package com.mct.dms.services;
 
 import com.mct.dms.dto.FolderDto;
 import com.mct.dms.dto.FolderRequest;
-import com.mct.dms.entities.AdminRegistration;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
@@ -10,7 +9,6 @@ import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +19,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,7 +31,6 @@ public class FolderService {
 
     @Autowired
     private FolderRepository folderRepository;
-
 
     @Autowired
     private DocumentFileService documentFileService;
@@ -64,40 +60,50 @@ public class FolderService {
         folder.setCreatedBy(getLoggedInUsername());
 
         // Retrieve the user who is creating the folder
+        log.info("Fetching user details for: {}", getLoggedInUsername());
         User user = userRepository.findByEmail(getLoggedInUsername())
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+                .orElseThrow(() -> {
+                    log.error("User not found for email: {}", getLoggedInUsername());
+                    return new EntityNotFoundException("User not found");
+                });
 
         folder.setUser(user); // Associate the folder with the user
-
+        log.info("User associated with folder: {}", user.getEmail());
 
         File folderDir;
         if (parentId != null) {
+            log.info("Parent folder ID provided: {}", parentId);
             // Create a subfolder under the specified parent folder
             Folder parentFolder = folderRepository.findById(parentId)
                     .orElseThrow(() -> new IOException("Parent folder not found in the database."));
 
             File parentFolderDir = new File( parentFolder.getLocalPath());
             if (!parentFolderDir.exists()) {
+                log.error("Parent folder not found in local storage: {}", parentFolder.getName());
                 throw new IOException("Parent folder not found in local storage: " + parentFolder.getName());
             }
 
             folderDir = new File(parentFolderDir, folderRequest.getName());
             folder.setParentFolder(parentFolder);
+            log.info("Subfolder will be created under parent: {}", parentFolder.getName());
         } else {
             // Create a top-level folder
+            log.info("No parent folder ID provided. Creating a top-level folder.");
             folderDir = new File(baseFolderPath, folderRequest.getName());
         }
 
         if (!folderDir.exists() && !folderDir.mkdirs()) {
+            log.error("Failed to create folder: {}", folderRequest.getName());
             throw new IOException("Failed to create folder: " + folderRequest.getName());
         }
 
         folder.setLocalPath(folderDir.getAbsolutePath());
         Folder savedFolder = folderRepository.save(folder);
 
+        log.info("Folder successfully created: {} at {}", savedFolder.getName(), savedFolder.getLocalPath());
         // Log the folder creation
         auditLogService.logAction("Folder created", "Folder", savedFolder.getId(), getLoggedInUsername());
-
+        log.info("Audit log recorded for folder creation with ID: {}", savedFolder.getId());
         return savedFolder;
     }
 
