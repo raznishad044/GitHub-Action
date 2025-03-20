@@ -3,11 +3,15 @@ package com.mct.dms.controller;
 import com.mct.dms.entities.AuditLog;
 import com.mct.dms.responseDto.AuditLogResponseDto;
 import com.mct.dms.services.AuditLogService;
+
 import lombok.AllArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -44,5 +48,18 @@ public class AuditLogController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(logs);
+    }
+
+       @GetMapping("/by-time-range")
+    public List<AuditLogResponseDto> getLogsByTimeRange(@RequestParam String startDate, @RequestParam String endDate) {
+        try {
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+            Date start = dateFormat.parse(startDate);
+            Date end = dateFormat.parse(endDate);
+            
+            return auditLogService.getLogsByTimeRange(start, end);
+        } catch (Exception e) {
+            throw new RuntimeException("Invalid date format. Use yyyy-MM-dd.");
+        }
     }
 }

@@ -5,6 +5,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Date;
 import java.util.List;
@@ -20,4 +21,7 @@ public interface AuditLogRepository extends JpaRepository<AuditLog,Long> {
     @Modifying
     @Query("DELETE FROM AuditLog a WHERE a.timestamp < :cutoffDate")
     void deleteLogsOlderThan(Date cutoffDate);
+
+    @Query("SELECT a FROM AuditLog a WHERE a.timestamp BETWEEN :startDate AND :endDate")
+    List<AuditLog> findByTimestampBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 }

@@ -18,7 +18,9 @@ public interface PermissionRepo extends JpaRepository<PermissionForDocument, Lon
 
     List<PermissionForDocument> findByDepartment(Department department);
 
+    List<PermissionForDocument> findByUserId(Long userId);
 
+    boolean existsByUserIdAndDocumentId(Long userId, Long documentId);
 
    // void deleteAll(List<PermissionForDocument> permissions);
 }

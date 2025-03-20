@@ -7,28 +7,19 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.PermissionResponseDto;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.exceptions.DepartmentNotFoundException;
-import com.mct.dms.exceptions.DuplicateDocumentException;
-import com.mct.dms.exceptions.FoldernotFoundException;
-import com.mct.dms.repositories.*;
-import com.mct.dms.responseDto.DocumentBulkUploadResponse;
-import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.entities.*;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.util.AESFileEncryptionUtil;
-import com.mct.dms.validators.FileFormatValidator;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
+import javax.crypto.SecretKey;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,15 +31,30 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.mct.dms.dto.DocumentGetDto;
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.dto.PermissionResponseDto;
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.Roles;
 import com.mct.dms.entities.User;
+import com.mct.dms.exceptions.DepartmentNotFoundException;
+import com.mct.dms.exceptions.DuplicateDocumentException;
+import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.responseDto.DocumentBulkUploadResponse;
+import com.mct.dms.responseDto.DocumentResponseDto;
+import com.mct.dms.util.AESFileEncryptionUtil;
+import com.mct.dms.validators.FileFormatValidator;
 
-import javax.crypto.SecretKey;
-
-import static java.util.Date.*;
+import jakarta.transaction.Transactional;
 
 
 @Service
@@ -239,79 +245,92 @@ public class DocumentDataWithPermissionService {
 //        );
 //    }
 
-    @Transactional
-    public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
-        try {
-            String createdBy = getLoggedInUsername();
-            LocalDate createdDate = LocalDate.now();
-            BigDecimal version = BigDecimal.valueOf(1.0);
+@Transactional
+public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
+    try {
+        String createdBy = getLoggedInUsername();
+        LocalDate createdDate = LocalDate.now();
+        BigDecimal version = BigDecimal.valueOf(1.0);
 
-            // Generate a unique file name and save the file
-            String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            String filePath = baseFolderPath + "/" + uniqueFileName;
+        // Generate a unique file name and path
+        String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+        Path filePath = Paths.get(baseFolderPath, uniqueFileName);
 
-            // Encrypt the file and save
-            SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
-            byte[] encryptedBytes = encryptAndSaveFile(file, secretKey, filePath);
+        // Encrypt the file and save
+        SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
+        byte[] encryptedBytes = encryptAndSaveFile(file, secretKey, filePath.toString());
 
-            // Store the encryption key as a Base64 string
-            String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey);
+        // Store the encryption key as a Base64 string
+        String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey);
 
-//            File destinationFile = new File(filePath);
-//            file.transferTo(destinationFile);
+        // Create and populate the DocumentEntity
+        DocumentEntity documentEntity = new DocumentEntity();
+        documentEntity.setFileName(file.getOriginalFilename());
+        documentEntity.setFilePath(filePath.toString());
+        documentEntity.setCreatedBy(createdBy);
+        documentEntity.setCreatedDate(new Date());
+        documentEntity.setVersion(version);
+        documentEntity.setKeyword(documentRequestDto.getKeyword());
+        documentEntity.setDescription(documentRequestDto.getDescription());
+        documentEntity.setEncryptionKey(encodedKey);
+        documentEntity.setEncrypted(true);
+        
+        documentEntity.setNotifyUserIds(documentRequestDto.getNotifyUsers());
 
-            // Create and populate the DocumentEntity
-            DocumentEntity documentEntity = new DocumentEntity();
-            documentEntity.setFileName(file.getOriginalFilename());
-            documentEntity.setFilePath(filePath);
-            documentEntity.setCreatedBy(createdBy);
-            documentEntity.setCreatedDate(new Date());
-            documentEntity.setVersion(version);
-            documentEntity.setKeyword(documentRequestDto.getKeyword());
-            documentEntity.setDescription(documentRequestDto.getDescription());
-
-            documentEntity.setEncryptionKey(encodedKey);
-            // Set assigned departments
-            List<Department> departments = documentRequestDto.getAssignToDepartmentIds().stream()
-                    .map(departmentRepository::findById)
-                    .filter(Optional::isPresent)
-                    .map(Optional::get)
-                    .collect(Collectors.toList());
-            documentEntity.setAssignToDepartments(departments);
-
-            // Set assigned owner if provided, otherwise set a default user
-            User owner = null;
-            if (documentRequestDto.getAssignToOwnerId() != null) {
-                owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null);
-            }
-            if (owner == null) {
-                owner = userRepository.findByEmail("defaultUser").orElseThrow(() ->
-                        new RuntimeException("Default user not found"));
-            }
-            documentEntity.setAssignToOwner(owner);
-
-            // Save the document entity
-            documentRepository.save(documentEntity);
-
-            // Log the action
-            auditLogService.logAction("Document uploaded", "Document", documentEntity.getId(), createdBy);
-
-            // Return a response DTO
-            return new DocumentResponseDto(
-                    documentEntity.getId(),
-                    documentEntity.getFileName(),
-                    documentEntity.getFilePath(),
-                    documentEntity.getCreatedBy(),
-                    new Date(),
-                    documentEntity.getVersion(),
-                    "SUCCESS",
-                    "Document saved successfully."
-            );
-        } catch (Exception e) {
-            log.error("Error saving document", e);
-            throw new RuntimeException("Error saving document.", e);
+        // Handle folder association
+        if (documentRequestDto.getFolderId() != null) {
+            Folder folder = folderRepository.findById(documentRequestDto.getFolderId())
+                    .orElseThrow(() -> new RuntimeException("Folder not found"));
+            documentEntity.setFolder(folder);
         }
+
+        // Handle department assignment safely
+        List<Department> departments = Optional.ofNullable(documentRequestDto.getAssignToDepartmentIds())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(departmentRepository::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toList());
+        documentEntity.setAssignToDepartments(departments);
+
+        // Handle owner assignment with fallback
+        User owner = null;
+        if (documentRequestDto.getAssignToOwnerId() != null) {
+            owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null);
+        }
+        if (owner == null) {
+            owner = userRepository.findByEmail("defaultUser").orElseThrow(() ->
+                    new RuntimeException("Default user not found"));
+        }
+        documentEntity.setAssignToOwner(owner);
+
+        // Save the document entity
+        DocumentEntity savedDocument = documentRepository.save(documentEntity);
+
+        // Assign permissions
+        assignPermissions(savedDocument, owner, documentRequestDto);
+
+        // Log the action
+        auditLogService.logAction("Document uploaded", "Document", savedDocument.getId(), createdBy);
+
+        // Return a response DTO
+        return new DocumentResponseDto(
+                savedDocument.getId(),
+                savedDocument.getFileName(),
+                savedDocument.getFilePath(),
+                savedDocument.getCreatedBy(),
+                savedDocument.getCreatedDate(),
+                savedDocument.getVersion(),
+                "SUCCESS",
+                "Document saved successfully."
+        );
+    } catch (Exception e) {
+        log.error("Error saving document", e);
+        throw new RuntimeException("Error saving document.", e);
     }
+}
+
 
     private byte[] encryptAndSaveFile(MultipartFile file, SecretKey secretKey, String filePath) throws Exception {
         byte[] fileBytes = file.getBytes();
@@ -744,6 +763,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             document.setCreatedDate(new Date());
             document.setFolder(folder);
             document.setEncryptionKey(encodedKey); // Save encrypted key
+            document.setEncrypted(true);
             documentRepository.save(document);
 
             responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded and encrypted successfully"));
@@ -997,4 +1017,47 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     public Optional<DocumentEntity> findById(Long documentId) {
         return documentRepository.findById(documentId);
     }
+
+    public boolean isDocumentEncrypted(Long documentId) {
+        return documentRepository.findById(documentId)
+                .map(DocumentEntity::isEncrypted)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+    }
+
+    public List<DocumentResponseDto> getDocumentsByUserAccess(Long userId) { 
+        // Step 1: Fetch the user's email using userId
+        Optional<User> userOptional = userRepository.findById(Math.toIntExact(userId));
+    
+        if (!userOptional.isPresent()) {
+            throw new RuntimeException("User not found with ID: " + userId);
+        }
+    
+        User user = userOptional.get(); 
+        String userEmail = user.getEmail(); 
+    
+        // Step 3: Get all document IDs where the user has permissions
+        List<PermissionForDocument> userPermissions = permissionRepo.findByUserId(userId);
+        List<Long> permittedDocumentIds = userPermissions.stream()
+                .map(permission -> permission.getDocument().getId())
+                .collect(Collectors.toList());
+    
+        // Step 4: Fetch documents where the user has permissions
+        List<DocumentEntity> permittedDocuments = documentRepository.findActiveDocuments(permittedDocumentIds);
+    
+        // Step 5: Convert to DTOs
+        return permittedDocuments.stream().map(document -> new DocumentResponseDto(
+                document.getId(),
+                document.getFileName(),
+                document.getFilePath(),
+                document.getCreatedBy(),
+                document.getCreatedDate(),
+                document.getVersion(),
+                "SUCCESS",
+                "Document fetched successfully."
+        )).collect(Collectors.toList());
+    }
+    
+
+
+    
 }

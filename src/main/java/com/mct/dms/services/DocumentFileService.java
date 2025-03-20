@@ -12,9 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.mct.dms.entities.*;
-import com.mct.dms.repositories.*;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +22,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.mct.dms.dto.DocumentGetDto;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.DocumentLinkEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.Notification;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
 import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentLinkRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.NotificationRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.validators.FileFormatValidator;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class DocumentFileService {
@@ -317,37 +330,29 @@ public class DocumentFileService {
         }
     }
 
+    @Transactional
     public DocumentEntity moveDocumentToFolder(Long documentId, Long folderId) {
-        DocumentEntity documentEntity = documentRepository.findById(documentId)
-                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+    // Fetch document by ID
+    DocumentEntity documentEntity = documentRepository.findById(documentId)
+            .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-        Folder folder = folderRepository.findById(folderId)
-                .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
+    // Fetch target folder by ID
+    Folder folder = folderRepository.findById(folderId)
+            .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
 
-        Path currentFilePath = Paths.get(documentEntity.getFilePath());
-        Path newDirectoryPath = Paths.get(folder.getLocalPath());
+    // ✅ Only update the folder reference, do NOT change filePath
+    documentEntity.setFolder(folder);
 
-        try {
-            if (!Files.exists(newDirectoryPath)) {
-                Files.createDirectories(newDirectoryPath);
-            }
-            Path newFilePath = newDirectoryPath.resolve(currentFilePath.getFileName());
-            Files.move(currentFilePath, newFilePath, StandardCopyOption.REPLACE_EXISTING);
+    // Save the updated entity
+    DocumentEntity updatedDocument = documentRepository.save(documentEntity);
 
-            documentEntity.setFilePath(newFilePath.toString());
-            documentEntity.setFolder(folder);
-            DocumentEntity movedDocument = documentRepository.save(documentEntity);
+    // Log the action
+    auditLogService.logAction("Document moved", "Document", updatedDocument.getId(), getLoggedInUserEmail());
+    return updatedDocument;
 
-            // Log the document move operation
-            auditLogService.logAction("Document moved", "Document", movedDocument.getId(), getLoggedInUserEmail());
+}
 
-            return movedDocument;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to move document: " + documentEntity.getFileName(), e);
-        }
-    }
-
-    public void archiveDocumentAndPermissions(Long documentId) {
+public void archiveDocumentAndPermissions(Long documentId) {
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
@@ -533,5 +538,10 @@ public class DocumentFileService {
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName();
+    }
+    public boolean isDocumentEncrypted(Long documentId) {
+        return documentRepository.findById(documentId)
+                .map(DocumentEntity::isEncrypted)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
     }
 }

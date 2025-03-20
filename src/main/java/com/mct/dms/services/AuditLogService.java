@@ -92,4 +92,22 @@ public class AuditLogService {
         log.info("Old audit logs deleted successfully.");
     }
 
+    public List<AuditLogResponseDto> getLogsByTimeRange(Date startDate, Date endDate) {
+        log.info("Fetching audit logs from {} to {}", startDate, endDate);
+        
+        List<AuditLog> logs = auditLogRepository.findByTimestampBetween(startDate, endDate);
+        
+        if (logs.isEmpty()) {
+            log.warn("No audit logs found in the given time range.");
+        }
+        
+        return logs.stream()
+                   .map(this::convertToDto)
+                   .collect(Collectors.toList());
+    }
+
+
+
+    
+
 }

@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
 @Entity
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-
+@AllArgsConstructor
 public class Folder {
 
     @Id
@@ -25,7 +26,7 @@ public class Folder {
 
     @ManyToOne
     @JsonBackReference
-    @JoinColumn(name = "parent_folder_id")
+    @JoinColumn(name = "parent_folder_id", nullable = true)
     private Folder parentFolder; // Reference to parent folder
 
     @OneToMany(mappedBy = "parentFolder", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -138,19 +139,19 @@ public class Folder {
         this.user = user;
     }
 
-    public Folder(Long id, String name, String localPath, String createdBy, Date createDate, Folder parentFolder, List<Folder> subfolders, List<MetadataValue> metadataValues, List<DocumentEntity> documents, boolean archived, User user) {
-        this.id = id;
-        this.name = name;
-        this.localPath = localPath;
-        this.createdBy = createdBy;
-        this.createDate = createDate;
-        this.parentFolder = parentFolder;
-        this.subfolders = subfolders;
-        this.metadataValues = metadataValues;
-        this.documents = documents;
-        this.archived = archived;
-        this.user = user;
-    }
+//    public Folder(Long id, String name, String localPath, String createdBy, Date createDate, Folder parentFolder, List<Folder> subfolders, List<MetadataValue> metadataValues, List<DocumentEntity> documents, boolean archived, User user) {
+//        this.id = id;
+//        this.name = name;
+//        this.localPath = localPath;
+//        this.createdBy = createdBy;
+//        this.createDate = createDate;
+//        this.parentFolder = parentFolder;
+//        this.subfolders = subfolders;
+//        this.metadataValues = metadataValues;
+//        this.documents = documents;
+//        this.archived = archived;
+//        this.user = user;
+//    }
 
     public Folder() {
     }

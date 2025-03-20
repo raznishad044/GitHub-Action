@@ -1,7 +1,13 @@
 package com.mct.dms.services;
 
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.Roles;
+import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.requestDto.ForwordDocumentRequest;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +48,12 @@ DocumentDeliveryService {
 
     @Value("${app.base-url-backend}")
     private String baseUrl;
+
+    @Autowired
+    private PermissionRepo permissionRepo;
+
+    @Autowired
+    private UserRepository userRepository;
 
 
 
@@ -152,6 +164,36 @@ DocumentDeliveryService {
         } catch (Exception e) {
             System.out.println("An error occurred while sending email: " + e.getMessage());
         }
+    }
+
+    public String forwardDocument(ForwordDocumentRequest request) {
+        // Step 1: Check if sender and receiver exist
+        User sender = userRepository.findById(Math.toIntExact(request.getSenderUserId()))
+                .orElseThrow(() -> new RuntimeException("Sender user not found"));
+
+        User receiver = userRepository.findById(Math.toIntExact(request.getReceiverUserId()))
+                .orElseThrow(() -> new RuntimeException("Receiver user not found"));
+
+        // Step 2: Check if the document exists
+        DocumentEntity document = documentRepository.findById(request.getDocumentId())
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        // Step 3: Check if sender has permission to forward
+     //   boolean hasPermission = permissionRepo.existsByUserIdAndDocumentId(request.getSenderUserId(), request.getDocumentId());
+
+//        if (!hasPermission) {
+//            throw new RuntimeException("Sender does not have permission to forward this document");
+//        }
+
+        // Step 4: Grant permission to receiver
+        PermissionForDocument newPermission = new PermissionForDocument();
+        newPermission.setUser(receiver);
+        newPermission.setDocument(document);
+        newPermission.setRoles(Roles.valueOf("VIEW")); // You can customize roles (VIEWER, EDITOR, etc.)
+
+        permissionRepo.save(newPermission);
+
+        return "Document forwarded successfully to " + receiver.getEmail();
     }
 }
 
