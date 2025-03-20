@@ -93,17 +93,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
-                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
-                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**"
+                "/auth/**","/delivery/**"
 
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
-                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
                 "/swagger-ui/index.html"
         );
 
@@ -128,6 +123,12 @@ public class SecurityConfig {
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**", "/metadata/**"
+                ,"/extractor/**",
+                "/users/set-password", "/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**","/invite/**","/view-document","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**"
         );
 
         httpSecurity
@@ -143,13 +144,13 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(editorEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated().anyRequest().authenticated()
                         .requestMatchers(thymeleafEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated().anyRequest().authenticated()
                         .requestMatchers(metadataEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated().anyRequest().authenticated()
                         .requestMatchers(authenticatedEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).authenticated()
