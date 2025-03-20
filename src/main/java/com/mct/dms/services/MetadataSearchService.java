@@ -23,7 +23,6 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-
 public class MetadataSearchService {
 
     private static final Logger log = LoggerFactory.getLogger(MetadataSearchService.class);
