@@ -177,6 +177,7 @@ public class DocCollaborationController {
 				response.setStatusCode(400);
 				response.setMessage("No Collaboration exists for Document ID:" + docId);
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
 			}
 
 		} catch (Exception e) {
@@ -188,6 +189,7 @@ public class DocCollaborationController {
 			response.setStatusCode(500);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
+
 
 	}
 
@@ -224,4 +226,5 @@ public class DocCollaborationController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}
+
 }

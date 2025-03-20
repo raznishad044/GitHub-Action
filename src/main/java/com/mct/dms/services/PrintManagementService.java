@@ -26,7 +26,7 @@ public class PrintManagementService {
     @Autowired
     private DocumentRepository documentRepository;
 
-    @Value("${dms.base-folder-path}")
+    @Value("${files.storage}")
     private String baseFolderPath;
 
     @Autowired

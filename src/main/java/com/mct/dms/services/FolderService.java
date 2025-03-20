@@ -38,7 +38,7 @@ public class FolderService {
     @Autowired
     private UserRepository userRepository;
 
-    @Value("${dms.base-folder-path}") // Base folder path from application.properties
+    @Value("${files.storage}") // Base folder path from application.properties
     private String baseFolderPath;
 
     @Value("${folder.default.name}")
