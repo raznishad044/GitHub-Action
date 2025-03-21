@@ -93,7 +93,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**","/delivery/**"
+                "/auth/**","/delivery/**","/collab/**"
 
         );
 
