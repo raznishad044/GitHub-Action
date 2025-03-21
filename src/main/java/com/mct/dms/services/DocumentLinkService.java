@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.DocumentLinkDTO;
@@ -22,6 +24,9 @@ public class DocumentLinkService {
     @Autowired
     private DocumentLinkRepository documentLinkRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     public void linkDocuments(Long docId1, Long docId2) {
         DocumentEntity doc1 = documentRepository.findById(docId1)
                 .orElseThrow(() -> new RuntimeException("Document not found: " + docId1));
@@ -35,8 +40,11 @@ public class DocumentLinkService {
             throw new RuntimeException("Documents are already linked: " + docId1 + " and " + docId2);
         }
         DocumentLinkEntity link = new DocumentLinkEntity(doc1, doc2);
+        auditLogService.logAction("Document linked successfully", "Document", doc1.getId(), getLoggedInUserEmail());
         documentLinkRepository.save(link);
     }
+
+
 
     // ✅ Kisi Document ke linked documents ko DTO ke sath fetch karna
     public List<DocumentLinkDTO> getLinkedDocuments(Long documentId) {
@@ -77,6 +85,15 @@ public class DocumentLinkService {
         links.stream()
              .filter(link -> link.getLinkedDocument().getId().equals(docId2))
              .forEach(documentLinkRepository::delete);
+        auditLogService.logAction("Document unlinked successfully", "Document", null, getLoggedInUserEmail());
+    }
+
+    public String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            return authentication.getName(); // Returns the email if it's set as username
+        }
+        return "Unknown User"; // Fallback in case authentication is null
     }
 
 }

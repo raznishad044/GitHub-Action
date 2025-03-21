@@ -75,26 +75,6 @@ public class DocumentFileService {
     @Value("${files.storage}")
     private String baseFolderPath;
 
-//    public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files) {
-//        List<DocumentEntity> savedDocuments = new ArrayList<>();
-//
-//        // Validate all files' formats and process them
-//        for (MultipartFile file : files) {
-//            // Validate file format
-//            if (!FileFormatValidator.isSupportedFileType(file)) {
-//                throw new IllegalArgumentException("File type of '" + file.getOriginalFilename() + "' is not supported.");
-//            }
-//
-//            // Save file and add the document entity to the list
-//            DocumentEntity documentEntity = saveFile(file);
-//            savedDocuments.add(documentEntity);
-//            auditLogService.logAction("File saved", "Document", documentEntity.getId(), documentEntity.getCreatedBy());
-//        }
-//
-//        return savedDocuments;
-//    }
-
-
     public List<DocumentEntity> saveFilesWithValidation(List<MultipartFile> files,  Folder folderId ) {
         List<DocumentEntity> savedDocuments = new ArrayList<>();
 
@@ -159,14 +139,6 @@ public class DocumentFileService {
         return savedDocuments;
     }
 
-
-
-    /**
-     * Saves a single file and returns the document details.
-     *
-     * @param file the file to be saved
-     * @return the saved DocumentEntity with file details
-     */
     private DocumentEntity saveFile(MultipartFile file) {
         // Check if file format is supported (optional, as already validated in saveFilesWithValidation)
         if (!FileFormatValidator.isSupportedFileType(file)) {
@@ -289,18 +261,6 @@ public class DocumentFileService {
         return mappings;
     }
 
-
-//    public void deleteById(Long id) {
-//        List<String> mappings = checkDocumentMappings(id);
-//        if (!mappings.isEmpty()) {
-//            throw new IllegalStateException("Cannot delete document. It is mapped to: " + String.join(", ", mappings));
-//        }
-//
-//        documentRepository.deleteById(id);
-//        auditLogService.logAction("Document deleted", "Document", id, getLoggedInUserEmail());
-//    }
-
-
     public void deleteById(Long id) {
         DocumentEntity document = documentRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + id));
@@ -319,7 +279,6 @@ public class DocumentFileService {
             }
         }
 
-        // Proceed with deletion if mappings have been addressed
         try {
             deletePhysicalFile(document.getFilePath());
             documentRepository.delete(document);
@@ -437,7 +396,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
 
             log.info("Successfully deleted archived document with ID: {} and its physical file at {}",
                     documentId, document.getFilePath());
-            auditLogService.logAction("Archived document deleted", "Document", documentId, getLoggedInUserEmail());
+            auditLogService.logAction("Document  deleted permanently", "Document", documentId, getLoggedInUserEmail());
 
         } catch (IOException e) {
             log.error("Failed to delete physical file for archived document ID: {}", documentId, e);

@@ -14,6 +14,7 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.dto.EncryptedFileDetailDto;
@@ -24,12 +25,14 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class EncryptionFileService {
-		
-	private final EncryptedFileDetailRepository encryptedFileDetailRepository;
+
+	@Autowired
+	private  EncryptedFileDetailRepository encryptedFileDetailRepository;
 
 	private static final String AES = "AES";
 
-	public String encryptFile(File inputFile, File outputFile, Key secretKey) throws Exception {
+
+    public String encryptFile(File inputFile, File outputFile, Key secretKey) throws Exception {
 		try (FileInputStream fis = new FileInputStream(inputFile);
 				FileOutputStream fos = new FileOutputStream(outputFile)) {
 

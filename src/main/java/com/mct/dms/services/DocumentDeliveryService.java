@@ -16,6 +16,8 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -88,7 +90,7 @@ DocumentDeliveryService {
                 System.err.println("Error sending email to " + recipientEmail + ": " + e.getMessage());
             }
         }
-        auditLogService.logAction("Document sending completed", "DocumentDelivery", null, senderName);
+        auditLogService.logAction("Document sent through email", "DocumentDelivery", null, senderName);
     }
 
     private String buildEmailContent(String message, String senderName, String companyName) {
@@ -127,6 +129,7 @@ DocumentDeliveryService {
 
             // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
             return baseUrl + "/delivery/" + documentId + "/download";
+
         }
 
 
@@ -178,13 +181,6 @@ DocumentDeliveryService {
         DocumentEntity document = documentRepository.findById(request.getDocumentId())
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        // Step 3: Check if sender has permission to forward
-     //   boolean hasPermission = permissionRepo.existsByUserIdAndDocumentId(request.getSenderUserId(), request.getDocumentId());
-
-//        if (!hasPermission) {
-//            throw new RuntimeException("Sender does not have permission to forward this document");
-//        }
-
         // Step 4: Grant permission to receiver
         PermissionForDocument newPermission = new PermissionForDocument();
         newPermission.setUser(receiver);
@@ -193,7 +189,16 @@ DocumentDeliveryService {
 
         permissionRepo.save(newPermission);
 
+        auditLogService.logAction("Document forwarded successfully","Document",null,getLoggedInUserEmail());
         return "Document forwarded successfully to " + receiver.getEmail();
+    }
+
+    public String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            return authentication.getName(); // Returns the email if it's set as username
+        }
+        return "Unknown User"; // Fallback in case authentication is null
     }
 }
 

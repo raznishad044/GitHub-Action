@@ -11,7 +11,10 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.constant.Constants;
@@ -47,6 +50,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	 * insert initial task details
 	 */
 
+	@Autowired
+	private AuditLogService auditLogService;
 
 	private String generateDocumentUrlForView(DocumentEntity document) {
 		return collabWorkflowUrl + "/collaboration_workflow/" ;
@@ -118,7 +123,13 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						+ docCollaboration.getDocumentName()
 						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
 		);
+		auditLogService.logAction("Doc collaboration is initiated","Collaboration",docCollaboration.getId(),getLoggedInUserEmail());
 		return collaboration;
+	}
+
+	private String getLoggedInUserEmail() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		return authentication.getName(); // Assuming the username is the email
 	}
 
 	// 4 step :use
@@ -367,6 +378,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.updateCompleteActionInCollabAudit(docCollaborationAudit.getDocCollaborationId());
 				log.info("Collaboration has been completed for Document ID : " + docCollaboration.getDocumentId()
 						+ " and marked all the required status in Audit records as COMPLETED");
+				auditLogService.logAction("Collaboration completed","Collaboration",null,getLoggedInUserEmail());
 
 			}
 		}

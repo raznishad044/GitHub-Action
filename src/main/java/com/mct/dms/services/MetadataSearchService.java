@@ -8,9 +8,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.*;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,11 +21,9 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-
 public class MetadataSearchService {
 
     private static final Logger log = LoggerFactory.getLogger(MetadataSearchService.class);
-
 
     @Autowired
     private MetadataGroupRepo metadataGroupRepo;
@@ -111,9 +107,9 @@ public class MetadataSearchService {
         // Convert Folder to FolderCustomDTO
         return folders.stream()
                 .map(f -> new FolderCustomDTO(
-                f.getName(),
-                f.getLocalPath()
-        ))
+                        f.getName(),
+                        f.getLocalPath()
+                ))
                 .collect(Collectors.toList());
     }
 
@@ -177,5 +173,6 @@ public class MetadataSearchService {
         private String labelName;
         private String type;
         private String value;
+
     }
 }

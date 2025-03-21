@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -131,10 +133,18 @@ public class FormController {
         imageDto.setId(image.getId());
         imageDto.setImageKey(image.getImageKey());
         imageDto.setImageTitle(image.getImageTitle());
-        imageDto.setFilePath(image.getFilePath());
         imageDto.setOriginalFileName(image.getOriginalFileName());
+
+        // Convert image file to Base64 and add it to DTO
+        if (image.getFilePath() != null && !image.getFilePath().isEmpty()) {
+            imageDto.setImageBase64(convertImageToBase64(image.getFilePath()));
+        } else {
+            imageDto.setImageBase64(null); // Handle missing images
+        }
+
         return imageDto;
     }
+
 
     private TableEntityDto toTableEntityDto(TableEntity tableEntity) {
         TableEntityDto tableEntityDto = new TableEntityDto();
@@ -152,6 +162,15 @@ public class FormController {
         tableQuestionDto.setId(tableQuestion.getId());
         tableQuestionDto.setQuestions(tableQuestion.getQuestions());
         return tableQuestionDto;
+    }
+
+    private String convertImageToBase64(String imagePath) {
+        try {
+            byte[] imageBytes = Files.readAllBytes(Paths.get(imagePath));
+            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            return null; // Handle errors properly in production
+        }
     }
 
 

@@ -7,6 +7,7 @@ import com.mct.dms.services.AuditLogService;
 import lombok.AllArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -62,4 +63,19 @@ public class AuditLogController {
             throw new RuntimeException("Invalid date format. Use yyyy-MM-dd.");
         }
     }
+
+
+    @GetMapping("/user-date-range")
+    public ResponseEntity<List<AuditLogResponseDto>> getLogsByUserAndTimeRange(
+            @RequestParam String userEmail,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+     //   log.info("Received request for logs: user={}, start={}, end={}",
+        //        userEmail, dateFormat.format(startDate), dateFormat.format(endDate));
+
+        return ResponseEntity.ok(auditLogService.getLogsByUserAndTimeRange(userEmail, startDate, endDate));
+    }
+
 }

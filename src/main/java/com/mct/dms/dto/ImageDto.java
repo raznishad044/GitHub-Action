@@ -71,4 +71,7 @@ public class ImageDto {
                 ", originalFileName='" + originalFileName + '\'' +
                 '}';
     }
+
+    public void setImageBase64(String s) {
+    }
 }
