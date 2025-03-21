@@ -1,6 +1,7 @@
 package com.mct.dms.dto;
 
 
+import java.util.Arrays;
 
 public class ImageDto {
 
@@ -9,6 +10,15 @@ public class ImageDto {
     private String imageTitle;
     private String filePath;
     private String originalFileName;
+    private byte[] imageBytes;
+
+    public byte[] getImageBytes() {
+        return imageBytes;
+    }
+
+    public void setImageBytes(byte[] imageBytes) {
+        this.imageBytes = imageBytes;
+    }
 
     public Long getId() {
         return id;
@@ -50,15 +60,18 @@ public class ImageDto {
         this.originalFileName = originalFileName;
     }
 
-    public ImageDto(Long id, String imageKey, String imageTitle, String filePath, String originalFileName) {
+
+
+    public ImageDto() {
+    }
+
+    public ImageDto(Long id, String imageKey, String imageTitle, String filePath, String originalFileName, byte[] imageBytes) {
         this.id = id;
         this.imageKey = imageKey;
         this.imageTitle = imageTitle;
         this.filePath = filePath;
         this.originalFileName = originalFileName;
-    }
-
-    public ImageDto() {
+        this.imageBytes = imageBytes;
     }
 
     @Override
@@ -69,9 +82,7 @@ public class ImageDto {
                 ", imageTitle='" + imageTitle + '\'' +
                 ", filePath='" + filePath + '\'' +
                 ", originalFileName='" + originalFileName + '\'' +
+                ", imageBytes=" + Arrays.toString(imageBytes) +
                 '}';
-    }
-
-    public void setImageBase64(String s) {
     }
 }

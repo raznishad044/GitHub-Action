@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
@@ -134,14 +135,16 @@ public class FormController {
         imageDto.setImageKey(image.getImageKey());
         imageDto.setImageTitle(image.getImageTitle());
         imageDto.setOriginalFileName(image.getOriginalFileName());
-
-        // Convert image file to Base64 and add it to DTO
+//         imageDto.setFilePath(image.getFilePath());
         if (image.getFilePath() != null && !image.getFilePath().isEmpty()) {
-            imageDto.setImageBase64(convertImageToBase64(image.getFilePath()));
-        } else {
-            imageDto.setImageBase64(null); // Handle missing images
+            try {
+                byte[] imageBytes = Files.readAllBytes(Paths.get(image.getFilePath()));
+                imageDto.setImageBytes(imageBytes); // Set image as byte array
+            } catch (IOException e) {
+                e.printStackTrace();
+                imageDto.setImageBytes(null);
+            }
         }
-
         return imageDto;
     }
 
