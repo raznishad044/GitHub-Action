@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -113,6 +114,11 @@ public class DepartmentService {
     /**
      * Delete a department by department name
      */
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName(); // Assuming the username is the email
+    }
   
     @Transactional
     public void deleteDepartmentDetails(String departmentName) {
@@ -146,7 +152,7 @@ public class DepartmentService {
             // Finally, delete the department
             departmentRepository.deleteById(department.getId());
             log.info("Department with name {} has been successfully deleted.", departmentName);
-            auditLogService.logAction("Department deleted", "Department", department.getId(), department.getCreatedBy());
+            auditLogService.logAction("Department deleted", "Department", department.getId(), getLoggedInUserEmail());
         } else {
             throw new IllegalArgumentException("Department with name " + departmentName + " not found.");
         }
@@ -210,7 +216,7 @@ public class DepartmentService {
         }).collect(Collectors.toList());
 
         List<Department> savedDepartments = departmentRepository.saveAll(departments);
-        savedDepartments.forEach(department -> auditLogService.logAction("Department added in bulk", "Department", department.getId(), email));
+        savedDepartments.forEach(department -> auditLogService.logAction("Department added in bulk", "Department", department.getId(), getLoggedInUserEmail()));
         return savedDepartments;
     }
 

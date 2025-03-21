@@ -24,4 +24,12 @@ public interface AuditLogRepository extends JpaRepository<AuditLog,Long> {
 
     @Query("SELECT a FROM AuditLog a WHERE a.timestamp BETWEEN :startDate AND :endDate")
     List<AuditLog> findByTimestampBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    @Query("SELECT a FROM AuditLog a WHERE a.userEmail = :userEmail AND a.timestamp BETWEEN :startDate AND :endDate")
+    List<AuditLog> findByUserEmailAndTimestampBetween(
+            @Param("userEmail") String userEmail,
+            @Param("startDate") Date startDate,
+            @Param("endDate") Date endDate
+    );
+
 }
