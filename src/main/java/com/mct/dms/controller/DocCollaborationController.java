@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.constant.Constants;
@@ -30,7 +31,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
-@RequestMapping("/api/collab")
+@RequestMapping("/collab")
 @RequiredArgsConstructor
 @Slf4j
 public class DocCollaborationController {
@@ -93,7 +94,7 @@ public class DocCollaborationController {
 	 * @return DocCollaborationAudit
 	 * @throws InvocationTargetException
 	 * @throws IllegalAccessException
-	 */	
+	 */
 
 	@PostMapping("audit")
 	public ResponseEntity<CollabResponse<DocCollaborationAudit>> addCollabAuditOperation(
@@ -199,7 +200,6 @@ public class DocCollaborationController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 
-
 	}
 
 	// step 3: use
@@ -229,6 +229,63 @@ public class DocCollaborationController {
 			logger.error("Error fetching collaboration audit details  method getCollabAuditByDocId {}: {}",
 					e.getMessage(), e);
 			response.setMessage("\"Error fetching collaboration audit details for Document ID:" + docId);
+			response.setData(null);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+			response.setStatusCode(500);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
+	}
+
+	// use for filter by status,docId and collaborationId
+
+	@GetMapping("/audit/filter")
+	public ResponseEntity<CollabResponse<List<DocCollaborationAudit>>> getCollabAuditFilterByValue(
+
+			@RequestParam(required = false) Long docId, @RequestParam(required = false) Long initiateId,
+			@RequestParam(required = false) String status) {
+
+		CollabResponse<List<DocCollaborationAudit>> response = new CollabResponse<>();
+
+		try {
+			List<DocCollaborationAudit> collaborationAudit = docCollaborationService.getCollabAuditFilterByValue(docId,
+					initiateId, status);
+
+			if (collaborationAudit == null || collaborationAudit.isEmpty()) {
+				response.setData(null);
+				response.setStatus(HttpStatus.NOT_FOUND);
+				response.setStatusCode(404);
+				response.setMessage("No audit details found for the given filter values: docId=" + docId
+						+ ", initiateId=" + initiateId + ", status=" + status);
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+			}
+
+			// Validate if any audit entry matches the required criteria
+			boolean isValidAudit = collaborationAudit.stream()
+					.anyMatch(audit -> (audit.getDocumentId() != null || audit.getDocCollaborationId() != null)
+							|| status.equals(audit.getStatus()));
+
+			if (isValidAudit) {
+				response.setData(collaborationAudit);
+				response.setStatus(HttpStatus.OK);
+				response.setStatusCode(200);
+				response.setMessage("Collaboration audit details retrieved successfully for: docId=" + docId
+						+ ", initiateId=" + initiateId + ", status=" + status);
+				return ResponseEntity.ok(response);
+			} else {
+				response.setData(null);
+				response.setStatus(HttpStatus.NO_CONTENT);
+				response.setStatusCode(204);
+				response.setMessage("No matching audit details found for: docId=" + docId + ", initiateId=" + initiateId
+						+ ", status=" + status);
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(response);
+			}
+
+		} catch (Exception e) {
+			logger.error("Error fetching collaboration audit details for docId={}, initiateId={}, status={}: {}", docId,
+					initiateId, status, e.getMessage(), e);
+
+			response.setMessage("Error fetching collaboration audit details for: docId=" + docId + ", initiateId="
+					+ initiateId + ", status=" + status);
 			response.setData(null);
 			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 			response.setStatusCode(500);
