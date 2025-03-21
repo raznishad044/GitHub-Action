@@ -80,7 +80,7 @@ public class FormService {
     @Autowired
     private Environment env;
 
-    @Value("${dms.base-folder-path}")
+    @Value("${files.storage}")
     private String uploadPath;
 
     @Value("${app.base-url-frontend}")

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.constant.Constants;
@@ -21,6 +22,7 @@ import com.mct.dms.dto.CollabResponse;
 import com.mct.dms.entities.DocCollaboration;
 import com.mct.dms.entities.DocCollaborationAudit;
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.repositories.DocCollaborationRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.DocCollaborationService;
 
@@ -29,13 +31,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
-@RequestMapping("/api/collab")
+@RequestMapping("/collab")
 @RequiredArgsConstructor
 @Slf4j
 public class DocCollaborationController {
 
 	private final DocCollaborationService docCollaborationService;
 	private final DocumentRepository documentRepository;
+	private final DocCollaborationRepository docCollaborationRepository;
 
 	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
 	// 1 step : use
@@ -52,6 +55,13 @@ public class DocCollaborationController {
 	public ResponseEntity<CollabResponse<DocCollaboration>> startCollaboration(
 			@RequestBody DocCollaboration docCollaboration) throws IllegalAccessException, InvocationTargetException {
 		logger.info("Initiating collaboration for document: {}", docCollaboration);
+		DocCollaboration collaborationById = docCollaborationRepository
+				.findCollabInitiateByDocId(docCollaboration.getDocumentId());
+		if (collaborationById != null && collaborationById.getDocumentId().equals(docCollaboration.getDocumentId())) {
+			throw new RuntimeException(
+					"Collaboration already existed for Document ID: " + docCollaboration.getDocumentId());
+		}
+
 		Optional<DocumentEntity> optional = documentRepository.findById(docCollaboration.getDocumentId());
 		DocumentEntity docEntity = optional.orElseThrow(() -> new EntityNotFoundException(
 				"Document with ID " + docCollaboration.getDocumentId() + " not found."));
@@ -84,7 +94,7 @@ public class DocCollaborationController {
 	 * @return DocCollaborationAudit
 	 * @throws InvocationTargetException
 	 * @throws IllegalAccessException
-	 */	
+	 */
 
 	@PostMapping("audit")
 	public ResponseEntity<CollabResponse<DocCollaborationAudit>> addCollabAuditOperation(
@@ -177,6 +187,7 @@ public class DocCollaborationController {
 				response.setStatusCode(400);
 				response.setMessage("No Collaboration exists for Document ID:" + docId);
 				return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
 			}
 
 		} catch (Exception e) {
@@ -224,4 +235,62 @@ public class DocCollaborationController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}
+
+	// use for filter by status,docId and collaborationId
+
+	@GetMapping("/audit/filter")
+	public ResponseEntity<CollabResponse<List<DocCollaborationAudit>>> getCollabAuditFilterByValue(
+
+			@RequestParam(required = false) Long docId, @RequestParam(required = false) Long initiateId,
+			@RequestParam(required = false) String status) {
+
+		CollabResponse<List<DocCollaborationAudit>> response = new CollabResponse<>();
+
+		try {
+			List<DocCollaborationAudit> collaborationAudit = docCollaborationService.getCollabAuditFilterByValue(docId,
+					initiateId, status);
+
+			if (collaborationAudit == null || collaborationAudit.isEmpty()) {
+				response.setData(null);
+				response.setStatus(HttpStatus.NOT_FOUND);
+				response.setStatusCode(404);
+				response.setMessage("No audit details found for the given filter values: docId=" + docId
+						+ ", initiateId=" + initiateId + ", status=" + status);
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+			}
+
+			// Validate if any audit entry matches the required criteria
+			boolean isValidAudit = collaborationAudit.stream()
+					.anyMatch(audit -> (audit.getDocumentId() != null || audit.getDocCollaborationId() != null)
+							|| status.equals(audit.getStatus()));
+
+			if (isValidAudit) {
+				response.setData(collaborationAudit);
+				response.setStatus(HttpStatus.OK);
+				response.setStatusCode(200);
+				response.setMessage("Collaboration audit details retrieved successfully for: docId=" + docId
+						+ ", initiateId=" + initiateId + ", status=" + status);
+				return ResponseEntity.ok(response);
+			} else {
+				response.setData(null);
+				response.setStatus(HttpStatus.NO_CONTENT);
+				response.setStatusCode(204);
+				response.setMessage("No matching audit details found for: docId=" + docId + ", initiateId=" + initiateId
+						+ ", status=" + status);
+				return ResponseEntity.status(HttpStatus.NO_CONTENT).body(response);
+			}
+
+		} catch (Exception e) {
+			logger.error("Error fetching collaboration audit details for docId={}, initiateId={}, status={}: {}", docId,
+					initiateId, status, e.getMessage(), e);
+
+			response.setMessage("Error fetching collaboration audit details for: docId=" + docId + ", initiateId="
+					+ initiateId + ", status=" + status);
+			response.setData(null);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+			response.setStatusCode(500);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
+	}
+
 }

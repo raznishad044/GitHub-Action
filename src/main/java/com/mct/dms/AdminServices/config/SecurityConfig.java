@@ -6,6 +6,7 @@ import com.mct.dms.security.AuthTokenFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -40,6 +41,9 @@ public class SecurityConfig {
     @Autowired
     private UserDetailsServiceImpl userDetailsServiceImpl;
 
+    @Value("${app.cors.allowed-origins}")
+    private String allowedOrigins;
+
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -54,7 +58,8 @@ public class SecurityConfig {
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000","http://localhost:3000", "http://localhost:3001","http://localhost:8080","https://web-sandbox.oaiusercontent.com"));
+        List<String> originsList = Arrays.asList(allowedOrigins.split(","));
+        corsConfiguration.setAllowedOrigins(originsList);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         corsConfiguration.setAllowedHeaders(List.of("*"));
         corsConfiguration.setAllowCredentials(true);
@@ -63,6 +68,19 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", corsConfiguration);
         return new CorsFilter(source);
     }
+
+//    @Bean
+//    public CorsFilter corsFilter() {
+//        CorsConfiguration corsConfiguration = new CorsConfiguration();
+//        corsConfiguration.setAllowedOrigins(List.of("http://192.168.100.167:3000","http://localhost:3000", "http://localhost:3001","http://localhost:8080","https://web-sandbox.oaiusercontent.com"));
+//        corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+//        corsConfiguration.setAllowedHeaders(List.of("*"));
+//        corsConfiguration.setAllowCredentials(true);
+//
+//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+//        source.registerCorsConfiguration("/**", corsConfiguration);
+//        return new CorsFilter(source);
+//    }
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -75,17 +93,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**", "/forgotPassword/**", "/api/**", "/extractor/**", "/h2-console/**",
-                "/users/set-password", "/department/**", "/document/**", "/users/**", "/controller/**",
-                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**"
+                "/auth/**","/delivery/**","/collab/**"
 
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
-                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
                 "/swagger-ui/index.html"
         );
 
@@ -110,6 +123,12 @@ public class SecurityConfig {
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**", "/metadata/**"
+                ,"/extractor/**",
+                "/users/set-password", "/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**","/invite/**","/view-document","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**"
         );
 
         httpSecurity
@@ -125,13 +144,13 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(editorEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
                         .requestMatchers(thymeleafEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
                         .requestMatchers(metadataEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
                         .requestMatchers(authenticatedEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).authenticated()
