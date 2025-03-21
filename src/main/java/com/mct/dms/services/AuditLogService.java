@@ -128,6 +128,29 @@ public class AuditLogService {
                 .collect(Collectors.toList());
     }
 
-    
+    public List<AuditLog> getAuditLogsByDateRange(Date startDate, Date endDate) {
+        return auditLogRepository.findByDateRange(startDate, endDate);
+    }
+
+    public List<AuditLogResponseDto> getLogsByFilters(String entityType, String userEmail, Date startDate, Date endDate) {
+        List<AuditLog> logs = auditLogRepository.findByEntityTypeAndUserEmailAndDateRange(entityType, userEmail, startDate, endDate);
+        return logs.stream().map(this::toDto).collect(Collectors.toList());
+    }
+
+    private AuditLogResponseDto toDto(AuditLog log) {
+        AuditLogResponseDto dto = new AuditLogResponseDto();
+        dto.setId(log.getId());
+        dto.setEntityType(log.getEntityType());
+        dto.setUserEmail(log.getUserEmail());
+        dto.setAction(log.getAction());
+        dto.setTimestamp(log.getTimestamp());
+        return dto;
+    }
+
+    public List<AuditLogResponseDto> getLogsByUserEmailAndDateRange(String userEmail, Date startDate, Date endDate) {
+        List<AuditLog> logs = auditLogRepository.findByUserEmailAndDateRange(userEmail, startDate, endDate);
+        return logs.stream().map(this::toDto).collect(Collectors.toList());
+    }
+
 
 }

@@ -78,4 +78,42 @@ public class AuditLogController {
         return ResponseEntity.ok(auditLogService.getLogsByUserAndTimeRange(userEmail, startDate, endDate));
     }
 
+    @GetMapping("/all/by-date-range")
+    public ResponseEntity<List<AuditLog>> getAuditLogsByDateRange(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+
+        List<AuditLog> logs = auditLogService.getAuditLogsByDateRange(startDate, endDate);
+        return ResponseEntity.ok(logs);
+    }
+
+    @GetMapping("/user/search")
+    public ResponseEntity<List<AuditLogResponseDto>> getLogsByFilters(
+            @RequestParam String entityType,
+            @RequestParam String userEmail,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+
+        List<AuditLogResponseDto> logs = auditLogService.getLogsByFilters(entityType, userEmail, startDate, endDate);
+
+        if (logs.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(logs);
+    }
+
+
+//    @GetMapping("/user-email/date-range/{userEmail}")
+//    public ResponseEntity<List<AuditLogResponseDto>> getLogsByUserEmailAndDateRange(
+//            @PathVariable String userEmail,
+//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+//
+//        List<AuditLogResponseDto> logs = auditLogService.getLogsByUserEmailAndDateRange(userEmail, startDate, endDate);
+//
+//        if (logs.isEmpty()) {
+//            return ResponseEntity.noContent().build();
+//        }
+//        return ResponseEntity.ok(logs);
+//    }
 }
