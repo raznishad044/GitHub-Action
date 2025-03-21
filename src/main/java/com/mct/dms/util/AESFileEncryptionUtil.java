@@ -3,7 +3,9 @@ package com.mct.dms.util;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.ByteBuffer;
 import java.util.Base64;
 
 public class AESFileEncryptionUtil {
@@ -16,12 +18,7 @@ public class AESFileEncryptionUtil {
         return keyGen.generateKey();
     }
 
-    // Encrypt File
-    public static byte[] encryptFile(byte[] fileBytes, SecretKey secretKey) throws Exception {
-        Cipher cipher = Cipher.getInstance(AES);
-        cipher.init(Cipher.ENCRYPT_MODE, secretKey);
-        return cipher.doFinal(fileBytes);
-    }
+
 
     // Convert SecretKey to Base64 String (for storing in DB)
     public static String encodeKey(SecretKey secretKey) {
@@ -34,12 +31,39 @@ public class AESFileEncryptionUtil {
         return new SecretKeySpec(decodedKey, 0, decodedKey.length, AES);
     }
 
-    // Decrypt File
-    public static byte[] decryptFile(byte[] encryptedBytes, SecretKey secretKey) throws Exception {
-        Cipher cipher = Cipher.getInstance("AES");
-        cipher.init(Cipher.DECRYPT_MODE, secretKey);
-        return cipher.doFinal(encryptedBytes);
+
+    public static byte[] encryptFile(byte[] fileBytes, SecretKey secretKey, byte[] iv) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+        IvParameterSpec ivSpec = new IvParameterSpec(iv);
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivSpec);
+
+        byte[] encryptedData = cipher.doFinal(fileBytes);
+
+        // Prepend IV to encrypted data
+        ByteBuffer byteBuffer = ByteBuffer.allocate(iv.length + encryptedData.length);
+        byteBuffer.put(iv);
+        byteBuffer.put(encryptedData);
+        return byteBuffer.array();
     }
+
+
+    public static byte[] decryptFile(byte[] encryptedBytes, SecretKey secretKey) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+
+        // Extract IV from the encrypted file
+        ByteBuffer byteBuffer = ByteBuffer.wrap(encryptedBytes);
+        byte[] iv = new byte[16]; // IV is always 16 bytes for AES
+        byteBuffer.get(iv);
+
+        byte[] actualEncryptedData = new byte[byteBuffer.remaining()];
+        byteBuffer.get(actualEncryptedData);
+
+        IvParameterSpec ivSpec = new IvParameterSpec(iv);
+        cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec);
+
+        return cipher.doFinal(actualEncryptedData);
+    }
+
 
 }
 

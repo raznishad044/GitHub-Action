@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -243,7 +244,13 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
 
     private byte[] encryptAndSaveFile(MultipartFile file, SecretKey secretKey, String filePath) throws Exception {
         byte[] fileBytes = file.getBytes();
-        byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey);
+        // Generate a random IV (Initialization Vector)
+        byte[] iv = new byte[16];
+        new SecureRandom().nextBytes(iv); // Generate a secure IV
+
+// Encrypt the file using AES with IV
+        byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
+
 
         // Save encrypted file
         File destinationFile = new File(filePath);
@@ -478,7 +485,13 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
             String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey); // Storeable key
 
-            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(file.getBytes(), secretKey);
+            // Generate a random IV
+            byte[] iv = new byte[16];
+            new SecureRandom().nextBytes(iv);
+
+            byte[] fileBytes = file.getBytes();
+
+            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
 
             Files.write(targetPath, encryptedBytes);
             log.info("Encrypted file saved: " + file.getOriginalFilename());
@@ -617,19 +630,33 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     }
 
     public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
-        return documentRepository.searchFilesByName(searchTerm);
+        // Get the logged-in user's email
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = auth.getName();
+
+        return documentRepository.searchFilesByNameAndUser(searchTerm, loggedInUserEmail);
     }
 
     public List<DocumentSearchDto> searchDocumentsByKeyword(String keyword) {
-        return documentRepository.findByKeywordContainingIgnoreCase(keyword);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = auth.getName();
+        return documentRepository.findByKeywordContainingIgnoreCase(keyword, loggedInUserEmail);
     }
 
     public List<DocumentSearchDto> searchDocumentsByVersion(BigDecimal version) {
-        return documentRepository.findByVersion(version);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = auth.getName();
+
+        // Fetch documents created by the logged-in user with the specified version
+        return documentRepository.findByVersion(version, loggedInUserEmail);
     }
 
     public List<DocumentSearchDto> searchDocumentsByDateRange(Date startDate, Date endDate) {
-        return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String loggedInUserEmail = auth.getName();
+
+        // Fetch documents created by the logged-in user within the date range
+        return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate, loggedInUserEmail);
     }
 
     public File getFileByDocumentId(Long documentId) {

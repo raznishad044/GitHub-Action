@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -345,7 +346,13 @@ public class DocumentPermissionWithDataController {
             SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
 
             // Encrypt file
-            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey);
+            // Generate a random IV (Initialization Vector)
+            byte[] iv = new byte[16];
+            new SecureRandom().nextBytes(iv); // Generate a secure IV
+
+// Encrypt file with IV
+            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
+
 
             // Overwrite the original file with encrypted content
             Files.write(filePath, encryptedBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
