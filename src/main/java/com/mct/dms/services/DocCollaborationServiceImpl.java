@@ -6,12 +6,18 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.mct.dms.constant.Constants;
@@ -47,13 +53,15 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	 * insert initial task details
 	 */
 
+	@Autowired
+	private AuditLogService auditLogService;
 
 	private String generateDocumentUrlForView(DocumentEntity document) {
-		return collabWorkflowUrl + "/collaboration_workflow/" ;
+		return collabWorkflowUrl + "/collaboration_workflow/";
 	}
 
 	private String generateDocumentUrlForOberserver(DocumentEntity document) {
-		return collabWorkflowUrl + "/collaboration_observed/" ;
+		return collabWorkflowUrl + "/collaboration_observed/";
 	}
 
 	@Override
@@ -103,22 +111,28 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		if (collaboratorsUsers != null) {
 			notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaboration.getDocumentId(),
 					"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
-							+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
-
+							+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: "
+							+ audit.getWorkflowEditUrl());
 
 		}
 
 		String documentViewUrl = documentEntity.map(this::generateDocumentUrlForView).orElse("");
 
 // Send notification to initiator
-		notificationService.sendNotificationToUsers(
-				Collections.singletonList(initiator.getId()),
+		notificationService.sendNotificationToUsers(Collections.singletonList(initiator.getId()),
 				docCollaboration.getDocumentId(),
 				"You have initiated a collaboration for the '"
 						+ docCollaboration.getDocumentName()
 						+ "'. You can view the document here: " + documentViewUrl +docCollaboration.getDocumentId()
 		);
-		return collaboration;
+		auditLogService.logAction("Doc collaboration is initiated","Collaboration",docCollaboration.getId(),getLoggedInUserEmail());
+
+						return collaboration;
+	}
+
+	private String getLoggedInUserEmail() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		return authentication.getName(); // Assuming the username is the email
 	}
 
 	// 4 step :use
@@ -206,7 +220,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (docCollaboration.getCollaborators().values() != null) {
 				notificationService.sendNotificationToUsers(collaboratorsUsers, docCollaborationAudit.getDocumentId(),
 						"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
-								+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + audit.getWorkflowEditUrl());
+								+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: "
+								+ audit.getWorkflowEditUrl());
 
 			}
 
@@ -267,11 +282,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			} else if (docCollaborationAudit.getApprovers() != null
 					&& !docCollaborationAudit.getApprovers().isEmpty()) {
 				notificationService.sendNotificationToUsers(approverUsers, docCollaborationAudit.getDocumentId(),
-						"A document approval has been initiated for '"
-								+ docCollaborationAudit.getDocumentName()
+						"A document approval has been initiated for '" + docCollaborationAudit.getDocumentName()
 								+ "'. You have been assigned as an approver. You can view the document here: "
 								+ audit.getWorkflowApprovalUrl());
-
 
 			}
 
@@ -356,7 +369,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 					notificationService.sendNotificationToUsers(collaboratorsUsers,
 							docCollaborationAudit.getDocumentId(),
 							"A new document collaboration has started, and you have been assigned as a collaborator to edit the document '"
-									+ docCollaboration.getDocumentName() + "'. You can edit it using the following link: " + auditObj.getWorkflowEditUrl());
+									+ docCollaboration.getDocumentName()
+									+ "'. You can edit it using the following link: " + auditObj.getWorkflowEditUrl());
 
 				}
 
@@ -367,6 +381,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.updateCompleteActionInCollabAudit(docCollaborationAudit.getDocCollaborationId());
 				log.info("Collaboration has been completed for Document ID : " + docCollaboration.getDocumentId()
 						+ " and marked all the required status in Audit records as COMPLETED");
+				auditLogService.logAction("Collaboration completed","Collaboration",null,getLoggedInUserEmail());
 
 			}
 		}
@@ -378,11 +393,18 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	// optional: use
 	// use for fetch all audit collaboration
 
+	/*
+	 * @Override public List<DocCollaborationAudit> getAllCollabAudit() {
+	 * log.info("Fetching collaboration audit records: getAllCollabAudit: {}");
+	 * List<DocCollaborationAudit> docCollaborationAudits =
+	 * docCollaborationAuditRepository.findAll(); return docCollaborationAudits; }
+	 */
 	@Override
 	public List<DocCollaborationAudit> getAllCollabAudit() {
-		log.info("Fetching collaboration audit records: getAllCollabAudit: {}");
-		List<DocCollaborationAudit> docCollaborationAudits = docCollaborationAuditRepository.findAll();
-		return docCollaborationAudits;
+		log.info("Fetching collaboration audit records in descending order: getAllCollabAudit");
+
+		// Fetch all records sorted by 'id' in descending order
+		return docCollaborationAuditRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
 	}
 
 	// optional:use
@@ -390,8 +412,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 	@Override
 	public List<DocCollaboration> getAllCollabInitiates() {
-		List<DocCollaboration> docCollaborations = docCollaborationRepository.findAll();
-		return docCollaborations;
+		log.info("Fetching collaboration initiated records in descending order: getAllCollabInitiates");
+		// Fetch all records sorted by 'id' in descending order
+		return docCollaborationRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
 	}
 
 	// step 2: use
@@ -409,4 +432,16 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 				.orElse(Collections.emptyList());
 	}
 
+	// use for filter by status,docId and collaborationId
+	@Override
+	public List<DocCollaborationAudit> getCollabAuditFilterByValue(Long docId, Long initiateId, String status) {
+		// Fetch all records first
+		List<DocCollaborationAudit> allAudits = docCollaborationAuditRepository.findAll();
+
+		// Apply filtering using Stream API
+		return allAudits.stream().filter(audit -> docId == null || Objects.equals(audit.getDocumentId(), docId))
+				.filter(audit -> initiateId == null || Objects.equals(audit.getDocCollaborationId(), initiateId))
+				.filter(audit -> status == null || Objects.equals(audit.getStatus(), status)) // Fix: Safe comparison
+				.collect(Collectors.toList());
+	}
 }

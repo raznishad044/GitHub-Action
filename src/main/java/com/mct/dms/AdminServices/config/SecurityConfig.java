@@ -93,13 +93,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**", "/forgotPassword/**", "/extractor/**",
-                "/users/set-password", "/document/**", "/users/**", "/controller/**",
-                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**"
-
+                "/auth/**", "/forgotPassword/**",
+                "/users/set-password"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -114,7 +109,7 @@ public class SecurityConfig {
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
                 "/files", "/saveas", "/rename", "/reference", "/history", "/historydata", "/restore",
-                "openEditor.html", "login.html","/downloadFile/**"
+               "/downloadFile/**"
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
@@ -133,6 +128,13 @@ public class SecurityConfig {
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**", "/metadata/**"
+                ,"/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**",
+                "/auth/**","/delivery/**","/collab/**", "/extractor/**"
+
         );
 
         httpSecurity

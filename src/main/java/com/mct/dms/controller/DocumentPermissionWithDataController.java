@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -19,6 +20,7 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.responseDto.DocumentBulkUploadResponse;
 import com.mct.dms.responseDto.DocumentResponseDto;
+import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.AutomationWorkflowService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.DocumentFileService;
@@ -65,6 +67,8 @@ public class DocumentPermissionWithDataController {
     private static final Logger log = LoggerFactory.getLogger(DocumentPermissionWithDataController.class);
 
 
+    @Autowired
+    private AuditLogService auditLogService;
 
 
     @Autowired
@@ -314,6 +318,7 @@ public class DocumentPermissionWithDataController {
             // Overwrite the encrypted file with the decrypted content
             Files.write(filePath, decryptedData);
             document.setEncrypted(false);
+            auditLogService.logAction("Document decrypted successfully","Document",documentId,getLoggedInUserEmail());
 
             return ResponseEntity.ok("File decrypted successfully at: " + filePath.toString());
         } catch (Exception e) {
@@ -341,7 +346,13 @@ public class DocumentPermissionWithDataController {
             SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
 
             // Encrypt file
-            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey);
+            // Generate a random IV (Initialization Vector)
+            byte[] iv = new byte[16];
+            new SecureRandom().nextBytes(iv); // Generate a secure IV
+
+// Encrypt file with IV
+            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
+
 
             // Overwrite the original file with encrypted content
             Files.write(filePath, encryptedBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
@@ -351,12 +362,15 @@ public class DocumentPermissionWithDataController {
             document.setEncryptionKey(encodedKey);
             document.setEncrypted(true);
             documentRepository.save(document);
+            auditLogService.logAction("Document encrypted successfully","Document",documentId,getLoggedInUserEmail());
 
             return ResponseEntity.ok("Document encrypted successfully.");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error encrypting document.");
         }
     }
+
+
 
     @GetMapping("/encryption-status/{documentId}")
     public ResponseEntity<Map<String, Object>> getEncryptionStatus(@PathVariable Long documentId) {
@@ -367,6 +381,11 @@ public class DocumentPermissionWithDataController {
         response.put("isEncrypted", isEncrypted);
 
         return ResponseEntity.ok(response);
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName(); // Assuming the username is the email
     }
 
     @GetMapping("/user-access/{userId}")

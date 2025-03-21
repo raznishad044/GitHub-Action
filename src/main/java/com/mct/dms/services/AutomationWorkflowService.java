@@ -123,8 +123,8 @@ public class AutomationWorkflowService {
         template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
-        auditLogService.logAction("Workflow assigned to document", "Document", null, template.getCreatedBy());
-        return new AutomationWorkflowResponse("Workflow template created successfully", "Pending");
+        auditLogService.logAction("Automation workflow template created successfully", "Document", null, template.getCreatedBy());
+        return new AutomationWorkflowResponse("Automation workflow template created successfully", "Pending");
     }
 
     private boolean isValidWorkflowType(WorkflowType workflowType) {
@@ -241,7 +241,7 @@ public class AutomationWorkflowService {
         automationWorkflowStatusRepository.save(automationWorkflowStatus);
 
         log.info("Workflow assigned to document '{}'", document.getFileName());
-        auditLogService.logAction("Workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
+        auditLogService.logAction("Automation workflow assigned to document", "Document", document.getId(), loggedInUserEmail);
 
         String documentUrl = generateDocumentUrlForView(document);
 
@@ -337,7 +337,7 @@ public class AutomationWorkflowService {
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
         }
-        auditLogService.logAction("Workflow processed", "Document", document.getId(), loggedInUserEmail);
+        auditLogService.logAction("Automation workflow in  processed", "Document", document.getId(), loggedInUserEmail);
     }
 
     private void saveApprovalWorkflow(DocumentEntity document, List<Long> userIds) {
@@ -489,7 +489,7 @@ public class AutomationWorkflowService {
             updateDocumentStatus(document, workflowType);
             updateWorkflowDetailsStatus(document.getId(), workflowType, "Completed");
             document.setWorkflowTemplate(null);
-            auditLogService.logAction("Document status updated", "Document", document.getId(), getLoggedInUserEmail());
+            auditLogService.logAction("Automation workflow is completed", "Document", document.getId(), getLoggedInUserEmail());
         } else {
             document.setStatus("Pending");
         }

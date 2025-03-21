@@ -20,4 +20,6 @@ public interface DocCollaborationService {
 
 	DocCollaboration getCollabInitiateByDocId(Long docId);
 
+	List<DocCollaborationAudit> getCollabAuditFilterByValue(Long docId, Long initiateId, String status);
+
 }

@@ -30,24 +30,43 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     List<DocumentEntity> findByAssignToDepartments(Department department);
 
 
-    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.id,f.fileName, f.createdBy, f.createdDate, f.version) "
-            + "FROM DocumentEntity f WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) ")
-    List<DocumentSearchDto> searchFilesByName(@Param("searchTerm") String searchTerm);
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.id, f.fileName, f.createdBy, f.createdDate, f.version) " +
+            "FROM DocumentEntity f " +
+            "WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
+            "AND f.createdBy = :createdBy")
+    List<DocumentSearchDto> searchFilesByNameAndUser(
+            @Param("searchTerm") String searchTerm,
+            @Param("createdBy") String createdBy);
+
 
     @Query("SELECT d.fileName FROM DocumentEntity d WHERE d.id = :id")
     String findFileNameById(Long id);
 
-    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id,d.fileName, d.createdBy, d.createdDate, d.version) " +
-            "FROM DocumentEntity d WHERE LOWER(d.keyword) LIKE LOWER(CONCAT('%', :keyword, '%'))")
-    List<DocumentSearchDto> findByKeywordContainingIgnoreCase(@Param("keyword") String keyword);
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d " +
+            "WHERE LOWER(d.keyword) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "AND d.createdBy = :createdBy")
+    List<DocumentSearchDto> findByKeywordContainingIgnoreCase(
+            @Param("keyword") String keyword,
+            @Param("createdBy") String createdBy);
 
-    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id,d.fileName, d.createdBy, d.createdDate, d.version) " +
-            "FROM DocumentEntity d WHERE d.version = :version")
-    List<DocumentSearchDto> findByVersion(@Param("version") BigDecimal version);
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d " +
+            "WHERE d.version = :version " +
+            "AND d.createdBy = :createdBy")
+    List<DocumentSearchDto> findByVersion(
+            @Param("version") BigDecimal version,
+            @Param("createdBy") String createdBy);
 
-    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id,d.fileName, d.createdBy, d.createdDate, d.version) " +
-            "FROM DocumentEntity d WHERE d.createdDate BETWEEN :startDate AND :endDate")
-    List<DocumentSearchDto> findDocumentsByCreatedDateBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
+
+    @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
+            "FROM DocumentEntity d " +
+            "WHERE d.createdDate BETWEEN :startDate AND :endDate " +
+            "AND d.createdBy = :createdBy")
+    List<DocumentSearchDto> findDocumentsByCreatedDateBetween(
+            @Param("startDate") Date startDate,
+            @Param("endDate") Date endDate,
+            @Param("createdBy") String createdBy);
 
     @Query("SELECT DISTINCT mv.document FROM MetadataValue mv " +
             "JOIN mv.label l " +

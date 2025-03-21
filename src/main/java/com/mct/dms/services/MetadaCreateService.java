@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,9 @@ public class MetadaCreateService {
 
     @Autowired
     private MetadataGroupRepo groupRepository;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Transactional
     public MetadataGroup2DTO createMetadataGroup(MetadataGroup2DTO requestDTO) {
@@ -59,7 +64,16 @@ public class MetadaCreateService {
         group.setLabels(labelList);
         group = groupRepository.save(group);
 
+        auditLogService.logAction("Metadata created successfully", "Document", null, getLoggedInUserEmail());
         return convertGroupToDTO(group);
+    }
+
+    public String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            return authentication.getName(); // Returns the email if it's set as username
+        }
+        return "Unknown User"; // Fallback in case authentication is null
     }
 
 

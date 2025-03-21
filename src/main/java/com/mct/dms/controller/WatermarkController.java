@@ -127,16 +127,12 @@ public class WatermarkController {
                     Files.write(dest.toPath(), content);
                 }
             };
-
-            // Save the watermarked document using the saveFile method
             documentService.saveFile(watermarkedFile, folderId);
 
-            // Get the logged-in user's email
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String loggedInUserEmail = authentication.getName();
 
-            // Log the action
-            auditLogService.logAction("ADD_WATERMARK", "Document", documentId, loggedInUserEmail);
+            auditLogService.logAction("DOCUMENT WATERMARKED SUCCESSFULLY", "Document", documentId, loggedInUserEmail);
 
             return ResponseEntity.ok("Watermarked PDF created and saved successfully: " + watermarkedFilePath);
         } catch (Exception e) {
