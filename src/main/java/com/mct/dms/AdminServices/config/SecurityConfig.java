@@ -93,23 +93,23 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**","/delivery/**","/collab/**"
-
+                "/auth/**", "/forgotPassword/**",
+                "/users/set-password"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
-                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
+                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
                 "/swagger-ui/index.html"
         );
 
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html", "/documents/**", "/web-apps/**", "/error",
                 "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor", "/", "/track/**", "/scripts/**", "/create/**", "/track/**",
+                "/editor/**", "/", "/track/**", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
                 "/files", "/saveas", "/rename", "/reference", "/history", "/historydata", "/restore",
-                "openEditor.html", "login.html"
+               "/downloadFile/**"
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
@@ -118,17 +118,23 @@ public class SecurityConfig {
         );
 
         List<String> metadataEndpoints = Arrays.asList(
-                "/details/**", "/EnhancedMetadata/**", "/metaSearch/**", "/metadata/**"
+                "/details/**", "/EnhancedMetadata/**", "/metaSearch/**", "/metadata/**",
+                "/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**"
         );
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**", "/metadata/**"
-                ,"/extractor/**",
-                "/users/set-password", "/document/**", "/users/**", "/controller/**",
+                ,"/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**","/invite/**","/view-document","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**"
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**",
+                "/auth/**","/delivery/**","/collab/**", "/extractor/**"
+
         );
 
         httpSecurity
@@ -144,7 +150,7 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(editorEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(thymeleafEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).authenticated()
