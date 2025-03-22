@@ -260,6 +260,7 @@ public class AutomationWorkflowService {
 
             AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
             assignment.setUser(user);
+            assignment.setWorkflowType(template.getWorkflowType().name());
             assignment.setWorkflowName(template.getRuleName());
             assignment.setDocumentId(document.getId());
             assignment.setInitiatedBy(document.getInitiator().getFullName());

@@ -23,6 +23,7 @@ public class AutomationWorkflowTemplate {
     @Enumerated(EnumType.STRING)
     private WorkflowProcessType workflowProcessType;
 
+    @Column(unique = true)
     private String ruleName;
 
     private String status;

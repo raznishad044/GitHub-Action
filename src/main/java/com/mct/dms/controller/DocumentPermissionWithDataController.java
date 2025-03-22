@@ -253,12 +253,6 @@ public class DocumentPermissionWithDataController {
         return ResponseEntity.ok(document);
     }
 
-//    @GetMapping("/user/email/{email}")
-//    public ResponseEntity<List<DocumentGetDto>> getDocumentsByUserEmail(@PathVariable String email) {
-//        List<DocumentGetDto> documents = documentFileService.getDocumentsByUserEmail(email);
-//        return ResponseEntity.ok(documents);
-//    }
-
     @GetMapping("/user/{email}")
     public ResponseEntity<List<DocumentGetDto>> getDocumentsByUserEmail(@PathVariable String email) {
         log.info("Received request to get documents for user with email: {}", email);
@@ -350,9 +344,7 @@ public class DocumentPermissionWithDataController {
             byte[] iv = new byte[16];
             new SecureRandom().nextBytes(iv); // Generate a secure IV
 
-// Encrypt file with IV
             byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
-
 
             // Overwrite the original file with encrypted content
             Files.write(filePath, encryptedBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
@@ -369,8 +361,6 @@ public class DocumentPermissionWithDataController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error encrypting document.");
         }
     }
-
-
 
     @GetMapping("/encryption-status/{documentId}")
     public ResponseEntity<Map<String, Object>> getEncryptionStatus(@PathVariable Long documentId) {

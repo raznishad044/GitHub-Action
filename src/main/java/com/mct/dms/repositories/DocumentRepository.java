@@ -5,12 +5,10 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-
 import com.mct.dms.entities.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import com.mct.dms.dto.DocumentSearchDto;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -29,31 +27,33 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 
     List<DocumentEntity> findByAssignToDepartments(Department department);
 
+    @Query("SELECT d.fileName FROM DocumentEntity d WHERE d.id = :id")
+    String findFileNameById(Long id);
 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(f.id, f.fileName, f.createdBy, f.createdDate, f.version) " +
             "FROM DocumentEntity f " +
             "WHERE LOWER(f.fileName) LIKE LOWER(CONCAT('%', :searchTerm, '%')) " +
-            "AND f.createdBy = :createdBy")
+            "AND f.createdBy = :createdBy " +
+            "AND f.archived = false ")  // Excludes archived documents)
     List<DocumentSearchDto> searchFilesByNameAndUser(
             @Param("searchTerm") String searchTerm,
             @Param("createdBy") String createdBy);
 
-
-    @Query("SELECT d.fileName FROM DocumentEntity d WHERE d.id = :id")
-    String findFileNameById(Long id);
-
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d " +
             "WHERE LOWER(d.keyword) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "AND d.createdBy = :createdBy")
+            "AND d.createdBy = :createdBy " +
+            "AND d.archived = false ") // Excludes archived documents
     List<DocumentSearchDto> findByKeywordContainingIgnoreCase(
             @Param("keyword") String keyword,
             @Param("createdBy") String createdBy);
 
+
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d " +
             "WHERE d.version = :version " +
-            "AND d.createdBy = :createdBy")
+            "AND d.createdBy = :createdBy " +
+            "AND d.archived = false ") // Excludes archived documents)
     List<DocumentSearchDto> findByVersion(
             @Param("version") BigDecimal version,
             @Param("createdBy") String createdBy);
@@ -62,7 +62,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     @Query("SELECT new com.mct.dms.dto.DocumentSearchDto(d.id, d.fileName, d.createdBy, d.createdDate, d.version) " +
             "FROM DocumentEntity d " +
             "WHERE d.createdDate BETWEEN :startDate AND :endDate " +
-            "AND d.createdBy = :createdBy")
+            "AND d.createdBy = :createdBy " +
+            "AND d.archived = false ") // Excludes archived documents)
     List<DocumentSearchDto> findDocumentsByCreatedDateBetween(
             @Param("startDate") Date startDate,
             @Param("endDate") Date endDate,

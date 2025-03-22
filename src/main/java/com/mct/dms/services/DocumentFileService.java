@@ -174,22 +174,18 @@ public class DocumentFileService {
                 Files.createDirectories(directoryPath);
             }
 
-            // Save the file to the specified directory
             Path filePath = Paths.get(baseFolderPath, fileName);
             Files.write(filePath, file.getBytes());
 
-            // Set the file path in the document entity
             documentEntity.setFilePath(filePath.toString());
 
-
-            // documentEntity.setFileData(filePath.toString());
         } catch (Exception e) {
             throw new RuntimeException("Failed to read file content: " + fileName, e);
         }
 
         DocumentEntity savedDocument = documentRepository.save(documentEntity);
         auditLogService.logAction("Document saved  successfully", "Document", savedDocument.getId(), loggedInUsername);
-        // Save the document in the repository and return the saved document
+
         return documentRepository.save(documentEntity);
     }
 

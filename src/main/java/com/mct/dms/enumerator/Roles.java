@@ -1,4 +1,4 @@
-package com.mct.dms.entities;
+package com.mct.dms.enumerator;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
