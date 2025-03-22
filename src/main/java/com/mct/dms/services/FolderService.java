@@ -51,6 +51,15 @@ public class FolderService {
 
     @Transactional
     public Folder createFolder(FolderRequest folderRequest, Long parentId) throws IOException {
+        String loggedInUser = getLoggedInUsername();
+
+        // Check if the folder with the same name already exists for the logged-in user
+        boolean folderExists = folderRepository.existsByNameAndCreatedBy(folderRequest.getName(), loggedInUser);
+        if (folderExists) {
+            log.error("Folder with name '{}' already exists for user '{}'", folderRequest.getName(), loggedInUser);
+            throw new IllegalArgumentException("Duplicate folder is not allowed. Folder with the same name already exists.");
+        }
+
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
         folder.setCreateDate(new Date());

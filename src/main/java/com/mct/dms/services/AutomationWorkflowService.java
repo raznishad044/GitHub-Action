@@ -823,6 +823,7 @@ public class AutomationWorkflowService {
         return new UserAssignAutomationDto(
                 assignment.getId(),
                 assignment.getWorkflowName(),
+                assignment.getWorkflowType(),
                 assignment.getDocumentId(),
                 assignment.getInitiatedBy(),
                 assignment.getStatus(),

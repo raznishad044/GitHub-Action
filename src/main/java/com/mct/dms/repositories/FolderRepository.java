@@ -33,4 +33,7 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     @Query("SELECT f FROM Folder f WHERE f.createdBy = :userEmail AND f.archived = false")
     List<Folder> findAllByCreatedBy(@Param("userEmail") String userEmail);
 
+    boolean existsByNameAndCreatedBy(String name, String createdBy);
+
+
 }

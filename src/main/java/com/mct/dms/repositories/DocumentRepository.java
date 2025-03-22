@@ -136,6 +136,8 @@ List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail,
                                       List<DocumentEntity> findActiveDocuments(@Param("ids") List<Long> ids);
 
 
+    boolean existsByFileNameAndFolderIdAndCreatedBy(String fileName, Long folderId, String createdBy);
+
 
 }
 

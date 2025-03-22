@@ -469,6 +469,17 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
 
     for (MultipartFile file : files) {
         try {
+
+            String fileName = file.getOriginalFilename();
+
+            // Check if a document with the same name exists in the folder for this user
+            boolean documentExists = documentRepository.existsByFileNameAndFolderIdAndCreatedBy(fileName, folderId, email);
+
+            if (documentExists) {
+                log.warn("Duplicate file detected: {} by user {}", fileName, email);
+                responses.add(new DocumentBulkUploadResponse(fileName, false, "Duplicate file not allowed"));
+                continue; // Skip this file
+            }
             // Validate file format
             if (!FileFormatValidator.isSupportedFileType(file)) {
                 log.warn("Invalid file format: " + file.getOriginalFilename());
