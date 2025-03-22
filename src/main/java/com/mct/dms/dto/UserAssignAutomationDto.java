@@ -8,12 +8,21 @@ public class UserAssignAutomationDto {
 
     private Long id;
     private String workflowName;
+    private String workflowType;
     private Long documentId;
     private String initiatedBy;
     private String status;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date timeStamp;
+
+    public String getWorkflowType() {
+        return workflowType;
+    }
+
+    public void setWorkflowType(String workflowType) {
+        this.workflowType = workflowType;
+    }
 
     public Long getId() {
         return id;
@@ -63,9 +72,10 @@ public class UserAssignAutomationDto {
         this.timeStamp = timeStamp;
     }
 
-    public UserAssignAutomationDto(Long id, String workflowName, Long documentId, String initiatedBy, String status, Date timeStamp) {
+    public UserAssignAutomationDto(Long id, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, Date timeStamp) {
         this.id = id;
         this.workflowName = workflowName;
+        this.workflowType = workflowType;
         this.documentId = documentId;
         this.initiatedBy = initiatedBy;
         this.status = status;
@@ -80,6 +90,7 @@ public class UserAssignAutomationDto {
         return "UserAssignAutomationDto{" +
                 "id=" + id +
                 ", workflowName='" + workflowName + '\'' +
+                ", workflowType='" + workflowType + '\'' +
                 ", documentId=" + documentId +
                 ", initiatedBy='" + initiatedBy + '\'' +
                 ", status='" + status + '\'' +
