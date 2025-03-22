@@ -31,12 +31,11 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/folder")
 public class FolderController {
 
-
     @Autowired
     private FolderService folderService;
 
     @PostMapping("/create")
-public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) {
+    public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) {
     log.info("Received request to create folder: {}", folderRequest.getName());
     
     try {
@@ -75,7 +74,7 @@ public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) 
         return ResponseEntity.ok(folders);
     }
 
-    @PutMapping("/{folderId}")
+     @PutMapping("/{folderId}")
     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
         return ResponseEntity.ok(folderService.updateFolder(folderId, name));
     }
@@ -91,17 +90,17 @@ public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) 
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("An unexpected error occurred: " + e.getMessage());
         }
-    }
+      }
 
-    @GetMapping("/getAllWithDocuments")
-    public List<Folder> getAllFolders()
+      @GetMapping("/getAllWithDocuments")
+      public List<Folder> getAllFolders()
     {
         return folderService.getAllFoldersWithDocuments();
     }
 
-    @GetMapping("/getWithDocuments")
-    public ResponseEntity<?> getFolderByIdWithDocument(@RequestParam Long id) {
-        try {
+      @GetMapping("/getWithDocuments")
+       public ResponseEntity<?> getFolderByIdWithDocument(@RequestParam Long id) {
+          try {
             Optional<Folder> folderOptional = folderService.findByIdWithDocument(id);
             if (folderOptional.isPresent()) {
                 return ResponseEntity.ok(folderOptional.get());
@@ -113,7 +112,6 @@ public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) 
                     .body("An unexpected error occurred: " + e.getMessage());
         }
     }
-
 
     @PostMapping("/{id}/archive")
     public ResponseEntity<Void> archiveFolder(@PathVariable Long id) {
@@ -158,8 +156,6 @@ public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) 
         return ResponseEntity.ok(folders);
     }
 
-
-
     @GetMapping("/user/{userId}/all")
     public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable long userId) {
         try {
@@ -179,6 +175,4 @@ public ResponseEntity<?> createFolder(@RequestBody FolderRequest folderRequest) 
             return ResponseEntity.status(500).body(null);
         }
     }
-
-
 }

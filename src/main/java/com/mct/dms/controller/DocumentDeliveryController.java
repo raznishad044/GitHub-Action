@@ -55,19 +55,6 @@ public class DocumentDeliveryController {
         }
     }
 
-
-//    @GetMapping("/{documentId}/link")
-//    public ResponseEntity<String> generateDocumentLink(@PathVariable Long documentId) {
-//        try {
-//            String documentLink = documentDeliveryService.generateDocumentLink(documentId);
-//            return ResponseEntity.ok(documentLink);
-//        } catch (IllegalArgumentException e) {
-//            return ResponseEntity.badRequest().body(e.getMessage());
-//        } catch (Exception e) {
-//            return ResponseEntity.status(500).body("An error occurred while generating the document link.");
-//        }
-//    }
-
     @GetMapping("/{documentId}/download")
     public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) throws IOException {
         DocumentEntity documentEntity = documentRepository.findById(documentId)
@@ -82,7 +69,6 @@ public class DocumentDeliveryController {
         if (!file.exists()) {
             throw new IllegalArgumentException("File does not exist at path: " + documentPath);
         }
-
         InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
 
         return ResponseEntity.ok()
