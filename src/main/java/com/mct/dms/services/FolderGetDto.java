@@ -142,11 +142,22 @@ public class FolderGetDto {
         @JsonSerialize(using = BigDecimalCustomDeserializer.class)
         private BigDecimal version;
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-      //  @JsonIgnore
+        //  @JsonIgnore
         private Date modifiedDate;
         private String keyword;
         private String description;
         private String comment;
+        private boolean isEncrypted;
+
+        // Getters and Setters
+        public boolean isEncrypted() {
+            return isEncrypted;
+        }
+
+        public void setEncrypted(boolean isEncrypted) {
+            this.isEncrypted = isEncrypted;
+        }
+
 
         public Long getId() {
             return id;
@@ -228,7 +239,7 @@ public class FolderGetDto {
             this.comment = comment;
         }
 
-        public DocumentFolderDto(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, Date modifiedDate, String keyword, String description, String comment) {
+        public DocumentFolderDto(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, Date modifiedDate, String keyword, String description, String comment, boolean isEncrypted) {
             this.id = id;
             this.fileName = fileName;
             this.filePath = filePath;
@@ -239,6 +250,10 @@ public class FolderGetDto {
             this.keyword = keyword;
             this.description = description;
             this.comment = comment;
+            this.isEncrypted = isEncrypted;
+        }
+
+        public DocumentFolderDto() {
         }
 
         @Override
@@ -254,6 +269,7 @@ public class FolderGetDto {
                     ", keyword='" + keyword + '\'' +
                     ", description='" + description + '\'' +
                     ", comment='" + comment + '\'' +
+                    ", isEncrypted=" + isEncrypted +
                     '}';
         }
     }
