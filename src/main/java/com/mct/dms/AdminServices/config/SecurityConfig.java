@@ -156,7 +156,7 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).authenticated()
                         .requestMatchers(metadataEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(authenticatedEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).authenticated()
