@@ -9,8 +9,10 @@ import java.util.List;
 
 @Entity
 @JsonInclude(JsonInclude.Include.NON_NULL)
-
 @AllArgsConstructor
+@Table(name = "folder", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"name", "createdBy"})
+})
 public class Folder {
 
     @Id

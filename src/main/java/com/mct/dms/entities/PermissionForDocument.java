@@ -1,6 +1,7 @@
 package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.mct.dms.enumerator.Roles;
 import jakarta.persistence.*;
 import org.hibernate.envers.Audited;
 

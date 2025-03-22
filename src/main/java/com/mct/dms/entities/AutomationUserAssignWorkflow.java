@@ -21,6 +21,10 @@ public class AutomationUserAssignWorkflow {
   //  @Column(name = "workflow_name")
     private String workflowName;
 
+    @Column(name = "workflow_type")
+    private String workflowType;
+
+
   //  @Column(name = "document_id")
     private Long documentId; // Change to Long
 
@@ -33,6 +37,14 @@ public class AutomationUserAssignWorkflow {
     private Date requestDate;
 
     private String comment;
+
+    public String getWorkflowType() {
+        return workflowType;
+    }
+
+    public void setWorkflowType(String workflowType) {
+        this.workflowType = workflowType;
+    }
 
     public Long getId() {
         return id;
@@ -98,18 +110,19 @@ public class AutomationUserAssignWorkflow {
         this.comment = comment;
     }
 
-    public AutomationUserAssignWorkflow(Long id, User user, String workflowName, Long documentId, String initiatedBy, String status, Date requestDate, String comment) {
+    public AutomationUserAssignWorkflow() {
+    }
+
+    public AutomationUserAssignWorkflow(Long id, User user, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, Date requestDate, String comment) {
         this.id = id;
         this.user = user;
         this.workflowName = workflowName;
+        this.workflowType = workflowType;
         this.documentId = documentId;
         this.initiatedBy = initiatedBy;
         this.status = status;
         this.requestDate = requestDate;
         this.comment = comment;
-    }
-
-    public AutomationUserAssignWorkflow() {
     }
 
     @Override
@@ -118,6 +131,7 @@ public class AutomationUserAssignWorkflow {
                 "id=" + id +
                 ", user=" + user +
                 ", workflowName='" + workflowName + '\'' +
+                ", workflowType='" + workflowType + '\'' +
                 ", documentId=" + documentId +
                 ", initiatedBy='" + initiatedBy + '\'' +
                 ", status='" + status + '\'' +

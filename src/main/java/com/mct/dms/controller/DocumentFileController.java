@@ -29,12 +29,6 @@ public class DocumentFileController {
     @Autowired
     private DocumentFileService documentFileService;
 
-//    @PostMapping("/upload")
-//    public ResponseEntity<List<DocumentEntity>> uploadFiles(@RequestParam("files") List<MultipartFile> files) {
-//        List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files);
-//        return ResponseEntity.ok(savedDocuments);
-//    }
-
     @PostMapping("/upload")
     public ResponseEntity<List<DocumentGetDto>> uploadFiles(@RequestParam("files") List<MultipartFile> files, Folder folderId) {
         List<DocumentEntity> savedDocuments = documentFileService.saveFilesWithValidation(files,folderId);
@@ -63,12 +57,6 @@ public class DocumentFileController {
     public List<DocumentEntity> findByKeyword(@PathVariable String keyword) {
         return documentFileService.findByKeyword(keyword);
     }
-
-//    @DeleteMapping("/delete/{id}")
-//    public void deleteById(@PathVariable Long id) {
-//
-//        documentFileService.deleteById(id);
-//    }
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<ApiResponse> deleteById(@PathVariable Long id) {

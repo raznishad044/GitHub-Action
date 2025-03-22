@@ -1,6 +1,6 @@
 package com.mct.dms.dto;
 
-import com.mct.dms.entities.Roles;
+import com.mct.dms.enumerator.Roles;
 
 
 public class PermissionResponseDto {

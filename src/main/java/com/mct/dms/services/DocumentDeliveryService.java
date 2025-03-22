@@ -2,7 +2,7 @@ package com.mct.dms.services;
 
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.Roles;
+import com.mct.dms.enumerator.Roles;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
@@ -12,7 +12,6 @@ import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;

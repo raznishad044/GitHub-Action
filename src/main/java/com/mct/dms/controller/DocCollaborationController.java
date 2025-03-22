@@ -96,7 +96,7 @@ public class DocCollaborationController {
 	 * @throws IllegalAccessException
 	 */
 
-	@PostMapping("audit")
+	@PostMapping("/audit")
 	public ResponseEntity<CollabResponse<DocCollaborationAudit>> addCollabAuditOperation(
 			@RequestBody DocCollaborationAudit docCollaborationAudit)
 			throws IllegalAccessException, InvocationTargetException {

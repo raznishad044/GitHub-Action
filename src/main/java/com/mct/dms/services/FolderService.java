@@ -19,10 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 @Service
 public class FolderService {
@@ -214,7 +211,8 @@ public class FolderService {
                 .map(subfolder -> new FolderDto.SubfolderDto(
                         subfolder.getId(),
                         subfolder.getName(),
-                        subfolder.getLocalPath()))
+                        subfolder.getLocalPath(),
+                        subfolder.getCreatedBy()))
                 .collect(Collectors.toList());
 
         List<FolderDto.DocumentFolderDto> documentDtos = folder.getDocuments().stream()
@@ -233,6 +231,7 @@ public class FolderService {
                 folder.getId(),
                 folder.getName(),
                 folder.getLocalPath(),
+                folder.getCreatedBy(),
                 subfolderDtos,
                 documentDtos
         );
@@ -339,15 +338,19 @@ public class FolderService {
         Folder folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new EntityNotFoundException("Folder not found with id: " + folderId));
 
-        try {
-            deleteDocumentsInFolder(folder);
-            folder.getSubfolders().forEach(subfolder -> deleteFolder(subfolder.getId()));
+        // Check if the folder has documents or subfolders before deleting
+        if (!folder.getDocuments().isEmpty() || !folder.getSubfolders().isEmpty()) {
+            throw new IllegalStateException("Folder contains documents or subfolders. Delete them first.");
+        }
 
+        try {
+            // Delete the folder from the local storage
             File folderDir = new File(folder.getLocalPath());
             if (folderDir.exists()) {
                 deleteDirectoryRecursively(folderDir);
             }
 
+            // Delete the folder from the database
             folderRepository.delete(folder);
             auditLogService.logAction("Folder deleted", "Folder", folderId, getLoggedInUsername());
             log.info("Successfully deleted folder with ID: {} and all its contents", folderId);
@@ -356,6 +359,7 @@ public class FolderService {
             throw new IllegalStateException("Failed to delete folder: " + e.getMessage(), e);
         }
     }
+
 
     private void deleteDocumentsInFolder(Folder folder) {
         List<DocumentEntity> documents = new ArrayList<>(folder.getDocuments());
@@ -478,43 +482,40 @@ public class FolderService {
 
     @Transactional
     public List<FolderDto> getAllFoldersByUserId(Long userId) {
-        List<Folder> folders;
-
         if (userId == null) {
-            // If userId is null, retrieve all folders
-
-            folders = folderRepository.findAll().stream()
-                    .filter(folder -> !folder.isArchived() && folder.getParentFolder() == null)
-                    .collect(Collectors.toList());
-        } else {
-            // Retrieve folders for the specific user
-            folders = folderRepository.findByUserId(userId).stream()
-                    .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
-                    .collect(Collectors.toList());
+            throw new IllegalArgumentException("User ID cannot be null");
         }
 
-        return folders.stream()
+        // Fetch all folders created by the user (including subfolders)
+        Set<Folder> uniqueFolders = new HashSet<>(folderRepository.findByUserId(userId));
+
+        return uniqueFolders.stream()
                 .map(this::convertToFolderDto)
+                .distinct()
                 .collect(Collectors.toList());
     }
 
 
+
+
     @Transactional
     public List<FolderDto> getFoldersByUserId(Long userId) {
-        log.info("Fetching folders for user ID: {}", userId);
+        log.info("Fetching all folders for user ID: {}", userId);
 
-        // Fetch only top-level folders for the user
+        // Fetch all folders created by the user (including subfolders)
         List<Folder> folders = folderRepository.findByUserId(userId).stream()
-                .filter(folder -> folder.getParentFolder() == null) // Ensure only top-level folders
+                .distinct() // Ensure uniqueness at the entity level
                 .collect(Collectors.toList());
 
-        log.info("Found {} top-level folders for user ID: {}", folders.size(), userId);
+        log.info("Found {} unique folders for user ID: {}", folders.size(), userId);
 
+        // Convert to DTOs
         List<FolderDto> folderDtos = folders.stream()
                 .map(this::convertToFoldersDto)
+                .distinct() // Ensure unique DTOs
                 .collect(Collectors.toList());
 
-        log.info("Converted {} folders to DTOs for user ID: {}", folderDtos.size(), userId);
+        log.info("Converted {} unique folders to DTOs for user ID: {}", folderDtos.size(), userId);
 
         return folderDtos;
     }
@@ -526,7 +527,8 @@ public class FolderService {
                 .map(subfolder -> new FolderDto.SubfolderDto(
                         subfolder.getId(),
                         subfolder.getName(),
-                        subfolder.getLocalPath()))
+                        subfolder.getLocalPath(),
+                        subfolder.getCreatedBy()))
                 .collect(Collectors.toList());
 
         List<FolderDto.DocumentFolderDto> documentFolderDtos = folder.getDocuments().stream()
@@ -545,18 +547,27 @@ public class FolderService {
                 folder.getId(),
                 folder.getName(),
                 folder.getLocalPath(),
+                folder.getCreatedBy(),
                 subfolderDtos,
                 documentFolderDtos
         );
     }
 
     public List<FolderDto> getAllFolderBasedUserId(long userId) {
+        Set<Folder> uniqueFolders = new HashSet<>();  // Use Set to prevent duplicates
+
         List<Folder> folders = folderRepository.findByUserId(userId);
-        return folders.stream()
-                .flatMap(folder -> getAllFoldersRecursively(folder).stream())
+
+        // Recursively fetch all folders and eliminate duplicates
+        for (Folder folder : folders) {
+            uniqueFolders.addAll(getAllFoldersRecursively(folder));
+        }
+
+        return uniqueFolders.stream()
                 .map(this::convertToFolderDtos)
                 .collect(Collectors.toList());
     }
+
 
     private List<Folder> getAllFoldersRecursively(Folder folder) {
         List<Folder> allFolders = folder.getSubfolders().stream()
@@ -571,6 +582,7 @@ public class FolderService {
                 folder.getId(),
                 folder.getName(),
                 folder.getLocalPath(),
+                folder.getCreatedBy(),
                 null,
                 null
         );

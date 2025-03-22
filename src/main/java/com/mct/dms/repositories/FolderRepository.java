@@ -29,4 +29,8 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     List<Folder> findTopLevelFoldersByUserId(@Param("userId") Long userId);
 
     List<Folder> findByUserId(Long userId);
+
+    @Query("SELECT f FROM Folder f WHERE f.createdBy = :userEmail AND f.archived = false")
+    List<Folder> findAllByCreatedBy(@Param("userEmail") String userEmail);
+
 }

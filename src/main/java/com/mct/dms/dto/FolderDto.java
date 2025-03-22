@@ -10,8 +10,17 @@ public class FolderDto {
     private Long folderId;
     private String folderName;
     private String folderPath;
+    private String createdBy;
     private List<SubfolderDto> subfolders;
     private List<DocumentFolderDto> documents;
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
 
     public Long getFolderId() {
         return folderId;
@@ -53,15 +62,13 @@ public class FolderDto {
         this.documents = documents;
     }
 
-    public FolderDto(Long folderId, String folderName, String folderPath, List<SubfolderDto> subfolders, List<DocumentFolderDto> documents) {
+    public FolderDto(Long folderId, String folderName, String folderPath, String createdBy, List<SubfolderDto> subfolders, List<DocumentFolderDto> documents) {
         this.folderId = folderId;
         this.folderName = folderName;
         this.folderPath = folderPath;
+        this.createdBy = createdBy;
         this.subfolders = subfolders;
         this.documents = documents;
-    }
-
-    public FolderDto() {
     }
 
     @Override
@@ -70,16 +77,31 @@ public class FolderDto {
                 "folderId=" + folderId +
                 ", folderName='" + folderName + '\'' +
                 ", folderPath='" + folderPath + '\'' +
+                ", createdBy='" + createdBy + '\'' +
                 ", subfolders=" + subfolders +
                 ", documents=" + documents +
                 '}';
     }
+
+    public FolderDto() {
+    }
+
+
 
 
     public static class SubfolderDto {
         private Long id;
         private String name;
         private String localPath;
+        private String createdBy;
+
+        public String getCreatedBy() {
+            return createdBy;
+        }
+
+        public void setCreatedBy(String createdBy) {
+            this.createdBy = createdBy;
+        }
 
         public Long getId() {
             return id;
@@ -109,10 +131,11 @@ public class FolderDto {
             this.name = name;
         }
 
-        public SubfolderDto(Long id, String name, String localPath) {
+        public SubfolderDto(Long id, String name, String localPath, String createdBy) {
             this.id = id;
             this.name = name;
             this.localPath = localPath;
+            this.createdBy = createdBy;
         }
 
         public SubfolderDto() {
@@ -124,6 +147,7 @@ public class FolderDto {
                     "id=" + id +
                     ", name='" + name + '\'' +
                     ", localPath='" + localPath + '\'' +
+                    ", createdBy='" + createdBy + '\'' +
                     '}';
         }
     }
