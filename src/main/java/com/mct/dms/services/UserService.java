@@ -426,6 +426,9 @@ private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
             log.info("Removed user as department head for department ID {}", department.getId());
         }
 
+        folderRepository.updateUserIdToNull(user.getId());
+        log.info("Removed user association from folders.");
+
         // Delete the user
         userRepository.delete(user);
         log.info("User with email {} has been successfully deleted.", email);

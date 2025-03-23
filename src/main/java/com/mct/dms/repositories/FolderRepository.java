@@ -4,6 +4,7 @@ import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -34,6 +35,9 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     List<Folder> findAllByCreatedBy(@Param("userEmail") String userEmail);
 
     boolean existsByNameAndCreatedBy(String name, String createdBy);
+    @Modifying
+    @Query("UPDATE Folder f SET f.user = NULL WHERE f.user.id = :userId")
+    void updateUserIdToNull(@Param("userId") Long userId);
 
 
 }
