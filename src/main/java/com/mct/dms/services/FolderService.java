@@ -154,7 +154,8 @@ public class FolderService {
                 document.getModifiedDate(),
                 document.getKeyword(),
                 document.getDescription(),
-                document.getComment()
+                document.getComment(),
+                document.isEncrypted()
         );
     }
 
@@ -165,9 +166,6 @@ public class FolderService {
                 subfolder.getLocalPath()
         );
     }
-
-
-
 
     public Optional<Folder> findByIdWithDocument(Long id) {
         if (id == null) {
@@ -421,7 +419,8 @@ public class FolderService {
                         document.getModifiedDate(),
                         document.getKeyword(),
                         document.getDescription(),
-                        document.getComment()
+                        document.getComment(),
+                        document.isEncrypted()
                 ))
                 .collect(Collectors.toList());
 
