@@ -167,8 +167,13 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         BigDecimal version = BigDecimal.valueOf(1.0);
 
         // Generate a unique file name and path
-        String uniqueFileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+        String uniqueFileName = file.getOriginalFilename();
         Path filePath = Paths.get(baseFolderPath, uniqueFileName);
+
+        boolean documentExists = documentRepository.existsByFileNameAndCreatedBy(uniqueFileName, createdBy);
+        if (documentExists) {
+            throw new RuntimeException("A document with the same name already exists for this user.");
+        }
 
         SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
         byte[] encryptedBytes = encryptAndSaveFile(file, secretKey, filePath.toString());
@@ -473,13 +478,13 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
             String fileName = file.getOriginalFilename();
 
             // Check if a document with the same name exists in the folder for this user
-            boolean documentExists = documentRepository.existsByFileNameAndFolderIdAndCreatedBy(fileName, folderId, email);
-
-            if (documentExists) {
-                log.warn("Duplicate file detected: {} by user {}", fileName, email);
-                responses.add(new DocumentBulkUploadResponse(fileName, false, "Duplicate file not allowed"));
-                continue; // Skip this file
+            boolean exists = documentRepository.existsByFileNameAndCreatedBy(file.getOriginalFilename(), user.getEmail());
+            if (exists) {
+                log.error("Duplicate file upload attempt by user: {}", user.getEmail());
+                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "This document is already uploaded by you"));
+                continue;
             }
+
             // Validate file format
             if (!FileFormatValidator.isSupportedFileType(file)) {
                 log.warn("Invalid file format: " + file.getOriginalFilename());

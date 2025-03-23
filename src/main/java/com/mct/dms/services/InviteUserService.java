@@ -92,15 +92,9 @@ public class InviteUserService {
     @Autowired
     private FolderService folderService;
 
-
-
-
-
     public Optional<User> findUserById(final Integer id) {
         return userRepository.findById(id);
     }
-
-
 
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
@@ -108,6 +102,13 @@ public class InviteUserService {
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
+
+                Optional<User> existingUser = userRepository.findByEmailIgnoreCase(invitation.getEmail());
+                if (existingUser.isPresent()) {
+                    log.warn("User with email {} is already registered.", invitation.getEmail());
+                    continue; // Skip this invitation
+                }
+                // Create or get group first if specified
                 // Create or get group first if specified
                 Group userGroup = null;
                 if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
