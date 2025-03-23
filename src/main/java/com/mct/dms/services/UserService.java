@@ -119,7 +119,7 @@ public class UserService {
         return invitedUsers;
     }
 
-private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
+   private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
         User user = createUser(invitation.getEmail(),

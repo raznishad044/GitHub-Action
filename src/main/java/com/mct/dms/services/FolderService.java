@@ -167,9 +167,6 @@ public class FolderService {
         );
     }
 
-
-
-
     public Optional<Folder> findByIdWithDocument(Long id) {
         if (id == null) {
             return Optional.empty();
