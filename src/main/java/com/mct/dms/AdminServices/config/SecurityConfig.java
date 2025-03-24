@@ -105,10 +105,10 @@ public class SecurityConfig {
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html", "/documents/**", "/web-apps/**", "/error",
                 "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor/**", "/", "/track/**", "/scripts/**", "/create/**", "/track/**",
+                "/editor/**", "/", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
-                "/files", "/saveas", "/rename", "/reference", "/history", "/historydata", "/restore",
+                "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
                "/downloadFile/**"
         );
 
@@ -118,7 +118,7 @@ public class SecurityConfig {
         );
 
         List<String> metadataEndpoints = Arrays.asList(
-                "/details/**", "/EnhancedMetadata/**", "/metaSearch/**", "/metadata/**",
+                "/details/**","/EnhancedMetadata/**", "/metadata/**", "/metaSearch/**",
                 "/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
@@ -127,13 +127,13 @@ public class SecurityConfig {
         );
 
         List<String> authenticatedEndpoints = Arrays.asList(
-                "/uploadFiles/**", "/permission/**", "/metadata/**"
+                "/uploadFiles/**", "/permission/**"
                 ,"/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**",
-                "/auth/**","/delivery/**","/collab/**", "/extractor/**"
+                "/auth/**","/delivery/**","/collab/**", "/extractor/**","/history"
 
         );
 
@@ -147,7 +147,7 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(swaggerEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(editorEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
