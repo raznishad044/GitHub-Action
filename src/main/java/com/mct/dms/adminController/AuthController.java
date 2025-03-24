@@ -3,9 +3,7 @@ package com.mct.dms.adminController;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import com.mct.dms.dto.AuthResponseDTO;
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.services.AuditLogService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,16 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
+import com.mct.dms.dto.AuthResponseDTO;
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.dto.UserRequestDTO;
-import com.mct.dms.entities.User;
 import com.mct.dms.payload.MessageResponse;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.security.JwtUtils;
+import com.mct.dms.services.AuditLogService;
 
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
 
 //for Angular Client (withCredentials)
 // @CrossOrigin(origins = "http://192.168.100.167:3000", maxAge = 3600, allowCredentials="true")
@@ -63,6 +61,7 @@ public class AuthController {
 
     /**
      * Register multiple users.
+     *
      * @param userRequests List of user registration details.
      * @return ResponseEntity with registered users.
      */
@@ -82,10 +81,6 @@ public class AuthController {
         }
     }
 
-
-
-
-
     @PostMapping("/setPassword")
     public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
         try {
@@ -96,7 +91,6 @@ public class AuthController {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
-
 
 //    @PostMapping("/signin")
 //    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
@@ -156,8 +150,6 @@ public class AuthController {
 //                    .body(new MessageResponse("Error: An unexpected error occurred"));
 //        }
 //    }
-
-
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
         try {

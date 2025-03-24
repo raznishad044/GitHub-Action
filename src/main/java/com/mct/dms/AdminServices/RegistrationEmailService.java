@@ -40,10 +40,8 @@ import jakarta.transaction.Transactional;
 @Service
 public class RegistrationEmailService {
 
-
     @Value("${app.base-url-frontend}")
     private String baseUrl;
-
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -78,55 +76,58 @@ public class RegistrationEmailService {
     @Autowired
     private PermissionServices permissionService;
 
-
     @Autowired
     private FolderService folderService;
 
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
-
+    private static final String DEFAULT_EMAIL = "admin@maplecloudtechnologies.com";
 
     @PostConstruct
     public void initializeSuperAdmin() {
-        if (!userRepository.existsByEmail(DEFAULT_EMAIL)) {
-            User superAdmin = new User();
-            superAdmin.setEmail(DEFAULT_EMAIL);
-            superAdmin.setFullName("Admin User");
-            superAdmin.setRole(ERole.SUPER_ADMIN);
-            superAdmin.setActive(true);
-            superAdmin.setPassword(passwordEncoder.encode("Admin@123"));
+        // Check if any user exists in the database
+        if (userRepository.count() == 0) {
+            // No users exist, proceed to create the default SUPER_ADMIN user
+            if (!userRepository.existsByEmail(DEFAULT_EMAIL)) {
+                User superAdmin = new User();
+                superAdmin.setEmail(DEFAULT_EMAIL);
+                superAdmin.setFullName("Admin User");
+                superAdmin.setRole(ERole.SUPER_ADMIN);
+                superAdmin.setActive(true);
+                superAdmin.setPassword(passwordEncoder.encode("Admin@123"));
 
-            // Set default group and permissions for SUPER_ADMIN
-            Group superAdminGroup = groupRepository.findGroupByName("SUPPER_ADMIN_G")
-                    .orElseGet(() -> {
-                        Group newGroup = new Group();
-                        newGroup.setName("SUPPER_ADMIN_G");
-                        return groupRepository.save(newGroup);
-                    });
+                // Set default group and permissions for SUPER_ADMIN
+                Group superAdminGroup = groupRepository.findGroupByName("SUPPER_ADMIN_G")
+                        .orElseGet(() -> {
+                            Group newGroup = new Group();
+                            newGroup.setName("SUPPER_ADMIN_G");
+                            return groupRepository.save(newGroup);
+                        });
 
-            superAdmin.setGroup(superAdminGroup);
+                superAdmin.setGroup(superAdminGroup);
 
-            // Create default permissions for SUPER_ADMIN
-            List<Group> reviewGroups = List.of(superAdminGroup);
-            List<Group> commentViewGroups = List.of(superAdminGroup);
-            List<Group> commentEditGroups = List.of(superAdminGroup);
-            List<Group> commentRemoveGroups = List.of(superAdminGroup);
-            List<Group> userInfoGroups = List.of(superAdminGroup);
+                // Create default permissions for SUPER_ADMIN
+                List<Group> reviewGroups = List.of(superAdminGroup);
+                List<Group> commentViewGroups = List.of(superAdminGroup);
+                List<Group> commentEditGroups = List.of(superAdminGroup);
+                List<Group> commentRemoveGroups = List.of(superAdminGroup);
+                List<Group> userInfoGroups = List.of(superAdminGroup);
 
-            Permission permission = permissionService.createPermission(
-                    reviewGroups,
-                    commentViewGroups,
-                    commentEditGroups,
-                    commentRemoveGroups,
-                    userInfoGroups,
-                    true,  // chat enabled
-                    true   // protect enabled
-            );
+                Permission permission = permissionService.createPermission(
+                        reviewGroups,
+                        commentViewGroups,
+                        commentEditGroups,
+                        commentRemoveGroups,
+                        userInfoGroups,
+                        true, // chat enabled
+                        true // protect enabled
+                );
 
-            superAdmin.setPermissionForEditor(permission);
+                superAdmin.setPermissionForEditor(permission);
 
-            userRepository.save(superAdmin);
-            log.info("Default SUPER_ADMIN user created with username 'admin@example.com'");
+                userRepository.save(superAdmin);
+                log.info("Default SUPER_ADMIN user created with username 'admin@example.com'");
+            }
+        } else {
+            log.info("Users already exist in the database. Skipping creation of default SUPER_ADMIN user.");
         }
     }
 
@@ -136,7 +137,6 @@ public class RegistrationEmailService {
         String loggedInUserEmail = getLoggedInUserEmail();
         User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Logged in user not found"));
-
 
         for (UserRequestDTO registration : registrationRequestDTO) {
             try {
@@ -148,10 +148,6 @@ public class RegistrationEmailService {
                     log.warn("Unauthorized attempt to create SUPER_ADMIN by user: {}", loggedInUserEmail);
                     throw new SecurityException("You are not authorized to create a SUPER_ADMIN.");
                 }
-
-
-
-
 
                 Group adminGroup = null;
                 if (registration.getGroupName() != null && !registration.getGroupName().trim().isEmpty()) {
@@ -225,10 +221,10 @@ public class RegistrationEmailService {
     }
 
     private User createUser(String email, String fullName, ERole role,
-                            List<String> description, String group, List<String> reviewGroups,
-                            List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
-                            List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
-                            Boolean protect, Boolean avatar) {
+            List<String> description, String group, List<String> reviewGroups,
+            List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
+            List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
+            Boolean protect, Boolean avatar) {
 
         if (adminRepository.findByEmail(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
@@ -274,7 +270,6 @@ public class RegistrationEmailService {
         userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(userRepository::delete);
         return adminRegistration;
     }
-
 
     private void validateInputs(UserRequestDTO invitation) {
         if (invitation == null) {
@@ -379,9 +374,6 @@ public class RegistrationEmailService {
     public Optional<AdminRegistration> findAdminById(Long id) {
         return adminRepository.findById(id);
     }
-
-
-
 
 //    @Transactional
 //    public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
@@ -640,6 +632,7 @@ public class RegistrationEmailService {
 //        }
 //    }
 //
+
 ////    public boolean sendSetPasswordEmail(User registrationEntity) {
 ////        try {
 ////            // Generate a token for the password reset link
@@ -763,4 +756,3 @@ public class RegistrationEmailService {
 
 
 }
-

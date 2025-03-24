@@ -103,9 +103,9 @@ public class SecurityConfig {
         );
 
         List<String> editorEndpoints = Arrays.asList(
-                "/editor.html", "/documents/**", "/web-apps/**", "/error",
-                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor/**", "/", "/scripts/**", "/create/**", "/track/**",
+               "/documents/**", "/web-apps/**", "/error",
+                "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
+                "/editor", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
                 "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
@@ -123,8 +123,8 @@ public class SecurityConfig {
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**"
-        );
+                "/document-links/**","/digital-signature/**","/audit/**","/"
+                );
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**"
@@ -147,7 +147,7 @@ public class SecurityConfig {
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()
                         .requestMatchers(swaggerEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
-                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
                         .requestMatchers(editorEndpoints.stream()
                                 .map(AntPathRequestMatcher::new)
                                 .toArray(AntPathRequestMatcher[]::new)).permitAll()

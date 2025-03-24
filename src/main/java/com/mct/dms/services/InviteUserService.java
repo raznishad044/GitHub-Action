@@ -28,14 +28,11 @@ import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
-
 @Service
 @Transactional
 public class InviteUserService {
 
     private static final Logger log = LoggerFactory.getLogger(InviteUserService.class);
-
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
@@ -50,7 +47,6 @@ public class InviteUserService {
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
 
-
     @Autowired
     @Qualifier("cacheManager")
     private CacheManager cacheManager;   // For in-memory caching (e.g., usersWithRoles)
@@ -64,10 +60,8 @@ public class InviteUserService {
     @Autowired
     private JavaMailSender javaMailSender;
 
-
     @Autowired
     private GroupRepository groupRepository;
-
 
     @Autowired
     private GroupServices groupServices;
@@ -75,13 +69,10 @@ public class InviteUserService {
     @Autowired
     private AuditLogService auditLogService;
 
-
-
     @Autowired
     private PermissionServices permissionService;
 
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
+    private static final String DEFAULT_EMAIL = "admin@maplecloudtechnologies.com";
 
     public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
@@ -157,7 +148,7 @@ public class InviteUserService {
                 false, // favoriteDoc
                 false, // chat
                 false, // protect
-                false  // avatar
+                false // avatar
         );
 
         if (userGroup != null) {
@@ -187,7 +178,7 @@ public class InviteUserService {
         if (departmentName != null && !departmentName.trim().isEmpty()) {
             Department department = departmentRepository.findByDepartmentName(departmentName)
                     .orElseThrow(() -> new IllegalArgumentException(
-                            String.format("Department '%s' not found", departmentName)));
+                    String.format("Department '%s' not found", departmentName)));
             user.setDepartment(department);
         }
     }
@@ -267,10 +258,10 @@ public class InviteUserService {
     }
 
     private User createUser(String email, String fullName, ERole role,
-                            List<String> description, String group, List<String> reviewGroups,
-                            List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
-                            List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
-                            Boolean protect, Boolean avatar) {
+            List<String> description, String group, List<String> reviewGroups,
+            List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
+            List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
+            Boolean protect, Boolean avatar) {
 
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
@@ -333,7 +324,7 @@ public class InviteUserService {
         }
     }
 
-        private void sendInvitationEmail(String email, String fullName) {
+    private void sendInvitationEmail(String email, String fullName) {
 
         String emailContent = "<p>Dear " + fullName + ",</p>";
         emailContent += "<p>You have been successfully registered with DMS</p>";
@@ -348,7 +339,7 @@ public class InviteUserService {
             helper.setText(emailContent, true);
 
             javaMailSender.send(message);
-           // log.info("Invitation email sent successfully.");
+            // log.info("Invitation email sent successfully.");
         } catch (UnsupportedEncodingException | MessagingException e) {
             log.error("Failed to send email: " + e.getMessage());
         }
@@ -376,7 +367,6 @@ public class InviteUserService {
 //            log.error("Failed to send email: " + e.getMessage());
 //        }
 //    }
-
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null ? authentication.getName() : "Anonymous";
@@ -404,10 +394,5 @@ public class InviteUserService {
         System.out.println("Converted user to DTO: " + dto);
         return dto;
     }
-
-
-
-
-
 
 }

@@ -132,7 +132,7 @@ public class EnhancedMetadataService {
             case DATE:
                 return value.matches("^\\d{4}-\\d{2}-\\d{2}$");
             case URL:
-                return value.matches("^(https?|ftp)://[^\\s/$.?#].[^\\s]*$");
+                return value.matches("^(http?|ftp)://[^\\s/$.?#].[^\\s]*$");
             default:
                 return false;
         }
