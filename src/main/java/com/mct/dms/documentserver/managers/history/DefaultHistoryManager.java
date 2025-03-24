@@ -91,7 +91,7 @@ public class DefaultHistoryManager implements HistoryManager {
                 obj.put("key", key);
                 obj.put("version", i);
 
-                if (i == 1) { // check if the version number is equal to 1
+                if (i == 1.0) { // check if the version number is equal to 1
                     String createdInfo = readFileToEnd(new File(histDir
                             + File.separator + "createdInfo.json")); // get file with meta data
                     JSONObject json = (JSONObject) parser.parse(createdInfo); // and turn it into json object
@@ -117,7 +117,7 @@ public class DefaultHistoryManager implements HistoryManager {
                 }
                 dataObj.put("version", i);
 
-                if (i > 1) { // check if the version number is greater than 1
+                if (i > 1.0) { // check if the version number is greater than 1
                     // if so, get the path to the changes.json file
                     JSONObject changes = (JSONObject) parser.parse(readFileToEnd(new File(documentManager
                             .versionDir(histDir, i - 1, true) + File.separator + "changes.json")));
@@ -172,76 +172,147 @@ public class DefaultHistoryManager implements HistoryManager {
     }
 
     // todo: Refactoring
-    @SneakyThrows
-    public String getHistory(final String fileName) { // get document history
+//    @SneakyThrows
+//    public String getHistory(final String fileName) { // get document history
+//
+//        // get history directory
+//        String histDir = storagePathBuilder.getHistoryDir(storagePathBuilder.getFileLocation(fileName));
+//        Integer curVer = storagePathBuilder.getFileVersion(histDir, false); // get current file version
+//
+//        if (curVer > 0) { // check if the current file version is greater than 0
+//            List<Object> hist = new ArrayList<>();
+//
+//            for (Integer i = 1; i <= curVer; i++) { // run through all the file versions
+//                Map<String, Object> obj = new HashMap<String, Object>();
+//                String verDir = documentManager
+//                        .versionDir(histDir, i, true); // get the path to the given file version
+//
+//                String key;
+//                if (i == curVer) {
+//                    key = serviceConverter
+//                            .generateRevisionId(storagePathBuilder.getStorageLocation()
+//                                    + "/" + fileName + "/"
+//                                    + new File(storagePathBuilder.getFileLocation(fileName)).lastModified());
+//                } else {
+//                    key = readFileToEnd(new File(verDir + File.separator + "key.txt"));
+//                }
+//
+//                obj.put("key", key);
+//                obj.put("version", i);
+//
+//                if (i == 1.0) { // check if the version number is equal to 1
+//                    String createdInfo = readFileToEnd(new File(histDir
+//                            + File.separator + "createdInfo.json")); // get file with meta data
+//                    JSONObject json = (JSONObject) parser.parse(createdInfo); // and turn it into json object
+//
+//                    // write meta information to the object (user information and creation date)
+//                    obj.put("created", json.get("created"));
+//                    Map<String, Object> user = new HashMap<String, Object>();
+//                    user.put("id", json.get("id"));
+//                    user.put("name", json.get("name"));
+//                    obj.put("user", user);
+//                }
+//
+//                if (i > 1) { // check if the version number is greater than 1
+//                    // if so, get the path to the changes.json file
+//                    JSONObject changes = (JSONObject) parser.parse(readFileToEnd(new File(documentManager
+//                            .versionDir(histDir, i - 1, true) + File.separator + "changes.json")));
+//                    JSONObject change = (JSONObject) ((JSONArray) changes.get("changes")).get(0);
+//
+//                    // write information about changes to the object
+//                    obj.put("changes", changes.get("changes"));
+//                    obj.put("serverVersion", changes.get("serverVersion"));
+//                    obj.put("created", change.get("created"));
+//                    obj.put("user", change.get("user"));
+//                }
+//
+//                hist.add(obj);
+//            }
+//
+//            // write history information about the current file version to the history
+//            // object
+//            Map<String, Object> histObj = new HashMap<String, Object>();
+//            histObj.put("currentVersion", curVer);
+//            histObj.put("history", hist);
+//
+//            try {
+//                return objectMapper.writeValueAsString(histObj);
+//            } catch (JsonProcessingException e) {
+//                e.printStackTrace();
+//            }
+//        }
+//        return "";
+//    }
 
-        // get history directory
+
+    @SneakyThrows
+    public String getHistory(final String fileName) {
+        // get document history
         String histDir = storagePathBuilder.getHistoryDir(storagePathBuilder.getFileLocation(fileName));
         Integer curVer = storagePathBuilder.getFileVersion(histDir, false); // get current file version
 
         if (curVer > 0) { // check if the current file version is greater than 0
             List<Object> hist = new ArrayList<>();
-
             for (Integer i = 1; i <= curVer; i++) { // run through all the file versions
-                Map<String, Object> obj = new HashMap<String, Object>();
-                String verDir = documentManager
-                        .versionDir(histDir, i, true); // get the path to the given file version
-
+                Map<String, Object> obj = new HashMap<>();
+                String verDir = documentManager.versionDir(histDir, i, true); // get the path to the given file version
                 String key;
                 if (i == curVer) {
-                    key = serviceConverter
-                            .generateRevisionId(storagePathBuilder.getStorageLocation()
-                                    + "/" + fileName + "/"
-                                    + new File(storagePathBuilder.getFileLocation(fileName)).lastModified());
+                    key = serviceConverter.generateRevisionId(storagePathBuilder.getStorageLocation() + "/" + fileName + "/" + new File(storagePathBuilder.getFileLocation(fileName)).lastModified());
                 } else {
                     key = readFileToEnd(new File(verDir + File.separator + "key.txt"));
                 }
-
                 obj.put("key", key);
                 obj.put("version", i);
-
-                if (i == 1) { // check if the version number is equal to 1
-                    String createdInfo = readFileToEnd(new File(histDir
-                            + File.separator + "createdInfo.json")); // get file with meta data
-                    JSONObject json = (JSONObject) parser.parse(createdInfo); // and turn it into json object
-
-                    // write meta information to the object (user information and creation date)
-                    obj.put("created", json.get("created"));
-                    Map<String, Object> user = new HashMap<String, Object>();
-                    user.put("id", json.get("id"));
-                    user.put("name", json.get("name"));
-                    obj.put("user", user);
+                if (i == 1.0) { // check if the version number is equal to 1.0
+                    File createdInfoFile = new File(histDir + File.separator + "createdInfo.json");
+                    if (createdInfoFile.exists()) {
+                        try {
+                            String createdInfo = readFileToEnd(createdInfoFile);
+                            JSONObject json = (JSONObject) parser.parse(createdInfo);
+                            // write meta information to the object (user information and creation date)
+                            obj.put("created", json.get("created"));
+                            Map<String, Object> user = new HashMap<>();
+                            user.put("id", json.get("id"));
+                            user.put("name", json.get("name"));
+                            obj.put("user", user);
+                        } catch (Exception e) {
+                            // Log the error and handle it gracefully
+                            System.err.println("Error parsing createdInfo.json: " + e.getMessage());
+                        }
+                    } else {
+                        // Handle the case where the file does not exist
+                        System.err.println("createdInfo.json file does not exist for version 1.");
+                    }
                 }
-
                 if (i > 1) { // check if the version number is greater than 1
-                    // if so, get the path to the changes.json file
-                    JSONObject changes = (JSONObject) parser.parse(readFileToEnd(new File(documentManager
-                            .versionDir(histDir, i - 1, true) + File.separator + "changes.json")));
-                    JSONObject change = (JSONObject) ((JSONArray) changes.get("changes")).get(0);
-
-                    // write information about changes to the object
-                    obj.put("changes", changes.get("changes"));
-                    obj.put("serverVersion", changes.get("serverVersion"));
-                    obj.put("created", change.get("created"));
-                    obj.put("user", change.get("user"));
+                    try {
+                        // if so, get the path to the changes.json file
+                        JSONObject changes = (JSONObject) parser.parse(readFileToEnd(new File(documentManager.versionDir(histDir, i - 1, true) + File.separator + "changes.json")));
+                        JSONObject change = (JSONObject) ((JSONArray) changes.get("changes")).get(0);
+                        // write information about changes to the object
+                        obj.put("changes", changes.get("changes"));
+                        obj.put("serverVersion", changes.get("serverVersion"));
+                        obj.put("created", change.get("created"));
+                        obj.put("user", change.get("user"));
+                    } catch (Exception e) {
+                        // Log the error and handle it gracefully
+                        System.err.println("Error parsing changes.json: " + e.getMessage());
+                    }
                 }
-
                 hist.add(obj);
             }
-
-            // write history information about the current file version to the history
-            // object
-            Map<String, Object> histObj = new HashMap<String, Object>();
+            // write history information about the current file version to the history object
+            Map<String, Object> histObj = new HashMap<>();
             histObj.put("currentVersion", curVer);
             histObj.put("history", hist);
-
             try {
                 return objectMapper.writeValueAsString(histObj);
             } catch (JsonProcessingException e) {
                 e.printStackTrace();
             }
         }
-        return "";
+        return "[]"; // Return an empty array if no history is found
     }
 
     // todo: Refactoring
@@ -322,6 +393,22 @@ public class DefaultHistoryManager implements HistoryManager {
     }
 
     // read a file
+//    private String readFileToEnd(final File file) {
+//        String output = "";
+//        try {
+//            try (FileInputStream is = new FileInputStream(file)) {
+//                Scanner scanner = new Scanner(is); // read data from the source
+//                scanner.useDelimiter("\\A");
+//                while (scanner.hasNext()) {
+//                    output += scanner.next();
+//                }
+//                scanner.close();
+//            }
+//        } catch (Exception e) {
+//        }
+//        return output;
+//    }
+
     private String readFileToEnd(final File file) {
         String output = "";
         try {

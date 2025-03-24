@@ -40,9 +40,4 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     void updateUserIdToNull(@Param("userId") Long userId);
 
 
-    @Modifying
-    @Query("UPDATE Folder f SET f.user = NULL WHERE f.user.id = :userId")
-    void updateUserIdToNull(@Param("userId") Long userId);
-
-
 }
