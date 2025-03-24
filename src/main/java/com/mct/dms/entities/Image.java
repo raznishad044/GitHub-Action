@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -14,8 +16,13 @@ public class Image {
     private Long id;
     
      private String imageKey;
+
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Image title  must be between 3 and 50 characters.")
     private String imageTitle;
+
     private String filePath;
+
     private String originalFileName;
 
      @Transient

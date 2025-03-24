@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -19,6 +21,8 @@ public class Form {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 8, message = "Form name must be between 3 and 8 characters.")
     private String formName;
 
     @Column(unique = true)
@@ -27,6 +31,8 @@ public class Form {
     @Column(unique = true)
     private String formLink;
 
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "Description must be between 3 and 100 characters.")
     private String description;
 
     @OneToMany(mappedBy = "form")
@@ -46,6 +52,7 @@ public class Form {
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")
+    @Size(min = 3, max = 15, message = "Signature  must be between 3 and 15 characters.")
     private String signedContent;
 
     @Lob

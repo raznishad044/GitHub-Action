@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.util.Date;
 import java.util.List;
@@ -13,7 +15,12 @@ public class TableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 8, message = "TableName  must be between 3 and 8 characters.")
     private String tableName;
+
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Table title  must be between 3 and 50 characters.")
     private String tableTitle;
 
     @ManyToOne

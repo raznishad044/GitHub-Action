@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import java.util.Date;
 
@@ -18,7 +20,8 @@ public class AutomationUserAssignWorkflow {
     @JoinColumn(name = "user_id")
     private User user;
 
-  //  @Column(name = "workflow_name")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "Workflow name  must be between 3 and 20 characters.")
     private String workflowName;
 
     @Column(name = "workflow_type")
@@ -32,10 +35,14 @@ public class AutomationUserAssignWorkflow {
     private String initiatedBy;
 
     @Column(name = "status")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String status;
 
     private Date requestDate;
 
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 
     public String getWorkflowType() {

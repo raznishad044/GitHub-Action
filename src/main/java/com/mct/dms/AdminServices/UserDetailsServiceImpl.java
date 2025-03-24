@@ -25,13 +25,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
 
         System.out.println("Loading user by email: " + email);  // Add debug print
-        Optional<User> user = userRepository.findByEmail(email);
+        Optional<User> user = userRepository.findByEmailIgnoreCase(email);
         if (user.isPresent()) {
             return UserDetailsImpl.build(user.get());
 
         }
 
-        Optional<User> User = userRepository.findByEmail(email);
+        Optional<User> User = userRepository.findByEmailIgnoreCase(email);
 
         if (User.isPresent()) {
 

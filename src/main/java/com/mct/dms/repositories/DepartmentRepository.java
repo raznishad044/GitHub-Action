@@ -31,4 +31,5 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
     List<Department> findByDepartmentHead(User departmentHead);
 
 
+    boolean existsByDepartmentHead(User user);
  }

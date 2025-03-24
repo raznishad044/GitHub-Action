@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
@@ -26,6 +28,8 @@ public class Department {
     private Long id;
 
     @Column(unique = true)
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 20, message = "Department name  must be between 3 and 20 characters.")
     private String departmentName;
 
     @ManyToOne(fetch = FetchType.EAGER)
