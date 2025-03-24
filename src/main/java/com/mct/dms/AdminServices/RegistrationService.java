@@ -21,7 +21,7 @@ public class RegistrationService {
 
     public Optional<User> getByEmail(String email) {
 
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmailIgnoreCase(email);
     }
 
     public void deleteByid(Integer id) {

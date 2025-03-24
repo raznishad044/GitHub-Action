@@ -159,10 +159,10 @@ public class UserController {
 
     }
 
-    @PutMapping("/activate/{email}")
+    @PutMapping("/deActivate/{email}")
     public ResponseEntity<User> activateUserByEmail(@PathVariable String email) {
         try {
-            User updatedUser = userService.setActiveTrueByUserEmail(email);
+            User updatedUser = userService.setActiveFalseByUserEmail(email);
             return ResponseEntity.ok(updatedUser);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);

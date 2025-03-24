@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mct.dms.enumerator.ERole;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
 import lombok.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,28 +27,34 @@ public class AdminRegistration  extends AbstractEntity{
 
     @NonNull
     @NotBlank(message = "First and last name cannot be empty")
-    // @Size(min = 2, max = 100, message = "full name must be between 2 and 100
-    // characters")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Full name must be between 3 and 50 characters.")
     private String fullName;
 
     @NotBlank(message = "Display name cannot be empty")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Display name must be between 3 and 50 characters.")
     private String displayName;
 
     @NonNull
     // @Email(message = "Email should be valid")
     @NotBlank(message = "Email cannot be empty")
     @Column(unique = true)
+    @Size(min = 3, max = 50, message = "Email must be between 3 and 50 characters.")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Oraganization  name must be between 3 and 50 characters.")
     private String organizationName;
 
     @Column(name = "active")
     private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
-    // @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
-    // message = "Organization domain should be a valid email format")
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 50, message = "Organization domain must be between 3 and 50 characters.")
     private String organizationDomain;
 
     @Min(value = 1, message = "Organization size must be at least 1")
@@ -59,10 +63,15 @@ public class AdminRegistration  extends AbstractEntity{
 
     private String token;
 
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 8, max = 20, message = "Password  must be between 3 and 20 characters.")
     private String password;
+
     private String image;
 
     @Transient
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 8, max = 20, message = "Password  must be between 3 and 20 characters.")
     private String confirmPassword;
 
     @Enumerated(EnumType.STRING)
@@ -80,6 +89,7 @@ public class AdminRegistration  extends AbstractEntity{
     @ElementCollection
     @CollectionTable(name = "user_descriptions")
     private List<String> descriptions;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
 

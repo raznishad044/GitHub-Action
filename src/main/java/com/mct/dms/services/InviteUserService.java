@@ -136,7 +136,7 @@ public class InviteUserService {
 
         // Check if the role is SUPER_ADMIN and delete the default user if it exists
         if (invitation.getRole() == ERole.SUPER_ADMIN) {
-            userRepository.findByEmail(DEFAULT_EMAIL).ifPresent(user -> {
+            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(user -> {
                 log.info("Attempting to delete default user: {}", user.getEmail());
                 userRepository.delete(user);
                 log.info("Default user deleted successfully.");
@@ -272,7 +272,7 @@ public class InviteUserService {
                             List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
                             Boolean protect, Boolean avatar) {
 
-        if (userRepository.findByEmail(email).isPresent()) {
+        if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
         }
 
@@ -328,7 +328,7 @@ public class InviteUserService {
         if (invitation.getRole() == null) {
             throw new IllegalArgumentException("Role cannot be null");
         }
-        if (userRepository.findByEmail(invitation.getEmail()).isPresent()) {
+        if (userRepository.findByEmailIgnoreCase(invitation.getEmail()).isPresent()) {
             throw new IllegalArgumentException("User with email " + invitation.getEmail() + " already exists");
         }
     }

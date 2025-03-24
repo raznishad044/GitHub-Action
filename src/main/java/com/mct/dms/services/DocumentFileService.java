@@ -87,7 +87,7 @@ public class DocumentFileService {
         Folder folder = folderOptional.get();
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
-        Optional<User> userOptional = userRepository.findByEmail(email);
+        Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
 
         if (!userOptional.isPresent()) {
             log.error("User not found: " + email);

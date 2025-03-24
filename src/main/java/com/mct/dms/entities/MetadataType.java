@@ -21,8 +21,6 @@ public class MetadataType {
 
     private String typeAsString;
 
-
-
     @ManyToOne
     @JoinColumn(name = "label_id")
     @JsonBackReference

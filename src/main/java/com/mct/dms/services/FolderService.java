@@ -67,7 +67,7 @@ public class FolderService {
 
         // Retrieve the user who is creating the folder
         log.info("Fetching user details for: {}", getLoggedInUsername());
-        User user = userRepository.findByEmail(getLoggedInUsername())
+        User user = userRepository.findByEmailIgnoreCase(getLoggedInUsername())
                 .orElseThrow(() -> {
                     log.error("User not found for email: {}", getLoggedInUsername());
                     return new EntityNotFoundException("User not found");

@@ -113,7 +113,6 @@ public class DocumentDataWithPermissionService {
 
         permissionForDocumentService.createPermission(savedDocument, null, owner, "ADMIN");
 
-
         for (Long departmentId : departmentIds) {
             Department department = departmentRepository.findById(departmentId)
                     .orElseThrow(() -> new DepartmentNotFoundException("Department not found: " + departmentId));
@@ -214,7 +213,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
             owner = userRepository.findById(Math.toIntExact(documentRequestDto.getAssignToOwnerId())).orElse(null);
         }
         if (owner == null) {
-            owner = userRepository.findByEmail("defaultUser").orElseThrow(() ->
+            owner = userRepository.findByEmailIgnoreCase("defaultUser").orElseThrow(() ->
                     new RuntimeException("Default user not found"));
         }
         documentEntity.setAssignToOwner(owner);
@@ -463,7 +462,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
 
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     String email = auth.getName();
-    Optional<User> userOptional = userRepository.findByEmail(email);
+    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
 
     if (!userOptional.isPresent()) {
         log.error("User not found: " + email);
@@ -614,7 +613,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
-        User user = userRepository.findByEmail(username)
+        User user = userRepository.findByEmailIgnoreCase(username)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + username));
         return user.getEmail();
     }
