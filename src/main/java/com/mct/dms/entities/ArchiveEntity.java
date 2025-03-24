@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class ArchiveEntity {
@@ -11,8 +13,14 @@ public class ArchiveEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "name  must be between 3 and 100 characters.")
     private String name;
+
+    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+    @Size(min = 3, max = 100, message = "description  must be between 3 and 100 characters.")
     private String description;
+
     private String localPath;
     private String type; // "Folder" or "Subfolder"
     private Long parentFolderId;

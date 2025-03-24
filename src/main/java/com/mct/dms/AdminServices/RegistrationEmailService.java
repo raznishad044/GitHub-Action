@@ -134,7 +134,7 @@ public class RegistrationEmailService {
     public List<UserRequestDTO> registerUser(List<UserRequestDTO> registrationRequestDTO) {
         List<UserRequestDTO> adminRegistrations = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
-        User loggedInUser = userRepository.findByEmail(loggedInUserEmail)
+        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
                 .orElseThrow(() -> new IllegalArgumentException("Logged in user not found"));
 
 
@@ -271,7 +271,7 @@ public class RegistrationEmailService {
 
         userRepository.save(adminRegistration);
 
-        userRepository.findByEmail(DEFAULT_EMAIL).ifPresent(userRepository::delete);
+        userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(userRepository::delete);
         return adminRegistration;
     }
 
@@ -369,7 +369,7 @@ public class RegistrationEmailService {
     }
 
     public Optional<User> findByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmailIgnoreCase(email);
     }
 
     public List<AdminRegistration> findAll() {

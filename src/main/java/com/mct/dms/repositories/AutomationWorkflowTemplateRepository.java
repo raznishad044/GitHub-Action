@@ -28,4 +28,5 @@ public interface AutomationWorkflowTemplateRepository extends JpaRepository<Auto
 
     @Query("SELECT a FROM AutomationWorkflowTemplate a WHERE a.createdBy = :createdBy")
     List<AutomationWorkflowTemplate> findByCreatedBy(@Param("createdBy") String createdBy);
+
 }

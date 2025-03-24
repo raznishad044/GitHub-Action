@@ -6,6 +6,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
@@ -72,6 +74,7 @@ public class DocumentEntity {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     //@JsonIgnore
     private Date createdDate;
+
   private String encryptionKey;
 
   public String getEncryptionKey() {
@@ -86,9 +89,18 @@ public class DocumentEntity {
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
 
+  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+  @Size(min = 3, max = 100, message = "Keyword  must be between 3 and 100 characters.")
     private String keyword;
+
+  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
+
+  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String description;
+
     @Column(name = "version", precision = 3,scale = 1)
     private BigDecimal version;
 
@@ -122,6 +134,7 @@ public class DocumentEntity {
     @JsonManagedReference
     private List<Acknowledge> acknowleder;
 
+  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String status;
 
     // New field to store the ID of the AutomationWorkflowTemplate

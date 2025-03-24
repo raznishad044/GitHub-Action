@@ -253,7 +253,7 @@ public class UserService {
         if (invitation.getRole() == null) {
             throw new IllegalArgumentException("Role cannot be null");
         }
-        if (userRepository.findByEmail(invitation.getEmail()).isPresent()) {
+        if (userRepository.findByEmailIgnoreCase(invitation.getEmail()).isPresent()) {
             throw new IllegalArgumentException("User with email " + invitation.getEmail() + " already exists");
         }
     }
@@ -388,7 +388,7 @@ public class UserService {
     @Transactional
     public void deleteUser(String email) {
         // Fetch the user
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("Error: User not found with email " + email));
 
         // Handle documents where the user is assignToOwner
@@ -441,17 +441,32 @@ public class UserService {
     }
 
     @Transactional
-    public User setActiveTrueByUserEmail(String userEmail) {
-        // Fetch the user by email
-        User user = userRepository.findByEmail(userEmail)
+    public User setActiveFalseByUserEmail(String userEmail) {
+        log.info("User deactivation is started for email: " + userEmail);
+
+        // Fetch user by email
+        User user = userRepository.findByEmailIgnoreCase(userEmail)
                 .orElseThrow(() -> new RuntimeException("Error: User Not Found With Email " + userEmail));
 
-        // Set the active status to true
-        user.setActive(true);
+        log.info("User found: " + user.getEmail() + " | Current active status: " + user.isActive());
 
-        // Save the updated user and return it
-        return userRepository.save(user);
+        boolean isDepartmentHead = departmentRepository.existsByDepartmentHead(user);
+        if (isDepartmentHead) {
+            throw new RuntimeException("Error: This user is a department head. Please update department details before deactivating.");
+        }
+        // Set active to false
+        user.setActive(false);
+        log.info("User successfully deactivated");
+
+        // Force Hibernate to flush changes immediately
+        User updatedUser = userRepository.saveAndFlush(user);
+        log.info("User status updated in DB | New active status: " + updatedUser.isActive());
+
+        return updatedUser;
     }
+
+
+
     public List<User> findUsersByIds(List<Long> ids) {
         return userRepository.findByIdIn(ids);
     }
@@ -459,7 +474,7 @@ public class UserService {
 
     public void resendPasswordToken(String email) {
         // Fetch the user by email
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("Error: User not found with email " + email));
 
         // Check if the token has expired
@@ -479,7 +494,7 @@ public class UserService {
     }
 
     public Optional<User> findUserByEmail(final String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmailIgnoreCase(email);
     }
 
 

@@ -12,6 +12,7 @@ import java.util.Optional;
 
 @Repository
 public interface MetadataGroupRepo extends JpaRepository<MetadataGroup,Long> {
+
     Optional<MetadataGroup> findByGroupName(String groupName);
 
     @Query("SELECT DISTINCT g FROM MetadataGroup g LEFT JOIN FETCH g.labels")

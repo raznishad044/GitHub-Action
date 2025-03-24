@@ -81,7 +81,7 @@ public class ForgotPasswordService {
 
     public boolean isEmailRegistered(String inputEmail) {
 
-        Optional<User> user = userRepository.findByEmail(inputEmail);
+        Optional<User> user = userRepository.findByEmailIgnoreCase(inputEmail);
         if (user != null) {
             return true;
         } else {
@@ -91,7 +91,7 @@ public class ForgotPasswordService {
     }
 
     public boolean updatePassword(String email, String newPassword) {
-        Optional<User> optionalUser = userRepository.findByEmail(email);
+        Optional<User> optionalUser = userRepository.findByEmailIgnoreCase(email);
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
             user.setPassword(passwordEncoder.encode(newPassword));

@@ -24,7 +24,7 @@ public class LoginService {
         boolean status = false;
         User registrationEntity = null;
 
-        Optional<User> optionalUser = userRepository.findByEmail(loginRequestDTO.getEmail());
+        Optional<User> optionalUser = userRepository.findByEmailIgnoreCase(loginRequestDTO.getEmail());
 
         // Check if the user exists
         if (optionalUser.isPresent()) {
@@ -49,7 +49,7 @@ public class LoginService {
 
     public boolean validateLogin(LoginRequestDTO loginRequestDTO) {
 
-        Optional<User> optionalUser = userRepository.findByEmail(loginRequestDTO.getEmail());
+        Optional<User> optionalUser = userRepository.findByEmailIgnoreCase(loginRequestDTO.getEmail());
         return true;
     }
 }
