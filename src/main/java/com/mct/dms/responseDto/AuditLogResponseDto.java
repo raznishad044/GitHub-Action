@@ -1,8 +1,8 @@
 package com.mct.dms.responseDto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 
 public class AuditLogResponseDto {

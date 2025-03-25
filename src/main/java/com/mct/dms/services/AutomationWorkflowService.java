@@ -1,29 +1,5 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.AutomationWorkflowTemplateDto;
-import com.mct.dms.dto.UserAssignAutomationDto;
-import com.mct.dms.entities.*;
-import com.mct.dms.enumerator.WorkflowProcessType;
-import com.mct.dms.enumerator.WorkflowType;
-import com.mct.dms.exceptions.DuplicateDocumentException;
-import com.mct.dms.repositories.*;
-import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
-import com.mct.dms.requestDto.AutomationWorkflowRequest;
-import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
-import com.mct.dms.responseDto.AutomaticUserHandleResponse;
-import com.mct.dms.responseDto.AutomationWorkflowResponse;
-import com.mct.dms.validators.FileFormatValidator;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -34,6 +10,46 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.mct.dms.dto.AutomationWorkflowTemplateDto;
+import com.mct.dms.dto.UserAssignAutomationDto;
+import com.mct.dms.entities.AutomationAcknowledge;
+import com.mct.dms.entities.AutomationApproval;
+import com.mct.dms.entities.AutomationReviewer;
+import com.mct.dms.entities.AutomationUserAssignWorkflow;
+import com.mct.dms.entities.AutomationWorkflowStatus;
+import com.mct.dms.entities.AutomationWorkflowTemplate;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.WorkflowProcessType;
+import com.mct.dms.enumerator.WorkflowType;
+import com.mct.dms.exceptions.DuplicateDocumentException;
+import com.mct.dms.repositories.AutomationAcknowledgeWorkflowRepository;
+import com.mct.dms.repositories.AutomationApprovalWorkflowRepository;
+import com.mct.dms.repositories.AutomationReviewWorkflowRepository;
+import com.mct.dms.repositories.AutomationUserAssignWorkflowRepository;
+import com.mct.dms.repositories.AutomationWorkflowStatusRepository;
+import com.mct.dms.repositories.AutomationWorkflowTemplateRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.requestDto.AutomationAssignWorkflowRequest;
+import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
+import com.mct.dms.requestDto.AutomationWorkflowRequest;
+import com.mct.dms.responseDto.AutomaticUserHandleResponse;
+import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import com.mct.dms.validators.FileFormatValidator;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class AutomationWorkflowService {

@@ -14,7 +14,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
@@ -38,8 +37,8 @@ import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.enumerator.Roles;
 import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.Roles;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.impl.EmailServiceImpl;
@@ -55,9 +54,7 @@ import com.mct.dms.validators.FileFormatValidator;
 
 import jakarta.transaction.Transactional;
 
-
 @Service
-
 public class DocumentDataWithPermissionService {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);

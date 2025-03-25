@@ -1,6 +1,12 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -21,10 +27,8 @@ public class AutomationApproval {
     private User approver; // Approver details
 
     @Column(name = "approval_status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments;
 

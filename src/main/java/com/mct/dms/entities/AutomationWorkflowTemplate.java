@@ -26,12 +26,12 @@ public class AutomationWorkflowTemplate {
     private WorkflowProcessType workflowProcessType;
 
     @Column(unique = true)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     @Size(min = 3, max = 20, message = "Rule name  must be between 5 and 20 characters.")
     private String ruleName;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 20, message = "Status  must be between 3 and 20 characters.")
+
+    @Size(min = 3, max = 100, message = "Status  must be between 3 and 20 characters.")
     private String status;
 
 

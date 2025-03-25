@@ -3,15 +3,16 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
-import jakarta.persistence.*;
-import jakarta.validation.constraints.Pattern;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Size;
-import org.hibernate.envers.Audited;
-
-import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 
-@Audited(targetAuditMode = NOT_AUDITED)
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Entity
 public class MetadataValue {
@@ -19,6 +20,7 @@ public class MetadataValue {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Size(min = 1, max = 20, message = "value  must be between 3 and 20 characters.")
     private String value;
 
     @ManyToOne

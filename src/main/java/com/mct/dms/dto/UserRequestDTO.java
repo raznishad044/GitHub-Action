@@ -1,18 +1,25 @@
 package com.mct.dms.dto;
 
-import com.mct.dms.enumerator.ERole;
-import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.mct.dms.enumerator.ERole;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.Setter;
 
 public class UserRequestDTO {
 
     private static final Logger log = LoggerFactory.getLogger(UserRequestDTO.class);
+
 
     private Long id;
 

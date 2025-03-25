@@ -19,7 +19,6 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -28,8 +27,8 @@ public class Department {
     private Long id;
 
     @Column(unique = true)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 20, message = "Department name  must be between 3 and 20 characters.")
+
+    @Size(min = 1, max = 30, message = "Department name  must be between 3 and 20 characters.")
     private String departmentName;
 
     @ManyToOne(fetch = FetchType.EAGER)

@@ -1,18 +1,5 @@
 package com.mct.dms.controller.digitalSignature;
 
-import com.mct.dms.dto.digitalSignature.DigitalSignatureDTO;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.services.DocumentDataWithPermissionService;
-import com.mct.dms.services.digitalSignture.ByteArrayMultipartFile;
-import com.mct.dms.services.digitalSignture.DigitalDocsSignature;
-import com.mct.dms.services.digitalSignture.DigitalSignatureService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -20,8 +7,22 @@ import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Base64;
-
 import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.mct.dms.dto.digitalSignature.DigitalSignatureDTO;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.responseDto.DocumentResponseDto;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.digitalSignture.ByteArrayMultipartFile;
+import com.mct.dms.services.digitalSignture.DigitalDocsSignature;
+import com.mct.dms.services.digitalSignture.DigitalSignatureService;
 
 
 @RestController

@@ -1,10 +1,20 @@
 package com.mct.dms.entities;
 
+import org.hibernate.envers.Audited;
+
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "review")
@@ -25,16 +35,15 @@ public class Review {
     private DocumentEntity document; // Document being reviewed
 
     @Column(name = "review_status", nullable = false)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
+    @Size(min = 3, max = 500, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
+
+    @Size(min = 3, max = 500, message = "Comment  must be between 3 and 500 characters.")
     private String statusComments;
 
     private String reviewedBy;

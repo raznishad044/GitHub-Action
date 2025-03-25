@@ -1,14 +1,20 @@
 package com.mct.dms.services;
 
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.enumerator.Roles;
-import com.mct.dms.entities.User;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.requestDto.ForwordDocumentRequest;
-import jakarta.mail.internet.MimeMessage;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -19,14 +25,16 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.io.*;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Base64;
-import java.util.List;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.Roles;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.requestDto.ForwordDocumentRequest;
+
+import jakarta.mail.internet.MimeMessage;
 
 @Service
 public class

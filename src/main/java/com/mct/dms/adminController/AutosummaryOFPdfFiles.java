@@ -3,7 +3,6 @@ package com.mct.dms.adminController;
 import java.util.Map;
 import java.util.Optional;
 
-import com.mct.dms.services.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,7 @@ import com.mct.dms.AdminServices.SummarizationService;
 import com.mct.dms.AdminServices.TextExtractorService;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.AuditLogService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,11 +32,12 @@ public class AutosummaryOFPdfFiles {
     private static final Logger log = LoggerFactory.getLogger(AutosummaryOFPdfFiles.class);
 
     @Autowired
-    private DocumentRepository documentRepository;
+    private  DocumentRepository documentRepository;
     @Autowired
-    private TextExtractorService textExtractorService;
+    private  TextExtractorService textExtractorService;
     @Autowired
-    private SummarizationService summarizationService;
+    private  SummarizationService summarizationService;
+
 
     @Autowired
     private AuditLogService auditLogService;
@@ -55,6 +56,8 @@ public class AutosummaryOFPdfFiles {
             DocumentEntity document = optionalDocument.get();
             String filePath = document.getFilePath();
 
+
+            // Extract text from the document
             String extractedText = textExtractorService.extractTextFromFilePath(filePath);
 
             // Generate summary

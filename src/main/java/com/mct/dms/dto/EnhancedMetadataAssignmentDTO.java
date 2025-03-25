@@ -1,9 +1,9 @@
 package com.mct.dms.dto;
 
+import java.util.List;
+
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-
-import java.util.List;
 
 public class EnhancedMetadataAssignmentDTO {
     private Long metadataGroupId;

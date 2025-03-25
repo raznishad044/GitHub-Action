@@ -1,10 +1,19 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.*;
+import java.util.List;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-
-import java.util.List;
 
 @Entity
 @Table(name = "field")
@@ -14,19 +23,19 @@ public class Field {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 20, message = "Question  must be between 3 and 20 characters.")
+
+    @Size(min = 3, max = 100, message = "Question  must be between 3 and 20 characters.")
     private String question;  // Name of the field
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     private String type;  // Field type (textbox, radio, checkbox)
 
 
     @ElementCollection
     @CollectionTable(name = "field_options", joinColumns = @JoinColumn(name = "field_id"))
     @Column(name = "option_value")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 20, message = "Options  must be between 3 and 20 characters.")
+
+    @Size(min = 3, max = 100, message = "Options  must be between 3 and 20 characters.")
     private List<String> options; // Handles multiple options for a field
 
     @ManyToOne

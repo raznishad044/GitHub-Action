@@ -65,6 +65,8 @@ public class JwtUtils {
                 .path("/")
                 .maxAge(24 * 60 * 60) // 1 day
                 .httpOnly(true)
+                // .secure(true)
+                // .sameSite("Strict")
                 .build();
     }
 
@@ -73,7 +75,10 @@ public class JwtUtils {
                 .path("/")
                 .httpOnly(true)
                 .maxAge(0)
+                // .secure(true)
+                // .sameSite("Strict")
                 .build();
+                
     }
 
     public String getUserNameFromJwtToken(String token) {

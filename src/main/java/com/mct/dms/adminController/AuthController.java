@@ -61,7 +61,6 @@ public class AuthController {
 
     /**
      * Register multiple users.
-     *
      * @param userRequests List of user registration details.
      * @return ResponseEntity with registered users.
      */
@@ -81,6 +80,10 @@ public class AuthController {
         }
     }
 
+
+
+
+
     @PostMapping("/setPassword")
     public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
         try {
@@ -91,6 +94,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body(ex.getMessage());
         }
     }
+
 
 //    @PostMapping("/signin")
 //    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
@@ -150,6 +154,8 @@ public class AuthController {
 //                    .body(new MessageResponse("Error: An unexpected error occurred"));
 //        }
 //    }
+
+
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
         try {

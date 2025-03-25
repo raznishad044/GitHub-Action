@@ -2,7 +2,6 @@ package com.mct.dms.dto;
 
 import java.util.List;
 
-
 public class TableEntityDto {
 
 

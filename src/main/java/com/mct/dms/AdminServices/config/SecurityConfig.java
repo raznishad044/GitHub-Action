@@ -90,6 +90,87 @@ public class SecurityConfig {
         return provider;
     }
 
+//    @Bean
+//    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+//        List<String> publicEndpoints = Arrays.asList(
+//                "/auth/**", "/forgotPassword/**",
+//                "/users/set-password"
+//        );
+//
+//        List<String> swaggerEndpoints = Arrays.asList(
+//                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+//                "/swagger-ui/index.html"
+//        );
+//
+//
+//        List<String> editorEndpoints = Arrays.asList(
+//                "/editor.html", "/documents/**", "/web-apps/**", "/error",
+//                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
+//                "/editor/**", "/scripts/**", "/create/**", "/track/**",
+//                "/download", "/convert", "/upload", "/converter",
+//                "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
+//                "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
+//               "/downloadFile/**", "/" ,"/history", "/static/**","/create-redirect/**"
+//        );
+//
+//        List<String> thymeleafEndpoints = Arrays.asList(
+//                "/templates/**", "/webjars/**", "/css/**", "/js/**", "/images/**",
+//                "/*.html", "/*.css", "/*.js", "/*.png", "/*.jpg", "/*.jpeg", "/*.gif", "/*.svg"
+//        );
+//
+//        List<String> metadataEndpoints = Arrays.asList(
+//                "/details/**","/EnhancedMetadata/**", "/metadata/**", "/metaSearch/**",
+//                "/document/**", "/users/**", "/controller/**",
+//                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+//                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+//                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+//                "/document-links/**","/digital-signature/**","/audit/**"
+//        );
+//
+//        List<String> authenticatedEndpoints = Arrays.asList(
+//                "/uploadFiles/**", "/permission/**"
+//                ,"/document/**", "/users/**", "/controller/**",
+//                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+//                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+//                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+//                "/document-links/**","/digital-signature/**","/audit/**",
+//                "/auth/**","/delivery/**","/collab/**", "/extractor/**"
+//
+//        );
+//
+//        httpSecurity
+//                .csrf(csrf -> csrf.disable())
+//                .cors()
+//                .and()
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers(publicEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+//                        .requestMatchers(swaggerEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+//                        .requestMatchers(editorEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+//                        .requestMatchers(thymeleafEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
+//                        .requestMatchers(metadataEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+//                        .requestMatchers(authenticatedEndpoints.stream()
+//                                .map(AntPathRequestMatcher::new)
+//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
+//                        .anyRequest().authenticated()
+//                )
+//                .headers(headers -> headers.frameOptions().sameOrigin())
+//                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
+//                .authenticationProvider(authenticationProvider());
+//
+//        return httpSecurity.build();
+//    }
+
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
@@ -103,13 +184,13 @@ public class SecurityConfig {
         );
 
         List<String> editorEndpoints = Arrays.asList(
-               "/documents/**", "/web-apps/**", "/error",
-                "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor", "/scripts/**", "/create/**", "/track/**",
+                "/editor.html", "/documents/**", "/web-apps/**", "/error",
+                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
+                "/editor/**", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
                 "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
-               "/downloadFile/**"
+                "/downloadFile/**"
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
@@ -123,8 +204,8 @@ public class SecurityConfig {
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**","/"
-                );
+                "/document-links/**","/digital-signature/**","/audit/**", "/"
+        );
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**"

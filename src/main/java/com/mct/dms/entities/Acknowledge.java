@@ -1,8 +1,10 @@
 package com.mct.dms.entities;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import org.hibernate.envers.Audited;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonInclude;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,7 +15,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "acknowledge")
@@ -36,20 +37,18 @@ public class Acknowledge {
     private DocumentEntity document; // The document being acknowledged
 
     @Column(name = "acknowledge_status", nullable = false)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     @Size(min = 3, max = 50, message = "Form name must be between 3 and 50 characters.")
     private String acknowledgeStatus; // Status of the acknowledgment (Approved/Rejected)
 
     @Column(name = "comments")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     @Size(min = 3, max = 100, message = "Form name must be between 3 and 50 characters.")
     private String comments; // Comments provided by the acknowledger
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     @Size(min = 3, max = 100, message = "Form name must be between 3 and 50 characters.")
     private String statusComments;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     private String acknowledgedBy;
 
     public Long getId() {

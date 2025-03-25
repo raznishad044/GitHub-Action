@@ -1,13 +1,14 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.*;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.*;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +21,23 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.*;
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.GroupRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 
 @Service
 @Transactional
@@ -53,6 +67,7 @@ public class UserService {
 
     @Value("${email.sender.address}")
     private String senderEmail;
+
 
     @Autowired
     private GroupRepository groupRepository;
@@ -86,10 +101,12 @@ public class UserService {
         this.emailService = emailService;
     }
 
+
     @Transactional
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
+
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
@@ -116,7 +133,7 @@ public class UserService {
         return invitedUsers;
     }
 
-    private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
+   private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
         User user = createUser(invitation.getEmail(),
@@ -130,23 +147,23 @@ public class UserService {
         configureUserPermissions(user, invitation.getGroupName());
 
         user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
-        log.info("Token expiry date set to: {}", user.getSetTokenExpiryDate());
+    log.info("Token expiry date set to: {}", user.getSetTokenExpiryDate());
         user.setCreateDate(new Date());
         user.setCreatedBy(getLoggedInUserEmail());
-        log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
+    log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
         user = userRepository.save(user);
         sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
         return user;
     }
 
-    private void assignDepartment(User user, String departmentName) {
-        if (departmentName != null && !departmentName.trim().isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                    String.format("Department '%s' not found", departmentName)));
-            user.setDepartment(department);
+    private void assignDepartment (User user, String departmentName){
+            if (departmentName != null && !departmentName.trim().isEmpty()) {
+                Department department = departmentRepository.findByDepartmentName(departmentName)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                String.format("Department '%s' not found", departmentName)));
+                user.setDepartment(department);
+            }
         }
-    }
 
     private void configureUserPermissions(User user, String groupName) {
         List<String> descriptions = new ArrayList<>();
@@ -223,6 +240,7 @@ public class UserService {
     }
 
     private User createUser(String email, String fullName, ERole role
+
     ) {
         User user = new User();
         user.setEmail(email);
@@ -461,9 +479,12 @@ public class UserService {
         return updatedUser;
     }
 
+
+
     public List<User> findUsersByIds(List<Long> ids) {
         return userRepository.findByIdIn(ids);
     }
+
 
     public void resendPasswordToken(String email) {
         // Fetch the user by email
@@ -490,8 +511,9 @@ public class UserService {
         return userRepository.findByEmailIgnoreCase(email);
     }
 
+
     public Optional<User> findUserById(int i) {
-        return userRepository.findUserById(i);
+        return     userRepository.findUserById(i);
     }
 
     public List<User> findAll() {
@@ -519,3 +541,4 @@ public class UserService {
         return userDTOs;
     }
 }
+

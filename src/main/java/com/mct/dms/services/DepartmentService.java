@@ -25,6 +25,7 @@ import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Service

@@ -9,9 +9,8 @@ import java.util.Set;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
-import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-
 import org.hibernate.envers.NotAudited;
+import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -89,15 +88,15 @@ public class DocumentEntity {
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
   @Size(min = 3, max = 100, message = "Keyword  must be between 3 and 100 characters.")
     private String keyword;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
   @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
   @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String description;
 
@@ -134,7 +133,7 @@ public class DocumentEntity {
     @JsonManagedReference
     private List<Acknowledge> acknowleder;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     private String status;
 
     // New field to store the ID of the AutomationWorkflowTemplate
@@ -142,8 +141,8 @@ public class DocumentEntity {
     @JoinColumn(name = "workflow_template_id", nullable = true)
     private AutomationWorkflowTemplate workflowTemplate;
 
-  @NotAudited
     @JsonIgnore
+     @NotAudited
     @OneToMany(mappedBy = "document", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<MetadataValue> metadataValues;
 
@@ -205,7 +204,7 @@ public class DocumentEntity {
 
 
   @Column(name = "archived", nullable = true)
-    @Audited
+   @Audited
     private boolean archived = false; // New field to indicate if the document is archive
 
     public byte[] getContent() {

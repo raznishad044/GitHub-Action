@@ -1,14 +1,19 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.*;
+import java.util.Date;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import java.util.Date;
-
 @Entity
 //@Table(name = "user_document_assignment")
-
 public class AutomationUserAssignWorkflow {
 
 
@@ -20,7 +25,7 @@ public class AutomationUserAssignWorkflow {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     @Size(min = 3, max = 100, message = "Workflow name  must be between 3 and 20 characters.")
     private String workflowName;
 
@@ -31,17 +36,16 @@ public class AutomationUserAssignWorkflow {
   //  @Column(name = "document_id")
     private Long documentId; // Change to Long
 
-   // @Column(name = "initiated_by")
     private String initiatedBy;
 
     @Column(name = "status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String status;
 
     private Date requestDate;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 

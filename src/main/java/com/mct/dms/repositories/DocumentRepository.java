@@ -5,12 +5,18 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import com.mct.dms.entities.*;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import com.mct.dms.dto.DocumentSearchDto;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.AutomationWorkflowTemplate;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> {
 

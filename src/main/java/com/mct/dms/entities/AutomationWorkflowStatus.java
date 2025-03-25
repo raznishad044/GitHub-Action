@@ -26,7 +26,6 @@ public class AutomationWorkflowStatus {
     private String initiatedBy;
 
     @Column(name = "status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     @Size(min = 3, max = 100, message = "Status  must be between 3 and 100 characters.")
     private String status;
 

@@ -1,6 +1,12 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -20,12 +26,10 @@ public class AutomationAcknowledge {
     private DocumentEntity document;
 
     @Column(name = "acknowledge_status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
+       @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String acknowledgeStatus; // Status of the acknowledgment (Approved/Rejected)
 
     @Column(name = "comments")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Comments provided by the acknowledger
 
