@@ -37,15 +37,11 @@ public class BaseWorkflow {
     private String processType;
 
     @Column(name = "status", nullable = false)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 5, max = 20, message = "Status  must be between 3 and 100 characters.")
     private String status;
 
     @Column(name = "table_name", nullable = false)
     private String tableName;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 5, max = 100, message = "Comment  must be between 5 and 100 characters.")
     private String comments;
 
     public Long getId() {

@@ -365,6 +365,7 @@ public class RegistrationEmailService {
     }
 
     public boolean existsByEmail(String email) {
+
         return userRepository.existsByEmail(email);
     }
 

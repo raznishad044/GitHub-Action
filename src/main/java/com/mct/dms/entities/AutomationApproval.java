@@ -21,11 +21,8 @@ public class AutomationApproval {
     private User approver; // Approver details
 
     @Column(name = "approval_status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments;
 
     private String approvedBy;

@@ -89,16 +89,10 @@ public class DocumentEntity {
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-  @Size(min = 3, max = 100, message = "Keyword  must be between 3 and 100 characters.")
     private String keyword;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String description;
 
     @Column(name = "version", precision = 3,scale = 1)
@@ -114,8 +108,7 @@ public class DocumentEntity {
     private byte[] fileData;  // Storing the file as a BLOB
 
     @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
-    // Prevent the document from serializing the related PermissionForDocument
+    @JsonManagedReference
     private Set<PermissionForDocument> permissions;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -134,7 +127,7 @@ public class DocumentEntity {
     @JsonManagedReference
     private List<Acknowledge> acknowleder;
 
-  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
+
     private String status;
 
     // New field to store the ID of the AutomationWorkflowTemplate

@@ -21,14 +21,9 @@ public class AutomationReviewer {
     private User reviewer; // Reviewer details
 
     @Column(name = "review_status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
     private String reviewedBy;

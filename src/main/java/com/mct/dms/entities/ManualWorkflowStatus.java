@@ -26,7 +26,6 @@ public class ManualWorkflowStatus {
     private String initiatedBy;
 
     @Column(name = "status")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String status;
 
     @Column(name = "created_date", nullable = false)

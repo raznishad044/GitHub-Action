@@ -1,10 +1,15 @@
 package com.mct.dms.security;
 
 import java.io.IOException;
+import java.util.Date;
+import java.util.Optional;
 
+import com.mct.dms.entities.ActiveSession;
+import com.mct.dms.repositories.ActiveSessionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +35,12 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
 
+    @Value("${session.timeout.minutes}")
+    private int sessionTimeOut;
+
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -39,6 +50,31 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
 
+                // Fetch session from database
+                Optional<ActiveSession> sessionOpt = activeSessionRepository.findByJwtToken(jwt);
+                if (sessionOpt.isEmpty()) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.getWriter().write("Session expired. Please log in again.");
+                    return;
+                }
+
+                ActiveSession session = sessionOpt.get();
+                long currentTime = System.currentTimeMillis();
+                long lastActiveTime = session.getLastActivityAt().getTime();
+
+                long sessionTimeoutMillis = (long) sessionTimeOut * 60 * 1000;
+
+                // Check if session is inactive for more than 60 minutes
+                if (currentTime - lastActiveTime > sessionTimeoutMillis) {
+                    activeSessionRepository.delete(session);
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.getWriter().write("Session expired due to inactivity.");
+                    return;
+                }
+
+                // Update last active time
+                session.setLastActivityAt(new Date());
+                activeSessionRepository.save(session);
                 // Load user details and set authentication
                 UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
                 UsernamePasswordAuthenticationToken authentication
