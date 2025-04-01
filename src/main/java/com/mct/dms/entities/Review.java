@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -19,8 +21,9 @@ public class Review {
     @JoinColumn(name = "reviewer_id", nullable = false)
     private User reviewer; // Reviewer details
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JsonBackReference
     private DocumentEntity document; // Document being reviewed
 

@@ -357,20 +357,6 @@ public void archiveDocumentAndPermissions(Long documentId) {
         auditLogService.logAction("Document restored from archived successfully", "Document", documentId, getLoggedInUserEmail());
     }
 
-//    public void deleteArchivedDocuments() {
-//        List<DocumentEntity> archivedDocuments = documentRepository.findAll().stream()
-//                .filter(DocumentEntity::isArchived) // Select only archived documents
-//                .collect(Collectors.toList());
-//
-//        for (DocumentEntity document : archivedDocuments) {
-//            // Delete associated permissions
-//            List<PermissionForDocument> permissions = permissionRepo.findByDocumentId(document.getId());
-//            permissionRepo.deleteAll(permissions);
-//
-//            // Delete the document
-//            documentRepository.delete(document);
-//        }
-//    }
 
     public void deleteArchivedDocumentById(Long documentId) {
         DocumentEntity document = documentRepository.findById(documentId)

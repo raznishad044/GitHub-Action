@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
@@ -25,6 +27,7 @@ public class BaseWorkflow {
     private LocalDateTime createDate;
 
     @Column(name = "document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Long documentId;
 
     @Column(name = "initiator_id", nullable = false)

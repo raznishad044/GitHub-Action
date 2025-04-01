@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 public class AutomationAcknowledge {
@@ -13,7 +15,8 @@ public class AutomationAcknowledge {
     @JoinColumn(name = "acknowledger_id")
     private User acknowledger;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JoinColumn(name = "document_id")
     private DocumentEntity document;
 

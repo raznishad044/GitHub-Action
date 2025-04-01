@@ -2,12 +2,19 @@ package com.mct.dms.dto;
 
 import java.util.List;
 
+import jakarta.persistence.NamedStoredProcedureQueries;
 import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 
 @Builder
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 public class AuthResponseDTO {
 
     private static final Logger log = LoggerFactory.getLogger(AuthResponseDTO.class);
@@ -18,87 +25,6 @@ public class AuthResponseDTO {
     private String displayName;
     private List<String> roles;
     private String token;
-    private boolean active;
+    private boolean activePassword;
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getUid() {
-        return uid;
-    }
-
-    public void setUid(String uid) {
-        this.uid = uid;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
-    }
-
-    public List<String> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(List<String> roles) {
-        this.roles = roles;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public AuthResponseDTO(Long id, String uid, String email, String displayName, List<String> roles, String token, boolean active) {
-        this.id = id;
-        this.uid = uid;
-        this.email = email;
-        this.displayName = displayName;
-        this.roles = roles;
-        this.token = token;
-        this.active = active;
-    }
-
-    public AuthResponseDTO() {
-    }
-
-    @Override
-    public String toString() {
-        return "AuthResponseDTO{" +
-                "id=" + id +
-                ", uid='" + uid + '\'' +
-                ", email='" + email + '\'' +
-                ", displayName='" + displayName + '\'' +
-                ", roles=" + roles +
-                ", token='" + token + '\'' +
-                ", active=" + active +
-                '}';
-    }
 }

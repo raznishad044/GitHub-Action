@@ -8,7 +8,6 @@ import jakarta.validation.constraints.*;
 import lombok.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -78,6 +77,7 @@ public class AdminRegistration  extends AbstractEntity{
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
+
 
     @Override
     public Long getId() {

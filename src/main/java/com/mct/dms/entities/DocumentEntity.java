@@ -107,11 +107,11 @@ public class DocumentEntity {
     @Column(name = "file_data", columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
-    @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "document", fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
     @JsonManagedReference
     private Set<PermissionForDocument> permissions;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY,cascade =CascadeType.ALL)
     @JoinColumn(name = "initiator_id", nullable = true)
     private User initiator;
 

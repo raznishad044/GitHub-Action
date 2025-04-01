@@ -26,7 +26,7 @@ public class AutomationUserAssignWorkflow {
     private String workflowType;
 
 
-  //  @Column(name = "document_id")
+
     private Long documentId; // Change to Long
 
    // @Column(name = "initiated_by")

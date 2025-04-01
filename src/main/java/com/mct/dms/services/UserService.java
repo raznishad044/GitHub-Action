@@ -450,10 +450,17 @@ public class UserService {
 
         log.info("User found: " + user.getEmail() + " | Current active status: " + user.isActive());
 
-        boolean isDepartmentHead = departmentRepository.existsByDepartmentHead(user);
-        if (isDepartmentHead) {
-            throw new RuntimeException("Error: This user is a department head. Please update department details before deactivating.");
+        List<Department> departments = departmentRepository.findByDepartmentHead(user);
+        if (!departments.isEmpty()) {
+            log.info("User is a department head for " + departments.size() + " department(s). Updating departmentHead to null.");
+
+            // Set departmentHead to null for all departments where this user is the head
+            for (Department department : departments) {
+                department.setDepartmentHead(null);
+                departmentRepository.save(department);
+            }
         }
+
         // Set active to false
         user.setActive(false);
         log.info("User successfully deactivated");
@@ -526,5 +533,25 @@ public class UserService {
 
         return userDTOs;
     }
+
+    public InviteUserDTO setPasswordRedirect(Long id) {
+        // Fetch the existing user by ID
+        User user = userRepository.findById(Math.toIntExact(id))
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+
+        // Set activePassword to false
+        user.setActivePassword(false);
+
+        // Save the updated user
+        userRepository.save(user);
+
+        // Create and return InviteUserDTO
+        InviteUserDTO inviteUserDTO = new InviteUserDTO();
+        inviteUserDTO.setId(user.getId()); // Set relevant fields
+        inviteUserDTO.setEmail(user.getEmail());
+
+        return inviteUserDTO;
+    }
+
 }
 

@@ -75,13 +75,13 @@ public class InviteUserService {
     @Autowired
     private AuditLogService auditLogService;
 
-
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
 
     @Autowired
     private PermissionServices permissionService;
 
     private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
 
     public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
@@ -138,10 +138,16 @@ public class InviteUserService {
         if (invitation.getRole() == ERole.SUPER_ADMIN) {
             userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(user -> {
                 log.info("Attempting to delete default user: {}", user.getEmail());
+
+                // Delete active sessions linked to this user
+                activeSessionRepository.deleteByUserId(user.getId());
+
+                // Now delete the user
                 userRepository.delete(user);
                 log.info("Default user deleted successfully.");
             });
         }
+
 
         User user = createUser(
                 invitation.getEmail(),

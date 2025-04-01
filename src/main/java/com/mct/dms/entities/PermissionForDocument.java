@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.mct.dms.enumerator.Roles;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -16,9 +18,10 @@ public class PermissionForDocument {
 
     private String modifiedBy;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.REMOVE)
     @JsonBackReference
     @JoinColumn(name = "document_id", referencedColumnName = "id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private DocumentEntity document;
 
     @ManyToOne(fetch = FetchType.LAZY)

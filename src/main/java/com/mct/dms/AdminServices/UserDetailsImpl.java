@@ -1,10 +1,7 @@
 package com.mct.dms.AdminServices;
 
 import com.mct.dms.entities.User;
-import lombok.Builder;
-import lombok.Data;
 import lombok.Getter;
-import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,28 +11,24 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
-@Setter
 @Getter
-@Builder
-@Data
 public class UserDetailsImpl implements UserDetails {
 
     private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
 
     private final Long id;
-    private final String email; // Using email as username
+    private final String email;
     private final String password;
     private final String displayName;
-    private final boolean active; // Add the isActive field
+    private final boolean activePassword;
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Long id, String email, String password, String displayName, boolean active,
-            Collection<? extends GrantedAuthority> authorities) {
+    public UserDetailsImpl(Long id, String email, String password, String displayName, boolean activePassword, Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.displayName = displayName;
-        this.active = active;
+        this.activePassword = activePassword;
         this.authorities = authorities;
     }
 
@@ -49,7 +42,7 @@ public class UserDetailsImpl implements UserDetails {
                 user.getEmail(),
                 user.getPassword(),
                 user.getFullName(),
-                user.isActive(),
+                user.isActivePassword(),
                 authorities
         );
     }
@@ -86,20 +79,21 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
+        return true;  // Change this to return the actual enabled status if applicable
     }
 
-    public Long getId() {
-        return id;
+    public boolean isActivePassword() { // ✅ Use 'isActivePassword' instead of 'getActivePassword'
+        return activePassword;
     }
 
-    public String getEmail() {
-        return email;
+    @Override
+    public String toString() {
+        return "UserDetailsImpl{" +
+                "id=" + id +
+                ", email='" + email + '\'' +
+                ", displayName='" + displayName + '\'' +
+                ", activePassword=" + activePassword +
+                ", authorities=" + authorities +
+                '}';
     }
-
-    public String getFullName() { // Ensure it returns displayName
-        return displayName;
-    }
-
-
 }

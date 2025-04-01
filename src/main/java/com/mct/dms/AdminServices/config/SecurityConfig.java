@@ -163,6 +163,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions().sameOrigin())
+                .addFilterBefore(corsFilter(), UsernamePasswordAuthenticationFilter.class) // ADD THIS LINE
                 .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider());
 

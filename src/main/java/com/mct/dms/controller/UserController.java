@@ -179,4 +179,10 @@ public class UserController {
         }
     }
 
+    @PutMapping("/{id}/set-password-redirect")
+    public ResponseEntity<InviteUserDTO> setPasswordRedirect(@PathVariable Long id) {
+        InviteUserDTO response = userService.setPasswordRedirect(id);
+        return ResponseEntity.ok(response);
+    }
+
 }

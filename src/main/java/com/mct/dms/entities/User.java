@@ -74,6 +74,9 @@ public class  User extends AbstractEntity {
     @Transient
     private FileStoragePathBuilder storagePathBuilder;
 
+    @Column(name = "active_password")
+    private boolean activePassword = false;
+
     @ManyToOne
     @JoinColumn(name = "user_group")
     private Group group;
@@ -97,6 +100,12 @@ public class  User extends AbstractEntity {
     @CollectionTable(name = "user_descriptions1")
     private List<String> descriptions;
     private Boolean avatar = false;
+
+
+    public boolean isActivePassword() {
+        return activePassword;
+    }
+
 
 
 }

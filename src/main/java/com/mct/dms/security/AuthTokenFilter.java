@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.mct.dms.AdminServices.UserDetailsServiceImpl;
@@ -44,51 +45,71 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        try {
-            // Extract JWT from the request
-            String jwt = jwtUtils.getJwtFromCookies(request);
-            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-                String username = jwtUtils.getUserNameFromJwtToken(jwt);
 
-                // Fetch session from database
-                Optional<ActiveSession> sessionOpt = activeSessionRepository.findByJwtToken(jwt);
-                if (sessionOpt.isEmpty()) {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("Session expired. Please log in again.");
-                    return;
-                }
+        String requestUri = request.getRequestURI();
 
-                ActiveSession session = sessionOpt.get();
-                long currentTime = System.currentTimeMillis();
-                long lastActiveTime = session.getLastActivityAt().getTime();
-
-                long sessionTimeoutMillis = (long) sessionTimeOut * 60 * 1000;
-
-                // Check if session is inactive for more than 60 minutes
-                if (currentTime - lastActiveTime > sessionTimeoutMillis) {
-                    activeSessionRepository.delete(session);
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("Session expired due to inactivity.");
-                    return;
-                }
-
-                // Update last active time
-                session.setLastActivityAt(new Date());
-                activeSessionRepository.save(session);
-                // Load user details and set authentication
-                UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-                UsernamePasswordAuthenticationToken authentication
-                        = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
-        } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e.getMessage());
+        // Skip JWT validation for login API
+        if (requestUri.equals("/auth/signin") || requestUri.equals("/auth/signout")) {
+            filterChain.doFilter(request, response);
+            return;
         }
 
-        // Continue with the filter chain
+        String jwt = jwtUtils.getJwtFromCookies(request); // Extract JWT from cookies
+        if (jwt == null || !jwtUtils.validateJwtToken(jwt)) {
+            logger.warn("Invalid or missing JWT token");
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        try {
+            String username = jwtUtils.getUserNameFromJwtToken(jwt);
+
+            // Fetch active session from the database
+            Optional<ActiveSession> sessionOpt = activeSessionRepository.findByJwtToken(jwt);
+            if (sessionOpt.isEmpty()) {
+                logger.warn("Session not found for JWT: {}", jwt);
+                filterChain.doFilter(request, response);  // Let the request continue
+                return;
+            }
+
+            ActiveSession session = sessionOpt.get();
+            long currentTime = System.currentTimeMillis();
+            long lastActiveTime = session.getLastActivityAt().getTime();
+            long sessionTimeoutMillis = sessionTimeOut * 60L * 1000;
+
+            if (currentTime - lastActiveTime > sessionTimeoutMillis) {
+                logger.warn("Session expired for user: {}, JWT: {}", username, jwt);
+                activeSessionRepository.delete(session);
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.getWriter().write("Session expired due to inactivity.");
+                return;
+            }
+
+            // Update session last activity timestamp
+            session.setLastActivityAt(new Date());
+            activeSessionRepository.save(session);
+
+            // Authenticate user and set SecurityContext
+            UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        } catch (Exception e) {
+            logger.error("Authentication error: {}", e.getMessage());
+        }
+
         filterChain.doFilter(request, response);
+    }
+
+
+    private String getJwtFromRequest(HttpServletRequest request) {
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
+        }
+        return null;
     }
 
 //     @Override
