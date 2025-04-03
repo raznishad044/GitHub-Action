@@ -1,10 +1,10 @@
 package com.mct.dms.adminController;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import com.mct.dms.dto.AuthResponseDTO;
-import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.ActiveSession;
+import com.mct.dms.repositories.ActiveSessionRepository;
 import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -60,6 +60,12 @@ public class AuthController {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     /**
      * Register multiple users.
@@ -171,8 +177,6 @@ public class AuthController {
 
             // Set the security context
             SecurityContextHolder.getContext().setAuthentication(authentication);
-
-            // Get user details from authentication
             UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
             // Generate the JWT token and create a secure cookie
@@ -202,7 +206,32 @@ public class AuthController {
                     .active(userDetails.isActive())
                     .build();
 
+            Optional<User> userOptional = userRepository.findById(Math.toIntExact(userDetails.getId()));
+
+            if (userOptional.isPresent()) {
+                User user = userOptional.get(); // Get the user entity
+
+                Optional<ActiveSession> existingSession = activeSessionRepository.findByUserId(user.getId());
+
+                if (existingSession.isPresent()) {
+                    ActiveSession session = existingSession.get();
+                    session.setJwtToken(jwtCookie.getValue());
+                    session.setCreatedAt(new Date()); // Update timestamp
+                    activeSessionRepository.save(session);     // Save updated session
+            }
+                else {
+                    ActiveSession newSession = new ActiveSession();
+                    newSession.setUser(user);  // Set the user entity correctly
+                    newSession.setJwtToken(jwtCookie.getValue());
+                    newSession.setCreatedAt(new Date());
+                    activeSessionRepository.save(newSession);
+                }
+            } else {
+                throw new RuntimeException("User not found with ID: " + userDetails.getId());
+            }
+
             auditLogService.logAction("AUTHENTICATE_USER_SUCCESS", "User", userDetails.getId(), userDetails.getEmail());
+
 
             // Return success response
             return ResponseEntity.ok(Map.of(
@@ -219,18 +248,14 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new MessageResponse(errorMessage));
         } catch (Exception e) {
-            // Handle unexpected errors
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new MessageResponse("Error: An unexpected error occurred"));
         }
     }
 
-    // User logout
     @PostMapping("/signout")
     public ResponseEntity<?> logoutUser() {
-        // Clean the JWT token from the cookie
 
-        // Retrieve the logged-in user's email
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
 

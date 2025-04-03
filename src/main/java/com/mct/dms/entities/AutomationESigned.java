@@ -21,12 +21,9 @@ public class AutomationESigned {
     private User esigner;
 
     @Column(name = "esigned_status", nullable = false)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String esigned_status; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
 }

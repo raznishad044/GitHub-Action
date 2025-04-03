@@ -75,13 +75,13 @@ public class InviteUserService {
     @Autowired
     private AuditLogService auditLogService;
 
-
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
 
     @Autowired
     private PermissionServices permissionService;
 
     private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
 
     public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
         this.userRepository = userRepository;
@@ -92,6 +92,9 @@ public class InviteUserService {
     @Autowired
     private FolderService folderService;
 
+    @Autowired
+    private EmailNotificationService emailNotificationService;
+
     public Optional<User> findUserById(final Integer id) {
         return userRepository.findById(id);
     }
@@ -99,17 +102,19 @@ public class InviteUserService {
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
         String loggedInUserEmail = getLoggedInUserEmail();
+        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
+                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
+        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
-
                 Optional<User> existingUser = userRepository.findByEmailIgnoreCase(invitation.getEmail());
                 if (existingUser.isPresent()) {
                     log.warn("User with email {} is already registered.", invitation.getEmail());
                     continue; // Skip this invitation
                 }
-                // Create or get group first if specified
-                // Create or get group first if specified
+
+                // Create or get group if specified
                 Group userGroup = null;
                 if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
                     userGroup = groupRepository.findGroupByName(invitation.getGroupName())
@@ -122,14 +127,30 @@ public class InviteUserService {
 
                 User user = processUserInvitation(invitation, userGroup);
                 invitedUsers.add(convertToDTO(user));
+
+                // Fetch the department email of the invited user
+                String departmentEmail = null;
+                if (user.getDepartment() != null) {
+                    departmentEmail = user.getDepartment().getDepartmentEmail();
+                }
+
+                // Send notification email to the department email
+                if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                    String subject = "New User Invitation Notification";
+                    String departmentNotification = senderName + " has invited " + invitation.getEmail() + " to the DMS.";
+                    emailNotificationService.sendEmail(departmentEmail, subject, departmentNotification);
+                    log.info("Notification email sent to department: {}", departmentEmail);
+                }
+
                 auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
             } catch (Exception e) {
-                log.error("Failed to process invitation for user: {} - {}",
-                        invitation.getEmail(), e.getMessage());
+                log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
             }
         }
         return invitedUsers;
     }
+
+
 
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
@@ -138,10 +159,16 @@ public class InviteUserService {
         if (invitation.getRole() == ERole.SUPER_ADMIN) {
             userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(user -> {
                 log.info("Attempting to delete default user: {}", user.getEmail());
+
+                // Delete active sessions linked to this user
+                activeSessionRepository.deleteByUserId(user.getId());
+
+                // Now delete the user
                 userRepository.delete(user);
                 log.info("Default user deleted successfully.");
             });
         }
+
 
         User user = createUser(
                 invitation.getEmail(),

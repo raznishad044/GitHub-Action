@@ -116,4 +116,16 @@ public class AuditLogController {
 //        }
 //        return ResponseEntity.ok(logs);
 //    }
+
+    @GetMapping("/audit-logs")
+    public ResponseEntity<List<AuditLogResponseDto>> getLogs(
+            @RequestParam(required = false) String entityType,
+            @RequestParam(required = false) String userEmail,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+
+        List<AuditLogResponseDto> logs = auditLogService.getLogs(entityType, userEmail, startDate, endDate);
+        return ResponseEntity.ok(logs);
+    }
+
 }

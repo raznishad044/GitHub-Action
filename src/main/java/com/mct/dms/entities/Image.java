@@ -17,8 +17,7 @@ public class Image {
     
      private String imageKey;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 50, message = "Image title  must be between 3 and 50 characters.")
+
     private String imageTitle;
 
     private String filePath;

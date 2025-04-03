@@ -19,7 +19,7 @@ import java.util.Set;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Entity
-@Table(name = "users", schema = "dmsStream")
+@Table(name = "users")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Setter
@@ -33,16 +33,12 @@ public class  User extends AbstractEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-  //  @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-   // @Size(min = 3, max = 30, message = "Full name  must be between 3 and 30 characters.")
     private String fullName;
 
     @Column(name = "active")
     private boolean active;
 
     @Column(unique = true)
-   // @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-  //  @Size(min = 3, max = 30, message = "Email  must be between 3 and 30 characters.")
     private String email;
 
     @Enumerated(EnumType.STRING)
@@ -59,8 +55,6 @@ public class  User extends AbstractEntity {
 
     private String token;
 
-   // @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
- //   @Size(min = 8, max = 15, message = "password  must be between 3 and 15 characters.")
     private String password;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -93,8 +87,8 @@ public class  User extends AbstractEntity {
     @JsonIgnore
     private Date modifiedDate;
 
-
     private Boolean favorite;
+
     @OneToOne
     private Permission permissionForEditor;
 
@@ -102,6 +96,5 @@ public class  User extends AbstractEntity {
     @CollectionTable(name = "user_descriptions1")
     private List<String> descriptions;
     private Boolean avatar = false;
-
 
 }

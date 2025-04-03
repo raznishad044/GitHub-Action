@@ -94,7 +94,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
                 "/auth/**", "/forgotPassword/**",
-                "/users/set-password"
+                "/users/set-password","/delivery/download/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -163,6 +163,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions().sameOrigin())
+                .addFilterBefore(corsFilter(), UsernamePasswordAuthenticationFilter.class) // ADD THIS LINE
                 .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider());
 

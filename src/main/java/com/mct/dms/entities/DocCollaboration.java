@@ -33,7 +33,6 @@ public class DocCollaboration {
 	private List<Long> approvers;
 	private String notify;
 	private String docVersion;
-	@Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
 	private String status;
 	private String createdBy = Constants.CREATED_BY;
 

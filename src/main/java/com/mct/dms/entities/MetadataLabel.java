@@ -18,8 +18,8 @@ public class MetadataLabel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 20, message = "Label name  must be between 3 and 20 characters.")
+
+
     private String labelName;
 
     @ManyToOne

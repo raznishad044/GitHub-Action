@@ -12,8 +12,6 @@ public class TableQuestion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 3, max = 50, message = "Ques  must be between 3 and 50 characters.")
     private String questions;
 
     @ManyToOne

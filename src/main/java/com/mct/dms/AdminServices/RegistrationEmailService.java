@@ -88,7 +88,7 @@ public class RegistrationEmailService {
 
     @PostConstruct
     public void initializeSuperAdmin() {
-        if (!userRepository.existsByEmail(DEFAULT_EMAIL)) {
+        if (userRepository.count() ==0) {
             User superAdmin = new User();
             superAdmin.setEmail(DEFAULT_EMAIL);
             superAdmin.setFullName("Admin User");
@@ -365,6 +365,7 @@ public class RegistrationEmailService {
     }
 
     public boolean existsByEmail(String email) {
+
         return userRepository.existsByEmail(email);
     }
 
