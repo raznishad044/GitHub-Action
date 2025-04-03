@@ -61,9 +61,6 @@ public class UserController {
         }
     }
 
-    /**
-     * Set password for user
-     */
     @PostMapping("/set-password")
     public ResponseEntity<?> setPassword(@RequestBody SetPasswordDTO setPasswordDTO) {
         try {
@@ -78,9 +75,7 @@ public class UserController {
         }
     }
 
-    /**
-     * Get all users
-     */
+
     @GetMapping("/all")
     public ResponseEntity<List<InviteUserDTO>> getAllUsers() {
         List<InviteUserDTO> users = userService.getAllUsers();
@@ -178,11 +173,11 @@ public class UserController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
-    @PutMapping("/{id}/set-password-redirect")
-    public ResponseEntity<InviteUserDTO> setPasswordRedirect(@PathVariable Long id) {
-        InviteUserDTO response = userService.setPasswordRedirect(id);
-        return ResponseEntity.ok(response);
-    }
+//
+//    @PutMapping("/{id}/set-password-redirect")
+//    public ResponseEntity<InviteUserDTO> setPasswordRedirect(@PathVariable Long id) {
+//        InviteUserDTO response = userService.setPasswordRedirect(id);
+//        return ResponseEntity.ok(response);
+//    }
 
 }

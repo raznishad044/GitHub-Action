@@ -19,7 +19,7 @@ import java.util.Set;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Entity
-@Table(name = "users", schema = "dmsStream")
+@Table(name = "users")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Setter
@@ -32,7 +32,6 @@ public class  User extends AbstractEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
 
     private String fullName;
 
@@ -74,9 +73,6 @@ public class  User extends AbstractEntity {
     @Transient
     private FileStoragePathBuilder storagePathBuilder;
 
-    @Column(name = "active_password")
-    private boolean activePassword = false;
-
     @ManyToOne
     @JoinColumn(name = "user_group")
     private Group group;
@@ -91,8 +87,8 @@ public class  User extends AbstractEntity {
     @JsonIgnore
     private Date modifiedDate;
 
-
     private Boolean favorite;
+
     @OneToOne
     private Permission permissionForEditor;
 
@@ -100,12 +96,5 @@ public class  User extends AbstractEntity {
     @CollectionTable(name = "user_descriptions1")
     private List<String> descriptions;
     private Boolean avatar = false;
-
-
-    public boolean isActivePassword() {
-        return activePassword;
-    }
-
-
 
 }

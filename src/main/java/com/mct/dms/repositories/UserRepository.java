@@ -58,4 +58,5 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findAllWithPasswordSet();
 
 
+    User findByEmail(String loggedInUserEmail);
 }

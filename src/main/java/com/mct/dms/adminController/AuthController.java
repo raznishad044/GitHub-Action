@@ -203,7 +203,7 @@ public class AuthController {
                     .displayName(userDetails.getDisplayName())
                     .roles(roles)
                     .token(jwtCookie.getValue())
-                    .activePassword(userDetails.isActivePassword())
+                    .active(userDetails.isActive())
                     .build();
 
             Optional<User> userOptional = userRepository.findById(Math.toIntExact(userDetails.getId()));

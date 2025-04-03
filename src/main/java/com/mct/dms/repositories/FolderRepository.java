@@ -35,8 +35,6 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     List<Folder> findAllByCreatedBy(@Param("userEmail") String userEmail);
 
     boolean existsByNameAndCreatedBy(String name, String createdBy);
-
-
     @Modifying
     @Query("UPDATE Folder f SET f.user = NULL WHERE f.user.id = :userId")
     void updateUserIdToNull(@Param("userId") Long userId);

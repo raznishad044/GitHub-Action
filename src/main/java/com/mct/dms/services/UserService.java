@@ -534,24 +534,24 @@ public class UserService {
         return userDTOs;
     }
 
-    public InviteUserDTO setPasswordRedirect(Long id) {
-        // Fetch the existing user by ID
-        User user = userRepository.findById(Math.toIntExact(id))
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-
-        // Set activePassword to false
-        user.setActivePassword(false);
-
-        // Save the updated user
-        userRepository.save(user);
-
-        // Create and return InviteUserDTO
-        InviteUserDTO inviteUserDTO = new InviteUserDTO();
-        inviteUserDTO.setId(user.getId()); // Set relevant fields
-        inviteUserDTO.setEmail(user.getEmail());
-
-        return inviteUserDTO;
-    }
+//    public InviteUserDTO setPasswordRedirect(Long id) {
+//        // Fetch the existing user by ID
+//        User user = userRepository.findById(Math.toIntExact(id))
+//                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+//
+//        // Set activePassword to false
+//        user.setActivePassword(false);
+//
+//        // Save the updated user
+//        userRepository.save(user);
+//
+//        // Create and return InviteUserDTO
+//        InviteUserDTO inviteUserDTO = new InviteUserDTO();
+//        inviteUserDTO.setId(user.getId()); // Set relevant fields
+//        inviteUserDTO.setEmail(user.getEmail());
+//
+//        return inviteUserDTO;
+//    }
 
 }
 

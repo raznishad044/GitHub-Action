@@ -152,5 +152,21 @@ public class AuditLogService {
         return logs.stream().map(this::toDto).collect(Collectors.toList());
     }
 
+    public List<AuditLogResponseDto> getLogs(String entityType, String userEmail, Date startDate, Date endDate) {
+        List<AuditLog> logs;
+
+        if (entityType != null && userEmail != null) {
+            logs = auditLogRepository.findByEntityTypeAndUserEmailAndDateRange(entityType, userEmail, startDate, endDate);
+        } else if (userEmail != null) {
+            logs = auditLogRepository.findByUserEmailAndDateRange(userEmail, startDate, endDate);
+        } else {
+            logs = auditLogRepository.findByDateRange(startDate, endDate);
+        }
+
+        return logs.stream().map(this::toDto).collect(Collectors.toList());
+    }
+
+
+
 
 }
