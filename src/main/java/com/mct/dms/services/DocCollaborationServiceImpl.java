@@ -237,7 +237,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
 				if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
-					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_workflow/" + entity.getId());
+					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_observed/" + entity.getId());
 				} else if (docCollaborationAudit.getApprovers() != null
 						&& !docCollaborationAudit.getApprovers().isEmpty()) {
 					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
