@@ -293,11 +293,14 @@ public class UserService {
             user.setFullName(inviteUserDTO.getFullName());
         }
 
-        if (inviteUserDTO.getEmail() != null && !inviteUserDTO.getEmail().equals(user.getEmail())
-                && userRepository.existsByEmail(inviteUserDTO.getEmail())) {
-            throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
+        if (inviteUserDTO.getEmail() != null) {
+            if (!inviteUserDTO.getEmail().equals(user.getEmail()) &&
+                    userRepository.existsByEmail(inviteUserDTO.getEmail())) {
+                throw new IllegalArgumentException("Error: Email " + inviteUserDTO.getEmail() + " is already taken.");
+            }
+            user.setEmail(inviteUserDTO.getEmail());
         }
-        user.setEmail(inviteUserDTO.getEmail());
+
 
         if (inviteUserDTO.getRole() != null) {
             user.setRole(inviteUserDTO.getRole());
@@ -462,7 +465,7 @@ public class UserService {
         }
 
         // Set active to false
-        user.setActive(false);
+        user.setPasswordRedirect(false);
         log.info("User successfully deactivated");
 
         // Force Hibernate to flush changes immediately
@@ -553,5 +556,17 @@ public class UserService {
 //        return inviteUserDTO;
 //    }
 
+    @Transactional
+    public Optional<User> setActiveTrueForRedirecting(String userEmail) {
+        Optional<User> optionalUser = Optional.ofNullable(userRepository.findByEmail(userEmail));
+
+        optionalUser.ifPresent(user -> {
+            user.setActive(true);
+            userRepository.saveAndFlush(user);
+            log.info("User activated: " + user.getEmail());
+        });
+
+        return optionalUser;
+    }
 }
 

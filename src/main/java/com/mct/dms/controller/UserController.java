@@ -2,6 +2,7 @@ package com.mct.dms.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mct.dms.services.InviteUserService;
 import org.slf4j.Logger;
@@ -179,5 +180,14 @@ public class UserController {
 //        InviteUserDTO response = userService.setPasswordRedirect(id);
 //        return ResponseEntity.ok(response);
 //    }
+
+    @PutMapping("/activate")
+    public ResponseEntity<?> activateUser(@RequestParam String email) {
+        Optional<User> updatedUser = userService.setActiveTrueForRedirecting(email);
+
+        return updatedUser
+                .map(user -> ResponseEntity.ok("User activated successfully: " + user.getEmail()))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with email: " + email));
+    }
 
 }
