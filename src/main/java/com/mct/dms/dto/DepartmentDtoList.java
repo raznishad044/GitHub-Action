@@ -15,9 +15,18 @@ public class DepartmentDtoList {
     //  private List<String> userNames; // Assuming we only want the names of users in the department
 
     private String createdBy;
+    private String departmentEmail;
 
     // List of users associated with this department
     private List<UserDto> users;
+
+    public String getDepartmentEmail() {
+        return departmentEmail;
+    }
+
+    public void setDepartmentEmail(String departmentEmail) {
+        this.departmentEmail = departmentEmail;
+    }
 
     public Long getId() {
         return id;
@@ -75,17 +84,20 @@ public class DepartmentDtoList {
         this.users = users;
     }
 
-    public DepartmentDtoList(Long id, String departmentName, Long departmentHeadId, String departmentHeadFullName, String departmentHeadEmail, String createdBy, List<UserDto> users) {
+
+
+    public DepartmentDtoList() {
+    }
+
+    public DepartmentDtoList(Long id, String departmentName, Long departmentHeadId, String departmentHeadFullName, String departmentHeadEmail, String createdBy, String departmentEmail, List<UserDto> users) {
         this.id = id;
         this.departmentName = departmentName;
         this.departmentHeadId = departmentHeadId;
         this.departmentHeadFullName = departmentHeadFullName;
         this.departmentHeadEmail = departmentHeadEmail;
         this.createdBy = createdBy;
+        this.departmentEmail = departmentEmail;
         this.users = users;
-    }
-
-    public DepartmentDtoList() {
     }
 
     @Override
@@ -97,6 +109,7 @@ public class DepartmentDtoList {
                 ", departmentHeadFullName='" + departmentHeadFullName + '\'' +
                 ", departmentHeadEmail='" + departmentHeadEmail + '\'' +
                 ", createdBy='" + createdBy + '\'' +
+                ", departmentEmail='" + departmentEmail + '\'' +
                 ", users=" + users +
                 '}';
     }

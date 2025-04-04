@@ -307,7 +307,8 @@ public class InviteUserService {
         user.setEmail(email);
         user.setFullName(fullName);
         user.setRole(role);
-        user.setActive(true);
+        user.setActive(false);
+        user.setPasswordRedirect(true);
 //        user.setToken(UUID.randomUUID().toString());
 //        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         user.setCreateDate(new Date());

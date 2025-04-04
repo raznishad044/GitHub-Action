@@ -87,6 +87,7 @@ public class DepartmentService {
             }
 
             dto.setCreatedBy(department.getCreatedBy());
+            dto.setDepartmentEmail(department.getDepartmentEmail());
 
             // Map users
             List<UserDto> userDtos = department.getUsers() != null

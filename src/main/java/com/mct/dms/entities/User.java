@@ -97,4 +97,7 @@ public class  User extends AbstractEntity {
     private List<String> descriptions;
     private Boolean avatar = false;
 
+
+    private boolean passwordRedirect=false;
+
 }
