@@ -23,15 +23,24 @@ public class UserDetailsImpl implements UserDetails {
     private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
 
     private final Long id;
-    private final String email; // Using email as username
+    private final String adUserPrincipalName; // 🔹 AD username
+    private final String email;
     private final String password;
     private final String displayName;
-    private final boolean active; // Add the isActive field
+    private final boolean active;
     private final Collection<? extends GrantedAuthority> authorities;
 
-    public UserDetailsImpl(Long id, String email, String password, String displayName, boolean active,
-            Collection<? extends GrantedAuthority> authorities) {
+    public UserDetailsImpl(
+            Long id,
+            String adUserPrincipalName,
+            String email,
+            String password,
+            String displayName,
+            boolean active,
+            Collection<? extends GrantedAuthority> authorities
+    ) {
         this.id = id;
+        this.adUserPrincipalName = adUserPrincipalName;
         this.email = email;
         this.password = password;
         this.displayName = displayName;
@@ -46,6 +55,7 @@ public class UserDetailsImpl implements UserDetails {
 
         return new UserDetailsImpl(
                 user.getId(),
+                user.getAdUserPrincipalName(), // 🔹 Fetch AD username
                 user.getEmail(),
                 user.getPassword(),
                 user.getFullName(),
@@ -66,7 +76,7 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public String getUsername() {
-        return email;
+        return adUserPrincipalName; // 🔹 Return AD username instead of email
     }
 
     @Override
@@ -86,7 +96,7 @@ public class UserDetailsImpl implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
+        return active;
     }
 
     public Long getId() {
@@ -97,9 +107,11 @@ public class UserDetailsImpl implements UserDetails {
         return email;
     }
 
-    public String getFullName() { // Ensure it returns displayName
+    public String getFullName() {
         return displayName;
     }
 
-
+    public String getAdUserPrincipalName() {
+        return adUserPrincipalName;
+    }
 }

@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import com.mct.dms.entities.digitalSignature.KeyPairEntity;
 import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
@@ -50,11 +51,15 @@ import lombok.ToString;
 @ToString
 public class  User extends AbstractEntity {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String username;
+
     private String fullName;
+//    private String username;
 
     @Column(name = "active")
     private boolean active;
@@ -119,6 +124,13 @@ public class  User extends AbstractEntity {
     @CollectionTable(name = "user_descriptions1")
     private List<String> descriptions;
     private Boolean avatar = false;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "key_pair_id", referencedColumnName = "id")
+    private KeyPairEntity keyPair;
+
+    @Column(unique = true, nullable = true)
+    private String adUserPrincipalName;  // NEW COLUMN for AD username (e.g., "rajkumar@maple.com")
 
 
 }

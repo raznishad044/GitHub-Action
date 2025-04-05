@@ -144,6 +144,10 @@ List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail,
 
     boolean existsByFileNameAndCreatedBy(String fileName,  String createdBy);
 
+    @Query("SELECT d FROM DocumentEntity d WHERE d.originalDocument.id = :originalId ORDER BY d.id DESC LIMIT 1")
+    DocumentEntity findLatestSignedDocument(@Param("originalId") Long originalDocumentId);
 
+
+    Optional<DocumentEntity> findByFilePath(String string);
 }
 

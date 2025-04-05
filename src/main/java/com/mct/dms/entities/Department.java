@@ -3,7 +3,6 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
 

@@ -794,7 +794,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
         }
     
         User user = userOptional.get(); 
-        String userEmail = user.getEmail(); 
+        String userEmail = user.getEmail();
     
         // Step 3: Get all document IDs where the user has permissions
         List<PermissionForDocument> userPermissions = permissionRepo.findByUserId(userId);

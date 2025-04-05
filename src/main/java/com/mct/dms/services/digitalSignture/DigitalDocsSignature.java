@@ -1,6 +1,10 @@
 package com.mct.dms.services.digitalSignture;
 
 import com.itextpdf.io.source.ByteArrayOutputStream;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
+import com.itextpdf.signatures.PdfPKCS7;
+import com.itextpdf.signatures.SignatureUtil;
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -24,12 +28,15 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.*;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -210,6 +217,24 @@ public class DigitalDocsSignature {
     }
 
 
+    public String generateDocumentHash(String filePath) throws Exception {
+        System.out.println("Generating hash for file: " + filePath);
+
+        if (!Files.exists(Paths.get(filePath))) {
+            System.err.println("⚠️ ERROR: File not found at path: " + filePath);
+            throw new RuntimeException("File not found at path: " + filePath);
+        }
+
+        byte[] fileBytes = Files.readAllBytes(Paths.get(filePath));
+
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] hashBytes = digest.digest(fileBytes);
+
+        return Base64.getEncoder().encodeToString(hashBytes);
+    }
+
+
+
     private PrivateKey getPrivateKeyFromString(String key) throws Exception {
         byte[] byteKey = Base64.getDecoder().decode(key);
         PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(byteKey);
@@ -223,5 +248,39 @@ public class DigitalDocsSignature {
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         return keyFactory.generatePublic(x509EncodedKeySpec);
     }
+
+
+
+//    public boolean verifySignedDocument(byte[] originalBytes, byte[] signedBytes, PublicKey publicKey) throws Exception {
+//        Signature signature = Signature.getInstance("SHA256withRSA");
+//        signature.initVerify(publicKey);
+//        signature.update(originalBytes);
+//
+//        // Verify the signature
+//        return signature.verify(signedBytes);
+//    }
+
+    public boolean verifyEmbeddedPdfSignature(String signedPdfPath) throws Exception {
+        try (PdfReader reader = new PdfReader(signedPdfPath)) {
+            PdfDocument pdfDoc = new PdfDocument(reader);
+            SignatureUtil signUtil = new SignatureUtil(pdfDoc);
+            List<String> signatureNames = signUtil.getSignatureNames();
+
+            if (signatureNames.isEmpty()) {
+                System.out.println("No signature found in PDF.");
+                return false;
+            }
+
+            for (String name : signatureNames) {
+                PdfPKCS7 pkcs7 = signUtil.readSignatureData(name);
+                boolean result = pkcs7.verifySignatureIntegrityAndAuthenticity();
+                System.out.println("Signature '" + name + "' verified: " + result);
+                if (!result) return false; // Fail fast on first invalid signature
+            }
+
+            return true; // All embedded signatures are valid
+        }
+    }
+
 
 }

@@ -1,16 +1,13 @@
 package com.mct.dms.entities.digitalSignature;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
+import com.mct.dms.entities.User;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 
 
 @Entity
@@ -28,8 +25,28 @@ public class KeyPairEntity {
     @Column(columnDefinition = "LONGTEXT")
     private String publicKey;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private User user;
+
     @Column(unique = true)
     private String userEmail;
+
+    public User getUser() {
+        return user;
+    }
+
+    public KeyPairEntity(Long id, String privateKey, String publicKey, User user, String userEmail) {
+        this.id = id;
+        this.privateKey = privateKey;
+        this.publicKey = publicKey;
+        this.user = user;
+        this.userEmail = userEmail;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 
     public Long getId() {
         return id;
@@ -59,11 +76,7 @@ public class KeyPairEntity {
         this.userEmail = userEmail;
     }
 
-    public KeyPairEntity(Long id, String privateKey, String publicKey) {
-        this.id = id;
-        this.privateKey = privateKey;
-        this.publicKey = publicKey;
-    }
+
 
     public void setPublicKey(String publicKey) {
         this.publicKey = publicKey;
@@ -78,6 +91,10 @@ public class KeyPairEntity {
                 "id=" + id +
                 ", privateKey='" + privateKey + '\'' +
                 ", publicKey='" + publicKey + '\'' +
+                ", user=" + user +
+                ", userEmail='" + userEmail + '\'' +
                 '}';
     }
 }
+
+

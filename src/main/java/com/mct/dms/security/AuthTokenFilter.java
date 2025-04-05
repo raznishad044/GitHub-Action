@@ -33,6 +33,15 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+
+        String requestURI = request.getRequestURI();
+
+        // ✅ Skip JWT authentication for public endpoints
+        if (requestURI.startsWith("/auth/") || requestURI.startsWith("/forgotPassword")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             // Extract JWT from the request
             String jwt = jwtUtils.getJwtFromCookies(request);
@@ -54,6 +63,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         // Continue with the filter chain
         filterChain.doFilter(request, response);
     }
+
 
 //     @Override
 //     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {

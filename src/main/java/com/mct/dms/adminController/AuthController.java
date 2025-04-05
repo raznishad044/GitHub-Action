@@ -3,18 +3,24 @@ package com.mct.dms.adminController;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import com.mct.dms.entities.User;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,10 +45,14 @@ import jakarta.servlet.http.HttpServletResponse;
 //  @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/auth")
+@Slf4j
 public class AuthController {
 
     @Autowired
     AuthenticationManager authenticationManager;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     PasswordEncoder encoder;
@@ -54,10 +64,14 @@ public class AuthController {
     private RegistrationEmailService registrationEmailService;
 
     @Autowired
-    private UserRepository UserRepository;
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
 
     @Autowired
     private AuditLogService auditLogService;
+
 
     /**
      * Register multiple users.
@@ -156,72 +170,202 @@ public class AuthController {
 //    }
 
 
+//    @PostMapping("/signin")
+//    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
+//        try {
+//            // Authenticate using email and password
+//            Authentication authentication = authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(
+//                            loginRequest.getEmail(),
+//                            loginRequest.getPassword()
+//                    )
+//            );
+//
+//            // Set the security context
+//            SecurityContextHolder.getContext().setAuthentication(authentication);
+//
+//            // Get user details from authentication
+//            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+//
+//            // Generate the JWT token and create a secure cookie
+//            ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
+//            response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+//
+//            // Create a separate cookie for the UID with only the numeric ID
+//            ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
+//                    .path("/")
+//                    .maxAge(24 * 60 * 60) // 1 day
+//                    .httpOnly(true)
+//                    .build();
+//            response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
+//
+//            List<String> roles = userDetails.getAuthorities().stream()
+//                    .map(GrantedAuthority::getAuthority)
+//                    .toList();
+//
+//            // Create the authentication response
+//            AuthResponseDTO authResponse = AuthResponseDTO.builder()
+//                    .id(userDetails.getId())
+//                    .uid(String.valueOf(userDetails.getId())) // Use numeric ID for UID
+//                    .email(userDetails.getEmail())
+//                    .displayName(userDetails.getDisplayName())
+//                    .roles(roles)
+//                    .token(jwtCookie.getValue())
+//                    .active(userDetails.isActive())
+//                    .build();
+//
+//            auditLogService.logAction("AUTHENTICATE_USER_SUCCESS", "User", userDetails.getId(), userDetails.getEmail());
+//
+//            // Return success response
+//            return ResponseEntity.ok(Map.of(
+//                    "message", "User authenticated successfully",
+//                    "data", authResponse
+//            ));
+//
+//        } catch (BadCredentialsException e) {
+//            // Handle bad credentials (wrong email or password)
+//            boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
+//            String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
+//
+//            auditLogService.logAction("AUTHENTICATE_USER_FAILURE", "User", null, loginRequest.getEmail());
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(new MessageResponse(errorMessage));
+//        } catch (Exception e) {
+//            // Handle unexpected errors
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(new MessageResponse("Error: An unexpected error occurred"));
+//        }
+//    }
+
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
         try {
-            // Authenticate using email and password
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            loginRequest.getEmail(),
-                            loginRequest.getPassword()
-                    )
-            );
+            log.info("🔹 Attempting authentication for user: {}", loginRequest.getEmail());
 
-            // Set the security context
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            User user = null;
 
-            // Get user details from authentication
-            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+            // Step 1: Try AD Authentication
+            user = authenticateViaAD(loginRequest);
 
-            // Generate the JWT token and create a secure cookie
-            ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
-            response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+            // Step 2: If AD Authentication fails, fall back to MySQL
+            if (user == null) {
+                user = authenticateViaMySQL(loginRequest);
+            }
 
-            // Create a separate cookie for the UID with only the numeric ID
-            ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
-                    .path("/")
-                    .maxAge(24 * 60 * 60) // 1 day
-                    .httpOnly(true)
-                    .build();
-            response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
+            // If the user is null after both AD and MySQL authentication, return unauthorized
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(new MessageResponse("Error: Invalid credentials"));
+            }
 
-            List<String> roles = userDetails.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .toList();
+            // Step 3: Generate JWT token and return response
+            return generateResponse(user, response);
 
-            // Create the authentication response
-            AuthResponseDTO authResponse = AuthResponseDTO.builder()
-                    .id(userDetails.getId())
-                    .uid(String.valueOf(userDetails.getId())) // Use numeric ID for UID
-                    .email(userDetails.getEmail())
-                    .displayName(userDetails.getDisplayName())
-                    .roles(roles)
-                    .token(jwtCookie.getValue())
-                    .active(userDetails.isActive())
-                    .build();
-
-            auditLogService.logAction("AUTHENTICATE_USER_SUCCESS", "User", userDetails.getId(), userDetails.getEmail());
-
-            // Return success response
-            return ResponseEntity.ok(Map.of(
-                    "message", "User authenticated successfully",
-                    "data", authResponse
-            ));
-
-        } catch (BadCredentialsException e) {
-            // Handle bad credentials (wrong email or password)
-            boolean userExists = registrationEmailService.existsByEmail(loginRequest.getEmail());
-            String errorMessage = userExists ? "Error: Incorrect password" : "Error: Email not found";
-
-            auditLogService.logAction("AUTHENTICATE_USER_FAILURE", "User", null, loginRequest.getEmail());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new MessageResponse(errorMessage));
         } catch (Exception e) {
-            // Handle unexpected errors
+            log.error("❌ Authentication error for email: {}", loginRequest.getEmail(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new MessageResponse("Error: An unexpected error occurred"));
         }
     }
+
+    private User authenticateViaAD(LoginRequestDTO loginRequest) {
+        try {
+            log.info("🔹 Attempting to authenticate with AD for user: {}", loginRequest.getEmail());
+
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
+            );
+
+            if (authentication.isAuthenticated()) {
+                log.info("✅ Authentication successful in AD for user: {}", loginRequest.getEmail());
+                return userRepository.findByAdUserPrincipalName(loginRequest.getEmail()).orElse(null);
+            } else {
+                log.warn("❌ Authentication failed for user: {}", loginRequest.getEmail());
+                return null;
+            }
+
+        } catch (BadCredentialsException e) {
+            log.warn("❌ Incorrect password for user: {}", loginRequest.getEmail());
+            return null; // Wrong password, so do not fall back to MySQL.
+        } catch (Exception e) {
+            log.error("🚨 AD server is unreachable. Falling back to MySQL authentication.");
+            return null;  // Instead of throwing an exception, return null to allow MySQL authentication.
+        }
+    }
+
+
+
+
+    // Method to handle MySQL authentication
+    private User authenticateViaMySQL(LoginRequestDTO loginRequest) {
+        try {
+            Optional<User> userOptional = userRepository.findByEmailIgnoreCase(loginRequest.getEmail());
+
+            if (userOptional.isEmpty()) {
+                log.error("❌ User not found in MySQL: {}", loginRequest.getEmail());
+                return null;
+            }
+
+            User user = userOptional.get();
+
+            log.info("🔹 Attempting to authenticate with MySQL for user: {}", loginRequest.getEmail());
+
+            // Verify the password manually
+            if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+                log.warn("❌ Incorrect password for MySQL user: {}", loginRequest.getEmail());
+                return null; // Password mismatch, return null
+            }
+
+            log.info("✅ Authentication successful via MySQL for user: {}", loginRequest.getEmail());
+            return user;
+
+        } catch (Exception e) {
+            log.error("🚨 Unexpected error during MySQL authentication: {}", e.getMessage());
+        }
+
+        return null;
+    }
+
+
+    // Method to generate the response after successful authentication
+    private ResponseEntity<?> generateResponse(User user, HttpServletResponse response) {
+        // Build user details
+        UserDetailsImpl userDetails = UserDetailsImpl.build(user);
+        log.info("✅ User details fetched: {}", user.getFullName());
+
+        // Generate JWT token
+        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
+        response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+
+        // Create a separate cookie for the UID with only the numeric ID
+        ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
+                .path("/")
+                .maxAge(24 * 60 * 60) // 1 day
+                .httpOnly(true)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
+
+
+        // Build AuthResponseDTO
+        AuthResponseDTO authResponse = AuthResponseDTO.builder()
+                .id(userDetails.getId())
+                .email(userDetails.getEmail())
+                .displayName(userDetails.getDisplayName())
+                .roles(userDetails.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .collect(Collectors.toList()))
+                .token(jwtCookie.getValue())
+                .active(userDetails.isActive())
+                .build();
+
+        return ResponseEntity.ok(Map.of(
+                "message", "User authenticated successfully",
+                "data", authResponse
+        ));
+    }
+
+
+
 
     // User logout
     @PostMapping("/signout")

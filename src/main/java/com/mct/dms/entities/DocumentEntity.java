@@ -47,6 +47,8 @@ uniqueConstraints = @UniqueConstraint(columnNames = {"created_by", "file_path", 
 
 public class DocumentEntity {
 
+
+
     private static final Logger log = LoggerFactory.getLogger(DocumentEntity.class);
 
     @Id
@@ -58,7 +60,8 @@ public class DocumentEntity {
 
     private String filePath;
 
-    // ManyToMany relationship with Department
+
+  // ManyToMany relationship with Department
     @ManyToMany
     @JoinTable(
             name = "document_department", // The name of the join table
@@ -76,13 +79,6 @@ public class DocumentEntity {
 
   private String encryptionKey;
 
-  public String getEncryptionKey() {
-    return encryptionKey;
-  }
-
-  public void setEncryptionKey(String encryptionKey) {
-    this.encryptionKey = encryptionKey;
-  }
 
   @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
@@ -169,6 +165,53 @@ public class DocumentEntity {
     @Column(name = "is_encrypted")
     private boolean isEncrypted = false;
 
+  private boolean signed;
+
+
+  // New fields
+  @ManyToOne
+  @JoinColumn(name = "user_id", nullable = true)
+  private User user;
+
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+  private Date uploadDate;
+
+
+  @ManyToOne
+  @JoinColumn(name = "original_document_id")
+  private DocumentEntity originalDocument;
+
+
+
+  @Column(name = "archived", nullable = true)
+  @Audited
+  private boolean archived = false; // New field to indicate if the document is archive
+
+  // NEW: Store document hash to prevent tampering
+  private String documentHash;
+
+  public DocumentEntity(Long id) {
+    this.id = id;
+  }
+
+  public String getDocumentHash() {
+    return documentHash;
+  }
+
+  public void setDocumentHash(String documentHash) {
+    this.documentHash = documentHash;
+  }
+
+  public DocumentEntity() {
+
+  }
+
+  public byte[] getContent() {
+    return new byte[0];
+  }
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+  public Date documentArchievedDate;
+
     public boolean isEncrypted() {
       return isEncrypted;
   }
@@ -193,25 +236,33 @@ public class DocumentEntity {
     this.uploadDate = uploadDate;
   }
 
-  // New fields
-  @ManyToOne
-  @JoinColumn(name = "user_id", nullable = true)
-  private User user;
-
-  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-  private Date uploadDate;
 
 
+  public boolean isSigned() {
+    return signed;
+  }
 
-  @Column(name = "archived", nullable = true)
-   @Audited
-    private boolean archived = false; // New field to indicate if the document is archive
+  public void setSigned(boolean signed) {
+    this.signed = signed;
+  }
 
-    public byte[] getContent() {
-        return new byte[0];
-    }
-  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    public Date documentArchievedDate;
+  public DocumentEntity getOriginalDocument() {
+    return originalDocument;
+  }
+
+  public void setOriginalDocument(DocumentEntity originalDocument) {
+    this.originalDocument = originalDocument;
+  }
+
+  public String getEncryptionKey() {
+    return encryptionKey;
+  }
+
+  public void setEncryptionKey(String encryptionKey) {
+    this.encryptionKey = encryptionKey;
+  }
+
+
 
   public Long getId() {
     return id;
@@ -445,13 +496,16 @@ public class DocumentEntity {
     this.documentArchievedDate = documentArchievedDate;
   }
 
-  public DocumentEntity(Long id, String fileName, String filePath, List<Department> assignToDepartments, String createdBy, Date createdDate, User assignToOwner, String keyword, String comment, String description, BigDecimal version, List<Long> notifyUserIds, byte[] fileData, Set<PermissionForDocument> permissions, User initiator, List<Approval> approvals, List<Review> reviews, List<Acknowledge> acknowleder, String status, AutomationWorkflowTemplate workflowTemplate, List<MetadataValue> metadataValues, Folder folder, String folderPath, String lastModifiedBy, String downloadedBy, Date modifiedDate, BaseWorkflow workflowId, boolean archived, Date documentArchievedDate) {
+
+
+  public DocumentEntity(Long id, String fileName, String filePath, List<Department> assignToDepartments, String createdBy, Date createdDate, String encryptionKey, User assignToOwner, String keyword, String comment, String description, BigDecimal version, List<Long> notifyUserIds, byte[] fileData, Set<PermissionForDocument> permissions, User initiator, List<Approval> approvals, List<Review> reviews, List<Acknowledge> acknowleder, String status, AutomationWorkflowTemplate workflowTemplate, List<MetadataValue> metadataValues, Folder folder, String folderPath, String lastModifiedBy, String downloadedBy, Date modifiedDate, BaseWorkflow workflowId, boolean isEncrypted, boolean signed, User user, Date uploadDate, DocumentEntity originalDocument, boolean archived, Date documentArchievedDate) {
     this.id = id;
     this.fileName = fileName;
     this.filePath = filePath;
     this.assignToDepartments = assignToDepartments;
     this.createdBy = createdBy;
     this.createdDate = createdDate;
+    this.encryptionKey = encryptionKey;
     this.assignToOwner = assignToOwner;
     this.keyword = keyword;
     this.comment = comment;
@@ -473,11 +527,13 @@ public class DocumentEntity {
     this.downloadedBy = downloadedBy;
     this.modifiedDate = modifiedDate;
     this.workflowId = workflowId;
+    this.isEncrypted = isEncrypted;
+    this.signed = signed;
+    this.user = user;
+    this.uploadDate = uploadDate;
+    this.originalDocument = originalDocument;
     this.archived = archived;
     this.documentArchievedDate = documentArchievedDate;
-  }
-
-  public DocumentEntity() {
   }
 
   @Override
@@ -489,6 +545,7 @@ public class DocumentEntity {
             ", assignToDepartments=" + assignToDepartments +
             ", createdBy='" + createdBy + '\'' +
             ", createdDate=" + createdDate +
+            ", encryptionKey='" + encryptionKey + '\'' +
             ", assignToOwner=" + assignToOwner +
             ", keyword='" + keyword + '\'' +
             ", comment='" + comment + '\'' +
@@ -510,6 +567,11 @@ public class DocumentEntity {
             ", downloadedBy='" + downloadedBy + '\'' +
             ", modifiedDate=" + modifiedDate +
             ", workflowId=" + workflowId +
+            ", isEncrypted=" + isEncrypted +
+            ", signed=" + signed +
+            ", user=" + user +
+            ", uploadDate=" + uploadDate +
+            ", originalDocument=" + originalDocument +
             ", archived=" + archived +
             ", documentArchievedDate=" + documentArchievedDate +
             '}';

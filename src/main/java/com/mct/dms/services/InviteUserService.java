@@ -1,12 +1,13 @@
 package com.mct.dms.services;
 
 import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
 
+import com.mct.dms.entities.digitalSignature.KeyPairEntity;
+import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +38,6 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 
-
 @Service
 @Transactional
 public class InviteUserService {
@@ -48,6 +48,8 @@ public class InviteUserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
+
+    private  final KeyPairRepository keyPairRepository;
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -93,10 +95,11 @@ public class InviteUserService {
 
 
 
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, KeyPairRepository keyPairRepository) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
+        this.keyPairRepository = keyPairRepository;
     }
 
     @Autowired
@@ -153,6 +156,12 @@ public class InviteUserService {
             });
         }
 
+        // Generate RSA key pair
+        KeyPair keyPair = generateRSAKeyPair();
+        String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
+        String privateKey = Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded());
+
+        // Create a new user
         User user = createUser(
                 invitation.getEmail(),
                 invitation.getFullName(),
@@ -167,13 +176,17 @@ public class InviteUserService {
                 false, // favoriteDoc
                 false, // chat
                 false, // protect
-                false  // avatar
+                false, // avatar
+                invitation.getAdUserPrincipalName() // Passing the new field
         );
 
+
+        // Set the user's group if provided
         if (userGroup != null) {
             user.setGroup(userGroup);
         }
 
+        // Assign department and configure permissions
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
@@ -186,11 +199,31 @@ public class InviteUserService {
         String hashedPassword = passwordEncoder.encode(rawPassword);
         user.setPassword(hashedPassword);
 
+        KeyPairEntity keyPairEntity = new KeyPairEntity();
+        keyPairEntity.setPrivateKey(privateKey);
+        keyPairEntity.setPublicKey(publicKey);
+        keyPairEntity.setUserEmail(user.getEmail()); // Set the userEmail
+        keyPairEntity.setUser(user); // Set the user reference in KeyPairEntity
+        user.setKeyPair(keyPairEntity); // Associate the KeyPairEntity with the user
+        // Save the user and the associated KeyPairEntity
         user = userRepository.save(user);
 
+        // Create the user's drive folder
         folderService.createMyDriveFolder(user);
+
+        // Send invitation email
         sendInvitationEmail(user.getEmail(), user.getFullName());
+
         return user;
+    }
+    private KeyPair generateRSAKeyPair() {
+        try {
+            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+            keyPairGenerator.initialize(2048);
+            return keyPairGenerator.generateKeyPair();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Failed to generate RSA key pair", e);
+        }
     }
 
 
@@ -281,7 +314,7 @@ public class InviteUserService {
                             List<String> description, String group, List<String> reviewGroups,
                             List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
                             List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
-                            Boolean protect, Boolean avatar) {
+                            Boolean protect, Boolean avatar, String adUserPrincipalName) {
 
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
@@ -292,13 +325,12 @@ public class InviteUserService {
         user.setFullName(fullName);
         user.setRole(role);
         user.setActive(true);
-//        user.setToken(UUID.randomUUID().toString());
-//        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         user.setCreateDate(new Date());
         user.setCreatedBy(getLoggedInUserEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
+        user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field
 
         Group userGroup = groupRepository.findGroupByName(group)
                 .orElseGet(() -> groupServices.createGroup(group));
@@ -325,7 +357,6 @@ public class InviteUserService {
         userRepository.save(user);
         return user;
     }
-
     private void validateInputs(InviteUserDTO invitation) {
         if (invitation == null) {
             throw new IllegalArgumentException("User invitation cannot be null");

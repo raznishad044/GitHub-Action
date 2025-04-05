@@ -9,6 +9,38 @@ public class DigitalSignatureDTO {
     private Long documentId;
     private String email;
     private Long folderId;
+    private Long userId;
+
+    @Override
+    public String toString() {
+        return "DigitalSignatureDTO{" +
+                "filePath='" + filePath + '\'' +
+                ", signerName='" + signerName + '\'' +
+                ", publicKey='" + publicKey + '\'' +
+                ", documentId=" + documentId +
+                ", email='" + email + '\'' +
+                ", folderId=" + folderId +
+                ", userId=" + userId +
+                '}';
+    }
+
+    public DigitalSignatureDTO(String filePath, String signerName, String publicKey, Long documentId, String email, Long folderId, Long userId) {
+        this.filePath = filePath;
+        this.signerName = signerName;
+        this.publicKey = publicKey;
+        this.documentId = documentId;
+        this.email = email;
+        this.folderId = folderId;
+        this.userId = userId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
 
     public String getFilePath() {
         return filePath;
@@ -70,15 +102,4 @@ public class DigitalSignatureDTO {
     public DigitalSignatureDTO() {
     }
 
-    @Override
-    public String toString() {
-        return "DigitalSignatureDTO{" +
-                "filePath='" + filePath + '\'' +
-                ", signerName='" + signerName + '\'' +
-                ", publicKey='" + publicKey + '\'' +
-                ", documentId=" + documentId +
-                ", email='" + email + '\'' +
-                ", folderId=" + folderId +
-                '}';
-    }
 }
