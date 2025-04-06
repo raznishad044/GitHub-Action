@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,10 @@ public class FolderService {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private UserResolverService userResolverService;
+
+
     private String getLoggedInUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName(); // Get the logged-in user name
@@ -72,13 +77,18 @@ public class FolderService {
         folder.setCreateDate(new Date());
         folder.setCreatedBy(getLoggedInUsername());
 
-        // Retrieve the user who is creating the folder
-        log.info("Fetching user details for: {}", getLoggedInUsername());
-        User user = userRepository.findByEmailIgnoreCase(getLoggedInUsername())
-                .orElseThrow(() -> {
-                    log.error("User not found for email: {}", getLoggedInUsername());
-                    return new EntityNotFoundException("User not found");
-                });
+//        // Retrieve the user who is creating the folder
+//        log.info("Fetching user details for: {}", getLoggedInUsername());
+//        User user = userRepository.findByEmailIgnoreCase(getLoggedInUsername())
+//                .orElseThrow(() -> {
+//                    log.error("User not found for email: {}", getLoggedInUsername());
+//                    return new EntityNotFoundException("User not found");
+//                });
+
+//        User user = userResolverService.resolveLoggedInUser(loggedInUser);
+
+        User user = userResolverService.resolveCurrentUser();
+
 
         folder.setUser(user); // Associate the folder with the user
         log.info("User associated with folder: {}", user.getEmail());

@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +80,10 @@ public class DocumentDataWithPermissionService {
 
     @Autowired
     private PermissionRepo permissionRepo;
+
+    @Autowired
+    private UserResolverService userResolverService;
+
 
 
     @Value("${files.storage}") // Base folder path from application.properties
@@ -457,16 +462,19 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     log.info("Received folderId: " + folderId);
     log.info("Checking authentication...");
 
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    String email = auth.getName();
-    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//    String email = auth.getName();
+//    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//
+//    if (!userOptional.isPresent()) {
+//        log.error("User not found: " + email);
+//        return responses;
+//    }
+//
+//    User user = userOptional.get();
 
-    if (!userOptional.isPresent()) {
-        log.error("User not found: " + email);
-        return responses;
-    }
+    User user = userResolverService.resolveCurrentUser();
 
-    User user = userOptional.get();
 
     for (MultipartFile file : files) {
         try {

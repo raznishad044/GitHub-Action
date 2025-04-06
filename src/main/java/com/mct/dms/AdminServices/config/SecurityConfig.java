@@ -65,15 +65,23 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+//    @Bean
+//    public AuthenticationProvider activeDirectoryLdapAuthenticationProvider() {
+//        ActiveDirectoryLdapAuthenticationProvider adProvider =
+//                new ActiveDirectoryLdapAuthenticationProvider(adDomain, adUrl);
+//        adProvider.setConvertSubErrorCodesToExceptions(true);
+//        adProvider.setUseAuthenticationRequestCredentials(true);
+//        adProvider.setUserDetailsContextMapper(new LdapUserDetailsMapper());
+//        return adProvider;
+//    }
+
+
     @Bean
     public AuthenticationProvider activeDirectoryLdapAuthenticationProvider() {
-        ActiveDirectoryLdapAuthenticationProvider adProvider =
-                new ActiveDirectoryLdapAuthenticationProvider(adDomain, adUrl);
-        adProvider.setConvertSubErrorCodesToExceptions(true);
-        adProvider.setUseAuthenticationRequestCredentials(true);
-        adProvider.setUserDetailsContextMapper(new LdapUserDetailsMapper());
-        return adProvider;
+        return new FlexibleAdAuthenticationProvider(adDomain, adUrl);
     }
+
+
 
     @Bean
     public AuthenticationProvider daoAuthenticationProvider() {

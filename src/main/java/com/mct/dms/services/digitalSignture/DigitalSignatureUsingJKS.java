@@ -12,8 +12,10 @@ import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -41,11 +43,8 @@ import java.util.*;
 public class DigitalSignatureUsingJKS {
 
 
-
-    @Getter
-    private PublicKey lastUsedPublicKey;
-    @Getter
-    private String lastComputedHashBase64;
+    @Autowired
+    private UserResolverService userResolverService;
 
 
 
@@ -97,10 +96,14 @@ public class DigitalSignatureUsingJKS {
         // ✅ Generate hash for the signed document
         String hash = digitalDocsSignature.generateDocumentHash(signedFilePath.toString());
 
-        // Retrieve the logged-in user
-        String username = getLoggedInUsername();
-        User user = userRepository.findByEmailIgnoreCase(username)
-                .orElseThrow(() -> new RuntimeException("User not found for email: " + username));
+//        // Retrieve the logged-in user
+//        String username = getLoggedInUsername();
+//        User user = userRepository.findByEmailIgnoreCase(username)
+//                .orElseThrow(() -> new RuntimeException("User not found for email: " + username));
+
+
+        User user = userResolverService.resolveCurrentUser();
+
 
         DocumentEntity signedDocument = new DocumentEntity();
         signedDocument.setFileName("Signed_" + existingDocument.getFileName());

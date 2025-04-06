@@ -237,6 +237,134 @@ public class AuthController {
 //        }
 //    }
 
+//    @PostMapping("/signin")
+//    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
+//        try {
+//            log.info("🔹 Attempting authentication for user: {}", loginRequest.getEmail());
+//
+//            User user = null;
+//
+//            // Step 1: Try AD Authentication
+//            user = authenticateViaAD(loginRequest);
+//
+//            // Step 2: If AD Authentication fails, fall back to MySQL
+//            if (user == null) {
+//                user = authenticateViaMySQL(loginRequest);
+//            }
+//
+//            // If the user is null after both AD and MySQL authentication, return unauthorized
+//            if (user == null) {
+//                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                        .body(new MessageResponse("Error: Invalid credentials"));
+//            }
+//
+//            // Step 3: Generate JWT token and return response
+//            return generateResponse(user, response);
+//
+//        } catch (Exception e) {
+//            log.error("❌ Authentication error for email: {}", loginRequest.getEmail(), e);
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body(new MessageResponse("Error: An unexpected error occurred"));
+//        }
+//    }
+//
+//    private User authenticateViaAD(LoginRequestDTO loginRequest) {
+//        try {
+//            log.info("🔹 Attempting to authenticate with AD for user: {}", loginRequest.getEmail());
+//
+//            Authentication authentication = authenticationManager.authenticate(
+//                    new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
+//            );
+//
+//            if (authentication.isAuthenticated()) {
+//                log.info("✅ Authentication successful in AD for user: {}", loginRequest.getEmail());
+//                return userRepository.findByAdUserPrincipalName(loginRequest.getEmail()).orElse(null);
+//            } else {
+//                log.warn("❌ Authentication failed for user: {}", loginRequest.getEmail());
+//                return null;
+//            }
+//
+//        } catch (BadCredentialsException e) {
+//            log.warn("❌ Incorrect password for user: {}", loginRequest.getEmail());
+//            return null; // Wrong password, so do not fall back to MySQL.
+//        } catch (Exception e) {
+//            log.error("🚨 AD server is unreachable. Falling back to MySQL authentication.");
+//            return null;  // Instead of throwing an exception, return null to allow MySQL authentication.
+//        }
+//    }
+//
+//
+//
+//
+//    // Method to handle MySQL authentication
+//    private User authenticateViaMySQL(LoginRequestDTO loginRequest) {
+//        try {
+//            Optional<User> userOptional = userRepository.findByEmailIgnoreCase(loginRequest.getEmail());
+//
+//            if (userOptional.isEmpty()) {
+//                log.error("❌ User not found in MySQL: {}", loginRequest.getEmail());
+//                return null;
+//            }
+//
+//            User user = userOptional.get();
+//
+//            log.info("🔹 Attempting to authenticate with MySQL for user: {}", loginRequest.getEmail());
+//
+//            // Verify the password manually
+//            if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+//                log.warn("❌ Incorrect password for MySQL user: {}", loginRequest.getEmail());
+//                return null; // Password mismatch, return null
+//            }
+//
+//            log.info("✅ Authentication successful via MySQL for user: {}", loginRequest.getEmail());
+//            return user;
+//
+//        } catch (Exception e) {
+//            log.error("🚨 Unexpected error during MySQL authentication: {}", e.getMessage());
+//        }
+//
+//        return null;
+//    }
+//
+//
+//    // Method to generate the response after successful authentication
+//    private ResponseEntity<?> generateResponse(User user, HttpServletResponse response) {
+//        // Build user details
+//        UserDetailsImpl userDetails = UserDetailsImpl.build(user);
+//        log.info("✅ User details fetched: {}", user.getFullName());
+//
+//        // Generate JWT token
+//        ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
+//        response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
+//
+//        // Create a separate cookie for the UID with only the numeric ID
+//        ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
+//                .path("/")
+//                .maxAge(24 * 60 * 60) // 1 day
+//                .httpOnly(true)
+//                .build();
+//        response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
+//
+//
+//        // Build AuthResponseDTO
+//        AuthResponseDTO authResponse = AuthResponseDTO.builder()
+//                .id(userDetails.getId())
+//                .email(userDetails.getEmail())
+//                .displayName(userDetails.getDisplayName())
+//                .roles(userDetails.getAuthorities().stream()
+//                        .map(GrantedAuthority::getAuthority)
+//                        .collect(Collectors.toList()))
+//                .token(jwtCookie.getValue())
+//                .active(userDetails.isActive())
+//                .build();
+//
+//        return ResponseEntity.ok(Map.of(
+//                "message", "User authenticated successfully",
+//                "data", authResponse
+//        ));
+//    }
+
+
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequestDTO loginRequest, HttpServletResponse response) {
         try {
@@ -252,10 +380,9 @@ public class AuthController {
                 user = authenticateViaMySQL(loginRequest);
             }
 
-            // If the user is null after both AD and MySQL authentication, return unauthorized
             if (user == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(new MessageResponse("Error: Invalid credentials"));
+                        .body(new MessageResponse("Error: Invalid credentials or user not registered in database"));
             }
 
             // Step 3: Generate JWT token and return response
@@ -268,6 +395,7 @@ public class AuthController {
         }
     }
 
+
     private User authenticateViaAD(LoginRequestDTO loginRequest) {
         try {
             log.info("🔹 Attempting to authenticate with AD for user: {}", loginRequest.getEmail());
@@ -278,25 +406,29 @@ public class AuthController {
 
             if (authentication.isAuthenticated()) {
                 log.info("✅ Authentication successful in AD for user: {}", loginRequest.getEmail());
-                return userRepository.findByAdUserPrincipalName(loginRequest.getEmail()).orElse(null);
-            } else {
-                log.warn("❌ Authentication failed for user: {}", loginRequest.getEmail());
-                return null;
+
+                // First try matching by adUserPrincipalName
+                Optional<User> optionalUser = userRepository.findByAdUserPrincipalName(loginRequest.getEmail());
+
+                // Fallback: Try matching by email if not found in adUserPrincipalName
+                if (optionalUser.isEmpty()) {
+                    optionalUser = userRepository.findByEmailIgnoreCase(loginRequest.getEmail());
+                }
+
+                return optionalUser.orElse(null);
             }
 
         } catch (BadCredentialsException e) {
-            log.warn("❌ Incorrect password for user: {}", loginRequest.getEmail());
-            return null; // Wrong password, so do not fall back to MySQL.
+            log.warn("❌ Incorrect AD credentials for user: {}", loginRequest.getEmail());
         } catch (Exception e) {
-            log.error("🚨 AD server is unreachable. Falling back to MySQL authentication.");
-            return null;  // Instead of throwing an exception, return null to allow MySQL authentication.
+            log.error("🚨 AD server unreachable or unexpected error.", e);
         }
+
+        return null;
     }
 
 
 
-
-    // Method to handle MySQL authentication
     private User authenticateViaMySQL(LoginRequestDTO loginRequest) {
         try {
             Optional<User> userOptional = userRepository.findByEmailIgnoreCase(loginRequest.getEmail());
@@ -310,10 +442,9 @@ public class AuthController {
 
             log.info("🔹 Attempting to authenticate with MySQL for user: {}", loginRequest.getEmail());
 
-            // Verify the password manually
             if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
                 log.warn("❌ Incorrect password for MySQL user: {}", loginRequest.getEmail());
-                return null; // Password mismatch, return null
+                return null;
             }
 
             log.info("✅ Authentication successful via MySQL for user: {}", loginRequest.getEmail());
@@ -321,32 +452,23 @@ public class AuthController {
 
         } catch (Exception e) {
             log.error("🚨 Unexpected error during MySQL authentication: {}", e.getMessage());
+            return null;
         }
-
-        return null;
     }
-
-
-    // Method to generate the response after successful authentication
     private ResponseEntity<?> generateResponse(User user, HttpServletResponse response) {
-        // Build user details
         UserDetailsImpl userDetails = UserDetailsImpl.build(user);
         log.info("✅ User details fetched: {}", user.getFullName());
 
-        // Generate JWT token
         ResponseCookie jwtCookie = jwtUtils.generateJwtCookie(userDetails);
         response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
 
-        // Create a separate cookie for the UID with only the numeric ID
         ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
                 .path("/")
-                .maxAge(24 * 60 * 60) // 1 day
+                .maxAge(24 * 60 * 60)
                 .httpOnly(true)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
 
-
-        // Build AuthResponseDTO
         AuthResponseDTO authResponse = AuthResponseDTO.builder()
                 .id(userDetails.getId())
                 .email(userDetails.getEmail())
@@ -363,6 +485,7 @@ public class AuthController {
                 "data", authResponse
         ));
     }
+
 
 
 
