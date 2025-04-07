@@ -1,18 +1,11 @@
 package com.mct.dms.entities;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "section")
@@ -22,16 +15,10 @@ public class SectionEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    @Size(min = 3, max = 50, message = "Title  must be between 3 and 50 characters.")
     private String title;
 
-
-    @Size(min = 3, max = 100, message = "Heading  must be between 3 and 50 characters.")
     private String heading;
 
-
-    @Size(min = 3, max = 500, message = "Description  must be between 3 and 100 characters.")
     private String description;
 
     @ManyToOne

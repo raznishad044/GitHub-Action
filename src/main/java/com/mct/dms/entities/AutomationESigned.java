@@ -1,19 +1,9 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Getter
@@ -27,15 +17,13 @@ public class AutomationESigned {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "esigner_id")
+    @JoinColumn(name = "esigner_id", nullable = false)
     private User esigner;
 
     @Column(name = "esigned_status", nullable = false)
-
     private String esigned_status; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
 }

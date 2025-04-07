@@ -2,6 +2,7 @@ package com.mct.dms.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,9 +62,6 @@ public class UserController {
         }
     }
 
-    /**
-     * Set password for user
-     */
     @PostMapping("/set-password")
     public ResponseEntity<?> setPassword(@RequestBody SetPasswordDTO setPasswordDTO) {
         try {
@@ -78,9 +76,7 @@ public class UserController {
         }
     }
 
-    /**
-     * Get all users
-     */
+
     @GetMapping("/all")
     public ResponseEntity<List<InviteUserDTO>> getAllUsers() {
         List<InviteUserDTO> users = userService.getAllUsers();
@@ -177,6 +173,21 @@ public class UserController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+//
+//    @PutMapping("/{id}/set-password-redirect")
+//    public ResponseEntity<InviteUserDTO> setPasswordRedirect(@PathVariable Long id) {
+//        InviteUserDTO response = userService.setPasswordRedirect(id);
+//        return ResponseEntity.ok(response);
+//    }
+
+    @PutMapping("/activate")
+    public ResponseEntity<?> activateUser(@RequestParam String email) {
+        Optional<User> updatedUser = userService.setActiveTrueForRedirecting(email);
+
+        return updatedUser
+                .map(user -> ResponseEntity.ok("User activated successfully: " + user.getEmail()))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with email: " + email));
     }
 
 }

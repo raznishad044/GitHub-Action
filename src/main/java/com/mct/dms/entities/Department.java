@@ -3,6 +3,7 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
 
@@ -18,6 +19,7 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 @Table(name = "department")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
+
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class Department {
 
@@ -26,8 +28,6 @@ public class Department {
     private Long id;
 
     @Column(unique = true)
-
-    @Size(min = 1, max = 30, message = "Department name  must be between 3 and 20 characters.")
     private String departmentName;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -47,13 +47,15 @@ public class Department {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private LocalDateTime createDate;
+    private Date createDate;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private Date modifiedDate;
 
     private String modifiedBy;
+
+    private String departmentEmail;
 
     // Custom getter for departmentHead to return UserDto
     @JsonProperty("departmentHead")
@@ -62,6 +64,14 @@ public class Department {
             return new DepartmentUserGetDto(departmentHead.getId(), departmentHead.getEmail(), departmentHead.getFullName());
         }
         return null;
+    }
+
+    public String getDepartmentEmail() {
+        return departmentEmail;
+    }
+
+    public void setDepartmentEmail(String departmentEmail) {
+        this.departmentEmail = departmentEmail;
     }
 
     public Long getId() {
@@ -112,11 +122,11 @@ public class Department {
         this.permissions = permissions;
     }
 
-    public LocalDateTime getCreateDate() {
+    public Date getCreateDate() {
         return createDate;
     }
 
-    public void setCreateDate(LocalDateTime createDate) {
+    public void setCreateDate(Date createDate) {
         this.createDate = createDate;
     }
 
@@ -136,7 +146,7 @@ public class Department {
         this.modifiedBy = modifiedBy;
     }
 
-    public Department(Long id, String departmentName, User departmentHead, List<User> users, String createdBy, Set<PermissionForDocument> permissions, LocalDateTime createDate, Date modifiedDate, String modifiedBy) {
+    public Department(Long id, String departmentName, User departmentHead, List<User> users, String createdBy, Set<PermissionForDocument> permissions, Date createDate, Date modifiedDate, String modifiedBy, String departmentEmail) {
         this.id = id;
         this.departmentName = departmentName;
         this.departmentHead = departmentHead;
@@ -146,6 +156,7 @@ public class Department {
         this.createDate = createDate;
         this.modifiedDate = modifiedDate;
         this.modifiedBy = modifiedBy;
+        this.departmentEmail = departmentEmail;
     }
 
     public Department() {
@@ -163,6 +174,7 @@ public class Department {
                 ", createDate=" + createDate +
                 ", modifiedDate=" + modifiedDate +
                 ", modifiedBy='" + modifiedBy + '\'' +
+                ", departmentEmail='" + departmentEmail + '\'' +
                 '}';
     }
 }

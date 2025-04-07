@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -14,11 +16,13 @@ public class DocumentLinkEntity {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL) // Set to NULL when document is deleted
+    @JoinColumn(name = "document_id", nullable = true) // Ensure nullable in DB
     private DocumentEntity document;
 
     @ManyToOne
-    @JoinColumn(name = "linked_document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL) // Set to NULL when linked document is deleted
+    @JoinColumn(name = "linked_document_id", nullable = true)
     private DocumentEntity linkedDocument;
 
     @Column(name = "created_at")

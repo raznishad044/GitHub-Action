@@ -1,37 +1,33 @@
 package com.mct.dms.entities;
 
-import java.time.LocalDateTime;
-
-import org.hibernate.envers.Audited;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Audited
 @Table(name = "baseWorkflow")
 public class BaseWorkflow {
 
-    @Id
+     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String initiatedBy;
+     private String initiatedBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
     private LocalDateTime createDate;
 
     @Column(name = "document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Long documentId;
 
     @Column(name = "initiator_id", nullable = false)
@@ -44,15 +40,11 @@ public class BaseWorkflow {
     private String processType;
 
     @Column(name = "status", nullable = false)
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 5, max = 20, message = "Status  must be between 3 and 100 characters.")
     private String status;
 
     @Column(name = "table_name", nullable = false)
     private String tableName;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
-    @Size(min = 5, max = 100, message = "Comment  must be between 5 and 100 characters.")
     private String comments;
 
     public Long getId() {

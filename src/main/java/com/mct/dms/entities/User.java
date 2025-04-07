@@ -41,7 +41,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Table(name = "users", schema = "dmsStream")
+@Table(name = "users")
 @Audited(targetAuditMode = NOT_AUDITED)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Setter
@@ -81,8 +81,6 @@ public class  User extends AbstractEntity {
 
     private String token;
 
-   // @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
- //   @Size(min = 8, max = 15, message = "password  must be between 3 and 15 characters.")
     private String password;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -115,8 +113,8 @@ public class  User extends AbstractEntity {
     @JsonIgnore
     private Date modifiedDate;
 
-
     private Boolean favorite;
+
     @OneToOne
     private Permission permissionForEditor;
 
@@ -132,5 +130,7 @@ public class  User extends AbstractEntity {
     @Column(unique = true, nullable = true)
     private String adUserPrincipalName;  // NEW COLUMN for AD username (e.g., "rajkumar@maple.com")
 
+
+    private boolean passwordRedirect=false;
 
 }

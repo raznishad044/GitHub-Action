@@ -42,7 +42,6 @@ public class DocCollaborationController {
 
 	private static final Logger logger = LoggerFactory.getLogger(DocCollaborationController.class);
 	// 1 step : use
-
 	/**
 	 * Insert initial docuemnt data
 	 * 

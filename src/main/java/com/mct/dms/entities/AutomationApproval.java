@@ -1,14 +1,10 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 public class AutomationApproval {
@@ -18,7 +14,8 @@ public class AutomationApproval {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JoinColumn(name = "document_id")
     private DocumentEntity document;
 
@@ -29,7 +26,6 @@ public class AutomationApproval {
     @Column(name = "approval_status")
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments;
 
     private String approvedBy;

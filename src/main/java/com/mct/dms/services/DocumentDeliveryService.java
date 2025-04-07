@@ -1,20 +1,15 @@
 package com.mct.dms.services;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Base64;
-import java.util.List;
-
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.enumerator.Roles;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.requestDto.ForwordDocumentRequest;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.validation.constraints.Email;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -25,16 +20,15 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.Roles;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.requestDto.ForwordDocumentRequest;
-
-import jakarta.mail.internet.MimeMessage;
+import java.io.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
 
 @Service
 public class
@@ -64,10 +58,25 @@ DocumentDeliveryService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private EmailNotificationService emailNotificationService;
+
 
 
     public void sendDocuments(List<Long> documentIds, List<String> recipientEmails, String subject, String message, String senderName, String companyName) {
         for (String recipientEmail : recipientEmails) {
+            // Fetch the recipient user entity
+            User recipientUser = userRepository.findByEmail(recipientEmail);
+
+            // Get the department email if available
+            String departmentEmail = null;
+            if (recipientUser != null && recipientUser.getDepartment() != null) {
+                departmentEmail = recipientUser.getDepartment().getDepartmentEmail();
+            }
+
+            // Prepare the list of document names
+            List<String> documentNames = new ArrayList<>();
+
             MimeMessagePreparator messagePreparator = mimeMessage -> {
                 MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, true);
                 messageHelper.setFrom(senderAddress);
@@ -85,6 +94,9 @@ DocumentDeliveryService {
                         throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
                     }
 
+                    // Collect document names
+                    documentNames.add(documentEntity.getFileName());
+
                     FileSystemResource file = new FileSystemResource(new File(documentPath));
                     messageHelper.addAttachment(file.getFilename(), file);
                 }
@@ -93,12 +105,24 @@ DocumentDeliveryService {
             try {
                 mailSender.send(messagePreparator);
                 System.out.println("Email sent successfully to " + recipientEmail);
+
+                // If the recipient has a department, notify the department email
+                if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                    String documentList = String.join(", ", documentNames);
+                    String departmentNotification = senderName + " has shared the following document(s) with " + recipientEmail + ": " + documentList;
+                    emailNotificationService.sendEmail(departmentEmail, "Document Shared Notification", departmentNotification);
+                    System.out.println("Notification email sent to department: " + departmentEmail);
+                }
+
             } catch (Exception e) {
                 System.err.println("Error sending email to " + recipientEmail + ": " + e.getMessage());
             }
         }
+
         auditLogService.logAction("Document sent through email", "DocumentDelivery", null, senderName);
     }
+
+
 
     private String buildEmailContent(String message, String senderName, String companyName) {
         return "<html><body>" +
@@ -163,6 +187,23 @@ DocumentDeliveryService {
 
     public void sendDownloadLink(String toEmail, String downloadLink) {
         try {
+            // Get the logged-in user's email
+            String loggedInUserEmail = getLoggedInUserEmail();
+
+            // Fetch the sender user entity
+            User senderUser = userRepository.findByEmail(loggedInUserEmail);
+            String senderName = (senderUser != null) ? senderUser.getFullName() : "Unknown User";
+
+            // Fetch the recipient user entity
+            User recipientUser = userRepository.findByEmail(toEmail);
+
+            // Get the department email if available
+            String departmentEmail = null;
+            if (recipientUser != null && recipientUser.getDepartment() != null) {
+                departmentEmail = recipientUser.getDepartment().getDepartmentEmail();
+            }
+
+            // Send download link email to recipient
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
             helper.setFrom(fromEmail);
@@ -171,10 +212,21 @@ DocumentDeliveryService {
             helper.setText("Here is your download link: " + downloadLink);
 
             mailSender.send(message);
+            System.out.println("Download link sent successfully to " + toEmail);
+
+            // Notify the department if a department email exists
+            if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                String departmentNotification = senderName + " has shared a download link with " + toEmail + ": " + downloadLink;
+                emailNotificationService.sendEmail(departmentEmail, "Download Link Shared Notification", departmentNotification);
+                System.out.println("Notification email sent to department: " + departmentEmail);
+            }
+
         } catch (Exception e) {
             System.out.println("An error occurred while sending email: " + e.getMessage());
         }
     }
+
+
 
     public String forwardDocument(ForwordDocumentRequest request) {
         // Step 1: Check if sender and receiver exist

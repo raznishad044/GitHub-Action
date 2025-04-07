@@ -1,18 +1,11 @@
 package com.mct.dms.entities;
 
-import java.util.Date;
-import java.util.List;
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "tableEntity")
@@ -22,12 +15,8 @@ public class TableEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    @Size(min = 3, max = 50, message = "TableName  must be between 3 and 8 characters.")
     private String tableName;
 
-
-    @Size(min = 3, max = 50, message = "Table title  must be between 3 and 50 characters.")
     private String tableTitle;
 
     @ManyToOne

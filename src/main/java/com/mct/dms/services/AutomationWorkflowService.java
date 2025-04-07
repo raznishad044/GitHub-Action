@@ -7,7 +7,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -118,6 +120,9 @@ public class AutomationWorkflowService {
         return baseUrl + "/review_request/" + document.getId();
     }
 
+    @Autowired
+    private EmailNotificationService emailNotificationService;
+
     public AutomationWorkflowResponse createWorkflowTemplate(AutomationWorkflowRequest request) {
         if (!isValidWorkflowType(request.getWorkflowType())) {
             throw new IllegalArgumentException("Invalid workflow type: " + request.getWorkflowType());
@@ -127,21 +132,56 @@ public class AutomationWorkflowService {
             throw new IllegalArgumentException("Invalid workflow process type: " + request.getWorkflowProcessType());
         }
 
+        // Create a new workflow template
         AutomationWorkflowTemplate template = new AutomationWorkflowTemplate();
         template.setRuleName(request.getRuleName());
         template.setWorkflowType(request.getWorkflowType());
         template.setWorkflowProcessType(request.getWorkflowProcessType());
+
         // Fetch User entities based on userIds
         List<User> users = userRepository.findByIdIn(request.getUserIds());
         template.setUsers(users);
+
+        // Get the logged-in user's email and fetch their full name
         String loggedInUserEmail = getLoggedInUserEmail();
+        User loggedInUser = userRepository.findByEmail(loggedInUserEmail);
+        String creatorName = loggedInUser != null ? loggedInUser.getFullName() : "Unknown User"; // Fetch full name
+
         template.setCreatedBy(loggedInUserEmail);
         template.setCreateDate(new Date()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
+
+        // Send email notifications to department emails
+        Set<String> departmentEmails = new HashSet<>();
+
+        for (User user : users) {
+            if (user.getDepartment() != null) {
+                String departmentEmail = user.getDepartment().getDepartmentEmail();
+                if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                    departmentEmails.add(departmentEmail);
+                }
+            } else {
+                log.info("User '{}' does not have a department, skipping email notification.", user.getEmail());
+            }
+        }
+
+        // Log collected emails
+        log.info("Unique department emails to send notifications: {}", departmentEmails);
+
+        // Send email notification to each unique department email
+        for (String email : departmentEmails) {
+            String emailBody = "A new workflow template '" + request.getRuleName() + "' has been created and assigned.\n\n" +
+                    "Created by: " + creatorName + " (" + loggedInUserEmail + ")";
+            emailNotificationService.sendEmail(email, "Workflow Template Created", emailBody);
+            log.info("Email sent to department: {}", email);
+        }
+
         auditLogService.logAction("Automation workflow template created successfully", "Document", null, template.getCreatedBy());
+
         return new AutomationWorkflowResponse("Automation workflow template created successfully", "Pending");
     }
+
 
     private boolean isValidWorkflowType(WorkflowType workflowType) {
         for (WorkflowType type : WorkflowType.values()) {

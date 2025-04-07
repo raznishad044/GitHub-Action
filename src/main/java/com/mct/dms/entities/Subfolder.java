@@ -18,7 +18,7 @@ public class Subfolder {
 
 
     private String name;
-    @Size(min = 3, max = 500, message = "Description  must be between 3 and 100 characters.")
+
     private String description;
 
     private String localPath;  // Local path field

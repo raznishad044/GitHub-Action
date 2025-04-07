@@ -173,7 +173,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
 
         boolean documentExists = documentRepository.existsByFileNameAndCreatedBy(uniqueFileName, createdBy);
         if (documentExists) {
-            throw new RuntimeException("A document with the same name already exists for this user.");
+            throw new DuplicateDocumentException("A document with the same name already exists for this user.");
         }
 
         SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
@@ -239,6 +239,8 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
                 "SUCCESS",
                 "Document saved successfully."
         );
+    } catch (DuplicateDocumentException e) {
+        throw e;
     } catch (Exception e) {
         log.error("Error saving document", e);
         throw new RuntimeException("Error saving document.", e);
@@ -770,9 +772,12 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
                 document.getNotifyUserIds(),
                 document.getFilePath(),
                 document.getModifiedDate(),
-                document.getFolder() != null ? document.getFolder().getId() : null
+                document.getFolder() != null ? document.getFolder().getId() : null,
+                document.getDocumentArchievedDate(), // Added missing field
+                document.isEncrypted() // Added missing field
         );
     }
+
 
     public long countDocumentsByDepartment(Long departmentId) {
         log.info("Counting documents for department ID: {}", departmentId);

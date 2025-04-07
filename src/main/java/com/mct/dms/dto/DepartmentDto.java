@@ -6,9 +6,10 @@ public class DepartmentDto {
    
     private String departmentName;
    
-    private Long departmentHead; // Assuming we only need the name of the department head
-    //  private List<String> userNames; // Assuming we only want the names of users in the department
- 
+    private Long departmentHead;
+
+    private String departmentEmail;
+
     private String createdBy;
  
     //  private Set<PermissionForDocument> permissions; // DTO for PermissionForDocument
@@ -46,14 +47,23 @@ public class DepartmentDto {
         this.createdBy = createdBy;
     }
 
-    public DepartmentDto(Long id, String departmentName, Long departmentHead, String createdBy) {
-        this.id = id;
-        this.departmentName = departmentName;
-        this.departmentHead = departmentHead;
-        this.createdBy = createdBy;
+    public String getDepartmentEmail() {
+        return departmentEmail;
+    }
+
+    public void setDepartmentEmail(String departmentEmail) {
+        this.departmentEmail = departmentEmail;
     }
 
     public DepartmentDto() {
+    }
+
+    public DepartmentDto(Long id, String departmentName, Long departmentHead, String departmentEmail, String createdBy) {
+        this.id = id;
+        this.departmentName = departmentName;
+        this.departmentHead = departmentHead;
+        this.departmentEmail = departmentEmail;
+        this.createdBy = createdBy;
     }
 
     @Override
@@ -62,6 +72,7 @@ public class DepartmentDto {
                 "id=" + id +
                 ", departmentName='" + departmentName + '\'' +
                 ", departmentHead=" + departmentHead +
+                ", departmentEmail='" + departmentEmail + '\'' +
                 ", createdBy='" + createdBy + '\'' +
                 '}';
     }

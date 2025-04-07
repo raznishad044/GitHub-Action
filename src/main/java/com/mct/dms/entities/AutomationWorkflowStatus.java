@@ -26,7 +26,6 @@ public class AutomationWorkflowStatus {
     private String initiatedBy;
 
     @Column(name = "status")
-    @Size(min = 3, max = 100, message = "Status  must be between 3 and 100 characters.")
     private String status;
 
     @Column(name = "created_date")

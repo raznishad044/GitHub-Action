@@ -84,16 +84,10 @@ public class DocumentEntity {
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
     private User assignToOwner;
 
-
-  @Size(min = 3, max = 100, message = "Keyword  must be between 3 and 100 characters.")
     private String keyword;
 
-
-  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 
-
-  @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String description;
 
     @Column(name = "version", precision = 3,scale = 1)
@@ -108,12 +102,11 @@ public class DocumentEntity {
     @Column(name = "file_data", columnDefinition = "LONGBLOB")
     private byte[] fileData;  // Storing the file as a BLOB
 
-    @OneToMany(mappedBy = "document", fetch = FetchType.LAZY)
-    @JsonManagedReference // Prevent the department from serializing the related PermissionForDocument
-    // Prevent the document from serializing the related PermissionForDocument
+    @OneToMany(mappedBy = "document", fetch = FetchType.LAZY,cascade = CascadeType.ALL,orphanRemoval = true)
+    @JsonManagedReference
     private Set<PermissionForDocument> permissions;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY,cascade =CascadeType.ALL)
     @JoinColumn(name = "initiator_id", nullable = true)
     private User initiator;
 
@@ -576,4 +569,6 @@ public class DocumentEntity {
             ", documentArchievedDate=" + documentArchievedDate +
             '}';
   }
+
+
 }

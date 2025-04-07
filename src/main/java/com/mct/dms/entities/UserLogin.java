@@ -14,7 +14,6 @@ public class UserLogin {
 
     private String email;
 
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String password;
 
     public String getEmail() {

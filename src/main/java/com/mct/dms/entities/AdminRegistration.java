@@ -1,35 +1,15 @@
 package com.mct.dms.entities;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mct.dms.enumerator.ERole;
-
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Entity
@@ -44,32 +24,26 @@ public class AdminRegistration  extends AbstractEntity{
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-
+    @NonNull
     @NotBlank(message = "First and last name cannot be empty")
-    @Size(min = 3, max = 50, message = "Full name must be between 3 and 50 characters.")
     private String fullName;
 
     @NotBlank(message = "Display name cannot be empty")
-    @Size(min = 3, max = 50, message = "Display name must be between 3 and 50 characters.")
     private String displayName;
 
     @NonNull
     // @Email(message = "Email should be valid")
     @NotBlank(message = "Email cannot be empty")
     @Column(unique = true)
-    @Size(min = 3, max = 50, message = "Email must be between 3 and 50 characters.")
-    @Pattern(regexp = "^[A-Za-z1-9.,@]+$", message = "Invalid input! Only A-Z, a-z, 1-9, ., ,, and @ are allowed.")
     private String email;
 
     @NotBlank(message = "Organization name cannot be empty")
-    @Size(min = 3, max = 50, message = "Oraganization  name must be between 3 and 50 characters.")
     private String organizationName;
 
     @Column(name = "active")
     private boolean active;
 
     @NotBlank(message = "Organization domain cannot be empty")
-    @Size(min = 3, max = 50, message = "Organization domain must be between 3 and 50 characters.")
     private String organizationDomain;
 
     @Min(value = 1, message = "Organization size must be at least 1")
@@ -78,18 +52,14 @@ public class AdminRegistration  extends AbstractEntity{
 
     private String token;
 
-
-    @Size(min = 8, max = 20, message = "Password  must be between 3 and 20 characters.")
     private String password;
 
     private String image;
 
     @Transient
-    @Size(min = 8, max = 20, message = "Password  must be between 3 and 20 characters.")
     private String confirmPassword;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)  
     private ERole role;
 
     @OneToOne
@@ -107,6 +77,7 @@ public class AdminRegistration  extends AbstractEntity{
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime tokenExpiryDate; // Token expiry date
+
 
     @Override
     public Long getId() {

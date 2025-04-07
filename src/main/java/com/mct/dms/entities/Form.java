@@ -1,24 +1,15 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "form", uniqueConstraints = {
@@ -30,8 +21,6 @@ public class Form {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-    @Size(min = 3, max = 30, message = "Form name must be between 3 and 30 characters.")
     private String formName;
 
     @Column(unique = true)
@@ -40,8 +29,6 @@ public class Form {
     @Column(unique = true)
     private String formLink;
 
-
-    @Size(min = 3, max = 500, message = "Description must be between 3 and 100 characters.")
     private String description;
 
     @OneToMany(mappedBy = "form")

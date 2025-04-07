@@ -13,11 +13,9 @@ public class ArchiveEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Size(min = 2, max = 100, message = "name  must be between 3 and 100 characters.")
+
     private String name;
 
-
-    @Size(min = 3, max = 500, message = "description  must be between 3 and 100 characters.")
     private String description;
 
     private String localPath;
@@ -95,6 +93,7 @@ public class ArchiveEntity {
         this.isRestored = isRestored;
     }
 
-    
+    public ArchiveEntity() {
+    }
 
 }

@@ -1,20 +1,12 @@
 package com.mct.dms.entities;
 
-import org.hibernate.envers.Audited;
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "review")
@@ -29,21 +21,18 @@ public class Review {
     @JoinColumn(name = "reviewer_id", nullable = false)
     private User reviewer; // Reviewer details
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "document_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JsonBackReference
     private DocumentEntity document; // Document being reviewed
 
-    @Column(name = "review_status", nullable = false)
 
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Size(min = 3, max = 500, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
-
-    @Size(min = 3, max = 500, message = "Comment  must be between 3 and 500 characters.")
     private String statusComments;
 
     private String reviewedBy;

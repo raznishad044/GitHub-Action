@@ -26,12 +26,8 @@ public class AutomationWorkflowTemplate {
     private WorkflowProcessType workflowProcessType;
 
     @Column(unique = true)
-
-    @Size(min = 3, max = 20, message = "Rule name  must be between 5 and 20 characters.")
     private String ruleName;
 
-
-    @Size(min = 3, max = 100, message = "Status  must be between 3 and 20 characters.")
     private String status;
 
 

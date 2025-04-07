@@ -1,15 +1,10 @@
 package com.mct.dms.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.Lob;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 //@Audited
@@ -19,7 +14,8 @@ public class AutomationReviewer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.REMOVE)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JoinColumn(name = "document_id")
     private DocumentEntity document;
 
@@ -28,12 +24,9 @@ public class AutomationReviewer {
     private User reviewer; // Reviewer details
 
     @Column(name = "review_status")
-
-    @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String reviewStatus; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comments; // Review comments
 
     private String reviewedBy;

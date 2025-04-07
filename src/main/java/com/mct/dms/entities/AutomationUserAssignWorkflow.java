@@ -1,19 +1,14 @@
 package com.mct.dms.entities;
 
-import java.util.Date;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.util.Date;
+
 @Entity
 //@Table(name = "user_document_assignment")
+
 public class AutomationUserAssignWorkflow {
 
 
@@ -25,28 +20,23 @@ public class AutomationUserAssignWorkflow {
     @JoinColumn(name = "user_id")
     private User user;
 
-
-    @Size(min = 3, max = 100, message = "Workflow name  must be between 3 and 20 characters.")
     private String workflowName;
 
     @Column(name = "workflow_type")
     private String workflowType;
 
 
-  //  @Column(name = "document_id")
+
     private Long documentId; // Change to Long
 
+   // @Column(name = "initiated_by")
     private String initiatedBy;
 
     @Column(name = "status")
-
-    @Size(min = 3, max = 100, message = "status  must be between 3 and 100 characters.")
     private String status;
 
     private Date requestDate;
 
-
-    @Size(min = 3, max = 100, message = "Comment  must be between 3 and 100 characters.")
     private String comment;
 
     public String getWorkflowType() {

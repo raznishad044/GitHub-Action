@@ -121,39 +121,23 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
-                "/auth/**", "/auth/signup", "/auth/signin", "/forgotPassword/**", "/users/set-password" ,"/users/**"
-        );
-
-        List<String> authenticatedEndpoints = Arrays.asList(
-                "/uploadFiles/**", "/permission/**"
-                ,"/document/**",  "/controller/**",
-                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**",
-                "/auth/**","/delivery/**","/collab/**", "/extractor/**","/history"
+                "/auth/**", "/forgotPassword/**",
+                "/users/set-password","/delivery/download/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
-                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
-        );
-        List<String> metadataEndpoints = Arrays.asList(
-                "/details/**","/EnhancedMetadata/**", "/metadata/**", "/metaSearch/**",
-                "/document/**", "/controller/**",
-                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**", "/"
+                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
+                "/swagger-ui/index.html"
         );
 
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html", "/documents/**", "/web-apps/**", "/error",
                 "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor/**", "/scripts/**", "/create/**", "/track/**",
+                "/editor/**", "/", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
                 "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
-                "/downloadFile/**"
+               "/downloadFile/**"
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
@@ -161,11 +145,30 @@ public class SecurityConfig {
                 "/*.html", "/*.css", "/*.js", "/*.png", "/*.jpg", "/*.jpeg", "/*.gif", "/*.svg"
         );
 
+        List<String> metadataEndpoints = Arrays.asList(
+                "/details/**","/EnhancedMetadata/**", "/metadata/**", "/metaSearch/**",
+                "/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**"
+        );
+
+        List<String> authenticatedEndpoints = Arrays.asList(
+                "/uploadFiles/**", "/permission/**"
+                ,"/document/**", "/users/**", "/controller/**",
+                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
+                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/document-links/**","/digital-signature/**","/audit/**",
+                "/auth/**","/delivery/**","/collab/**", "/extractor/**","/history"
+
+        );
+
         httpSecurity
-                .csrf(csrf -> csrf.disable())  // Disable CSRF for APIs
+                .csrf(csrf -> csrf.disable())
                 .cors()
                 .and()
-//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(publicEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(metadataEndpoints.toArray(new String[0])).authenticated()
@@ -175,90 +178,10 @@ public class SecurityConfig {
                         .requestMatchers(authenticatedEndpoints.toArray(new String[0])).authenticated().anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions().sameOrigin())
+                .addFilterBefore(corsFilter(), UsernamePasswordAuthenticationFilter.class) // ADD THIS LINE
                 .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(daoAuthenticationProvider());
 
         return httpSecurity.build();
     }
-
-
-
-//    @Bean
-//    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-//        List<String> publicEndpoints = Arrays.asList(
-//                "/auth/**", "/forgotPassword/**",
-//                "/users/set-password"
-//        );
-//
-//        List<String> swaggerEndpoints = Arrays.asList(
-//                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/translate/**",
-//                "/swagger-ui/index.html"
-//        );
-//
-//        List<String> editorEndpoints = Arrays.asList(
-//                "/editor.html", "/documents/**", "/web-apps/**", "/error",
-//                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-//                "/editor/**", "/scripts/**", "/create/**", "/track/**",
-//                "/download", "/convert", "/upload", "/converter",
-//                "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
-//                "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
-//                "/downloadFile/**"
-//        );
-//
-//        List<String> thymeleafEndpoints = Arrays.asList(
-//                "/templates/**", "/webjars/**", "/css/**", "/js/**", "/images/**",
-//                "/*.html", "/*.css", "/*.js", "/*.png", "/*.jpg", "/*.jpeg", "/*.gif", "/*.svg"
-//        );
-//
-//        List<String> metadataEndpoints = Arrays.asList(
-//                "/details/**","/EnhancedMetadata/**", "/metadata/**", "/metaSearch/**",
-//                "/document/**", "/users/**", "/controller/**",
-//                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-//                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-//                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-//                "/document-links/**","/digital-signature/**","/audit/**", "/"
-//        );
-//
-//        List<String> authenticatedEndpoints = Arrays.asList(
-//                "/uploadFiles/**", "/permission/**"
-//                ,"/document/**", "/users/**", "/controller/**",
-//                "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
-//                "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-//                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-//                "/document-links/**","/digital-signature/**","/audit/**",
-//                "/auth/**","/delivery/**","/collab/**", "/extractor/**","/history"
-//
-//        );
-//
-//        httpSecurity
-//                .csrf(csrf -> csrf.disable())
-//                .cors()
-//                .and()
-//                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers(publicEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
-//                        .requestMatchers(swaggerEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
-//                        .requestMatchers(editorEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).permitAll()
-//                        .requestMatchers(thymeleafEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
-//                        .requestMatchers(metadataEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
-//                        .requestMatchers(authenticatedEndpoints.stream()
-//                                .map(AntPathRequestMatcher::new)
-//                                .toArray(AntPathRequestMatcher[]::new)).authenticated()
-//                        .anyRequest().authenticated()
-//                )
-//                .headers(headers -> headers.frameOptions().sameOrigin())
-//                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
-//                .authenticationProvider(authenticationProvider());
-//
-//        return httpSecurity.build();
-//    }
 }

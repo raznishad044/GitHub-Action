@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -85,6 +86,7 @@ public class DepartmentService {
             }
 
             dto.setCreatedBy(department.getCreatedBy());
+            dto.setDepartmentEmail(department.getDepartmentEmail());
 
             // Map users
             List<UserDto> userDtos = department.getUsers() != null
@@ -110,9 +112,6 @@ public class DepartmentService {
         return departmentDtos;
     }
 
-    /**
-     * Delete a department by department name
-     */
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -187,6 +186,7 @@ public class DepartmentService {
         // Retrieve the logged-in user's email and set it as modifiedBy
         String loggedInUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         department.setModifiedBy(loggedInUserEmail);
+        department.setModifiedDate(new Date());
 
         Department updatedDepartment = departmentRepository.save(department);
         auditLogService.logAction("Department updated", "Department", updatedDepartment.getId(), loggedInUserEmail);
@@ -203,6 +203,8 @@ public class DepartmentService {
         List<Department> departments = departmentDtos.stream().map(departmentDto -> {
             Department department = new Department();
             department.setDepartmentName(departmentDto.getDepartmentName());
+            department.setCreateDate(new Date());
+            department.setDepartmentEmail(departmentDto.getDepartmentEmail());
             department.setCreatedBy(email);
 
             if (departmentDto.getDepartmentHead() != null) {

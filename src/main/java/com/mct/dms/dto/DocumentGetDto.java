@@ -25,15 +25,14 @@ public class DocumentGetDto {
     private String comment;
     private List<Long> notifyUser;
     private String filePath;
-    private String fileUrl;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private Date modifiedDate;
     private Long folderId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date documentArchievedDate;
-    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate,
-                          Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment,
-                          List<Long> notifyUser, String filePath, Date modifiedDate, Long folderId) {
+    private boolean isEncrypted;
+
+    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, Date modifiedDate, Long folderId, Date documentArchievedDate, boolean isEncrypted) {
         this.id = id;
         this.fileName = fileName;
         this.assignToDepartmentIds = assignToDepartmentIds;
@@ -48,6 +47,16 @@ public class DocumentGetDto {
         this.filePath = filePath;
         this.modifiedDate = modifiedDate;
         this.folderId = folderId;
+        this.documentArchievedDate = documentArchievedDate;
+        this.isEncrypted = isEncrypted;
+    }
+
+    public boolean isEncrypted() {
+        return isEncrypted;
+    }
+
+    public void setEncrypted(boolean encrypted) {
+        isEncrypted = encrypted;
     }
 
     public Long getId() {
@@ -146,14 +155,6 @@ public class DocumentGetDto {
         this.filePath = filePath;
     }
 
-    public String getFileUrl() {
-        return fileUrl;
-    }
-
-    public void setFileUrl(String fileUrl) {
-        this.fileUrl = fileUrl;
-    }
-
     public Date getModifiedDate() {
         return modifiedDate;
     }
@@ -178,7 +179,7 @@ public class DocumentGetDto {
         this.documentArchievedDate = documentArchievedDate;
     }
 
-    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, String fileUrl, Date modifiedDate, Long folderId, Date documentArchievedDate) {
+    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, Date modifiedDate, Long folderId, Date documentArchievedDate) {
         this.id = id;
         this.fileName = fileName;
         this.assignToDepartmentIds = assignToDepartmentIds;
@@ -191,7 +192,6 @@ public class DocumentGetDto {
         this.comment = comment;
         this.notifyUser = notifyUser;
         this.filePath = filePath;
-        this.fileUrl = fileUrl;
         this.modifiedDate = modifiedDate;
         this.folderId = folderId;
         this.documentArchievedDate = documentArchievedDate;
@@ -215,10 +215,10 @@ public class DocumentGetDto {
                 ", comment='" + comment + '\'' +
                 ", notifyUser=" + notifyUser +
                 ", filePath='" + filePath + '\'' +
-                ", fileUrl='" + fileUrl + '\'' +
                 ", modifiedDate=" + modifiedDate +
                 ", folderId=" + folderId +
                 ", documentArchievedDate=" + documentArchievedDate +
+                ", isEncrypted=" + isEncrypted +
                 '}';
     }
 }
