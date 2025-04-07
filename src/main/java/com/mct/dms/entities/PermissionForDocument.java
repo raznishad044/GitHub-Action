@@ -20,7 +20,7 @@ public class PermissionForDocument {
 
     @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.REMOVE)
     @JsonBackReference
-    @JoinColumn(name = "document_id", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "document_id", referencedColumnName = "id")
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private DocumentEntity document;
 

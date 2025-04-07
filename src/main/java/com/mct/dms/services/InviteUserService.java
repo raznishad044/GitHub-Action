@@ -7,7 +7,9 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
+import com.mct.dms.repositories.*;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,11 +30,6 @@ import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
 import com.mct.dms.entities.User;
 import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.GroupRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -48,8 +45,18 @@ public class InviteUserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
+    private  final AuditLogService auditLogService;
 
     private  final KeyPairRepository keyPairRepository;
+
+
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository) {
+        this.userRepository = userRepository;
+        this.departmentRepository = departmentRepository;
+        this.emailService = emailService;
+        this.auditLogService = auditLogService;
+        this.keyPairRepository = keyPairRepository;
+    }
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -82,30 +89,20 @@ public class InviteUserService {
     @Autowired
     private GroupServices groupServices;
 
-    @Autowired
-    private AuditLogService auditLogService;
-
     private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
 
 
-    @Autowired
-    private ActiveSessionRepository activeSessionRepository;
+//    @Autowired
+//    private ActiveSessionRepository activeSessionRepository;
 
     @Autowired
     private PermissionServices permissionService;
 
-
-
-
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, KeyPairRepository keyPairRepository) {
-        this.userRepository = userRepository;
-        this.departmentRepository = departmentRepository;
-        this.emailService = emailService;
-        this.keyPairRepository = keyPairRepository;
-    }
-
     @Autowired
     private FolderService folderService;
+
+    @Autowired
+    private UserResolverService userResolverService;
 
     @Autowired
     private EmailNotificationService emailNotificationService;
@@ -116,10 +113,13 @@ public class InviteUserService {
 
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
-        String loggedInUserEmail = getLoggedInUserEmail();
-        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
-                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
-        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
+//        String loggedInUserEmail = getLoggedInUserEmail();
+
+        User users = userResolverService.resolveCurrentUser();
+        String senderName=users.getFullName();
+        //        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
+//                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
+//        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
@@ -157,7 +157,7 @@ public class InviteUserService {
                     log.info("Notification email sent to department: {}", departmentEmail);
                 }
 
-                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
+                auditLogService.logAction("INVITED USERS", "User", user.getId(), users.getEmail());
             } catch (Exception e) {
                 log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
             }
@@ -176,7 +176,7 @@ public class InviteUserService {
                 log.info("Attempting to delete default user: {}", user.getEmail());
 
                 // Delete active sessions linked to this user
-                activeSessionRepository.deleteByUserId(user.getId());
+           //     activeSessionRepository.deleteByUserId(user.getId());
 
                 // Now delete the user
                 userRepository.delete(user);
@@ -349,6 +349,8 @@ public class InviteUserService {
             throw new IllegalArgumentException("User with email " + email + " already exists");
         }
 
+        User users = userResolverService.resolveCurrentUser();
+
         User user = new User();
         user.setEmail(email);
         user.setFullName(fullName);
@@ -358,7 +360,7 @@ public class InviteUserService {
 //        user.setToken(UUID.randomUUID().toString());
 //        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         user.setCreateDate(new Date());
-        user.setCreatedBy(getLoggedInUserEmail());
+        user.setCreatedBy(users.getEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
@@ -452,10 +454,10 @@ public class InviteUserService {
 //        }
 //    }
 
-    private String getLoggedInUserEmail() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null ? authentication.getName() : "Anonymous";
-    }
+//    private String getLoggedInUserEmail() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        return authentication != null ? authentication.getName() : "Anonymous";
+//    }
 
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {
