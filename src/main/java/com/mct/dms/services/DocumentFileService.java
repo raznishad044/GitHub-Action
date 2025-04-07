@@ -12,10 +12,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -72,6 +74,10 @@ public class DocumentFileService {
     @Autowired
     private DocumentLinkRepository documentLinkRepository;
 
+    @Autowired
+    private UserResolverService userResolverService;
+
+
     @Value("${files.storage}")
     private String baseFolderPath;
 
@@ -85,16 +91,19 @@ public class DocumentFileService {
             return savedDocuments;
         }
         Folder folder = folderOptional.get();
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//        String email = auth.getName();
+//        Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//
+//        if (!userOptional.isPresent()) {
+//            log.error("User not found: " + email);
+//            return savedDocuments;
+//        }
+//
+//        User user = userOptional.get();
 
-        if (!userOptional.isPresent()) {
-            log.error("User not found: " + email);
-            return savedDocuments;
-        }
+        User user = userResolverService.resolveCurrentUser();
 
-        User user = userOptional.get();
 
         for (MultipartFile file : files) {
             try {
@@ -208,6 +217,7 @@ public class DocumentFileService {
         return newVersion;
     }
 
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public List<DocumentGetDto> getAllDocuments() {
         List<DocumentEntity> entities = documentRepository.findAll().stream()
                 .filter(doc -> !doc.isArchived()) // Exclude archived documents

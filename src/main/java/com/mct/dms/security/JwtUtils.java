@@ -1,41 +1,31 @@
 package com.mct.dms.security;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import javax.crypto.SecretKey;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseCookie;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.stereotype.Component;
-import org.springframework.web.util.WebUtils;
-
 import com.mct.dms.AdminServices.UserDetailsImpl;
-
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.UnsupportedJwtException;
-import io.jsonwebtoken.io.Encoders;
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.util.WebUtils;
+
+import javax.crypto.SecretKey;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 public class JwtUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
-//    @Value("${bezkoder.app.jwtSecret}")
-//    private String jwtSecret;
-    private SecretKey secretKey;
+    @Value("${bezkoder.app.jwtSecret}")
+    private String jwtSecret;
 
     @Value("${bezkoder.app.jwtExpirationMs}")
     private int jwtExpirationMs;
@@ -43,15 +33,12 @@ public class JwtUtils {
     @Value("${bezkoder.app.jwtCookieName}")
     private String jwtCookie;
 
-
-
+    private SecretKey secretKey;
 
     @PostConstruct
     public void init() {
-        // Generate a secure key for HS512 algorithm
-        this.secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS512);
-        String base64EncodedSecretKey = Encoders.BASE64.encode(secretKey.getEncoded());
-        logger.info("Generated Base64 Secret Key: {}", base64EncodedSecretKey);
+        byte[] decodedKey = Decoders.BASE64.decode(jwtSecret);
+        this.secretKey = Keys.hmacShaKeyFor(decodedKey);
     }
 
     public String getJwtFromCookies(HttpServletRequest request) {
@@ -59,12 +46,24 @@ public class JwtUtils {
         return (cookie != null) ? cookie.getValue() : null;
     }
 
+    public String getJwtFromRequest(HttpServletRequest request) {
+        String headerAuth = request.getHeader("Authorization");
+
+        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
+            return headerAuth.substring(7);
+        }
+
+        // fallback to cookie
+        return getJwtFromCookies(request);
+    }
+
     public ResponseCookie generateJwtCookie(UserDetailsImpl userDetails) {
         String jwt = generateTokenFromUserDetails(userDetails);
         return ResponseCookie.from(jwtCookie, jwt)
                 .path("/")
-                .maxAge(24 * 60 * 60) // 1 day
+                .maxAge(24 * 60 * 60)
                 .httpOnly(true)
+                // .secure(true)
                 .build();
     }
 
@@ -103,10 +102,11 @@ public class JwtUtils {
 
     public String generateTokenFromUserDetails(UserDetailsImpl userDetails) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("uid", String.format("uid-%d", userDetails.getId()));
+        claims.put("uid", "uid-" + userDetails.getId());
         claims.put("email", userDetails.getEmail());
-        claims.put("roles", userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+        claims.put("roles", userDetails.getAuthorities()
+                .stream()
+                .map(authority -> authority.getAuthority())
                 .collect(Collectors.toList()));
 
         return Jwts.builder()

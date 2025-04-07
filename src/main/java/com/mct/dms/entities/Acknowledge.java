@@ -20,15 +20,15 @@ public class Acknowledge {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "acknowledger_id", nullable = false)
+    @JoinColumn(name = "acknowledger_id")
     private User acknowledger; // User who acknowledged the document (like a reviewer)
 
     @ManyToOne(cascade = CascadeType.REMOVE)
-    @JoinColumn(name = "document_id", nullable = false)
+    @JoinColumn(name = "document_id")
     @JsonBackReference
     private DocumentEntity document; // The document being acknowledged
 
-    @Column(name = "acknowledge_status", nullable = false)
+    @Column(name = "acknowledge_status")
     private String acknowledgeStatus; // Status of the acknowledgment (Approved/Rejected)
 
     @Column(name = "comments")

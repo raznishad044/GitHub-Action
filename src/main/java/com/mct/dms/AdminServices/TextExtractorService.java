@@ -3,7 +3,9 @@ package com.mct.dms.AdminServices;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+
 import javax.imageio.ImageIO;
+
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
@@ -76,20 +78,22 @@ public class TextExtractorService {
     }
 
     private String extractTextFromPdf(File file) throws IOException, TesseractException {
-        PDDocument document = PDDocument.load(file);
-        PDFTextStripper pdfStripper = new PDFTextStripper();
-        String extractedText = pdfStripper.getText(document);
-        document.close();
-
-        if (extractedText.trim().isEmpty()) {
-            log.debug("Fallback to OCR for file: {}", file.getName());
-            return tesseract.doOCR(file);
+        try (PDDocument document = PDDocument.load(file)) {
+            PDFTextStripper pdfStripper = new PDFTextStripper();
+            String extractedText = pdfStripper.getText(document);
+            
+            if (extractedText.trim().isEmpty()) {
+                log.warn("PDF contains no text, using OCR for file: {}", file.getName());
+                return tesseract.doOCR(file);
+            }
+            
+            return extractedText;
+        } catch (IOException e) {
+            log.error("Failed to read PDF file {}: {}", file.getName(), e.getMessage(), e);
+            throw e;
         }
-
-        return extractedText;
     }
-
-    private String extractTextFromImage(File file) throws IOException, TesseractException {
+        private String extractTextFromImage(File file) throws IOException, TesseractException {
         BufferedImage image = ImageIO.read(file);
         return tesseract.doOCR(image);
     }

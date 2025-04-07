@@ -1,21 +1,20 @@
 package com.mct.dms.services;
 
-import com.mct.dms.entities.AuditLog;
-import com.mct.dms.entities.User;
-import com.mct.dms.repositories.AuditLogRepository;
-import com.mct.dms.responseDto.AuditLogResponseDto;
-import lombok.extern.slf4j.Slf4j;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
+import com.mct.dms.entities.AuditLog;
+import com.mct.dms.repositories.AuditLogRepository;
+import com.mct.dms.responseDto.AuditLogResponseDto;
 
 @Service
 public class AuditLogService {

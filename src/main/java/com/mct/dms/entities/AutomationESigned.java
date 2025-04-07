@@ -17,10 +17,10 @@ public class AutomationESigned {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "esigner_id", nullable = false)
+    @JoinColumn(name = "esigner_id")
     private User esigner;
 
-    @Column(name = "esigned_status", nullable = false)
+    @Column(name = "esigned_status")
     private String esigned_status; // Review status (e.g., Approved, Rejected, Pending)
 
     @Lob

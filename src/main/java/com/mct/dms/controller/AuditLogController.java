@@ -1,19 +1,21 @@
 package com.mct.dms.controller;
 
-import com.mct.dms.entities.AuditLog;
-import com.mct.dms.responseDto.AuditLogResponseDto;
-import com.mct.dms.services.AuditLogService;
-
-import lombok.AllArgsConstructor;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
+import com.mct.dms.entities.AuditLog;
+import com.mct.dms.responseDto.AuditLogResponseDto;
+import com.mct.dms.services.AuditLogService;
 
 @RestController
 @RequestMapping("/audit")
@@ -52,7 +54,7 @@ public class AuditLogController {
     }
 
        @GetMapping("/by-time-range")
-    public List<AuditLogResponseDto> getLogsByTimeRange(@RequestParam String startDate, @RequestParam String endDate) {
+          public List<AuditLogResponseDto> getLogsByTimeRange(@RequestParam String startDate, @RequestParam String endDate) {
         try {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
             Date start = dateFormat.parse(startDate);

@@ -14,11 +14,11 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,8 +38,8 @@ import com.mct.dms.entities.Department;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.enumerator.Roles;
 import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.Roles;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
 import com.mct.dms.exceptions.DuplicateDocumentException;
 import com.mct.dms.impl.EmailServiceImpl;
@@ -55,9 +55,7 @@ import com.mct.dms.validators.FileFormatValidator;
 
 import jakarta.transaction.Transactional;
 
-
 @Service
-
 public class DocumentDataWithPermissionService {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentDataWithPermissionService.class);
@@ -82,6 +80,10 @@ public class DocumentDataWithPermissionService {
 
     @Autowired
     private PermissionRepo permissionRepo;
+
+    @Autowired
+    private UserResolverService userResolverService;
+
 
 
     @Value("${files.storage}") // Base folder path from application.properties
@@ -462,16 +464,19 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     log.info("Received folderId: " + folderId);
     log.info("Checking authentication...");
 
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    String email = auth.getName();
-    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+//    String email = auth.getName();
+//    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
+//
+//    if (!userOptional.isPresent()) {
+//        log.error("User not found: " + email);
+//        return responses;
+//    }
+//
+//    User user = userOptional.get();
 
-    if (!userOptional.isPresent()) {
-        log.error("User not found: " + email);
-        return responses;
-    }
+    User user = userResolverService.resolveCurrentUser();
 
-    User user = userOptional.get();
 
     for (MultipartFile file : files) {
         try {
@@ -802,7 +807,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
         }
     
         User user = userOptional.get(); 
-        String userEmail = user.getEmail(); 
+        String userEmail = user.getEmail();
     
         // Step 3: Get all document IDs where the user has permissions
         List<PermissionForDocument> userPermissions = permissionRepo.findByUserId(userId);

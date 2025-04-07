@@ -19,7 +19,6 @@ package com.mct.dms.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.AdminServices.UserDetailsImpl;
 import com.mct.dms.documentserver.managers.jwt.JwtManager;
 import com.mct.dms.documentserver.models.enums.Action;
@@ -29,8 +28,6 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.dto.Mentions;
 import com.mct.dms.dto.Protect;
 import com.mct.dms.dto.UserInfo;
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.UserService;
@@ -45,15 +42,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 

@@ -6,7 +6,6 @@ import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 import com.mct.dms.entities.MetadataValue;

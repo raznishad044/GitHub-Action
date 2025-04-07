@@ -5,10 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.Date;
 
-import com.mct.dms.exceptions.FileFormatNotFoundException;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -19,10 +16,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.entities.User;
 import com.mct.dms.entities.UserProfileEntity;
+import com.mct.dms.exceptions.FileFormatNotFoundException;
 import com.mct.dms.repositories.UserProfileRepository;
 import com.mct.dms.repositories.UserRepository;
+
+import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class UserProfileService {
@@ -76,6 +75,7 @@ public class UserProfileService {
 
         return savedProfile;
     }
+
 
     private boolean isSupportedImageFormat(MultipartFile file) {
         String contentType = file.getContentType();

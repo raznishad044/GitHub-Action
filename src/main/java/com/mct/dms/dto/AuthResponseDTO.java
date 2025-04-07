@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 
 @Builder
+@Data
 public class AuthResponseDTO {
 
     private static final Logger log = LoggerFactory.getLogger(AuthResponseDTO.class);

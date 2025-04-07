@@ -2,10 +2,6 @@ package com.mct.dms.dto;
 
 
 
-import lombok.*;
-
-
-
 public class FolderRequest {
     private String name;
     private Long parentId;

@@ -9,8 +9,6 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,7 +26,6 @@ import net.sourceforge.tess4j.TesseractException;
 
 // @CrossOrigin(origins = "http://192.168.100.167:3000")
 @RestController
-
 @CrossOrigin
 @RequestMapping("/tesseract")
 public class TextExtractorController {
@@ -50,44 +47,44 @@ public class TextExtractorController {
         this.tesseract.setLanguage(language);
     }
 
-    // @PostMapping("/upload")
+   // @PostMapping("/upload")
 
 
-    // NEW ADD VYOM
+    // NEW ADD VYOM 
 
     @PostMapping("/upload")
-    public String uploadFile(@RequestParam("documentId") Long documentId) {
-        try {
-            String filePath = documentService.getFilePathByDocumentId(documentId);
-            File file = new File(filePath);
+public String uploadFile(@RequestParam("documentId") Long documentId) {
+    try {
+        String filePath = documentService.getFilePathByDocumentId(documentId);
+        File file = new File(filePath);
 
-            synchronized (tesseract) { // Ensure single-threaded access
-                return extractTextFromPDF(file);
-            }
-        } catch (IOException | TesseractException e) {
-            return "Error extracting text: " + e.getMessage();
+        synchronized (tesseract) { // Ensure single-threaded access
+            return extractTextFromPDF(file);
         }
+    } catch (IOException | TesseractException e) {
+        return "Error extracting text: " + e.getMessage();
     }
+}
 
-    private synchronized String extractTextFromPDF(File file) throws IOException, TesseractException {
-        try (PDDocument document = PDDocument.load(file)) {
-            PDFRenderer pdfRenderer = new PDFRenderer(document);
-            StringBuilder extractedText = new StringBuilder();
+private synchronized String extractTextFromPDF(File file) throws IOException, TesseractException {
+    try (PDDocument document = PDDocument.load(file)) {
+        PDFRenderer pdfRenderer = new PDFRenderer(document);
+        StringBuilder extractedText = new StringBuilder();
 
-            for (int page = 0; page < document.getNumberOfPages(); ++page) {
-                BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 150);
-                if (pageImage != null) {
-                    String pageText = tesseract.doOCR(pageImage);
-                    extractedText.append(pageText).append("\n");
-                }
+        for (int page = 0; page < document.getNumberOfPages(); ++page) {
+            BufferedImage pageImage = pdfRenderer.renderImageWithDPI(page, 150);
+            if (pageImage != null) {
+                String pageText = tesseract.doOCR(pageImage);
+                extractedText.append(pageText).append("\n");
             }
-
-            return extractedText.toString();
         }
+
+        return extractedText.toString();
     }
+}
 
 
-// NEW ADD END VYOM
+// NEW ADD END VYOM 
 
 //     public String uploadFile(@RequestParam("documentId") Long documentId) {
 //         try {

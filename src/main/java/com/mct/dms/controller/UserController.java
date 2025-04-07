@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.mct.dms.services.InviteUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.services.InviteUserService;
 import com.mct.dms.services.UserService;
 
 import lombok.RequiredArgsConstructor;

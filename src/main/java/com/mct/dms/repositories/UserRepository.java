@@ -40,6 +40,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query("SELECT u FROM User u WHERE u.password IS NOT NULL AND u.password <> '' AND u.passwordRedirect = true")
     List<User> findAllWithPasswordSet();
 
+    Optional<User> findByAdUserPrincipalName(String adUserPrincipalName); // NEW METHOD to find users by AD username
+
+
+    Optional<User> findById(Long userId);
 
     User findByEmail(String loggedInUserEmail);
 }

@@ -2,17 +2,12 @@ package com.mct.dms.AdminServices;
 
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.repositories.GroupRepository;
-import com.mct.dms.services.AuditLogService;
-import com.mct.dms.services.FolderService;
-import com.mct.dms.services.GroupServices;
-import com.mct.dms.services.PermissionServices;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,11 +23,19 @@ import org.springframework.stereotype.Service;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
 import com.mct.dms.entities.User;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.AdminRepository;
+import com.mct.dms.repositories.GroupRepository;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.FolderService;
+import com.mct.dms.services.GroupServices;
+import com.mct.dms.services.PermissionServices;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
@@ -173,6 +176,7 @@ public class RegistrationEmailService {
                 }
 
                 AdminRegistration user = new AdminRegistration();
+                user.setId(registration.getId());
                 user.setEmail(registration.getEmail());
                 user.setFullName(registration.getFullName());
                 user.setActive(false);

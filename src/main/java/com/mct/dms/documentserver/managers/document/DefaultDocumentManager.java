@@ -230,32 +230,56 @@ public class DefaultDocumentManager implements DocumentManager {
     }
 
     // create demo document
+//    public String createDemo(final String fileExt, final Boolean sample, final String uid, final String uname) {
+//        String demoName = (sample ? "sample." : "new.")
+//                + fileExt; // create sample or new template file with the necessary extension
+//        String demoPath = "assets"
+//                + File.separator
+//                + "document-templates"
+//                + File.separator
+//                + (sample ? "sample" : "new")
+//                + File.separator
+//                + demoName;
+//
+//        // get a file name with an index if the file with such a name already exists
+//        String fileName = getCorrectName(demoName);
+//
+//        InputStream stream = Thread.currentThread()
+//                .getContextClassLoader()
+//                .getResourceAsStream(demoPath); // get the input file stream
+//
+//        if (stream == null) {
+//            return null;
+//        }
+//
+//        storageMutator.createFile(Path.of(storagePathBuilder
+//                .getFileLocation(fileName)), stream); // create a file in the specified directory
+//        storageMutator.createMeta(fileName, uid, uname); // create meta information of the demo file
+//
+//        return fileName;
+//    }
+
+
     public String createDemo(final String fileExt, final Boolean sample, final String uid, final String uname) {
-        String demoName = (sample ? "sample." : "new.")
-                + fileExt; // create sample or new template file with the necessary extension
-        String demoPath = "assets"
-                + File.separator
-                + "document-templates"
-                + File.separator
-                + (sample ? "sample" : "new")
-                + File.separator
-                + demoName;
+        String demoName = (sample ? "sample." : "new.") + fileExt; // Create sample or new template file
+        String demoPath = "assets/document-templates/" + (sample ? "sample" : "new") + "/" + demoName;
 
-        // get a file name with an index if the file with such a name already exists
-        String fileName = getCorrectName(demoName);
-
-        InputStream stream = Thread.currentThread()
-                .getContextClassLoader()
-                .getResourceAsStream(demoPath); // get the input file stream
+        // Load file from classpath
+        InputStream stream = getClass().getClassLoader().getResourceAsStream(demoPath);
 
         if (stream == null) {
+            System.err.println("Error: Missing asset file: " + demoPath);
             return null;
         }
 
-        storageMutator.createFile(Path.of(storagePathBuilder
-                .getFileLocation(fileName)), stream); // create a file in the specified directory
-        storageMutator.createMeta(fileName, uid, uname); // create meta information of the demo file
+        // Ensure file name is correct
+        String fileName = getCorrectName(demoName);
+
+        // Create file in the specified directory
+        storageMutator.createFile(Path.of(storagePathBuilder.getFileLocation(fileName)), stream);
+        storageMutator.createMeta(fileName, uid, uname);
 
         return fileName;
     }
+
 }

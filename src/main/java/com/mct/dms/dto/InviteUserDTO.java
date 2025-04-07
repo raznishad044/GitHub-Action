@@ -19,6 +19,35 @@ public class InviteUserDTO {
     private boolean active =false;  // Added the active field
     private String password;
 
+    private String adUserPrincipalName;
+
+    @Override
+    public String toString() {
+        return "InviteUserDTO{" +
+                "id=" + id +
+                ", email='" + email + '\'' +
+                ", fullName='" + fullName + '\'' +
+                ", role=" + role +
+                ", groupName='" + groupName + '\'' +
+                ", departmentName='" + departmentName + '\'' +
+                ", active=" + active +
+                ", password='" + password + '\'' +
+                ", adUserPrincipalName='" + adUserPrincipalName + '\'' +
+                '}';
+    }
+
+    public String getAdUserPrincipalName() {
+        return adUserPrincipalName;
+    }
+
+    public void setAdUserPrincipalName(String adUserPrincipalName) {
+        this.adUserPrincipalName = adUserPrincipalName;
+    }
+
+    public InviteUserDTO(Long id) {
+        this.id = id;
+    }
+
     public String getPassword() {
         return password;
     }
@@ -98,17 +127,4 @@ public class InviteUserDTO {
         this.password = password;
     }
 
-    @Override
-    public String toString() {
-        return "InviteUserDTO{" +
-                "id=" + id +
-                ", email='" + email + '\'' +
-                ", fullName='" + fullName + '\'' +
-                ", role=" + role +
-                ", groupName='" + groupName + '\'' +
-                ", departmentName='" + departmentName + '\'' +
-                ", active=" + active +
-                ", password='" + password + '\'' +
-                '}';
-    }
 }

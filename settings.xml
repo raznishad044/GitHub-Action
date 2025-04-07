@@ -1,0 +1,40 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.4.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.4.0 https://maven.apache.org/xsd/settings-1.4.0.xsd">
+
+    <!-- Set the local repository path -->
+    <localRepository>C:\\Users\\Lenovo\\.m2\\repository</localRepository>
+
+    <mirrors>
+        <!-- Use local repository instead of remote repositories -->
+        <mirror>
+            <id>local-repo</id>
+            <mirrorOf>*</mirrorOf>
+            <url>file:///C:/Users/Lenovo/.m2/repository/</url>
+            <layout>default</layout>
+        </mirror>
+    </mirrors>
+
+    <profiles>
+        <profile>
+            <id>offline-mode</id>
+            <repositories>
+                <repository>
+                    <id>local-repo</id>
+                    <url>file:///C:/Users/Lenovo/.m2/repository/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+            </repositories>
+        </profile>
+    </profiles>
+
+    <activeProfiles>
+        <activeProfile>offline-mode</activeProfile>
+    </activeProfiles>
+
+</settings>

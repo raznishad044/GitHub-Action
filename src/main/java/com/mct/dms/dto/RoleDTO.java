@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 
 import com.mct.dms.enumerator.ERole;
 
-
 public class RoleDTO {
 
     private static final Logger log = LoggerFactory.getLogger(RoleDTO.class);
