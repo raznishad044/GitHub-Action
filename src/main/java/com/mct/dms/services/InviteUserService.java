@@ -151,7 +151,6 @@ public class InviteUserService {
     }
 
 
-
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 

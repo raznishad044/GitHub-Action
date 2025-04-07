@@ -43,9 +43,6 @@ public class JwtUtils {
     @Value("${bezkoder.app.jwtCookieName}")
     private String jwtCookie;
 
-
-
-
     @PostConstruct
     public void init() {
         // Generate a secure key for HS512 algorithm

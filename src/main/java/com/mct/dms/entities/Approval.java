@@ -18,16 +18,16 @@ public class Approval {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "approver_id", nullable = false)
+    @JoinColumn(name = "approver_id")
     private User approver; // Approver details
 
     @ManyToOne(cascade = CascadeType.REMOVE)
     @OnDelete(action = OnDeleteAction.SET_NULL)
-    @JoinColumn(name = "document_id", nullable = false)
+    @JoinColumn(name = "document_id")
     @JsonBackReference
     private DocumentEntity document;
 
-    @Column(name = "approval_status", nullable = false)
+    @Column(name = "approval_status")
     private String approvalStatus; // Approval status (e.g., Approved, Rejected, Pending)
 
    // @Lob

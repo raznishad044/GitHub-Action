@@ -57,12 +57,16 @@ public class ForgotPasswordService {
         return storedVerification;
     }
 
-    public void sendEmailVerify(String email)
-            throws UnsupportedEncodingException, MessagingException {
+    public void sendEmailVerify(String email) throws UnsupportedEncodingException, MessagingException {
+        Optional<User> userOpt = Optional.ofNullable(userRepository.findByEmail(email)); // Adjust method name based on your repo
 
-        String mailContent = "Dear user";
-        mailContent = "This is your verification  code for forgot password <br>" + randomCode();
-        mailContent += "<p>thankYou <br> with </p>";
+        if (!userOpt.isPresent()) {
+            throw new IllegalArgumentException("No user found with email: " + email);
+        }
+
+        String mailContent = "Dear user,<br>";
+        mailContent += "This is your verification code for forgot password: <strong>" + randomCode() + "</strong><br>";
+        mailContent += "<p>Thank you,<br>With regards</p>";
 
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message);
@@ -72,8 +76,10 @@ public class ForgotPasswordService {
         helper.setSubject(subject);
         helper.setText(mailContent, true);
         javaMailSender.send(message);
+
         auditLogService.logAction("SEND_EMAIL_VERIFY", "User", null, email);
     }
+
 
     public boolean verify(String verificationCode) {
         return verificationCode.equals(storedVerification);

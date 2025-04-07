@@ -94,6 +94,7 @@ public class RegistrationEmailService {
             superAdmin.setFullName("Admin User");
             superAdmin.setRole(ERole.SUPER_ADMIN);
             superAdmin.setActive(true);
+            superAdmin.setPasswordRedirect(true);
             superAdmin.setPassword(passwordEncoder.encode("Admin@123"));
 
             // Set default group and permissions for SUPER_ADMIN

@@ -18,11 +18,11 @@ public class Review {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "reviewer_id", nullable = false)
+    @JoinColumn(name = "reviewer_id")
     private User reviewer; // Reviewer details
 
     @ManyToOne(cascade = CascadeType.REMOVE)
-    @JoinColumn(name = "document_id", nullable = false)
+    @JoinColumn(name = "document_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)
     @JsonBackReference
     private DocumentEntity document; // Document being reviewed

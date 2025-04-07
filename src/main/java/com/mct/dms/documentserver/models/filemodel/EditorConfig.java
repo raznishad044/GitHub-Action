@@ -80,4 +80,5 @@ public class EditorConfig { /*
   public boolean getCanRequestCreateNew() {
     return this.canRequestCreateNew;
   }
+
 }
