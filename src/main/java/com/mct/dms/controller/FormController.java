@@ -18,6 +18,37 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mct.dms.dto.FieldDto;
+import com.mct.dms.dto.FormDto;
+import com.mct.dms.dto.FormResponseDto;
+import com.mct.dms.dto.ImageDto;
+import com.mct.dms.dto.SectionDto;
+import com.mct.dms.dto.TableEntityDto;
+import com.mct.dms.dto.TableQuestionDto;
+import com.mct.dms.entities.Field;
+import com.mct.dms.entities.Form;
+import com.mct.dms.entities.Image;
+import com.mct.dms.entities.SectionEntity;
+import com.mct.dms.entities.TableEntity;
+import com.mct.dms.entities.TableQuestion;
+import com.mct.dms.services.FormService;
+
 @RestController
 @RequestMapping("/form")
 public class FormController {
@@ -87,8 +118,8 @@ public class FormController {
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
         // Decode the Base64-encoded digital signature
-//        byte[] decodedSignature = Base64.getDecoder().decode(form.getDigitalSignature());
-//        formDto.setDigitalSignature(Arrays.toString(decodedSignature));
+    //   byte[] decodedSignature = Base64.getDecoder().decode(form.getDigitalSignature());
+       formDto.setDigitalSignature(form.getDigitalSignature());
         formDto.setSignedContent(form.getSignedContent());
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
@@ -256,7 +287,6 @@ public class FormController {
             return ResponseEntity.status(500).body("An error occurred while deleting the form.");
         }
     }
-
 
 
     @GetMapping("/user")

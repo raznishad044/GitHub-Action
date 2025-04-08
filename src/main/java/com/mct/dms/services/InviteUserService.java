@@ -1,15 +1,15 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.ERole;
+import java.io.UnsupportedEncodingException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
+
+import com.mct.dms.entities.digitalSignature.KeyPairEntity;
 import com.mct.dms.repositories.*;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import lombok.extern.slf4j.Slf4j;
+import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,10 +24,15 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.*;
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.ERole;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 
 @Service
@@ -40,6 +45,18 @@ public class InviteUserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
+    private  final AuditLogService auditLogService;
+
+    private  final KeyPairRepository keyPairRepository;
+
+
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository) {
+        this.userRepository = userRepository;
+        this.departmentRepository = departmentRepository;
+        this.emailService = emailService;
+        this.auditLogService = auditLogService;
+        this.keyPairRepository = keyPairRepository;
+    }
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -68,29 +85,27 @@ public class InviteUserService {
     @Autowired
     private GroupRepository groupRepository;
 
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
+
 
     @Autowired
     private GroupServices groupServices;
 
-    @Autowired
-    private AuditLogService auditLogService;
+    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
 
-    @Autowired
-    private ActiveSessionRepository activeSessionRepository;
+
+//    @Autowired
+//    private ActiveSessionRepository activeSessionRepository;
 
     @Autowired
     private PermissionServices permissionService;
 
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
-        this.userRepository = userRepository;
-        this.departmentRepository = departmentRepository;
-        this.emailService = emailService;
-    }
-
     @Autowired
     private FolderService folderService;
+
+    @Autowired
+    private UserResolverService userResolverService;
 
     @Autowired
     private EmailNotificationService emailNotificationService;
@@ -101,10 +116,13 @@ public class InviteUserService {
 
     public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
-        String loggedInUserEmail = getLoggedInUserEmail();
-        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
-                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
-        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
+//        String loggedInUserEmail = getLoggedInUserEmail();
+
+        User users = userResolverService.resolveCurrentUser();
+        String senderName=users.getFullName();
+        //        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
+//                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
+//        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
@@ -142,7 +160,7 @@ public class InviteUserService {
                     log.info("Notification email sent to department: {}", departmentEmail);
                 }
 
-                auditLogService.logAction("INVITED USERS", "User", user.getId(), loggedInUserEmail);
+                auditLogService.logAction("INVITED USERS", "User", user.getId(), users.getEmail());
             } catch (Exception e) {
                 log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
             }
@@ -154,21 +172,12 @@ public class InviteUserService {
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
-        // Check if the role is SUPER_ADMIN and delete the default user if it exists
-        if (invitation.getRole() == ERole.SUPER_ADMIN) {
-            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(user -> {
-                log.info("Attempting to delete default user: {}", user.getEmail());
+        // Generate RSA key pair
+        KeyPair keyPair = generateRSAKeyPair();
+        String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
+        String privateKey = Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded());
 
-                // Delete active sessions linked to this user
-                activeSessionRepository.deleteByUserId(user.getId());
-
-                // Now delete the user
-                userRepository.delete(user);
-                log.info("Default user deleted successfully.");
-            });
-        }
-
-
+        // Create a new user
         User user = createUser(
                 invitation.getEmail(),
                 invitation.getFullName(),
@@ -183,13 +192,16 @@ public class InviteUserService {
                 false, // favoriteDoc
                 false, // chat
                 false, // protect
-                false  // avatar
+                false, // avatar
+                invitation.getAdUserPrincipalName() // Passing the new field
         );
 
+        // Set the user's group if provided
         if (userGroup != null) {
             user.setGroup(userGroup);
         }
 
+        // Assign department and configure permissions
         assignDepartment(user, invitation.getDepartmentName());
         configureUserPermissions(user, invitation.getGroupName());
 
@@ -198,16 +210,68 @@ public class InviteUserService {
         if (rawPassword == null || rawPassword.isEmpty()) {
             throw new IllegalArgumentException("Password must be provided for user " + invitation.getEmail());
         }
+
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String hashedPassword = passwordEncoder.encode(rawPassword);
         user.setPassword(hashedPassword);
 
+        // Assign RSA key pair
+        KeyPairEntity keyPairEntity = new KeyPairEntity();
+        keyPairEntity.setPrivateKey(privateKey);
+        keyPairEntity.setPublicKey(publicKey);
+        keyPairEntity.setUserEmail(user.getEmail());
+        keyPairEntity.setUser(user);
+        user.setKeyPair(keyPairEntity);
+
+        // Save user and keys
         user = userRepository.save(user);
 
+        // Create the user's drive folder
         folderService.createMyDriveFolder(user);
-        sendInvitationEmail(user.getEmail(), user.getFullName());
+
+        // Send invitation email
+       // sendInvitationEmail(user.getEmail(), user.getFullName());
+
+        if (shouldSendEmail(invitation.getEmail())) {
+            try {
+                sendInvitationEmail(user.getEmail(), user.getFullName());
+            } catch (Exception ex) {
+                log.warn("Failed to send invitation email to {}. Continuing without error. Reason: {}", user.getEmail(), ex.getMessage());
+            }
+        }
+
+
+        // Now delete the default user ONLY if the new user is SUPER_ADMIN
+        if (invitation.getRole() == ERole.SUPER_ADMIN) {
+            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
+                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
+
+                activeSessionRepository.deleteByUserId(defaultUser.getId());
+                userRepository.delete(defaultUser);
+
+                log.info("Default user deleted successfully.");
+            });
+        }
+
         return user;
     }
+
+
+    private boolean shouldSendEmail(String email) {
+        return email != null && !email.trim().isEmpty();
+    }
+
+
+    private KeyPair generateRSAKeyPair() {
+        try {
+            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+            keyPairGenerator.initialize(2048);
+            return keyPairGenerator.generateKeyPair();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Failed to generate RSA key pair", e);
+        }
+    }
+
 
     private void assignDepartment(User user, String departmentName) {
         if (departmentName != null && !departmentName.trim().isEmpty()) {
@@ -296,11 +360,13 @@ public class InviteUserService {
                             List<String> description, String group, List<String> reviewGroups,
                             List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
                             List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
-                            Boolean protect, Boolean avatar) {
+                            Boolean protect, Boolean avatar, String adUserPrincipalName) {
 
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
         }
+
+        User users = userResolverService.resolveCurrentUser();
 
         User user = new User();
         user.setEmail(email);
@@ -311,10 +377,11 @@ public class InviteUserService {
 //        user.setToken(UUID.randomUUID().toString());
 //        user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
         user.setCreateDate(new Date());
-        user.setCreatedBy(getLoggedInUserEmail());
+        user.setCreatedBy(users.getEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
+        user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field
 
         Group userGroup = groupRepository.findGroupByName(group)
                 .orElseGet(() -> groupServices.createGroup(group));
@@ -404,10 +471,10 @@ public class InviteUserService {
 //        }
 //    }
 
-    private String getLoggedInUserEmail() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null ? authentication.getName() : "Anonymous";
-    }
+//    private String getLoggedInUserEmail() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        return authentication != null ? authentication.getName() : "Anonymous";
+//    }
 
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {

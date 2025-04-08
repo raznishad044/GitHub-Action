@@ -5,12 +5,18 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import com.mct.dms.entities.*;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import com.mct.dms.dto.DocumentSearchDto;
 import org.springframework.web.bind.annotation.RequestBody;
+
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.entities.AutomationWorkflowTemplate;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
 
 public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> {
 
@@ -138,6 +144,10 @@ List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail,
 
     boolean existsByFileNameAndCreatedBy(String fileName,  String createdBy);
 
+    @Query("SELECT d FROM DocumentEntity d WHERE d.originalDocument.id = :originalId ORDER BY d.id DESC LIMIT 1")
+    DocumentEntity findLatestSignedDocument(@Param("originalId") Long originalDocumentId);
 
+
+    Optional<DocumentEntity> findByFilePath(String string);
 }
 

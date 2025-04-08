@@ -1,13 +1,14 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.*;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.*;
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +21,23 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.*;
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
+import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.GroupRepository;
+import com.mct.dms.repositories.PermissionRepo;
+import com.mct.dms.repositories.UserRepository;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 
 @Service
 @Transactional

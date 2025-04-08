@@ -3,7 +3,6 @@ package com.mct.dms.adminController;
 import java.util.Map;
 import java.util.Optional;
 
-import com.mct.dms.services.AuditLogService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,7 @@ import com.mct.dms.AdminServices.SummarizationService;
 import com.mct.dms.AdminServices.TextExtractorService;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.services.AuditLogService;
 
 import lombok.RequiredArgsConstructor;
 

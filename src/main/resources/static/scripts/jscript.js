@@ -320,14 +320,7 @@ if (typeof jQuery !== "undefined") {
         return vars;
     };
 
-//    jq("#portal-info")[0].innerHTML += jq("#portal-info")[0].attributes.tooltip.value;
-var portalInfo = jq("#portal-info")[0];
-if (portalInfo.attributes.tooltip) {
-    portalInfo.innerHTML += portalInfo.attributes.tooltip.value;
-}
-
-
-
+    jq("#portal-info")[0].innerHTML += jq("#portal-info")[0].attributes.tooltip.value;
 
     var fileList = jq("tr.tableRow");
 

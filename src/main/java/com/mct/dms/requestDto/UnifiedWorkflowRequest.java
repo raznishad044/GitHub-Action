@@ -1,10 +1,11 @@
 package com.mct.dms.requestDto;
 
-import com.mct.dms.enumerator.WorkflowType;
-import jakarta.validation.constraints.NotNull;
-import lombok.*;
-
 import java.util.List;
+
+import com.mct.dms.enumerator.WorkflowType;
+
+
+import jakarta.validation.constraints.NotNull;
 
 public class UnifiedWorkflowRequest {
 

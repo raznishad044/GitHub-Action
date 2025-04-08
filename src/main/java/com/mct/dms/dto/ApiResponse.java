@@ -1,5 +1,8 @@
 package com.mct.dms.dto;
 
+import lombok.Data;
+
+@Data
 public class ApiResponse {
 
     private boolean success;

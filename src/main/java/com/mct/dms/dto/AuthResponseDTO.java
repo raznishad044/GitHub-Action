@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 
 @Builder
+@Data
 public class AuthResponseDTO {
 
     private static final Logger log = LoggerFactory.getLogger(AuthResponseDTO.class);
@@ -19,6 +20,7 @@ public class AuthResponseDTO {
     private List<String> roles;
     private String token;
     private boolean active;
+    private String adUserPrincipalName;
 
     public Long getId() {
         return id;
@@ -76,7 +78,18 @@ public class AuthResponseDTO {
         this.active = active;
     }
 
-    public AuthResponseDTO(Long id, String uid, String email, String displayName, List<String> roles, String token, boolean active) {
+    public String getAdUserPrincipalName() {
+        return adUserPrincipalName;
+    }
+
+    public void setAdUserPrincipalName(String adUserPrincipalName) {
+        this.adUserPrincipalName = adUserPrincipalName;
+    }
+
+    public AuthResponseDTO() {
+    }
+
+    public AuthResponseDTO(Long id, String uid, String email, String displayName, List<String> roles, String token, boolean active, String adUserPrincipalName) {
         this.id = id;
         this.uid = uid;
         this.email = email;
@@ -84,9 +97,7 @@ public class AuthResponseDTO {
         this.roles = roles;
         this.token = token;
         this.active = active;
-    }
-
-    public AuthResponseDTO() {
+        this.adUserPrincipalName = adUserPrincipalName;
     }
 
     @Override
@@ -99,6 +110,7 @@ public class AuthResponseDTO {
                 ", roles=" + roles +
                 ", token='" + token + '\'' +
                 ", active=" + active +
+                ", adUserPrincipalName='" + adUserPrincipalName + '\'' +
                 '}';
     }
 }

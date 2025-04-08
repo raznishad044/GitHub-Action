@@ -16,7 +16,7 @@ public class ActiveSession {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(name = "jwt_token", unique = true,  length = 500)
+    @Column(name = "jwt_token", unique = true, length = 500)
     private String jwtToken;
 
     @Column(name = "created_at", updatable = false)

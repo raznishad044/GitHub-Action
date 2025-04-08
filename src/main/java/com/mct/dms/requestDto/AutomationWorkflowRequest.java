@@ -1,10 +1,12 @@
 package com.mct.dms.requestDto;
 
+import java.util.List;
+
 import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import java.util.List;
 
 public class AutomationWorkflowRequest {
 

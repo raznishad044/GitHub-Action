@@ -653,6 +653,7 @@ public class FormService {
         }
 
         formDto.setSignedContent(form.getSignedContent());
+
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));

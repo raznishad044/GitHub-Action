@@ -1,15 +1,17 @@
 package com.mct.dms.repositories;
 
-import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.User;
-import io.lettuce.core.dynamic.annotation.Param;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
+
+import io.lettuce.core.dynamic.annotation.Param;
 
 @Repository
 public interface FolderRepository extends JpaRepository<Folder,Long> {
@@ -38,6 +40,9 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     @Modifying
     @Query("UPDATE Folder f SET f.user = NULL WHERE f.user.id = :userId")
     void updateUserIdToNull(@Param("userId") Long userId);
+
+
+   
 
 
 }
