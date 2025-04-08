@@ -3,6 +3,8 @@ package com.mct.dms.adminController;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +40,9 @@ public class AutosummaryOFPdfFiles {
     @Autowired
     private  SummarizationService summarizationService;
 
+    @Autowired
+    private UserRepository userRepository;
+
 
     @Autowired
     private AuditLogService auditLogService;
@@ -63,12 +68,8 @@ public class AutosummaryOFPdfFiles {
             // Generate summary
             String summary = summarizationService.summarize(extractedText);
 
-            // Retrieve the logged-in user's email
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
-
             // Log the action
-            auditLogService.logAction("SUMMARIZED_DOCUMENT", "Document", id, loggedInUserEmail);
+            auditLogService.logAction("SUMMARIZED_DOCUMENT", "Document", id, getLoggedInUserEmail());
 
             // Respond with the summary
             return ResponseEntity.ok(Map.of(
@@ -84,5 +85,14 @@ public class AutosummaryOFPdfFiles {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Error processing document: " + e.getMessage()));
         }
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 }

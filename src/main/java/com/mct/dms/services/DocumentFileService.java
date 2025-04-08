@@ -91,17 +91,6 @@ public class DocumentFileService {
             return savedDocuments;
         }
         Folder folder = folderOptional.get();
-//        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//        String email = auth.getName();
-//        Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
-//
-//        if (!userOptional.isPresent()) {
-//            log.error("User not found: " + email);
-//            return savedDocuments;
-//        }
-//
-//        User user = userOptional.get();
-
         User user = userResolverService.resolveCurrentUser();
 
 
@@ -168,12 +157,8 @@ public class DocumentFileService {
             documentEntity.setVersion(BigDecimal.valueOf(1.0));
         }
 
-        // **Get the current logged-in user's username**
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUsername = authentication.getName();
-
         // Set document details
-        documentEntity.setCreatedBy(loggedInUsername); // Automatically set the createdBy field
+        documentEntity.setCreatedBy(getLoggedInUserEmail()); // Automatically set the createdBy field
         documentEntity.setFileName(fileName);
         documentEntity.setCreatedDate(new Date());
 
@@ -193,7 +178,7 @@ public class DocumentFileService {
         }
 
         DocumentEntity savedDocument = documentRepository.save(documentEntity);
-        auditLogService.logAction("Document saved  successfully", "Document", savedDocument.getId(), loggedInUsername);
+        auditLogService.logAction("Document saved  successfully", "Document", savedDocument.getId(), getLoggedInUserEmail());
 
         return documentRepository.save(documentEntity);
     }
@@ -485,10 +470,13 @@ public void archiveDocumentAndPermissions(Long documentId) {
         dto.setDocumentArchievedDate(entity.getDocumentArchievedDate());
         return dto;
     }
-
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
     public boolean isDocumentEncrypted(Long documentId) {
         return documentRepository.findById(documentId)

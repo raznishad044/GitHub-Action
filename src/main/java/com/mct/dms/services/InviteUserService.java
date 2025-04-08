@@ -48,14 +48,17 @@ public class InviteUserService {
     private  final AuditLogService auditLogService;
 
     private  final KeyPairRepository keyPairRepository;
+    private final ActiveSessionRepository activeSessionRepository;
 
 
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository) {
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository, ActiveSessionRepository activeSessionRepository) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
         this.auditLogService = auditLogService;
         this.keyPairRepository = keyPairRepository;
+
+        this.activeSessionRepository = activeSessionRepository;
     }
 
     @Value("${email.sender.name}")
@@ -66,6 +69,8 @@ public class InviteUserService {
 
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
+    @Value("${ad.domain}")
+    private String  adDomain;
 
 
     @Autowired
@@ -84,9 +89,6 @@ public class InviteUserService {
 
     @Autowired
     private GroupRepository groupRepository;
-
-    @Autowired
-    private ActiveSessionRepository activeSessionRepository;
 
 
     @Autowired
@@ -169,6 +171,7 @@ public class InviteUserService {
     }
 
 
+
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
@@ -193,8 +196,22 @@ public class InviteUserService {
                 false, // chat
                 false, // protect
                 false, // avatar
-                invitation.getAdUserPrincipalName() // Passing the new field
+                invitation.getAdUserPrincipalName()
         );
+
+        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
+        if (invitation.getRole() == ERole.SUPER_ADMIN) {
+            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
+                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
+
+                // Delete active sessions linked to this user
+                activeSessionRepository.deleteByUserId(defaultUser.getId());
+
+                // Now delete the user
+                userRepository.delete(defaultUser);
+                log.info("Default user deleted successfully.");
+            });
+        }
 
         // Set the user's group if provided
         if (userGroup != null) {
@@ -210,12 +227,11 @@ public class InviteUserService {
         if (rawPassword == null || rawPassword.isEmpty()) {
             throw new IllegalArgumentException("Password must be provided for user " + invitation.getEmail());
         }
-
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         String hashedPassword = passwordEncoder.encode(rawPassword);
         user.setPassword(hashedPassword);
 
-        // Assign RSA key pair
+        // Save KeyPair entity and user
         KeyPairEntity keyPairEntity = new KeyPairEntity();
         keyPairEntity.setPrivateKey(privateKey);
         keyPairEntity.setPublicKey(publicKey);
@@ -223,44 +239,16 @@ public class InviteUserService {
         keyPairEntity.setUser(user);
         user.setKeyPair(keyPairEntity);
 
-        // Save user and keys
         user = userRepository.save(user);
 
         // Create the user's drive folder
         folderService.createMyDriveFolder(user);
 
         // Send invitation email
-       // sendInvitationEmail(user.getEmail(), user.getFullName());
-
-        if (shouldSendEmail(invitation.getEmail())) {
-            try {
-                sendInvitationEmail(user.getEmail(), user.getFullName());
-            } catch (Exception ex) {
-                log.warn("Failed to send invitation email to {}. Continuing without error. Reason: {}", user.getEmail(), ex.getMessage());
-            }
-        }
-
-
-        // Now delete the default user ONLY if the new user is SUPER_ADMIN
-        if (invitation.getRole() == ERole.SUPER_ADMIN) {
-            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
-                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
-
-                activeSessionRepository.deleteByUserId(defaultUser.getId());
-                userRepository.delete(defaultUser);
-
-                log.info("Default user deleted successfully.");
-            });
-        }
+        sendInvitationEmail(user.getEmail(), user.getFullName());
 
         return user;
     }
-
-
-    private boolean shouldSendEmail(String email) {
-        return email != null && !email.trim().isEmpty();
-    }
-
 
     private KeyPair generateRSAKeyPair() {
         try {
@@ -381,7 +369,14 @@ public class InviteUserService {
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
+
+
+        // Auto append domain if not already present
+        if (adUserPrincipalName != null && !adUserPrincipalName.contains("@")) {
+            adUserPrincipalName = adUserPrincipalName + "@" + adDomain;
+        }
         user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field
+//      user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field if you will pass the domain name manually
 
         Group userGroup = groupRepository.findGroupByName(group)
                 .orElseGet(() -> groupServices.createGroup(group));

@@ -17,6 +17,8 @@ import java.util.Optional;
 
 import javax.crypto.SecretKey;
 
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +83,9 @@ public class DocumentPermissionWithDataController {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private UserRepository userRepository;
 
 
     @Autowired
@@ -387,7 +392,11 @@ public class DocumentPermissionWithDataController {
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName(); // Assuming the username is the email
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     @GetMapping("/user-access/{userId}")

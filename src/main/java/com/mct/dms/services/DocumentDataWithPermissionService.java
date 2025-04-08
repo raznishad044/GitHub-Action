@@ -163,7 +163,7 @@ public class DocumentDataWithPermissionService {
 @Transactional
 public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, MultipartFile file) {
     try {
-        String createdBy = getLoggedInUsername();
+        String createdBy = getLoggedInUserEmail();
         LocalDate createdDate = LocalDate.now();
         BigDecimal version = BigDecimal.valueOf(1.0);
 
@@ -286,11 +286,6 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         BigDecimal currentVersion = documentEntity.getVersion();
         BigDecimal increment = BigDecimal.valueOf(0.1);
         documentEntity.setVersion(currentVersion.add(increment));
-    }
-
-    private String getLoggedInUsername() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName();
     }
 
     private void sendNotificationEmails(DocumentEntity documentEntity) {
@@ -463,18 +458,6 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
 
     log.info("Received folderId: " + folderId);
     log.info("Checking authentication...");
-
-//    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-//    String email = auth.getName();
-//    Optional<User> userOptional = userRepository.findByEmailIgnoreCase(email);
-//
-//    if (!userOptional.isPresent()) {
-//        log.error("User not found: " + email);
-//        return responses;
-//    }
-//
-//    User user = userOptional.get();
-
     User user = userResolverService.resolveCurrentUser();
 
 
@@ -555,7 +538,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
         String fileName = file.getOriginalFilename();
         String folderPath = getFolderPathById(folderId);
 
-        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUsername())) {
+        if (documentRepository.existsByFileNameAndFilePathAndCreatedBy(fileName, folderPath, getLoggedInUserEmail())) {
             log.warn("File with name '{}' already exists in folder '{}'. Skipping upload.", fileName, folderPath);
             throw new DuplicateDocumentException("Document with the same name already exists in the specified folder.");
         }
@@ -563,10 +546,7 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
         DocumentEntity documentEntity = new DocumentEntity();
         documentEntity.setVersion(BigDecimal.valueOf(1.0));
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUsername = authentication.getName();
-
-        documentEntity.setCreatedBy(loggedInUsername);
+        documentEntity.setCreatedBy(getLoggedInUserEmail());
         documentEntity.setFileName(fileName);
         documentEntity.setCreatedDate(new Date());
 
@@ -619,10 +599,11 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        User user = userRepository.findByEmailIgnoreCase(username)
-                .orElseThrow(() -> new RuntimeException("User not found with email: " + username));
-        return user.getEmail();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     public List<DocumentResponseDto> getDocumentsByFolderId(Long folderId) {
@@ -650,33 +631,23 @@ public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFi
     }
 
     public List<DocumentSearchDto> searchFilesByName(String searchTerm) {
-        // Get the logged-in user's email
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = auth.getName();
-
-        return documentRepository.searchFilesByNameAndUser(searchTerm, loggedInUserEmail);
+        return documentRepository.searchFilesByNameAndUser(searchTerm, getLoggedInUserEmail());
     }
 
     public List<DocumentSearchDto> searchDocumentsByKeyword(String keyword) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = auth.getName();
-        return documentRepository.findByKeywordContainingIgnoreCase(keyword, loggedInUserEmail);
+        return documentRepository.findByKeywordContainingIgnoreCase(keyword, getLoggedInUserEmail());
     }
 
     public List<DocumentSearchDto> searchDocumentsByVersion(BigDecimal version) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = auth.getName();
 
         // Fetch documents created by the logged-in user with the specified version
-        return documentRepository.findByVersion(version, loggedInUserEmail);
+        return documentRepository.findByVersion(version, getLoggedInUserEmail());
     }
 
     public List<DocumentSearchDto> searchDocumentsByDateRange(Date startDate, Date endDate) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = auth.getName();
 
         // Fetch documents created by the logged-in user within the date range
-        return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate, loggedInUserEmail);
+        return documentRepository.findDocumentsByCreatedDateBetween(startDate, endDate, getLoggedInUserEmail());
     }
 
     public File getFileByDocumentId(Long documentId) {

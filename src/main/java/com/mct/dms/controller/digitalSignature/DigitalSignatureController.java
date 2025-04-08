@@ -40,7 +40,7 @@ import com.mct.dms.services.digitalSignture.DigitalSignatureService;
 
 
 @RestController
-@RequestMapping("/digitalSignature")
+@RequestMapping("/digital-signature")
 public class DigitalSignatureController {
 
     private final DigitalSignatureDocumentService digitalSignatureDocumentService;

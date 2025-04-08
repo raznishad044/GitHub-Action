@@ -2,6 +2,8 @@ package com.mct.dms.controller;
 
 import java.io.IOException;
 
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +36,9 @@ public class UserProfileController {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/{userId}/upload")
     public ResponseEntity<String> uploadProfileImageUpdate(
             @PathVariable Long userId,
@@ -42,11 +47,9 @@ public class UserProfileController {
         try {
             UserProfileEntity profileImage = profileImageService.uploadOrUpdateProfileImage(file, userId);
             // Retrieve the logged-in user's email
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String loggedInUserEmail = authentication.getName();
 
             // Log the upload action
-            auditLogService.logAction("UPLOAD_PROFILE_IMAGE", "UserProfile", userId, loggedInUserEmail);
+            auditLogService.logAction("UPLOAD_PROFILE_IMAGE", "UserProfile", userId, getLoggedInUserEmail());
 
             return ResponseEntity.ok("Profile image uploaded successfully. Path: " + profileImage.getImagePath());
         } catch (IOException e) {
@@ -63,13 +66,19 @@ public class UserProfileController {
     // DELETE API for deleting profile image
     @DeleteMapping("/{userId}/image")
     public ResponseEntity<String> deleteProfileImage(@PathVariable Long userId) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = authentication.getName();
-
         // Log the deletion action
-        auditLogService.logAction("DELETE_PROFILE_IMAGE", "UserProfile", userId, loggedInUserEmail);
+        auditLogService.logAction("DELETE_PROFILE_IMAGE", "UserProfile", userId, getLoggedInUserEmail());
 
         return profileImageService.deleteProfileImage(userId);
     }
 
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+    }
 }

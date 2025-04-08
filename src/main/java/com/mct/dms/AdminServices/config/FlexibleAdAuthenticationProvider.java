@@ -1,5 +1,6 @@
 package com.mct.dms.AdminServices.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -10,7 +11,10 @@ import org.springframework.security.ldap.userdetails.LdapUserDetailsMapper;
 public class FlexibleAdAuthenticationProvider implements AuthenticationProvider {
 
     private final ActiveDirectoryLdapAuthenticationProvider delegate;
-    private final String adDomain;
+
+
+//    @Value("${ad.domain}")
+    private final String  adDomain;
 
     public FlexibleAdAuthenticationProvider(String adDomain, String adUrl) {
         this.adDomain = adDomain;
