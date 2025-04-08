@@ -9,7 +9,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
 import jakarta.transaction.Transactional;
@@ -45,36 +47,8 @@ public class WatermarkController {
     @Autowired
     private DocumentDataWithPermissionService documentService;
 
-
-
-//    @PostMapping("/add")
-//    public ResponseEntity<String> addWatermark(@RequestParam("documentId") Long documentId,
-//                                               @RequestParam("watermarkText") String watermarkText) {
-//        DocumentEntity document = documentRepository.findById(documentId).orElse(null);
-//        if (document == null) {
-//            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found");
-//        }
-//
-//        String originalFilePath = document.getFilePath();
-//        String originalFolderPath = Paths.get(originalFilePath).getParent().toString();
-//        String watermarkedFilePath = Paths.get(originalFolderPath, "watermarked_" + document.getFileName()).toString();
-//
-//        try {
-//            // Add watermark to the PDF
-//            watermarkService.addWatermark(originalFilePath, watermarkedFilePath, watermarkText);
-//            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//            String loggedInUserEmail = authentication.getName();
-//
-//            // Log the action
-//            auditLogService.logAction("ADD_WATERMARK", "Document", documentId, loggedInUserEmail);
-//
-//            return ResponseEntity.ok("Watermarked PDF created successfully: " + watermarkedFilePath);
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body("Error processing the PDF: " + e.getMessage());
-//}
-//    }
+    @Autowired
+    private UserRepository userRepository;
 
     @Transactional
     @PostMapping("/add")
@@ -129,10 +103,7 @@ public class WatermarkController {
             };
             documentService.saveFile(watermarkedFile, folderId);
 
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String loggedInUserEmail = authentication.getName();
-
-            auditLogService.logAction("DOCUMENT WATERMARKED SUCCESSFULLY", "Document", documentId, loggedInUserEmail);
+            auditLogService.logAction("DOCUMENT WATERMARKED SUCCESSFULLY", "Document", documentId, getLoggedInUserEmail());
 
             return ResponseEntity.ok("Watermarked PDF created and saved successfully: " + watermarkedFilePath);
         } catch (Exception e) {
@@ -141,5 +112,17 @@ public class WatermarkController {
                     .body("Error processing the PDF: " + e.getMessage());
         }
     }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+    }
+
+
+
     
 }

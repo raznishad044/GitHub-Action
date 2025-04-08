@@ -124,8 +124,12 @@ public class AuthController {
                         .body(new MessageResponse("Error: Invalid credentials or user not registered in database"));
             }
 
+            auditLogService.logAction("USER_LOGGEDIN SUCCESSFULLY","User",null,user.getEmail());
+
             // Step 3: Generate JWT token and return response
             return generateResponse(user, response);
+
+
 
         } catch (Exception e) {
             log.error("❌ Authentication error for email: {}", loginRequest.getEmail(), e);
@@ -201,7 +205,7 @@ public class AuthController {
         // 🔑 Generate the JWT token
         String jwtToken = jwtUtils.generateTokenFromUserDetails(userDetails);
 
-        // 🍪 JWT Cookie
+        //  JWT Cookie
         ResponseCookie jwtCookie = ResponseCookie.from("jwt", jwtToken)
                 .path("/")
                 .maxAge(24 * 60 * 60)
@@ -209,7 +213,7 @@ public class AuthController {
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie.toString());
 
-        // 🍪 UID Cookie
+        //  UID Cookie
         ResponseCookie uidCookie = ResponseCookie.from("uid", String.valueOf(userDetails.getId()))
                 .path("/")
                 .maxAge(24 * 60 * 60)
@@ -245,12 +249,14 @@ public class AuthController {
         AuthResponseDTO authResponse = AuthResponseDTO.builder()
                 .id(userDetails.getId())
                 .email(userDetails.getEmail())
+                .uid(String.valueOf(userDetails.getId()))
                 .displayName(userDetails.getDisplayName())
                 .roles(userDetails.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.toList()))
                 .token(jwtToken)
                 .active(userDetails.isActive())
+                .adUserPrincipalName(userDetails.getAdUserPrincipalName())
                 .build();
 
         return ResponseEntity.ok(Map.of(
@@ -268,18 +274,22 @@ public class AuthController {
     public ResponseEntity<?> logoutUser() {
         // Clean the JWT token from the cookie
 
-        // Retrieve the logged-in user's email
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
-
         // Log the sign-out action
-        auditLogService.logAction("SIGNOUT_USER", "User", null, loggedInUserEmail);
+        auditLogService.logAction("SIGNOUT_USER", "User", null, getLoggedInUserEmail());
 
         ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
                 .body(new MessageResponse("You've been signed out!"));
     }
 
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+    }
 
 
 

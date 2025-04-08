@@ -132,9 +132,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 	private String getLoggedInUserEmail() {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		return authentication.getName(); // Assuming the username is the email
-	}
+		String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
 
+		return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+				.map(User::getEmail) // Assuming User entity has a getEmail() method
+				.orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+	}
 	// 4 step :use
 	/**
 	 * 1: save data into audit table: updateRejectActionInCollabAudit method

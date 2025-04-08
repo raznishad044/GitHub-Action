@@ -56,14 +56,18 @@ public class FolderService {
     private UserResolverService userResolverService;
 
 
-    private String getLoggedInUsername() {
+    private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName(); // Get the logged-in user name
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     @Transactional
     public Folder createFolder(FolderRequest folderRequest, Long parentId) throws IOException {
-        String loggedInUser = getLoggedInUsername();
+        String loggedInUser = getLoggedInUserEmail();
 
         // Check if the folder with the same name already exists for the logged-in user
         boolean folderExists = folderRepository.existsByNameAndCreatedBy(folderRequest.getName(), loggedInUser);
@@ -75,7 +79,7 @@ public class FolderService {
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
         folder.setCreateDate(new Date());
-        folder.setCreatedBy(getLoggedInUsername());
+        folder.setCreatedBy(getLoggedInUserEmail());
 
 //        // Retrieve the user who is creating the folder
 //        log.info("Fetching user details for: {}", getLoggedInUsername());
@@ -125,7 +129,7 @@ public class FolderService {
 
         log.info("Folder successfully created: {} at {}", savedFolder.getName(), savedFolder.getLocalPath());
         // Log the folder creation
-        auditLogService.logAction("Folder created", "Folder", savedFolder.getId(), getLoggedInUsername());
+        auditLogService.logAction("Folder created", "Folder", savedFolder.getId(), getLoggedInUserEmail());
         log.info("Audit log recorded for folder creation with ID: {}", savedFolder.getId());
         return savedFolder;
     }
@@ -287,7 +291,7 @@ public class FolderService {
 
         folder.setName(name);
         Folder updatedFolder = folderRepository.save(folder);
-        auditLogService.logAction("Folder updated", "Folder", updatedFolder.getId(), getLoggedInUsername());
+        auditLogService.logAction("Folder updated", "Folder", updatedFolder.getId(), getLoggedInUserEmail());
 
         return updatedFolder;
     }
@@ -327,7 +331,7 @@ public class FolderService {
         folder.getDocuments().forEach(document -> documentFileService.archiveDocumentAndPermissions(document.getId()));
         folder.getSubfolders().forEach(this::archiveSubfolder);
 
-        auditLogService.logAction("Folder archived", "Folder", folderId, getLoggedInUsername());
+        auditLogService.logAction("Folder archived", "Folder", folderId, getLoggedInUserEmail());
     }
 
     private void archiveSubfolder(Folder subfolder) {
@@ -346,7 +350,7 @@ public class FolderService {
         folder.getDocuments().forEach(document -> documentFileService.restoreArchivedDocumentById(document.getId()));
         folder.getSubfolders().forEach(this::restoreSubfolder);
         folderRepository.save(folder);
-        auditLogService.logAction("Folder restored", "Folder", folderId, getLoggedInUsername());
+        auditLogService.logAction("Folder restored", "Folder", folderId, getLoggedInUserEmail());
     }
 
     private void restoreSubfolder(Folder subfolder) {
@@ -376,7 +380,7 @@ public class FolderService {
 
             // Delete the folder from the database
             folderRepository.delete(folder);
-            auditLogService.logAction("Folder deleted", "Folder", folderId, getLoggedInUsername());
+            auditLogService.logAction("Folder deleted", "Folder", folderId, getLoggedInUserEmail());
             log.info("Successfully deleted folder with ID: {} and all its contents", folderId);
         } catch (Exception e) {
             log.error("Failed to delete folder with ID: {}", folderId, e);

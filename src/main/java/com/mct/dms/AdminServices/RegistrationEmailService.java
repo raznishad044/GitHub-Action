@@ -97,6 +97,7 @@ public class RegistrationEmailService {
             superAdmin.setFullName("Admin User");
             superAdmin.setRole(ERole.SUPER_ADMIN);
             superAdmin.setActive(true);
+            superAdmin.setPasswordRedirect(true);
             superAdmin.setPassword(passwordEncoder.encode("Admin@123"));
 
             // Set default group and permissions for SUPER_ADMIN
@@ -345,7 +346,11 @@ public class RegistrationEmailService {
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null ? authentication.getName() : "Anonymous";
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     private UserRequestDTO convertToDTO(User adminRegistration) {

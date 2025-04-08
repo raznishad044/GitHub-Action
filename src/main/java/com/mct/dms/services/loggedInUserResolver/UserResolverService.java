@@ -1,5 +1,6 @@
 package com.mct.dms.services.loggedInUserResolver;
 
+import com.mct.dms.AdminServices.UserDetailsImpl;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -34,9 +35,18 @@ public class UserResolverService {
 
     private String getLoggedInUsername() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
         if (authentication != null && authentication.isAuthenticated()) {
-            return authentication.getName();
+            Object principal = authentication.getPrincipal();
+
+            if (principal instanceof UserDetailsImpl userDetails) {
+                // Get email directly from your custom user details
+                return userDetails.getEmail();
+            }
         }
+
         throw new EntityNotFoundException("No authenticated user found");
     }
+
+
 }

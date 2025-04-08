@@ -4,7 +4,9 @@ import com.mct.dms.dto.*;
 import com.mct.dms.entities.MetadataGroup;
 import com.mct.dms.entities.MetadataLabel;
 import com.mct.dms.entities.MetadataType;
+import com.mct.dms.entities.User;
 import com.mct.dms.repositories.MetadataGroupRepo;
+import com.mct.dms.repositories.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +32,9 @@ public class MetadaCreateService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Transactional
     public MetadataGroup2DTO createMetadataGroup(MetadataGroup2DTO requestDTO) {
@@ -68,12 +73,13 @@ public class MetadaCreateService {
         return convertGroupToDTO(group);
     }
 
-    public String getLoggedInUserEmail() {
+    private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
-            return authentication.getName(); // Returns the email if it's set as username
-        }
-        return "Unknown User"; // Fallback in case authentication is null
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
 

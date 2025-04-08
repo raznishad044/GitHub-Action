@@ -371,6 +371,7 @@ public class UserService {
         } else {
             dto.setDepartmentName(null);
         }
+        dto.setAdUserPrincipalName(user.getAdUserPrincipalName());
 
         System.out.println("Converted user to DTO: " + dto);
         return dto;
@@ -450,11 +451,9 @@ public class UserService {
         userRepository.delete(user);
         log.info("User with email {} has been successfully deleted.", email);
         // Retrieve the logged-in user's email
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String loggedInUserEmail = authentication != null ? authentication.getName() : "Anonymous";
 
         // Log the deletion action
-        auditLogService.logAction("DELETE_USER", "User", null, loggedInUserEmail);
+        auditLogService.logAction("DELETE_USER", "User", null, getLoggedInUserEmail());
     }
 
     @Transactional
@@ -532,9 +531,12 @@ public class UserService {
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null ? authentication.getName() : "Anonymous";
-    }
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
 
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+    }
     public Optional<User> findUserById(final Integer id) {
 
         return userRepository.findById(id);

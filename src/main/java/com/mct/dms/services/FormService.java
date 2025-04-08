@@ -23,12 +23,15 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.mct.dms.entities.*;
+import com.mct.dms.repositories.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,20 +42,8 @@ import com.mct.dms.dto.ImageDto;
 import com.mct.dms.dto.SectionDto;
 import com.mct.dms.dto.TableEntityDto;
 import com.mct.dms.dto.TableQuestionDto;
-import com.mct.dms.entities.Field;
-import com.mct.dms.entities.Form;
-import com.mct.dms.entities.Image;
-import com.mct.dms.entities.SectionEntity;
-import com.mct.dms.entities.TableEntity;
-import com.mct.dms.entities.TableQuestion;
 import com.mct.dms.exceptions.DuplicateColumnNameException;
 import com.mct.dms.exceptions.DuplicateFormNameException;
-import com.mct.dms.repositories.FieldRepository;
-import com.mct.dms.repositories.FormRepository;
-import com.mct.dms.repositories.ImageRepository;
-import com.mct.dms.repositories.SectionRepository;
-import com.mct.dms.repositories.TableEntityRepository;
-import com.mct.dms.repositories.TableQuestionRepository;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 
 import jakarta.annotation.PostConstruct;
@@ -67,6 +58,8 @@ public class FormService {
     @Autowired
     private FormRepository formRepository;
 
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private SectionRepository sectionRepository;
@@ -424,9 +417,12 @@ public class FormService {
 
 
     public String getLoggedInUserEmail() {
-        // Implement logic to get the logged-in user's email
-        // This might involve fetching the user details from the security context or session
-        return SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     private List<String> getColumnNames(String tableName) {
