@@ -28,55 +28,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 
-
-//@Component
-//public class AuthTokenFilter extends OncePerRequestFilter {
-//
-//    @Autowired
-//    private JwtUtils jwtUtils;
-//
-//    @Autowired
-//    private UserDetailsServiceImpl userDetailsServiceImpl;
-//
-//    private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
-//
-//    @Override
-//    protected void doFilterInternal(HttpServletRequest request,
-//                                    HttpServletResponse response,
-//                                    FilterChain filterChain) throws ServletException, IOException {
-//
-//        String requestURI = request.getRequestURI();
-//
-//        // Skip JWT for public endpoints
-//        if (requestURI.startsWith("/auth/") || requestURI.startsWith("/forgotPassword")) {
-//            filterChain.doFilter(request, response);
-//            return;
-//        }
-//
-//        try {
-//            String jwt = jwtUtils.getJwtFromRequest(request);
-//            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-//                String username = jwtUtils.getUserNameFromJwtToken(jwt);
-//                UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(username);
-//
-//                UsernamePasswordAuthenticationToken authentication =
-//                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-//                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-//
-//                SecurityContextHolder.getContext().setAuthentication(authentication);
-//            }
-//        } catch (Exception e) {
-//            logger.error("Cannot set user authentication: {}", e.getMessage());
-//        }
-//
-//        filterChain.doFilter(request, response);
-//    }
-//}
-
-
-
 @Component
 public class AuthTokenFilter extends OncePerRequestFilter {
+
+
+
 
     @Autowired
     private JwtUtils jwtUtils;
@@ -87,7 +43,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     @Autowired
     private ActiveSessionRepository activeSessionRepository;
 
-    @Value("${session.timeout.minutes}") // define in application.properties/yml
+    @Value("${session.timeout.minutes}") // define in application.properties
     private long sessionTimeOut;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
@@ -151,4 +107,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+
+
 

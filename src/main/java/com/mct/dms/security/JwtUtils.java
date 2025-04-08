@@ -47,14 +47,22 @@ public class JwtUtils {
     }
 
     public String getJwtFromRequest(HttpServletRequest request) {
-        String headerAuth = request.getHeader("Authorization");
-
-        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-            return headerAuth.substring(7);
+        // 1. Try from Authorization header
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            return bearerToken.substring(7);
         }
 
-        // fallback to cookie
-        return getJwtFromCookies(request);
+        // 2. Try from cookies if Authorization header is missing
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("token".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+
+        return null;
     }
 
     public ResponseCookie generateJwtCookie(UserDetailsImpl userDetails) {
@@ -72,7 +80,10 @@ public class JwtUtils {
                 .path("/")
                 .httpOnly(true)
                 .maxAge(0)
+                // .secure(true)
+                // .sameSite("Strict")
                 .build();
+
     }
 
     public String getUserNameFromJwtToken(String token) {
