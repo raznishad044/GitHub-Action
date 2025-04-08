@@ -131,6 +131,6 @@ public class  User extends AbstractEntity {
     private String adUserPrincipalName;  // NEW COLUMN for AD username (e.g., "rajkumar@maple.com")
 
 
-    private boolean passwordRedirect=false;
+    private boolean passwordRedirect=true;
 
 }

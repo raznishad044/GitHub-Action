@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/digital-signature")
+@RequestMapping("/digitalSignature")
 public class DigiSControllerUsingJKS {
 
     private final DigitalDocsSignature digitalDocsSignature;
@@ -27,7 +27,7 @@ public class DigiSControllerUsingJKS {
     }
 
 
-    @PostMapping("/sign-document")
+    @PostMapping("/signDocument")
     public ResponseEntity<Map<String, Object>> signDocument(@RequestBody DigitalSignatureDTO digitalSignatureDTO) {
         try {
             Long documentId = digitalSignatureDTO.getDocumentId();

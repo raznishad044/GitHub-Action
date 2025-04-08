@@ -241,15 +241,6 @@ public class AuthController {
         } else {
             throw new RuntimeException("User not found with ID: " + userDetails.getId());
         }
-
-
-
-
-
-
-
-
-
         // 📦 Response DTO
         AuthResponseDTO authResponse = AuthResponseDTO.builder()
                 .id(userDetails.getId())

@@ -48,14 +48,17 @@ public class InviteUserService {
     private  final AuditLogService auditLogService;
 
     private  final KeyPairRepository keyPairRepository;
+    private final ActiveSessionRepository activeSessionRepository;
 
 
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository) {
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository, ActiveSessionRepository activeSessionRepository) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
         this.auditLogService = auditLogService;
         this.keyPairRepository = keyPairRepository;
+
+        this.activeSessionRepository = activeSessionRepository;
     }
 
     @Value("${email.sender.name}")
@@ -66,6 +69,8 @@ public class InviteUserService {
 
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
+    @Value("${ad.domain}")
+    private String  adDomain;
 
 
     @Autowired
@@ -170,27 +175,12 @@ public class InviteUserService {
     private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
         validateInputs(invitation);
 
-        // Check if the role is SUPER_ADMIN and delete the default user if it exists
-        if (invitation.getRole() == ERole.SUPER_ADMIN) {
-            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(user -> {
-                log.info("Attempting to delete default user: {}", user.getEmail());
-
-                // Delete active sessions linked to this user
-           //     activeSessionRepository.deleteByUserId(user.getId());
-
-                // Now delete the user
-                userRepository.delete(user);
-                log.info("Default user deleted successfully.");
-            });
-        }
-
         // Generate RSA key pair
         KeyPair keyPair = generateRSAKeyPair();
         String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
         String privateKey = Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded());
 
         // Create a new user
-
         User user = createUser(
                 invitation.getEmail(),
                 invitation.getFullName(),
@@ -206,9 +196,22 @@ public class InviteUserService {
                 false, // chat
                 false, // protect
                 false, // avatar
-                invitation.getAdUserPrincipalName() // Passing the new field
+                invitation.getAdUserPrincipalName()
         );
 
+        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
+        if (invitation.getRole() == ERole.SUPER_ADMIN) {
+            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
+                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
+
+                // Delete active sessions linked to this user
+                activeSessionRepository.deleteByUserId(defaultUser.getId());
+
+                // Now delete the user
+                userRepository.delete(defaultUser);
+                log.info("Default user deleted successfully.");
+            });
+        }
 
         // Set the user's group if provided
         if (userGroup != null) {
@@ -228,13 +231,14 @@ public class InviteUserService {
         String hashedPassword = passwordEncoder.encode(rawPassword);
         user.setPassword(hashedPassword);
 
+        // Save KeyPair entity and user
         KeyPairEntity keyPairEntity = new KeyPairEntity();
         keyPairEntity.setPrivateKey(privateKey);
         keyPairEntity.setPublicKey(publicKey);
-        keyPairEntity.setUserEmail(user.getEmail()); // Set the userEmail
-        keyPairEntity.setUser(user); // Set the user reference in KeyPairEntity
-        user.setKeyPair(keyPairEntity); // Associate the KeyPairEntity with the user
-        // Save the user and the associated KeyPairEntity
+        keyPairEntity.setUserEmail(user.getEmail());
+        keyPairEntity.setUser(user);
+        user.setKeyPair(keyPairEntity);
+
         user = userRepository.save(user);
 
         // Create the user's drive folder
@@ -245,6 +249,7 @@ public class InviteUserService {
 
         return user;
     }
+
     private KeyPair generateRSAKeyPair() {
         try {
             KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
@@ -364,7 +369,14 @@ public class InviteUserService {
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
+
+
+        // Auto append domain if not already present
+        if (adUserPrincipalName != null && !adUserPrincipalName.contains("@")) {
+            adUserPrincipalName = adUserPrincipalName + "@" + adDomain;
+        }
         user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field
+//      user.setAdUserPrincipalName(adUserPrincipalName);  // Setting the new field if you will pass the domain name manually
 
         Group userGroup = groupRepository.findGroupByName(group)
                 .orElseGet(() -> groupServices.createGroup(group));

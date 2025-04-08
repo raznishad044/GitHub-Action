@@ -132,7 +132,7 @@ public class SecurityConfig {
 
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html", "/documents/**", "/web-apps/**", "/error",
-                "/index.html", "/auth/**", "/css/**", "/js/**", "/images/**", "/favicon.ico",
+                "/index.html", "/css/**", "/js/**", "/images/**", "/favicon.ico",
                 "/editor/**", "/", "/scripts/**", "/create/**", "/track/**",
                 "/download", "/convert", "/upload", "/converter",
                 "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
@@ -155,13 +155,13 @@ public class SecurityConfig {
         );
 
         List<String> authenticatedEndpoints = Arrays.asList(
-                "/uploadFiles/**", "/permission/**"
+                "/uploadFiles/**", "/permission/**","/digitalSignature/**"
                 ,"/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
-                "/document-links/**","/digital-signature/**","/audit/**",
-                "/auth/**","/delivery/**","/collab/**", "/extractor/**","/history", "/users/**"
+                "/document-links/**","/digital-signature/**","/audit/**"
+              ,"/delivery/**","/collab/**", "/extractor/**","/history", "/users/**"
 
         );
 
