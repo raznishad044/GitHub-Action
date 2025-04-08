@@ -3,6 +3,8 @@ package com.mct.dms.services;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,6 +28,9 @@ public class DocumentLinkService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     public void linkDocuments(Long docId1, Long docId2) {
         DocumentEntity doc1 = documentRepository.findById(docId1)
@@ -88,12 +93,13 @@ public class DocumentLinkService {
         auditLogService.logAction("Document unlinked successfully", "Document", null, getLoggedInUserEmail());
     }
 
-    public String getLoggedInUserEmail() {
+    private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
-            return authentication.getName(); // Returns the email if it's set as username
-        }
-        return "Unknown User"; // Fallback in case authentication is null
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
 }

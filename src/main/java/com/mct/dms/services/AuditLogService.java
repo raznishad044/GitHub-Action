@@ -88,13 +88,14 @@ public class AuditLogService {
     @Scheduled(cron = "0 0 0 * * ?") // Runs daily at midnight
     public void deleteOldLogs() {
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.MONTH, -1); // Subtract one month
+        calendar.add(Calendar.YEAR, -10); // Subtract 10 years
         Date cutoffDate = calendar.getTime();
 
         log.info("Deleting audit logs older than: {}", cutoffDate);
         auditLogRepository.deleteLogsOlderThan(cutoffDate);
         log.info("Old audit logs deleted successfully.");
     }
+
 
     public List<AuditLogResponseDto> getLogsByTimeRange(Date startDate, Date endDate) {
         log.info("Fetching audit logs from {} to {}", startDate, endDate);

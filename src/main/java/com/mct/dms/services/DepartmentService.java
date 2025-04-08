@@ -53,8 +53,8 @@ public class DepartmentService {
         department.setDepartmentName(departmentDto.getDepartmentName());
 
         // Retrieve the logged-in user's email and set it as createdBy
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        department.setCreatedBy(email);
+      //  String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        department.setCreatedBy(getLoggedInUserEmail());
 
         // Retrieve the department head by ID
         if (departmentDto.getDepartmentHead() != null) {
@@ -64,7 +64,7 @@ public class DepartmentService {
         }
 
         Department savedDepartment = departmentRepository.save(department);
-        auditLogService.logAction("Department added", "Department", savedDepartment.getId(), email);
+        auditLogService.logAction("Department added", "Department", savedDepartment.getId(), getLoggedInUserEmail());
         return savedDepartment;
     }
 
@@ -115,7 +115,11 @@ public class DepartmentService {
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication.getName(); // Assuming the username is the email
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
   
     @Transactional
@@ -198,14 +202,12 @@ public class DepartmentService {
      */
     @Transactional
     public List<Department> addDepartmentsInBulk(List<DepartmentDto> departmentDtos) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
         List<Department> departments = departmentDtos.stream().map(departmentDto -> {
             Department department = new Department();
             department.setDepartmentName(departmentDto.getDepartmentName());
             department.setCreateDate(new Date());
             department.setDepartmentEmail(departmentDto.getDepartmentEmail());
-            department.setCreatedBy(email);
+            department.setCreatedBy(getLoggedInUserEmail());
 
             if (departmentDto.getDepartmentHead() != null) {
                 User departmentHeadUser = userRepository.findById(Math.toIntExact(departmentDto.getDepartmentHead()))
