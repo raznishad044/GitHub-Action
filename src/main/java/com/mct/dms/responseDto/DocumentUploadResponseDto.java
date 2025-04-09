@@ -4,29 +4,29 @@ import java.util.List;
 
 public class DocumentUploadResponseDto {
 
-    private List<String> successfullyUploadedDocuments;
-    private List<String> existingDocuments;
+    private List<DocumentBulkUploadResponse> successfullyUploadedDocuments;
+    private List<DocumentBulkUploadResponse> duplicateDocuments;
 
     // Constructors
-    public DocumentUploadResponseDto(List<String> successfullyUploadedDocuments, List<String> existingDocuments) {
+    public DocumentUploadResponseDto(List<DocumentBulkUploadResponse> successfullyUploadedDocuments, List<DocumentBulkUploadResponse> duplicateDocuments) {
         this.successfullyUploadedDocuments = successfullyUploadedDocuments;
-        this.existingDocuments = existingDocuments;
+        this.duplicateDocuments = duplicateDocuments;
     }
 
     // Getters and setters
-    public List<String> getSuccessfullyUploadedDocuments() {
+    public List<DocumentBulkUploadResponse> getSuccessfullyUploadedDocuments() {
         return successfullyUploadedDocuments;
     }
 
-    public void setSuccessfullyUploadedDocuments(List<String> successfullyUploadedDocuments) {
+    public void setSuccessfullyUploadedDocuments(List<DocumentBulkUploadResponse> successfullyUploadedDocuments) {
         this.successfullyUploadedDocuments = successfullyUploadedDocuments;
     }
 
-    public List<String> getExistingDocuments() {
-        return existingDocuments;
+    public List<DocumentBulkUploadResponse> getDuplicateDocuments() {
+        return duplicateDocuments;
     }
 
-    public void setExistingDocuments(List<String> existingDocuments) {
-        this.existingDocuments = existingDocuments;
+    public void setDuplicateDocuments(List<DocumentBulkUploadResponse> duplicateDocuments) {
+        this.duplicateDocuments = duplicateDocuments;
     }
 }
