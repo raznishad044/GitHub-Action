@@ -58,7 +58,7 @@ public class ForgotPasswordService {
     }
 
     public void sendEmailVerify(String email) throws UnsupportedEncodingException, MessagingException {
-        Optional<User> userOpt = Optional.ofNullable(userRepository.findByEmail(email)); // Adjust method name based on your repo
+        Optional<Optional<User>> userOpt = Optional.ofNullable(userRepository.findByUserEmailIgnoreCase(email)); // Adjust method name based on your repo
 
         if (!userOpt.isPresent()) {
             throw new IllegalArgumentException("No user found with email: " + email);
@@ -82,30 +82,37 @@ public class ForgotPasswordService {
 
 
     public boolean verify(String verificationCode) {
+
         return verificationCode.equals(storedVerification);
     }
 
-    public boolean isEmailRegistered(String inputEmail) {
+//    public boolean isEmailRegistered(String inputEmail) {
+//
+//        Optional<User> user = userRepository.findByUserEmailIgnoreCase(inputEmail);
+//        if (user != null) {
+//            return true;
+//        } else {
+//            return false;
+//        }
+//
+//    }
 
-        Optional<User> user = userRepository.findByEmailIgnoreCase(inputEmail);
-        if (user != null) {
-            return true;
-        } else {
-            return false;
-        }
-
+    public boolean isEmailRegistered(String email) {
+        Optional<User> user = userRepository.findByUserEmailIgnoreCase(email);
+        return user.isPresent();
     }
 
     public boolean updatePassword(String email, String newPassword) {
-        Optional<User> optionalUser = userRepository.findByEmailIgnoreCase(email);
+        Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
             user.setPassword(passwordEncoder.encode(newPassword));
             userRepository.save(user);
             auditLogService.logAction("PASSWORD_updated", "User", user.getId(), email);
             return true;
+        } else {
+            log.warn("No user found with email: {}", email);
         }
         return false;
     }
-
 }

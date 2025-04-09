@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
+import com.mct.dms.responseDto.DocumentUploadResponseDto;
 import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -296,16 +297,16 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
             User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-            String emailSubject = "Document Updated: " + documentEntity.getFileName();
+            String emailSubject = "Document Uploaded: " + documentEntity.getFileName();
             String emailBody = String.format(
-                    "Hello %s,\n\nThe document \"%s\" has been updated by %s.\n\nDetails:\n%s\n\nThank you.",
+                    "Hello %s,\n\nThe document \"%s\" has been uploaded by %s.\n\nDetails:\n%s\n\nThank you.",
                     user.getFullName(), // Assuming `getFirstName()` exists in the User entity
                     documentEntity.getFileName(),
                     senderName, // Use the hardcoded name here
                     documentEntity.getDescription()
             );
 
-            emailService.sendEmail(user.getEmail(), emailSubject, emailBody);
+            emailService.sendEmail(user.getUserEmail(), emailSubject, emailBody);
         }
     }
 
@@ -445,87 +446,87 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         );
     }
 
-public List<DocumentBulkUploadResponse> saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
-    List<DocumentBulkUploadResponse> responses = new ArrayList<>();
+    public DocumentUploadResponseDto saveFilesWithValidation(List<MultipartFile> files, Long folderId) {
+        List<DocumentBulkUploadResponse> successfullyUploadedDocuments = new ArrayList<>();
+        List<DocumentBulkUploadResponse> duplicateDocuments = new ArrayList<>();
 
-    // Check if the folder exists
-    Optional<Folder> folderOptional = folderRepository.findById(folderId);
-    if (!folderOptional.isPresent()) {
-        log.error("Folder not found with ID: " + folderId);
-        return responses;
-    }
-    Folder folder = folderOptional.get();
-
-    log.info("Received folderId: " + folderId);
-    log.info("Checking authentication...");
-    User user = userResolverService.resolveCurrentUser();
-
-
-    for (MultipartFile file : files) {
-        try {
-
-            String fileName = file.getOriginalFilename();
-
-            // Check if a document with the same name exists in the folder for this user
-            boolean exists = documentRepository.existsByFileNameAndCreatedBy(file.getOriginalFilename(), user.getEmail());
-            if (exists) {
-                log.error("Duplicate file upload attempt by user: {}", user.getEmail());
-                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "This document is already uploaded by you"));
-                continue;
-            }
-
-            // Validate file format
-            if (!FileFormatValidator.isSupportedFileType(file)) {
-                log.warn("Invalid file format: " + file.getOriginalFilename());
-                responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Invalid file format"));
-                continue;
-            }
-
-            Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
-
-            Files.createDirectories(targetPath.getParent());
-
-            SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
-            String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey); // Storeable key
-
-            // Generate a random IV
-            byte[] iv = new byte[16];
-            new SecureRandom().nextBytes(iv);
-
-            byte[] fileBytes = file.getBytes();
-
-            byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
-
-            Files.write(targetPath, encryptedBytes);
-            log.info("Encrypted file saved: " + file.getOriginalFilename());
-
-            DocumentEntity document = new DocumentEntity();
-            document.setFileName(file.getOriginalFilename());
-            document.setFilePath(targetPath.toString());
-            document.setUser(user);
-            document.setUploadDate(new Date());
-            document.setVersion(BigDecimal.valueOf(1.0));
-            document.setCreatedBy(user.getEmail());
-            document.setCreatedDate(new Date());
-            document.setFolder(folder);
-            document.setEncryptionKey(encodedKey); // Save encrypted key
-            document.setEncrypted(true);
-            documentRepository.save(document);
-
-            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded and encrypted successfully"));
-            log.info("File encrypted and saved successfully: " + file.getOriginalFilename());
-
-        } catch (IOException e) {
-            log.error("Error saving file: " + file.getOriginalFilename(), e);
-            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
-        } catch (Exception e) {
-            log.error("Error encrypting/saving file: " + file.getOriginalFilename(), e);
-            responses.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Encryption failed"));
+        // Check if the folder exists
+        Optional<Folder> folderOptional = folderRepository.findById(folderId);
+        if (!folderOptional.isPresent()) {
+            log.error("Folder not found with ID: " + folderId);
+            return new DocumentUploadResponseDto(successfullyUploadedDocuments, duplicateDocuments);
         }
+        Folder folder = folderOptional.get();
+
+        log.info("Checking authentication...");
+        User user = userResolverService.resolveCurrentUser();
+
+        for (MultipartFile file : files) {
+            try {
+                String fileName = file.getOriginalFilename();
+
+                boolean exists = documentRepository.existsByFileNameAndCreatedBy(fileName, user.getEmail());
+                if (exists) {
+                    log.warn("Duplicate file upload attempt by user: {}", user.getEmail());
+                    duplicateDocuments.add(new DocumentBulkUploadResponse(fileName, false, "This document is already uploaded by you"));
+                    continue;
+                }
+
+                // Validate file format
+                if (!fileFormatValidator.isSupportedFileType(file)) {
+                    log.warn("Invalid file format: " + file.getOriginalFilename());
+                    duplicateDocuments.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Invalid file format"));
+                    continue;
+                }
+
+                Path targetPath = Paths.get(baseFolderPath, file.getOriginalFilename());
+
+                Files.createDirectories(targetPath.getParent());
+
+                SecretKey secretKey = AESFileEncryptionUtil.generateAESKey();
+                String encodedKey = AESFileEncryptionUtil.encodeKey(secretKey); // Storeable key
+
+                // Generate a random IV
+                byte[] iv = new byte[16];
+                new SecureRandom().nextBytes(iv);
+
+                byte[] fileBytes = file.getBytes();
+
+                byte[] encryptedBytes = AESFileEncryptionUtil.encryptFile(fileBytes, secretKey, iv);
+
+                Files.write(targetPath, encryptedBytes);
+                log.info("Encrypted file saved: " + file.getOriginalFilename());
+
+                DocumentEntity document = new DocumentEntity();
+                document.setFileName(file.getOriginalFilename());
+                document.setFilePath(targetPath.toString());
+                document.setUser(user);
+                document.setUploadDate(new Date());
+                document.setVersion(BigDecimal.valueOf(1.0));
+                document.setCreatedBy(user.getEmail());
+                document.setCreatedDate(new Date());
+                document.setFolder(folder);
+                document.setEncryptionKey(encodedKey); // Save encrypted key
+                document.setEncrypted(true);
+                documentRepository.save(document);
+
+                successfullyUploadedDocuments.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), true, "File uploaded and encrypted successfully"));
+                log.info("File encrypted and saved successfully: " + file.getOriginalFilename());
+
+            } catch (IOException e) {
+                log.error("Error saving file: " + file.getOriginalFilename(), e);
+                duplicateDocuments.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Error saving file"));
+            } catch (Exception e) {
+                log.error("Error encrypting/saving file: " + file.getOriginalFilename(), e);
+                duplicateDocuments.add(new DocumentBulkUploadResponse(file.getOriginalFilename(), false, "Encryption failed"));
+            }
+        }
+
+        log.info("Successfully uploaded files: {}", successfullyUploadedDocuments);
+        log.info("Duplicate files: {}", duplicateDocuments);
+
+        return new DocumentUploadResponseDto(successfullyUploadedDocuments, duplicateDocuments);
     }
-    log.info("Responses: {}", responses);
-    return responses;
-}
 
 @Transactional
     public DocumentResponseDto saveFile(MultipartFile file, Long folderId) {

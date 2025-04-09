@@ -13,6 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -272,15 +273,28 @@ public class AuthController {
     // User logout
     @PostMapping("/signout")
     public ResponseEntity<?> logoutUser() {
-        // Clean the JWT token from the cookie
+        String userEmail = "Anonymous";
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() &&
+                !(authentication instanceof AnonymousAuthenticationToken)) {
+            String adUserPrincipalName = authentication.getName();
+
+            userEmail = userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                    .map(User::getEmail)
+                    .orElse("Unknown");
+        }
 
         // Log the sign-out action
-        auditLogService.logAction("SIGNOUT_USER", "User", null, getLoggedInUserEmail());
+        auditLogService.logAction("SIGNOUT_USER", "User", null, userEmail);
 
+        // Clear the JWT cookie
         ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
                 .body(new MessageResponse("You've been signed out!"));
     }
+
 
     private String getLoggedInUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

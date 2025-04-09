@@ -8,6 +8,7 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.validation.constraints.Email;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class
@@ -64,9 +66,19 @@ DocumentDeliveryService {
 
 
     public void sendDocuments(List<Long> documentIds, List<String> recipientEmails, String subject, String message, String senderName, String companyName) {
+
+        if (documentIds == null || documentIds.isEmpty()) {
+            throw new IllegalArgumentException("Document IDs cannot be null or empty");
+        }
+
+        if (recipientEmails == null || recipientEmails.isEmpty()) {
+            throw new IllegalArgumentException("Recipient emails cannot be null or empty");
+        }
+
         for (String recipientEmail : recipientEmails) {
             // Fetch the recipient user entity
-            User recipientUser = userRepository.findByEmail(recipientEmail);
+            Optional<User> recipientUserOpt = userRepository.findByUserEmailIgnoreCase(recipientEmail);
+            User recipientUser = recipientUserOpt.orElse(null);
 
             // Get the department email if available
             String departmentEmail = null;
@@ -186,6 +198,7 @@ DocumentDeliveryService {
 
 
     public void sendDownloadLink(String toEmail, String downloadLink) {
+
         try {
             // Get the logged-in user's email
             String loggedInUserEmail = getLoggedInUserEmail();
@@ -195,30 +208,37 @@ DocumentDeliveryService {
             String senderName = (senderUser != null) ? senderUser.getFullName() : "Unknown User";
 
             // Fetch the recipient user entity
-            User recipientUser = userRepository.findByEmail(toEmail);
+            Optional<User> recipientUser = userRepository.findByUserEmailIgnoreCase(toEmail);
 
-            // Get the department email if available
-            String departmentEmail = null;
-            if (recipientUser != null && recipientUser.getDepartment() != null) {
-                departmentEmail = recipientUser.getDepartment().getDepartmentEmail();
-            }
+            if (recipientUser.isPresent()) {
+                User recipientUsers = recipientUser.get();
 
-            // Send download link email to recipient
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
-            helper.setFrom(fromEmail);
-            helper.setTo(toEmail);
-            helper.setSubject("Your Download Link");
-            helper.setText("Here is your download link: " + downloadLink);
+                // Get the department email if available
+                String departmentEmail = null;
+                if (recipientUsers.getDepartment() != null) {
+                    departmentEmail = recipientUsers.getDepartment().getDepartmentEmail();
+                }
 
-            mailSender.send(message);
-            System.out.println("Download link sent successfully to " + toEmail);
+                // Send download link email to recipient
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true);
+                helper.setFrom(fromEmail);
+                helper.setTo(toEmail);
+                helper.setSubject("Download Link");
+                helper.setText("Here is your download link: " + downloadLink);
 
-            // Notify the department if a department email exists
-            if (departmentEmail != null && !departmentEmail.isEmpty()) {
-                String departmentNotification = senderName + " has shared a download link with " + toEmail + ": " + downloadLink;
-                emailNotificationService.sendEmail(departmentEmail, "Download Link Shared Notification", departmentNotification);
-                System.out.println("Notification email sent to department: " + departmentEmail);
+                mailSender.send(message);
+                System.out.println("Download link sent successfully to " + toEmail);
+
+                // Notify the department if a department email exists
+                if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                    String departmentNotification = senderName + " has shared a download link with " + toEmail + ": " + downloadLink;
+                    emailNotificationService.sendEmail(departmentEmail, "Download Link Shared Notification", departmentNotification);
+                    System.out.println("Notification email sent to department: " + departmentEmail);
+                }
+
+            } else {
+                System.err.println("User with email " + toEmail + " not found.");
             }
 
         } catch (Exception e) {
@@ -226,9 +246,7 @@ DocumentDeliveryService {
         }
     }
 
-
-
-    public String forwardDocument(ForwordDocumentRequest request) {
+        public String forwardDocument(ForwordDocumentRequest request) {
         // Step 1: Check if sender and receiver exist
         User sender = userRepository.findById(Math.toIntExact(request.getSenderUserId()))
                 .orElseThrow(() -> new RuntimeException("Sender user not found"));

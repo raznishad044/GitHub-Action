@@ -372,6 +372,7 @@ public class UserService {
             dto.setDepartmentName(null);
         }
         dto.setAdUserPrincipalName(user.getAdUserPrincipalName());
+        dto.setUserEmail(user.getUserEmail());
 
         System.out.println("Converted user to DTO: " + dto);
         return dto;

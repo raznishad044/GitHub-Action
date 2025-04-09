@@ -9,6 +9,7 @@ import java.util.*;
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
 import com.mct.dms.repositories.*;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+import com.mct.dms.responseDto.InviteUserResponseDto;
 import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,21 +117,38 @@ public class InviteUserService {
         return userRepository.findById(id);
     }
 
-    public List<InviteUserDTO> inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
+    public InviteUserResponseDto inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
-//        String loggedInUserEmail = getLoggedInUserEmail();
+        List<String> existingEmails = new ArrayList<>();
+        List<String> existingAdUserPrincipalNames = new ArrayList<>();
+        List<String> existingUserEmails = new ArrayList<>();
 
-        User users = userResolverService.resolveCurrentUser();
-        String senderName=users.getFullName();
-        //        User loggedInUser = userRepository.findByEmailIgnoreCase(loggedInUserEmail)
-//                .orElseThrow(() -> new RuntimeException("Logged-in user not found"));
-//        String senderName = loggedInUser.getFullName(); // Assuming you have a full name field
+        User currentUser = userResolverService.resolveCurrentUser();
+        String senderName = currentUser.getFullName();
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
-                Optional<User> existingUser = userRepository.findByEmailIgnoreCase(invitation.getEmail());
-                if (existingUser.isPresent()) {
+                // Check if the email already exists
+                Optional<User> existingUserByEmail = userRepository.findByEmailIgnoreCase(invitation.getEmail());
+                if (existingUserByEmail.isPresent()) {
                     log.warn("User with email {} is already registered.", invitation.getEmail());
+                    existingEmails.add(invitation.getEmail());
+                    continue; // Skip this invitation
+                }
+
+                // Check if the adUserPrincipalName already exists
+                Optional<User> existingUserByAdUserPrincipalName = userRepository.findByAdUserPrincipalName(invitation.getAdUserPrincipalName());
+                if (existingUserByAdUserPrincipalName.isPresent()) {
+                    log.warn("User with AD username {} is already registered.", invitation.getAdUserPrincipalName());
+                    existingAdUserPrincipalNames.add(invitation.getAdUserPrincipalName());
+                    continue; // Skip this invitation
+                }
+
+                // Check if the userEmail already exists
+                Optional<User> existingUserByUserEmail = userRepository.findByUserEmailIgnoreCase(invitation.getUserEmail());
+                if (existingUserByUserEmail.isPresent()) {
+                    log.warn("User with userEmail {} is already registered.", invitation.getUserEmail());
+                    existingUserEmails.add(invitation.getUserEmail());
                     continue; // Skip this invitation
                 }
 
@@ -162,13 +180,21 @@ public class InviteUserService {
                     log.info("Notification email sent to department: {}", departmentEmail);
                 }
 
-                auditLogService.logAction("INVITED USERS", "User", user.getId(), users.getEmail());
+                auditLogService.logAction("INVITED USERS", "User", user.getId(), currentUser.getEmail());
             } catch (Exception e) {
                 log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
             }
         }
-        return invitedUsers;
+
+        InviteUserResponseDto responseDTO = new InviteUserResponseDto();
+        responseDTO.setSuccessfullyRegisteredUsers(invitedUsers);
+        responseDTO.setExistingEmails(existingEmails);
+        responseDTO.setExistingAdUserPrincipalNames(existingAdUserPrincipalNames);
+        responseDTO.setExistingUserEmails(existingUserEmails);
+
+        return responseDTO;
     }
+
 
 
 
@@ -196,7 +222,8 @@ public class InviteUserService {
                 false, // chat
                 false, // protect
                 false, // avatar
-                invitation.getAdUserPrincipalName()
+                invitation.getAdUserPrincipalName(),
+                invitation.getUserEmail()
         );
 
         // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
@@ -245,7 +272,7 @@ public class InviteUserService {
         folderService.createMyDriveFolder(user);
 
         // Send invitation email
-        sendInvitationEmail(user.getEmail(), user.getFullName());
+        sendInvitationEmail(user.getUserEmail(), user.getFullName());
 
         return user;
     }
@@ -348,7 +375,7 @@ public class InviteUserService {
                             List<String> description, String group, List<String> reviewGroups,
                             List<String> viewGroups, List<String> editGroups, List<String> removeGroups,
                             List<String> userInfoGroups, Boolean favoriteDoc, Boolean chat,
-                            Boolean protect, Boolean avatar, String adUserPrincipalName) {
+                            Boolean protect, Boolean avatar, String adUserPrincipalName,String userEmail) {
 
         if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
             throw new IllegalArgumentException("User with email " + email + " already exists");
@@ -369,6 +396,7 @@ public class InviteUserService {
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
         user.setAvatar(avatar);
+        user.setUserEmail(userEmail);
 
 
         // Auto append domain if not already present

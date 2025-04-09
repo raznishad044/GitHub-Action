@@ -19,6 +19,7 @@ import javax.crypto.SecretKey;
 
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.responseDto.DocumentUploadResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -194,11 +195,11 @@ public class DocumentPermissionWithDataController {
     }
 
     @PostMapping("/upload")
-    public ResponseEntity<List<DocumentBulkUploadResponse>> uploadFilesWithPermissions(
+    public ResponseEntity<?> uploadFilesWithPermissions(
             @RequestParam("files") List<MultipartFile> files,
             @RequestParam("folderId") Long folderId) {
 
-        List<DocumentBulkUploadResponse> responses = documentDataWithPermissionService.saveFilesWithValidation(files, folderId);
+        DocumentUploadResponseDto responses = documentDataWithPermissionService.saveFilesWithValidation(files, folderId);
         return ResponseEntity.ok(responses);
     }
 
