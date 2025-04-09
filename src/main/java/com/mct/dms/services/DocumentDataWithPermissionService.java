@@ -296,16 +296,16 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
             User user = userRepository.findById(Math.toIntExact(userId))
                     .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
 
-            String emailSubject = "Document Updated: " + documentEntity.getFileName();
+            String emailSubject = "Document Uploaded: " + documentEntity.getFileName();
             String emailBody = String.format(
-                    "Hello %s,\n\nThe document \"%s\" has been updated by %s.\n\nDetails:\n%s\n\nThank you.",
+                    "Hello %s,\n\nThe document \"%s\" has been uploaded by %s.\n\nDetails:\n%s\n\nThank you.",
                     user.getFullName(), // Assuming `getFirstName()` exists in the User entity
                     documentEntity.getFileName(),
                     senderName, // Use the hardcoded name here
                     documentEntity.getDescription()
             );
 
-            emailService.sendEmail(user.getEmail(), emailSubject, emailBody);
+            emailService.sendEmail(user.getUserEmail(), emailSubject, emailBody);
         }
     }
 

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mct.dms.responseDto.InviteUserResponseDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +53,7 @@ public class UserController {
     @PostMapping("/invite-with-department")
     public ResponseEntity<?> inviteMultipleUsersWithDepartment(@RequestBody List<InviteUserDTO> userInvitations) {
         try {
-            List<InviteUserDTO> invitedUsers = inviteUserService.inviteUsersWithDepartment(userInvitations);
+            InviteUserResponseDto invitedUsers = inviteUserService.inviteUsersWithDepartment(userInvitations);
             return ResponseEntity.ok(invitedUsers);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(new ApiResponse(false, e.getMessage()));

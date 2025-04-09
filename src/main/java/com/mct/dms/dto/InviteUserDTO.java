@@ -21,20 +21,7 @@ public class InviteUserDTO {
 
     private String adUserPrincipalName;
 
-    @Override
-    public String toString() {
-        return "InviteUserDTO{" +
-                "id=" + id +
-                ", email='" + email + '\'' +
-                ", fullName='" + fullName + '\'' +
-                ", role=" + role +
-                ", groupName='" + groupName + '\'' +
-                ", departmentName='" + departmentName + '\'' +
-                ", active=" + active +
-                ", password='" + password + '\'' +
-                ", adUserPrincipalName='" + adUserPrincipalName + '\'' +
-                '}';
-    }
+    private String userEmail;
 
     public String getAdUserPrincipalName() {
         return adUserPrincipalName;
@@ -112,11 +99,18 @@ public class InviteUserDTO {
         this.active = active;
     }
 
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
 
     public InviteUserDTO() {
     }
 
-    public InviteUserDTO(Long id, String email, String fullName, ERole role, String groupName, String departmentName, boolean active, String password) {
+    public InviteUserDTO(Long id, String email, String fullName, ERole role, String groupName, String departmentName, boolean active, String password, String adUserPrincipalName, String userEmail) {
         this.id = id;
         this.email = email;
         this.fullName = fullName;
@@ -125,6 +119,23 @@ public class InviteUserDTO {
         this.departmentName = departmentName;
         this.active = active;
         this.password = password;
+        this.adUserPrincipalName = adUserPrincipalName;
+        this.userEmail = userEmail;
     }
 
+    @Override
+    public String toString() {
+        return "InviteUserDTO{" +
+                "id=" + id +
+                ", email='" + email + '\'' +
+                ", fullName='" + fullName + '\'' +
+                ", role=" + role +
+                ", groupName='" + groupName + '\'' +
+                ", departmentName='" + departmentName + '\'' +
+                ", active=" + active +
+                ", password='" + password + '\'' +
+                ", adUserPrincipalName='" + adUserPrincipalName + '\'' +
+                ", userEmail='" + userEmail + '\'' +
+                '}';
+    }
 }
