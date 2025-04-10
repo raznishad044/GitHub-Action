@@ -10,6 +10,8 @@ import com.mct.dms.repositories.UserRepository;
 
 import jakarta.transaction.Transactional;
 
+import java.util.Optional;
+
 @Service
 public class ResetPasswordService {
 
@@ -62,13 +64,14 @@ public class ResetPasswordService {
     @Transactional
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
             String confirmPassword) {
-        User user = userRepository.getByEmail(email);
+        Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
 
-        if (user == null) {
+        if (optionalUser == null) {
             auditLogService.logAction("Password update failed - Email not found", "User", null, email);
             return "Email not found!";
         }
 
+        User user = optionalUser.get();
         // Check if the old password matches the one stored in the database
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);

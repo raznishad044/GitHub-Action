@@ -334,6 +334,22 @@ public class UserService {
             user.setDepartment(department);
         }
 
+        if (inviteUserDTO.getUserEmail() != null) {
+            Optional<User> userWithSameUserEmail = userRepository.findByUserEmailIgnoreCase(inviteUserDTO.getUserEmail());
+            if (userWithSameUserEmail.isPresent() && !userWithSameUserEmail.get().getId().equals(user.getId())) {
+                throw new IllegalArgumentException("Error: User email " + inviteUserDTO.getUserEmail() + " is already used by another user.");
+            }
+            user.setUserEmail(inviteUserDTO.getUserEmail());
+        }
+        // Check for existing adUserPrincipalName
+        if (inviteUserDTO.getAdUserPrincipalName() != null) {
+            Optional<User> userWithSameAdUserPrincipalName = userRepository.findByAdUserPrincipalName(inviteUserDTO.getAdUserPrincipalName());
+            if (userWithSameAdUserPrincipalName.isPresent() && !userWithSameAdUserPrincipalName.get().getId().equals(user.getId())) {
+                throw new IllegalArgumentException("Error: AD User Principal Name " + inviteUserDTO.getAdUserPrincipalName() + " is already taken.");
+            }
+            user.setAdUserPrincipalName(inviteUserDTO.getAdUserPrincipalName());
+        }
+
         user.setModifiedBy(getLoggedInUserEmail());
         user.setModifiedDate(new Date());
 
@@ -372,6 +388,7 @@ public class UserService {
             dto.setDepartmentName(null);
         }
         dto.setAdUserPrincipalName(user.getAdUserPrincipalName());
+        dto.setUserEmail(user.getUserEmail());
 
         System.out.println("Converted user to DTO: " + dto);
         return dto;
@@ -406,7 +423,7 @@ public class UserService {
     @Transactional
     public void deleteUser(String email) {
         // Fetch the user
-        User user = userRepository.findByEmailIgnoreCase(email)
+        User user = userRepository.findByEmailIgnoreCases(email)
                 .orElseThrow(() -> new IllegalArgumentException("Error: User not found with email " + email));
 
         // Handle documents where the user is assignToOwner
@@ -455,6 +472,8 @@ public class UserService {
         // Log the deletion action
         auditLogService.logAction("DELETE_USER", "User", null, getLoggedInUserEmail());
     }
+
+
 
     @Transactional
     public User setActiveFalseByUserEmail(String userEmail) {
@@ -583,6 +602,38 @@ public class UserService {
         });
 
         return optionalUser;
+    }
+
+    public List<InviteUserDTO> getDeactivatedUsers() {
+        List<User> deactivatedUsers = userRepository.findByPasswordRedirectFalse(); // Assuming this method exists in UserRepository
+        List<InviteUserDTO> userDTOs = new ArrayList<>();
+
+        for (User user : deactivatedUsers) {
+            userDTOs.add(convertToDTO(user)); // Convert each UserEntity to InviteUserDTO
+        }
+
+        return userDTOs;
+    }
+
+    @Transactional
+    public User setActiveTrueByUserEmail(String email) {
+        log.info("User activation is started for email: " + email);
+
+        // Fetch user by email
+        User user = userRepository.findByEmailIgnoreCases(email)
+                .orElseThrow(() -> new RuntimeException("Error: User Not Found With Email " + email));
+
+        log.info("User found: " + user.getEmail() + " | Current active status: " + user.isPasswordRedirect());
+
+        // Set active to false
+        user.setPasswordRedirect(true);
+        log.info("User successfully activated");
+
+        // Force Hibernate to flush changes immediately
+        User updatedUser = userRepository.save(user);
+        log.info("User status updated in DB | New active status: " + updatedUser.isActive());
+
+        return updatedUser;
     }
 }
 

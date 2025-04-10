@@ -160,7 +160,7 @@ public ResponseEntity<String> signDocument(@RequestBody DigitalSignatureDTO digi
                 documentBytes, originalPath.getFileName().toString(), signerName);
 
         // Define the new storage path in `baseFolderPath`
-        Path signedFilePath = Paths.get(baseFolderPath, "Signed_" + originalPath.getFileName().toString());
+        Path signedFilePath = Paths.get(baseFolderPath, "e-signed" + originalPath.getFileName().toString());
 
 
 
@@ -177,7 +177,7 @@ public ResponseEntity<String> signDocument(@RequestBody DigitalSignatureDTO digi
 
         // Create a new document entry for the signed document
         DocumentEntity signedDocumentEntity = new DocumentEntity();
-        signedDocumentEntity.setFileName("signed_" + existingDocument.getFileName());  // Keep similar name
+        signedDocumentEntity.setFileName("e-signed" + existingDocument.getFileName());  // Keep similar name
         signedDocumentEntity.setFilePath(signedFilePath.toString());  // New path
         signedDocumentEntity.setVersion(newVersion);  // Set the new version
         // Fetch the Folder entity from the database using the folderId

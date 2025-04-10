@@ -48,4 +48,16 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     User findByEmail(String loggedInUserEmail);
 
 
+    @Query("SELECT u FROM User u WHERE LOWER(u.userEmail) = LOWER(:userEmail) AND u.passwordRedirect = true")
+        // @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
+    Optional<User> findByUserEmailIgnoreCase(@Param("userEmail") String userEmail);
+
+    List<User> findByPasswordRedirectFalse();
+
+    @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
+        // @Query("SELECT u FROM User u WHERE LOWER(u.email) = LOWER(:email)")
+    Optional<User> findByEmailIgnoreCases(@Param("email") String email);
+
+
+
 }

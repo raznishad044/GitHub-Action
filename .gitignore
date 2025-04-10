@@ -37,7 +37,7 @@ testdb.mv.db
 testdb.trace.db
 
 .qodo
-application-local.properties
-application-prod.properties
+.application-local.properties
+.application-prod.properties
 
 .qodo

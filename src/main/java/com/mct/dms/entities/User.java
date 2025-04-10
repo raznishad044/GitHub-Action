@@ -133,4 +133,7 @@ public class  User extends AbstractEntity {
 
     private boolean passwordRedirect=true;
 
+    @Column(unique = true)
+    private String userEmail;
+
 }
