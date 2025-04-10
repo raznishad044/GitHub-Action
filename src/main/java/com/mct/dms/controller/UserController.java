@@ -191,4 +191,20 @@ public class UserController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with email: " + email));
     }
 
+    @GetMapping("/deactivated")
+    public ResponseEntity<List<InviteUserDTO>> getDeactivatedUsers() {
+        List<InviteUserDTO> deactivatedUsers = userService.getDeactivatedUsers();
+        return ResponseEntity.ok(deactivatedUsers);
+    }
+
+    @PutMapping("/restore/{email}")
+    public ResponseEntity<User> activateUserByEmails(@PathVariable String email) {
+        try {
+            User updatedUser = userService.setActiveTrueByUserEmail(email);
+            return ResponseEntity.ok(updatedUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
 }
