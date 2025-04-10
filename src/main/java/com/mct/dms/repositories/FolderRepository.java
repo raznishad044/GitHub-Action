@@ -42,7 +42,11 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
     void updateUserIdToNull(@Param("userId") Long userId);
 
 
-   
+  //  Optional<Folder> findByUserAndName(User user, String name);
+
+
+
+
 
 
 }
