@@ -92,6 +92,8 @@ public class EditorController {
                                                      @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
                                                      @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
         User currentUser = getCurrentUser();
+
+
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }
@@ -163,6 +165,19 @@ public class EditorController {
         return userService.findUserById(userPrincipal.getId().intValue())
                 .orElse(null);
     }
+
+//    private User getCurrentUser() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl) {
+//            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+//            User user = userDetails.getUser(); // assuming you have a getter like this
+//            log.info("Current logged-in user: {}", userDetails.getEmail());
+//            return user;
+//        }
+//        log.warn("No authenticated user found");
+//        return null;
+//    }
+
 
     private Locale resolveLocale(String lang) {
         List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));

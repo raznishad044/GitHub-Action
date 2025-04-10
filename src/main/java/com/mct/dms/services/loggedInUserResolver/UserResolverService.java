@@ -29,8 +29,13 @@ public class UserResolverService {
 
     // Optional shortcut to include fetching the username from security context
     public User resolveCurrentUser() {
-        String login = getLoggedInUsername();
-        return resolveLoggedInUser(login);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl userDetails) {
+            return userDetails.getUser(); // ⬅️ No DB call
+        }
+
+        throw new EntityNotFoundException("No authenticated user found");
     }
 
     private String getLoggedInUsername() {

@@ -639,6 +639,44 @@ public class FileController {
 
         return "{\"error\":" + error + "}";
     }
+//@PostMapping(path = "${url.track}")
+//@ResponseBody
+//public String track(final HttpServletRequest request,
+//                    @RequestParam("fileName") final String fileName,
+//                    @RequestParam("userAddress") final String userAddress,
+//                    @RequestBody final Track body) {
+//    try {
+//        String bodyString = objectMapper.writeValueAsString(body);
+//
+//        if (bodyString.isEmpty()) {
+//            throw new RuntimeException("{\"error\":1,\"message\":\"Request payload is empty\"}");
+//        }
+//
+//        // Fallback to "Authorization" if no custom header is defined
+//        String header = request.getHeader(
+//                documentJwtHeader == null || documentJwtHeader.isEmpty()
+//                        ? "Authorization" : documentJwtHeader);
+//
+//        // 🔐 Parse and validate the JWT token manually
+//        JSONObject bodyCheck = jwtManager.parseBody(bodyString, header);
+//
+//        // ✅ Convert verified JSON body to your Track object
+//        Track track = objectMapper.readValue(bodyCheck.toJSONString(), Track.class);
+//
+//        // 🧠 Pass to handler
+//        int error = callbackHandler.handle(track, fileName);
+//
+//        return "{\"error\":" + error + "}";
+//    } catch (Exception e) {
+//        e.printStackTrace();
+//        return "{\"error\":1,\"message\":\"" + e.getMessage().replace("\"", "'") + "\"}";
+//    }
+//}
+
+
+
+
+
 
 //    @PostMapping("/saveas")
 //    @ResponseBody
@@ -794,10 +832,9 @@ public class FileController {
             document.setVersion(newVersion);
             document.setUser(user);
 
-            // Use a default folder or retrieve based on some logic
-            Folder defaultFolder = folderRepository.findById(1L).orElseThrow(() -> new IllegalArgumentException("Default folder not found"));
-            document.setFolder(defaultFolder);
-
+            Folder myDriveFolder = folderRepository.findByUserAndName(user, "MyDrive")
+                    .orElseThrow(() -> new IllegalArgumentException("MyDrive folder not found for user: " + user.getEmail()));
+            document.setFolder(myDriveFolder);
             documentRepository.save(document);
 
             log.info("File saved successfully: " + fileName);

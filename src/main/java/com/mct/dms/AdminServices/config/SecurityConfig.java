@@ -119,7 +119,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
                 "/auth/**", "/forgotPassword/**",
-                "/users/set-password","/delivery/download/**"
+                "/users/set-password","/delivery/download/**","create-redirect"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -130,16 +130,17 @@ public class SecurityConfig {
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html", "/documents/**", "/web-apps/**", "/error",
                 "/index.html", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                "/editor/**", "/", "/scripts/**", "/create/**", "/track/**",
-                "/download", "/convert", "/upload", "/converter",
-                "/csv", "/config", "/downloadhistory", "/delete", "/create", "/assets",
-                "/files", "/saveas", "/rename", "/reference", "/historydata", "/restore",
-                "/downloadFile/**"
+                 "/scripts/**","/download", "/upload",
+                "/csv", "/config",  "/delete", "/assets", "/reference" ,"/track/**"
+                ,"/downloadhistory"
+
+                , "/restore"
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
                 "/templates/**", "/webjars/**", "/css/**", "/js/**", "/images/**",
                 "/*.html", "/*.css", "/*.js", "/*.png", "/*.jpg", "/*.jpeg", "/*.gif", "/*.svg"
+
         );
 
         List<String> metadataEndpoints = Arrays.asList(
@@ -149,7 +150,11 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
+                ,"/editor/**",
+                 "/saveas","/converter", "/create", "/create/**","/" , "/historydata","/downloadFile/**","/history", "/files", "/rename"
         );
+
+
 
         List<String> authenticatedEndpoints = Arrays.asList(
                 "/uploadFiles/**", "/permission/**","/digitalSignature/**"
@@ -158,7 +163,7 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
-                ,"/delivery/**","/collab/**", "/extractor/**","/history", "/users/**"
+                ,"/delivery/**","/collab/**", "/extractor/**"
 
         );
 
