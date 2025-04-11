@@ -65,11 +65,11 @@ public class ResetPasswordService {
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
             String confirmPassword) {
         Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
-
-        if (optionalUser == null) {
+        if (!optionalUser.isPresent()) { // Check if the Optional contains a value
             auditLogService.logAction("Password update failed - Email not found", "User", null, email);
             return "Email not found!";
         }
+
 
         User user = optionalUser.get();
         // Check if the old password matches the one stored in the database
