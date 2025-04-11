@@ -128,11 +128,11 @@ public class DigitalSignatureDocumentService {
     }
 
     public boolean verifySignature(Long userId, Long documentId) throws Exception {
-        // ✅ Retrieve the original document
+        //Retrieve the original document
         DocumentEntity originalDocument = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Original document not found!"));
 
-        // ✅ Fetch the latest signed version
+        // Fetch the latest signed version
         DocumentEntity signedDocument = documentRepository.findLatestSignedDocument(originalDocument.getId());
 
         if (signedDocument == null) {
@@ -173,12 +173,12 @@ public class DigitalSignatureDocumentService {
             throw new RuntimeException("No digital signature found inside the document!");
         }
 
-        // ✅ Retrieve user's public key
+        //  Retrieve user's public key
         User user = userRepository.findById(Math.toIntExact(userId))
                 .orElseThrow(() -> new RuntimeException("User not found"));
         PublicKey publicKey = decodePublicKey(user.getKeyPair().getPublicKey());
 
-        // ✅ Verify the signature
+        //  Verify the signature
 
 
         String embeddedSignatures = extractTextFromPDF(documentFile);
@@ -256,7 +256,7 @@ public class DigitalSignatureDocumentService {
             // Get the custom property
             CTProperty property = workbook.getProperties().getCustomProperties().getProperty("DigitalSignature");
 
-            // ✅ Extract the text value safely
+            // Extract the text value safely
             return (property != null && property.isSetLpwstr()) ? property.getLpwstr() : null;
         }
     }

@@ -88,6 +88,7 @@ public class JwtUtils {
         Map<String, Object> claims = new HashMap<>();
         claims.put("uid", "uid-" + userDetails.getId());
         claims.put("email", userDetails.getEmail());
+        claims.put("full_name", userDetails.getFullName()); // ✅ ADD THIS
         claims.put("roles", userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
@@ -98,9 +99,10 @@ public class JwtUtils {
                 .setSubject(userDetails.getEmail())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(secretKey, SignatureAlgorithm.HS256) // <-- changed here
+                .signWith(secretKey, SignatureAlgorithm.HS256)
                 .compact();
     }
+
 
     public SecretKey getSecretKey() {
         return this.secretKey;

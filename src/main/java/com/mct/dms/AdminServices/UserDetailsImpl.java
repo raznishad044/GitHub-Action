@@ -24,7 +24,7 @@ public class UserDetailsImpl implements UserDetails {
     private final String adUserPrincipalName; // 🔹 AD username
     private final String email;
     private final String password;
-    private final String displayName;
+    private final String fullName;
     private final boolean active;
     private final User user;
     private final Collection<? extends GrantedAuthority> authorities;
@@ -35,7 +35,7 @@ public class UserDetailsImpl implements UserDetails {
             String adUserPrincipalName,
             String email,
             String password,
-            String displayName,
+            String fullName,
             boolean active,
             User user,
             Collection<? extends GrantedAuthority> authorities
@@ -44,7 +44,7 @@ public class UserDetailsImpl implements UserDetails {
         this.adUserPrincipalName = adUserPrincipalName;
         this.email = email;
         this.password = password;
-        this.displayName = displayName;
+        this.fullName = fullName;
         this.active = active;
         this.user=user;
         this.authorities = authorities;

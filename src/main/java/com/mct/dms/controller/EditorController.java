@@ -48,9 +48,8 @@ import java.util.*;
 
 import static com.mct.dms.documentserver.util.Constants.ANONYMOUS_USER_ID;
 
-// @CrossOrigin(origins = "*", maxAge = 3600)
+
 @Slf4j
-//@RequestMapping("/fileEditor") // Define a base path for the API
 @Controller
 public class EditorController {
 

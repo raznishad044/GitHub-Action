@@ -5,7 +5,9 @@ import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.signatures.PdfPKCS7;
 import com.itextpdf.signatures.SignatureUtil;
+import com.mct.dms.entities.User;
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -23,6 +25,8 @@ import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
@@ -43,13 +47,16 @@ import java.util.Optional;
 @Service
 public class DigitalDocsSignature {
 
+    @Autowired
+    private UserRepository userRepository;
+
 
     @Autowired
     private KeyPairRepository keyPairRepository;
 
     // Retrieve or generate RSA key pair
-    public KeyPair getOrCreateKeyPair() throws Exception {
-        Optional<KeyPairEntity> keyPairEntityOpt = keyPairRepository.findById(1L); // Assuming a single key pair for simplicity
+    public KeyPair getOrCreateKeyPair(Long userId) throws Exception {
+        Optional<KeyPairEntity> keyPairEntityOpt = keyPairRepository.findByUserId(userId); // Assuming a single key pair for simplicity
         if (!keyPairEntityOpt.isPresent()) {
             return generateAndSaveKeyPair();
         }
@@ -189,9 +196,12 @@ public class DigitalDocsSignature {
 
     // Sign any document (PDF, Word, Excel, PowerPoint)
     public byte[] signDocumentWithStoredKey(byte[] bytes, String originalFilename, String signerName) throws IOException, Exception {
-        KeyPair keyPair = getOrCreateKeyPair();
+
+        KeyPair keyPair = getOrCreateKeyPair(getLoggedInUserEmail());
         PrivateKey privateKey = keyPair.getPrivate();
 
+
+        
         // Extract file extension and make it case-insensitive
         String fileExtension = getFileExtension(originalFilename).toLowerCase();
 
@@ -208,6 +218,16 @@ public class DigitalDocsSignature {
             default:
                 throw new IllegalArgumentException("Unsupported document format: " + originalFilename);
         }
+    }
+
+
+    private Long getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getId) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 
     // Utility method to extract file extension

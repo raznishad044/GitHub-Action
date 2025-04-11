@@ -128,13 +128,13 @@ public class SecurityConfig {
         );
 
         List<String> editorEndpoints = Arrays.asList(
-                "/editor.html", "/documents/**", "/web-apps/**", "/error",
+                "/editor.html",  "/web-apps/**", "/error",
                 "/index.html", "/css/**", "/js/**", "/images/**", "/favicon.ico",
                  "/scripts/**","/download", "/upload",
                 "/csv", "/config",  "/delete", "/assets", "/reference" ,"/track/**"
-                ,"/downloadhistory"
+                ,"/downloadhistory","/rename" , "/restore"
 
-                , "/restore"
+
         );
 
         List<String> thymeleafEndpoints = Arrays.asList(
@@ -151,7 +151,7 @@ public class SecurityConfig {
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
                 ,"/editor/**",
-                 "/saveas","/converter", "/create", "/create/**","/" , "/historydata","/downloadFile/**","/history", "/files", "/rename"
+                 "/saveas","/converter", "/create", "/create/**","/" , "/historydata","/downloadFile/**","/history", "/files"
         );
 
 
