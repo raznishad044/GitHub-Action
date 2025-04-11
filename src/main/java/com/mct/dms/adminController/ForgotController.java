@@ -2,13 +2,11 @@ package com.mct.dms.adminController;
 
 import java.io.UnsupportedEncodingException;
 
+import com.mct.dms.requestDto.ForgotPasswordRequestDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.mct.dms.AdminServices.ForgotPasswordService;
 
@@ -55,9 +53,10 @@ public class ForgotController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<String> resetPassword(
-            @RequestParam String email,
-            @RequestParam String newPassword,
-            @RequestParam String confirmPassword) {
+            @RequestBody ForgotPasswordRequestDto forgotPasswordRequestDto) {
+        String email=forgotPasswordRequestDto.getEmail();
+        String newPassword = forgotPasswordRequestDto.getNewPassword();
+        String confirmPassword=forgotPasswordRequestDto.getConfirmPassword();
 
         log.info("Received request to reset password for email: {}", email);
 
