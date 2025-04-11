@@ -14,10 +14,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
-@Setter
 @Getter
 @Builder
-@Data
 public class UserDetailsImpl implements UserDetails {
 
     private static final Logger log = LoggerFactory.getLogger(UserDetailsImpl.class);
@@ -26,25 +24,29 @@ public class UserDetailsImpl implements UserDetails {
     private final String adUserPrincipalName; // 🔹 AD username
     private final String email;
     private final String password;
-    private final String displayName;
+    private final String fullName;
     private final boolean active;
+    private final User user;
     private final Collection<? extends GrantedAuthority> authorities;
+
 
     public UserDetailsImpl(
             Long id,
             String adUserPrincipalName,
             String email,
             String password,
-            String displayName,
+            String fullName,
             boolean active,
+            User user,
             Collection<? extends GrantedAuthority> authorities
     ) {
         this.id = id;
         this.adUserPrincipalName = adUserPrincipalName;
         this.email = email;
         this.password = password;
-        this.displayName = displayName;
+        this.fullName = fullName;
         this.active = active;
+        this.user=user;
         this.authorities = authorities;
     }
 
@@ -60,6 +62,7 @@ public class UserDetailsImpl implements UserDetails {
                 user.getPassword(),
                 user.getFullName(),
                 user.isActive(),
+                user,
                 authorities
         );
     }
@@ -99,19 +102,5 @@ public class UserDetailsImpl implements UserDetails {
         return active;
     }
 
-    public Long getId() {
-        return id;
-    }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public String getFullName() {
-        return displayName;
-    }
-
-    public String getAdUserPrincipalName() {
-        return adUserPrincipalName;
-    }
 }

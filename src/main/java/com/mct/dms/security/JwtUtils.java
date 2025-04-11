@@ -5,15 +5,14 @@ import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
-import org.springframework.web.util.WebUtils;
+
 
 import javax.crypto.SecretKey;
 import java.util.*;
@@ -38,32 +37,8 @@ public class JwtUtils {
     @PostConstruct
     public void init() {
         byte[] decodedKey = Decoders.BASE64.decode(jwtSecret);
-        this.secretKey = Keys.hmacShaKeyFor(decodedKey);
+        this.secretKey = Keys.hmacShaKeyFor(decodedKey); // now safe for HS256
     }
-
-    public String getJwtFromCookies(HttpServletRequest request) {
-        Cookie cookie = WebUtils.getCookie(request, jwtCookie);
-        return (cookie != null) ? cookie.getValue() : null;
-    }
-
-    public String getJwtFromRequest(HttpServletRequest request) {
-        // First check Authorization header (optional)
-        String bearerToken = request.getHeader("Authorization");
-        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
-            return bearerToken.substring(7);
-        }
-
-        // Then check cookies for token
-        if (request.getCookies() != null) {
-            for (Cookie cookie : request.getCookies()) {
-                if ("token".equals(cookie.getName())) {
-                    return cookie.getValue();
-                }
-            }
-        }
-        return null;
-    }
-
 
     public ResponseCookie generateJwtCookie(UserDetailsImpl userDetails) {
         String jwt = generateTokenFromUserDetails(userDetails);
@@ -71,7 +46,8 @@ public class JwtUtils {
                 .path("/")
                 .maxAge(24 * 60 * 60)
                 .httpOnly(true)
-                // .secure(true)
+                // .secure(true)\
+                .sameSite("None")
                 .build();
     }
 
@@ -94,7 +70,7 @@ public class JwtUtils {
 
     public boolean validateJwtToken(String authToken) {
         try {
-            Jwts.parserBuilder().setSigningKey(secretKey).build().parse(authToken);
+            Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(authToken);
             return true;
         } catch (MalformedJwtException e) {
             logger.error("Invalid JWT token: {}", e.getMessage());
@@ -112,9 +88,10 @@ public class JwtUtils {
         Map<String, Object> claims = new HashMap<>();
         claims.put("uid", "uid-" + userDetails.getId());
         claims.put("email", userDetails.getEmail());
+        claims.put("full_name", userDetails.getFullName()); // ✅ ADD THIS
         claims.put("roles", userDetails.getAuthorities()
                 .stream()
-                .map(authority -> authority.getAuthority())
+                .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList()));
 
         return Jwts.builder()
@@ -122,10 +99,17 @@ public class JwtUtils {
                 .setSubject(userDetails.getEmail())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(secretKey, SignatureAlgorithm.HS512)
+                .signWith(secretKey, SignatureAlgorithm.HS256)
                 .compact();
     }
+
+
+    public SecretKey getSecretKey() {
+        return this.secretKey;
+    }
 }
+
+
 
 
 

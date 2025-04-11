@@ -3,7 +3,6 @@ package com.mct.dms.services.digitalSignture;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
