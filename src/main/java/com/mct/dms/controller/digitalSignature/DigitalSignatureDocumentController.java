@@ -10,7 +10,7 @@ import java.io.File;
 
 
 @RestController
-@RequestMapping("/digitalSignature")
+@RequestMapping("/digitalignature")
 public class DigitalSignatureDocumentController {
 
     private final DocumentRepository documentRepository;

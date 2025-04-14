@@ -41,6 +41,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 user.getPassword(),
                 user.getFullName(),
                 user.isActive(),
+                user,
                 authorities
         );
     }

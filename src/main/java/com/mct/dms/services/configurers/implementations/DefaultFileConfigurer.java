@@ -28,6 +28,7 @@ import com.mct.dms.mappers.Mapper;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
@@ -48,8 +49,12 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
         @Autowired
         private JwtManager jwtManager;
 
+//        @Autowired
+//        private Mapper mapper;
+
         @Autowired
-        private Mapper<com.mct.dms.entities.Permission, PermissionModel> mapper;
+        private ModelMapper modelMapper;
+
 
         @Autowired
         private com.mct.dms.services.configurers.implementations.DefaultDocumentConfigurer defaultDocumentConfigurer;
@@ -68,8 +73,12 @@ public class DefaultFileConfigurer implements FileConfigurer<DefaultFileWrapper>
                         fileModel.setDocumentType(documentType); // set the document type to the file model
                         fileModel.setType(wrapper.getType()); // set the platform type to the file model
 
-                        PermissionModel userPermissions = mapper.toModel(wrapper.getUser()
-                                        .getPermissionForEditor()); // convert the permission entity to the model
+//                        PermissionModel userPermissions = mapper.toModel(wrapper.getUser()
+//                                        .getPermissionForEditor()); // convert the permission entity to the model
+
+
+                        PermissionModel userPermissions = modelMapper.map(wrapper.getUser().getPermissionForEditor(), PermissionModel.class);
+
 
                         String fileExt = fileUtility.getFileExtension(wrapper.getFileName());
                         Boolean canEdit = fileUtility.getEditedExts().contains(fileExt);
