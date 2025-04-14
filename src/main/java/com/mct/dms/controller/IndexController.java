@@ -174,6 +174,7 @@ public class IndexController {
         return ResponseEntity.ok(response);
     }
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/config")
     public ResponseEntity<Map<String, String>> configParameters() {
         Map<String, String> configuration = new HashMap<>();

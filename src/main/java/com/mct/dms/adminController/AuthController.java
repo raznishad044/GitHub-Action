@@ -223,12 +223,12 @@ public class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
 
 
-        // User Name Cookie (not httpOnly so React can access it)
-        ResponseCookie nameCookie = ResponseCookie.from("uname", user.getFullName())
-                .path("/")
-                .maxAge(24 * 60 * 60)
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, nameCookie.toString());
+//        // User Name Cookie (not httpOnly so React can access it)
+//        ResponseCookie nameCookie = ResponseCookie.from("uname", user.getFullName())
+//                .path("/")
+//                .maxAge(24 * 60 * 60)
+//                .build();
+//        response.addHeader(HttpHeaders.SET_COOKIE, nameCookie.toString());
 
 //          Save to active session
         Optional<User> userOptional = userRepository.findById(Math.toIntExact(userDetails.getId()));

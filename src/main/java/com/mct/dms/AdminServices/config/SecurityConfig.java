@@ -130,9 +130,8 @@ public class SecurityConfig {
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html",  "/web-apps/**", "/error",
                 "/index.html", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                 "/scripts/**","/download", "/upload",
-                "/csv", "/config",  "/delete", "/assets", "/reference" ,"/track/**"
-                ,"/downloadhistory","/rename" , "/restore"
+                 "/scripts/**","/download/**", "/upload",
+                "/csv","/track","/downloadhistory", "/historydata","/history"
 
 
         );
@@ -151,7 +150,9 @@ public class SecurityConfig {
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
                 ,"/editor/**",
-                 "/saveas","/converter", "/create", "/create/**","/" , "/historydata","/downloadFile/**","/history", "/files"
+                  "/create", "/create/**","/" ,"/downloadFile/**", "/files",
+                "/config",  "/delete", "/assets", "/reference"
+                ,"/rename" , "/restore","/saveas","/converter"
         );
 
 
