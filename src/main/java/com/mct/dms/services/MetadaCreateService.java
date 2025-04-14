@@ -1,13 +1,13 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.*;
+import com.mct.dms.dto.MetadataGroup2DTO;
+import com.mct.dms.dto.MetadataLabel2DTO;
 import com.mct.dms.entities.MetadataGroup;
 import com.mct.dms.entities.MetadataLabel;
 import com.mct.dms.entities.MetadataType;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.MetadataGroupRepo;
 import com.mct.dms.repositories.UserRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

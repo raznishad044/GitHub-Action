@@ -1,12 +1,11 @@
 package com.mct.dms.repositories;
 
-import java.util.List;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import com.mct.dms.entities.Department;
 import com.mct.dms.entities.PermissionForDocument;
 import com.mct.dms.entities.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
 
 public interface PermissionRepo extends JpaRepository<PermissionForDocument, Long> {
 

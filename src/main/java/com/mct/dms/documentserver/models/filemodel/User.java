@@ -20,7 +20,6 @@ package com.mct.dms.documentserver.models.filemodel;
 
 import com.mct.dms.documentserver.models.AbstractModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.context.annotation.Scope;

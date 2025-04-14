@@ -1,17 +1,15 @@
 package com.mct.dms.repositories;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.User;
-
-import io.lettuce.core.dynamic.annotation.Param;
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FolderRepository extends JpaRepository<Folder,Long> {
@@ -43,6 +41,7 @@ public interface FolderRepository extends JpaRepository<Folder,Long> {
 
 
   //  Optional<Folder> findByUserAndName(User user, String name);
+
 
 
 

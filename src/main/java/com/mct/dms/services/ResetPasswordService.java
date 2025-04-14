@@ -1,14 +1,12 @@
 package com.mct.dms.services;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import com.mct.dms.dto.ResetPasswordRequestDto;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
-
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 

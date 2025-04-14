@@ -1,11 +1,10 @@
 package com.mct.dms.AdminServices;
 
-import java.io.UnsupportedEncodingException;
-import java.security.SecureRandom;
-import java.util.Optional;
-
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,10 +14,9 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.repositories.UserRepository;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import java.io.UnsupportedEncodingException;
+import java.security.SecureRandom;
+import java.util.Optional;
 
 @Service
 public class ForgotPasswordService {
@@ -85,17 +83,6 @@ public class ForgotPasswordService {
 
         return verificationCode.equals(storedVerification);
     }
-
-//    public boolean isEmailRegistered(String inputEmail) {
-//
-//        Optional<User> user = userRepository.findByUserEmailIgnoreCase(inputEmail);
-//        if (user != null) {
-//            return true;
-//        } else {
-//            return false;
-//        }
-//
-//    }
 
     public boolean isEmailRegistered(String email) {
         Optional<User> user = userRepository.findByUserEmailIgnoreCase(email);

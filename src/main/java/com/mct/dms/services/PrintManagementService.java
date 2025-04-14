@@ -1,20 +1,8 @@
 package com.mct.dms.services;
 
-import java.awt.print.PrinterException;
-import java.awt.print.PrinterJob;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import javax.print.PrintException;
-import javax.print.PrintService;
-import javax.print.PrintServiceLookup;
-import javax.print.attribute.HashPrintRequestAttributeSet;
-
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.printing.PDFPageable;
@@ -26,8 +14,18 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.repositories.DocumentRepository;
+import javax.print.PrintException;
+import javax.print.PrintService;
+import javax.print.PrintServiceLookup;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class PrintManagementService {

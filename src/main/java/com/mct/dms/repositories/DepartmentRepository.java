@@ -1,16 +1,14 @@
 package com.mct.dms.repositories;
 
-import java.util.List;
-import java.util.Optional;
-
-
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.User;
+import java.util.List;
+import java.util.Optional;
 
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
 

@@ -1,20 +1,19 @@
 package com.mct.dms.services;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+import com.mct.dms.dto.DocumentLinkDTO;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.DocumentLinkEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentLinkRepository;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.dto.DocumentLinkDTO;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.DocumentLinkEntity;
-import com.mct.dms.repositories.DocumentLinkRepository;
-import com.mct.dms.repositories.DocumentRepository;
+import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service

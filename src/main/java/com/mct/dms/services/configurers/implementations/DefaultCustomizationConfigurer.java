@@ -18,11 +18,11 @@
 
 package com.mct.dms.services.configurers.implementations;
 
+import com.mct.dms.documentserver.models.configurations.Customization;
+import com.mct.dms.documentserver.models.enums.Action;
 import com.mct.dms.entities.User;
 import com.mct.dms.services.configurers.CustomizationConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultCustomizationWrapper;
-import com.mct.dms.documentserver.models.configurations.Customization;
-import com.mct.dms.documentserver.models.enums.Action;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 

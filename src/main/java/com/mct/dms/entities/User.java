@@ -1,44 +1,19 @@
 package com.mct.dms.entities;
 
+import com.fasterxml.jackson.annotation.*;
+import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
+import com.mct.dms.entities.digitalSignature.KeyPairEntity;
+import com.mct.dms.enumerator.ERole;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.envers.Audited;
+
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
-import com.mct.dms.entities.digitalSignature.KeyPairEntity;
-import org.hibernate.envers.Audited;
 import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
-import com.mct.dms.enumerator.ERole;
-
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
 
 @Entity
 @Table(name = "users")
@@ -118,9 +93,10 @@ public class  User extends AbstractEntity {
     @OneToOne
     private Permission permissionForEditor;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_descriptions1")
     private List<String> descriptions;
+
     private Boolean avatar = false;
 
     @OneToOne(cascade = CascadeType.ALL)

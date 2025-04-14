@@ -1,36 +1,26 @@
 package com.mct.dms.controller;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-import com.mct.dms.responseDto.InviteUserResponseDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.mct.dms.AdminServices.RegistrationEmailService;
 import com.mct.dms.dto.ApiResponse;
 import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.responseDto.InviteUserResponseDto;
 import com.mct.dms.services.InviteUserService;
 import com.mct.dms.services.UserService;
-
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")

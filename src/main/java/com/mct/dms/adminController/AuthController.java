@@ -1,12 +1,19 @@
 package com.mct.dms.adminController;
 
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
-
+import com.mct.dms.AdminServices.RegistrationEmailService;
+import com.mct.dms.AdminServices.UserDetailsImpl;
+import com.mct.dms.dto.AuthResponseDTO;
+import com.mct.dms.dto.LoginRequestDTO;
+import com.mct.dms.dto.SetPasswordDTO;
+import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.entities.ActiveSession;
 import com.mct.dms.entities.User;
+import com.mct.dms.payload.MessageResponse;
 import com.mct.dms.repositories.ActiveSessionRepository;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.security.JwtUtils;
+import com.mct.dms.services.AuditLogService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -27,18 +34,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.mct.dms.AdminServices.RegistrationEmailService;
-import com.mct.dms.AdminServices.UserDetailsImpl;
-import com.mct.dms.dto.AuthResponseDTO;
-import com.mct.dms.dto.LoginRequestDTO;
-import com.mct.dms.dto.SetPasswordDTO;
-import com.mct.dms.dto.UserRequestDTO;
-import com.mct.dms.payload.MessageResponse;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.security.JwtUtils;
-import com.mct.dms.services.AuditLogService;
-
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/auth")

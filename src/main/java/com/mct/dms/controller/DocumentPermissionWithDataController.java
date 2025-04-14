@@ -1,25 +1,20 @@
 package com.mct.dms.controller;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
-import java.security.SecureRandom;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
-import javax.crypto.SecretKey;
-
+import com.mct.dms.dto.*;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DepartmentRepository;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.responseDto.DocumentUploadResponseDto;
+import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.DocumentFileService;
+import com.mct.dms.util.AESFileEncryptionUtil;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,35 +26,20 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.dto.DocumentEditPermissionDto;
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.dto.PermissionResponseDto;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Folder;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.responseDto.DocumentBulkUploadResponse;
-import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.services.AuditLogService;
-import com.mct.dms.services.DocumentDataWithPermissionService;
-import com.mct.dms.services.DocumentFileService;
-import com.mct.dms.util.AESFileEncryptionUtil;
-
-import jakarta.transaction.Transactional;
+import javax.crypto.SecretKey;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.security.SecureRandom;
+import java.util.*;
 
 @RestController
 @RequestMapping("/documents")

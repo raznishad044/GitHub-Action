@@ -1,16 +1,14 @@
 package com.mct.dms.adminController;
 
-import java.io.UnsupportedEncodingException;
-
+import com.mct.dms.AdminServices.ForgotPasswordService;
 import com.mct.dms.requestDto.ForgotPasswordRequestDto;
+import jakarta.mail.MessagingException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.mct.dms.AdminServices.ForgotPasswordService;
-
-import jakarta.mail.MessagingException;
+import java.io.UnsupportedEncodingException;
 // @CrossOrigin(origins = "*", maxAge = 3600)
 @Slf4j
 @RestController

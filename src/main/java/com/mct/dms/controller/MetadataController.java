@@ -1,9 +1,8 @@
 package com.mct.dms.controller;
 
 
-import com.mct.dms.dto.*;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.MetadataGroup;
+import com.mct.dms.dto.MetadataGroup2DTO;
+import com.mct.dms.dto.MetadataGroupStructuredDTO;
 import com.mct.dms.entities.MetadataValue;
 import com.mct.dms.repositories.MetadataGroupRepo;
 import com.mct.dms.services.MetadaCreateService;
@@ -14,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

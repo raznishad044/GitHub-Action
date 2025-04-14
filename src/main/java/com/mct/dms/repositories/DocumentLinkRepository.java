@@ -1,14 +1,12 @@
 package com.mct.dms.repositories;
 
-import java.util.List;
-
+import com.mct.dms.entities.DocumentLinkEntity;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import com.mct.dms.entities.DocumentLinkEntity;
-
-import io.lettuce.core.dynamic.annotation.Param;
+import java.util.List;
 
 @Repository
 public interface DocumentLinkRepository  extends JpaRepository<DocumentLinkEntity, Long>  {
