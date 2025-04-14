@@ -19,14 +19,14 @@
 package com.mct.dms.services.configurers.implementations;
 
 import com.google.gson.Gson;
-import com.mct.dms.services.configurers.DocumentConfigurer;
-import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
 import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.models.filemodel.Document;
 import com.mct.dms.documentserver.models.filemodel.PermissionModel;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
+import com.mct.dms.services.configurers.DocumentConfigurer;
+import com.mct.dms.services.configurers.wrappers.DefaultDocumentWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;

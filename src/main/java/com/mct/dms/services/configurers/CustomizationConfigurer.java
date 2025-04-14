@@ -18,7 +18,6 @@
 
 package com.mct.dms.services.configurers;
 
-import com.mct.dms.services.configurers.Configurer;
 import com.mct.dms.documentserver.models.configurations.Customization;
 
 public interface CustomizationConfigurer<W> extends Configurer<Customization, W> {

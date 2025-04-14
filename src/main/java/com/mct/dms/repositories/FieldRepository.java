@@ -1,8 +1,7 @@
 package com.mct.dms.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-
 import com.mct.dms.entities.Field;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FieldRepository extends JpaRepository<Field, Long> {
 

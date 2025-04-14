@@ -1,23 +1,14 @@
 package com.mct.dms.controller;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.WatermarkService;
 import jakarta.transaction.Transactional;
-import org.apache.tomcat.util.http.fileupload.disk.DiskFileItemFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -28,7 +19,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.services.WatermarkService;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @RestController
 @RequestMapping("/watermark")

@@ -19,6 +19,7 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
@@ -38,15 +39,15 @@ public class Permission extends AbstractEntity {
     private Boolean review = true;
     private Boolean chat = true;
     private Boolean templates = false;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> reviewGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsViewGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsEditGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsRemoveGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> userInfoGroups;
     private Boolean protect = true;
 

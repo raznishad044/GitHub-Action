@@ -3,11 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import org.hibernate.envers.Audited;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;

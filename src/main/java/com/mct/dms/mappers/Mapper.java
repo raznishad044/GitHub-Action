@@ -18,8 +18,8 @@
 
 package com.mct.dms.mappers;
 
-import com.mct.dms.entities.AbstractEntity;
 import com.mct.dms.documentserver.models.AbstractModel;
+import com.mct.dms.entities.AbstractEntity;
 
 // specify the model mapper functions
 public interface Mapper<E extends AbstractEntity, M extends AbstractModel> {

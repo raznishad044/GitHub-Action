@@ -1,25 +1,22 @@
 package com.mct.dms.services;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.SecureRandom;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import javax.crypto.SecretKey;
-
+import com.mct.dms.dto.DocumentGetDto;
+import com.mct.dms.dto.DocumentRequestDto;
+import com.mct.dms.dto.DocumentSearchDto;
+import com.mct.dms.dto.PermissionResponseDto;
+import com.mct.dms.entities.*;
+import com.mct.dms.enumerator.Roles;
+import com.mct.dms.exceptions.DepartmentNotFoundException;
+import com.mct.dms.exceptions.DuplicateDocumentException;
+import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.*;
+import com.mct.dms.responseDto.DocumentBulkUploadResponse;
+import com.mct.dms.responseDto.DocumentResponseDto;
 import com.mct.dms.responseDto.DocumentUploadResponseDto;
 import com.mct.dms.services.loggedInUserResolver.UserResolverService;
+import com.mct.dms.util.AESFileEncryptionUtil;
+import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,30 +28,18 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.dto.PermissionResponseDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.Roles;
-import com.mct.dms.exceptions.DepartmentNotFoundException;
-import com.mct.dms.exceptions.DuplicateDocumentException;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.responseDto.DocumentBulkUploadResponse;
-import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.util.AESFileEncryptionUtil;
-import com.mct.dms.validators.FileFormatValidator;
-
-import jakarta.transaction.Transactional;
+import javax.crypto.SecretKey;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.SecureRandom;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class DocumentDataWithPermissionService {

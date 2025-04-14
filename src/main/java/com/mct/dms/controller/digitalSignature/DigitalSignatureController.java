@@ -1,5 +1,24 @@
 package com.mct.dms.controller.digitalSignature;
 
+import com.mct.dms.dto.digitalSignature.DigitalSignatureDTO;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.digitalSignture.DigitalDocsSignature;
+import com.mct.dms.services.digitalSignture.DigitalSignatureDocumentService;
+import com.mct.dms.services.digitalSignture.DigitalSignatureService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,35 +27,9 @@ import java.nio.file.StandardOpenOption;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
-import java.util.Optional;
-
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Folder;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.services.digitalSignture.DigitalSignatureDocumentService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
-
-import com.mct.dms.dto.digitalSignature.DigitalSignatureDTO;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.responseDto.DocumentResponseDto;
-import com.mct.dms.services.DocumentDataWithPermissionService;
-import com.mct.dms.services.digitalSignture.ByteArrayMultipartFile;
-import com.mct.dms.services.digitalSignture.DigitalDocsSignature;
-import com.mct.dms.services.digitalSignture.DigitalSignatureService;
 
 
 @RestController

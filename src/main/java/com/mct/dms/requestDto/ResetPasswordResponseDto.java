@@ -1,13 +1,13 @@
 package com.mct.dms.requestDto;
 
-public class ResetPasswordRequestDto {
+public class ResetPasswordResponseDto {
     private String email;
     private String oldPassword;
     private String newPassword;
     private String confirmPassword;
 
     // Default constructor
-    public ResetPasswordRequestDto() {
+    public ResetPasswordResponseDto() {
     }
 
     // Getters and setters

@@ -18,8 +18,6 @@
 
 package com.mct.dms.documentserver.storage;
 
-import org.springframework.stereotype.Component;
-
 // specify the file storage path builder functions
 
 public interface FileStoragePathBuilder {

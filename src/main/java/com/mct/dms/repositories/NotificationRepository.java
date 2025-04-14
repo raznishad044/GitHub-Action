@@ -1,10 +1,9 @@
 package com.mct.dms.repositories;
 
-import java.util.List;
-
+import com.mct.dms.entities.Notification;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.mct.dms.entities.Notification;
+import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 

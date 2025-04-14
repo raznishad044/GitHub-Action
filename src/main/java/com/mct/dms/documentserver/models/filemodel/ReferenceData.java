@@ -18,10 +18,11 @@
 
 package com.mct.dms.documentserver.models.filemodel;
 
-import java.util.HashMap;
-import java.util.Map;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ReferenceData {
     @Autowired

@@ -1,12 +1,10 @@
 package com.mct.dms.repositories;
 
-import com.mct.dms.entities.User;
+import com.mct.dms.entities.AdminRegistration;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.mct.dms.entities.AdminRegistration;
 
 import java.util.Optional;
 

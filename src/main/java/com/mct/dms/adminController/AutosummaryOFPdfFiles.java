@@ -1,10 +1,13 @@
 package com.mct.dms.adminController;
 
-import java.util.Map;
-import java.util.Optional;
-
+import com.mct.dms.AdminServices.SummarizationService;
+import com.mct.dms.AdminServices.TextExtractorService;
+import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.services.AuditLogService;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.mct.dms.AdminServices.SummarizationService;
-import com.mct.dms.AdminServices.TextExtractorService;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.services.AuditLogService;
-
-import lombok.RequiredArgsConstructor;
+import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/extractor")

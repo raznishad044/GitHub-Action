@@ -1,16 +1,11 @@
 package com.mct.dms.controller;
 
 import com.mct.dms.dto.ResetPasswordRequestDto;
+import com.mct.dms.requestDto.ResetPasswordResponseDto;
+import com.mct.dms.services.ResetPasswordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.mct.dms.services.ResetPasswordService;
+import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequestMapping("/reset")
@@ -34,7 +29,7 @@ public class ResetPasswordController {
 //----------------------------------------------------------------------------------------
 // Endpoint to verify old password and update new password
     @PostMapping("/reset-password")
-    public String resetPassword(@RequestBody com.mct.dms.requestDto.ResetPasswordRequestDto resetPasswordRequestDto) {
+    public String resetPassword(@RequestBody ResetPasswordResponseDto resetPasswordRequestDto) {
 
         String email=resetPasswordRequestDto.getEmail();
         String oldPassword=resetPasswordRequestDto.getOldPassword();
