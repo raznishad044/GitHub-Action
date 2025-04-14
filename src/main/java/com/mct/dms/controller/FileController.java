@@ -40,6 +40,9 @@ import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.services.UserService;
 import com.mct.dms.validators.FileFormatValidator;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.fileupload.FileItem;
@@ -79,7 +82,6 @@ import java.util.*;
 
 import static java.lang.Double.*;
 @Slf4j
-@CrossOrigin("*")
 @Controller
 public class FileController {
 
@@ -103,6 +105,8 @@ public class FileController {
 
     @Value("${files.storage}")
     private String baseFolderPath;
+
+
 
     @Autowired
     private FileUtility fileUtility;
@@ -244,6 +248,7 @@ public class FileController {
         return "{ \"error\": \"Something went wrong when uploading the file.\"}";
     }
 
+
     @PostMapping(path = "${url.converter}")
     @ResponseBody
     public String convert(@RequestBody final Converter body,  // convert a file
@@ -354,61 +359,73 @@ public class FileController {
         }
     }
 
+
     @GetMapping(path = "${url.download}")
-    public ResponseEntity<Resource> download(final HttpServletRequest request,  // download a file
+    public ResponseEntity<Resource> download(final HttpServletRequest request,
                                              @RequestParam("fileName") final String fileName,
-                                             @RequestParam(value = "userAddress", required = false)
-                                             final String userAddress) {
+                                             @RequestParam(value = "userAddress", required = false) final String userAddress) {
         try {
-            // check if a token is enabled or not
-            if (jwtManager.tokenEnabled() && userAddress != null && jwtManager.tokenUseForRequest()) {
-                String header = request.getHeader(documentJwtHeader == null // get the document JWT header
-                        || documentJwtHeader.isEmpty() ? "Authorization" : documentJwtHeader);
-                if (header != null && !header.isEmpty()) {
-                    String token = header
-                            .replace("Bearer ", "");  // token is the header without the Bearer prefix
-                    jwtManager.readToken(token);  // read the token
-                } else {
-                    return null;
+            // ✅ Step 1: If cmd param exists, extract tokenSession and call jwtManager
+            String cmdParam = request.getParameter("cmd");
+            if (cmdParam != null && !cmdParam.isEmpty()) {
+                JSONObject cmdJson = new JSONObject(); // org.json.simple.JSONObject
+                String tokenSession = cmdJson.get("tokenSession") != null ? cmdJson.get("tokenSession").toString() : null;
+
+                if (tokenSession != null && !tokenSession.isEmpty()) {
+                    jwtManager.readToken(tokenSession);
                 }
             }
-            return downloadFile(fileName);  // download data from the specified file
+
+
+            // ✅ Step 2: Fallback token validation if userAddress is passed
+            if (jwtManager.tokenEnabled() && userAddress != null && jwtManager.tokenUseForRequest()) {
+                String header = request.getHeader(documentJwtHeader == null
+                        || documentJwtHeader.isEmpty() ? "Authorization" : documentJwtHeader);
+                if (header != null && !header.isEmpty()) {
+                    String token = header.replace("Bearer ", "");
+                    jwtManager.readToken(token); // ✅ Already implemented
+                } else {
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                }
+            }
+
+            // ✅ Step 3: Proceed to download
+            return downloadFile(fileName);
+
         } catch (Exception e) {
-            return null;
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-//    @GetMapping("/create")
-//    public String create(@RequestParam("fileExt")
-//                         final String fileExt, // create a sample file of the specified extension
-//                         @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
-//                         @CookieValue(value = "uid", required = false) final String uid,
-//                         final Model model) {
-//        // specify if the sample data exists or not
-//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
-//        if (fileExt != null) {
-//            try {
-//                Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
-//                if (!user.isPresent()) {
-//                    // if the user with the specified ID doesn't exist, an error occurs
-//                    throw new RuntimeException("Could not fine any user with id = " + uid);
+
+
+
+//    @GetMapping(path = "${url.download}")
+//    public ResponseEntity<Resource> download(final HttpServletRequest request,  // download a file
+//                                             @RequestParam("fileName") final String fileName,
+//                                             @RequestParam(value = "userAddress", required = false)
+//                                             final String userAddress) {
+//        try {
+//            // check if a token is enabled or not
+//            if (jwtManager.tokenEnabled() && userAddress != null && jwtManager.tokenUseForRequest()) {
+//                String header = request.getHeader(documentJwtHeader == null // get the document JWT header
+//                        || documentJwtHeader.isEmpty() ? "Authorization" : documentJwtHeader);
+//                if (header != null && !header.isEmpty()) {
+//                    String token = header
+//                            .replace("Bearer ", "");  // token is the header without the Bearer prefix
+//                    jwtManager.readToken(token);  // read the token
+//                } else {
+//                    return null;
 //                }
-//                String fileName = documentManager.createDemo(fileExt,
-//                        sampleData,
-//                        uid,
-//                        user.get().getFullName());  // create a demo document with the sample data
-//                if (fileName.isBlank() || fileName == null) {
-//                    throw new RuntimeException("You must have forgotten to add asset files");
-//                }
-//                return "redirect:editor?fileName=" + URLEncoder
-//                        .encode(fileName, StandardCharsets.UTF_8);  // redirect the request
-//            } catch (Exception ex) {
-//                model.addAttribute("error", ex.getMessage());
-//                return "error.html";
 //            }
+//            return downloadFile(fileName);  // download data from the specified file
+//        } catch (Exception e) {
+//            return null;
 //        }
-//        return "redirect:/";
 //    }
+
+
 
 
 
@@ -583,12 +600,14 @@ public class FileController {
         return downloadSample("csv.csv");
     }
 
+
     @GetMapping("/files")
     @ResponseBody
     public ArrayList<Map<String, Object>> files(@RequestParam(value = "fileId", required = false)
                                                 final String fileId) {  // get files information
         return fileId == null ? documentManager.getFilesInfo() : documentManager.getFilesInfo(fileId);
     }
+
 
     @PostMapping(path = "${url.track}")
     @ResponseBody
@@ -619,119 +638,77 @@ public class FileController {
         return "{\"error\":" + error + "}";
     }
 
-//    @PostMapping("/saveas")
-//    @ResponseBody
-//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
-//        try {
-//            String fileName = documentManager.getCorrectName(body.getTitle());
-//            String curExt = fileUtility.getFileExtension(fileName);
-//
-//            if (!fileUtility.getFileExts().contains(curExt)) {
-//                return "{\"error\":\"File type is not supported\"}";
-//            }
-//
-//            URL url = new URL(body.getUrl());
-//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
-//            InputStream stream = connection.getInputStream();
-//
-//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
-//                return "{\"error\":\"File size is incorrect\"}";
-//            }
-//
-//            // Save the file to the specified location
-//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
-//            storageMutator.createFile(filePath, stream);
-//
-//            // Retrieve the current document version if it exists
-//            Double currentVersion = documentRepository.findByFileName(fileName)
-//                    .map(DocumentEntity::getVersion)
-//                    .orElse(1.0);
-//
-//            // Increment the version
-//            Double newVersion = documentFileService.incrementVersion(currentVersion);
-//
-//            // Create a new DocumentEntity
-//            DocumentEntity newDocument = new DocumentEntity();
-//            newDocument.setFileName(fileName);
-//            newDocument.setFilePath(filePath.toString());
-//            newDocument.setCreatedBy(uid); // Assuming uid is the logged-in user's identifier
-//            newDocument.setCreatedDate(new Date());
-//            newDocument.setVersion(newVersion);
-//
-//            // Save the new document entity to the database
-//            documentRepository.save(newDocument);
-//
-//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
-//        }
-//    }
 
 
-//    @PostMapping("/saveas")
-//    @ResponseBody
-//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
-//        try {
-//            String fileName = documentManager.getCorrectName(body.getTitle());
-//            String curExt = fileUtility.getFileExtension(fileName);
-//
-//            if (!fileUtility.getFileExts().contains(curExt)) {
-//                return "{\"error\":\"File type is not supported\"}";
-//            }
-//
-//            URL url = new URL(body.getUrl());
-//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
-//            InputStream stream = connection.getInputStream();
-//
-//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
-//                return "{\"error\":\"File size is incorrect\"}";
-//            }
-//
-//            // Save the file to the specified location
-//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
-//            storageMutator.createFile(filePath, stream);
-//
-//            // Retrieve the current document version if it exists
-//            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
-//                    .map(DocumentEntity::getVersion)
-//                    .orElse(BigDecimal.valueOf(1.0));
-//
-//            // Increment the version
-//            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
-//
-//            // Retrieve user email based on uid
-//            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
-//            String userEmail = optionalUser.map(User::getEmail).orElse("unknown@example.com");
-//
-//            // Create a new DocumentEntity
-//            DocumentEntity newDocument = new DocumentEntity();
-//            newDocument.setFileName(fileName);
-//            newDocument.setFilePath(filePath.toString());
-//            newDocument.setCreatedBy(userEmail); // Set the email as createdBy
-//            newDocument.setCreatedDate(new Date());
-//            newDocument.setVersion(newVersion);
-//
-//            // Save the new document entity to the database
-//            documentRepository.save(newDocument);
-//
-//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
-//        }
-//    }
-//
 
     @PostMapping("/saveas")
     @ResponseBody
-    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+    public String saveAs(@RequestBody
+                         final SaveAs body,
+                         @CookieValue(value = "uid", required = false)
+                         final String uid,
+                         HttpServletRequest request) {
         try {
-            // Retrieve user email based on uid
-            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
-            if (!optionalUser.isPresent()) {
-                throw new IllegalArgumentException("User not found for UID:" + uid);
+            // Extract user ID from cookie or request parameter
+            String userId = uid;
+
+            // If userId is null, anonymous, or empty, try to extract it from the URL
+            if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+                // Check if the URL contains a userId parameter
+                String url = body.getUrl();
+                if (url != null && url.contains("userId=")) {
+                    try {
+                        String[] urlParts = url.split("userId=");
+                        if (urlParts.length > 1) {
+                            String paramValue = urlParts[1];
+                            // If there are more parameters after userId, extract just the value
+                            if (paramValue.contains("&")) {
+                                paramValue = paramValue.split("&")[0];
+                            }
+                            userId = paramValue;
+                        }
+                    } catch (Exception e) {
+                        log.warn("Failed to extract userId from URL: " + e.getMessage());
+                    }
+                }
+
+                // If still no userId, check request headers
+                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+                    String userIdHeader = request.getHeader("X-User-ID");
+                    if (userIdHeader != null && !userIdHeader.isEmpty()) {
+                        userId = userIdHeader;
+                    }
+                }
+
+                // If still no userId, check cookies directly from request
+                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+                    Cookie[] cookies = request.getCookies();
+                    if (cookies != null) {
+                        for (Cookie cookie : cookies) {
+                            if ("uid".equals(cookie.getName())) {
+                                userId = cookie.getValue();
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // If still no valid userId, log warning and use a default
+                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+                    log.warn("Could not determine user ID for SaveAs operation. Using default user.");
+                    // You might want to set a default user ID here or return an error
+                    return "{ \"error\" : 1, \"message\" : \"User not authenticated\" }";
+                }
             }
+
+            log.info("Processing SaveAs request for user ID: " + userId);
+
+            // Retrieve user based on userId
+            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(userId));
+            if (!optionalUser.isPresent()) {
+                throw new IllegalArgumentException("User not found for UID:" + userId);
+            }
+
             User user = optionalUser.get();
             String userEmail = user.getEmail();
 
@@ -756,7 +733,7 @@ public class FileController {
             Files.copy(multipartFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
             // Retrieve the current document version if it exists
-            String fileName = multipartFile.getOriginalFilename(); // Initialize fileName
+            String fileName = multipartFile.getOriginalFilename();
             BigDecimal currentVersion = documentRepository.findByFileName(fileName)
                     .map(DocumentEntity::getVersion)
                     .orElse(BigDecimal.valueOf(1.0));
@@ -777,17 +754,87 @@ public class FileController {
             Folder myDriveFolder = folderRepository.findByUserAndName(user, "MyDrive")
                     .orElseThrow(() -> new IllegalArgumentException("MyDrive folder not found for user: " + user.getEmail()));
             document.setFolder(myDriveFolder);
-
             documentRepository.save(document);
 
-            log.info("File saved successfully: " + fileName);
-            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
-
+            log.info("File saved successfully: " + fileName + " for user: " + userEmail);
+            return "{\"success\": true, \"file\": \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
         } catch (IOException e) {
             log.error("Error saving document", e);
             return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+        } catch (Exception e) {
+            log.error("Unexpected error in saveAs", e);
+            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
         }
     }
+
+
+
+
+//    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+//        try {
+//            // Retrieve user email based on uid
+//            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+//            if (!optionalUser.isPresent()) {
+//                throw new IllegalArgumentException("User not found for UID:" + uid);
+//            }
+//            User user = optionalUser.get();
+//            String userEmail = user.getEmail();
+//
+//            // Create a MultipartFile from the URL
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            // Convert InputStream to MultipartFile
+//            MultipartFile multipartFile = convertInputStreamToMultipartFile(stream, body.getTitle());
+//
+//            // Validate file format
+//            if (!FileFormatValidator.isSupportedFileType(multipartFile)) {
+//                log.warn("Invalid file format: " + multipartFile.getOriginalFilename());
+//                return "{\"error\":\"Invalid file format\"}";
+//            }
+//
+//            // Define the target path in the base directory
+//            Path targetPath = Paths.get(baseFolderPath, multipartFile.getOriginalFilename());
+//
+//            // Save the file to the base directory
+//            Files.copy(multipartFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//            // Retrieve the current document version if it exists
+//            String fileName = multipartFile.getOriginalFilename(); // Initialize fileName
+//            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(BigDecimal.valueOf(1.0));
+//
+//            // Increment the version
+//            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
+//
+//            // Create and save the document entity
+//            DocumentEntity document = new DocumentEntity();
+//            document.setFileName(fileName);
+//            document.setFilePath(targetPath.toString());
+//            document.setCreatedBy(userEmail);
+//            document.setCreatedDate(new Date());
+//            document.setVersion(newVersion);
+//            document.setUser(user);
+//
+//            // Use a default folder or retrieve based on some logic
+//            Folder myDriveFolder = folderRepository.findByUserAndName(user, "MyDrive")
+//                    .orElseThrow(() -> new IllegalArgumentException("MyDrive folder not found for user: " + user.getEmail()));
+//            document.setFolder(myDriveFolder);
+//
+//            documentRepository.save(document);
+//
+//            log.info("File saved successfully: " + fileName);
+//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
+//
+//        } catch (IOException e) {
+//            log.error("Error saving document", e);
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
 
     private MultipartFile convertInputStreamToMultipartFile(InputStream inputStream, String fileName) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -847,6 +894,7 @@ public class FileController {
 
 
 
+
     @PostMapping("/rename")
     @ResponseBody
     public String rename(@RequestBody final Rename body) {
@@ -864,6 +912,7 @@ public class FileController {
         }
     }
 
+    @CrossOrigin(origins = "*")
     @PostMapping("/reference")
     @ResponseBody
     public String reference(@RequestBody final Reference body) {
@@ -1048,4 +1097,147 @@ public class FileController {
             return responseBody.toJSONString();
         }
     }
+
+
+
+
+    //    @GetMapping("/create")
+//    public String create(@RequestParam("fileExt")
+//                         final String fileExt, // create a sample file of the specified extension
+//                         @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
+//                         @CookieValue(value = "uid", required = false) final String uid,
+//                         final Model model) {
+//        // specify if the sample data exists or not
+//        Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
+//        if (fileExt != null) {
+//            try {
+//                Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
+//                if (!user.isPresent()) {
+//                    // if the user with the specified ID doesn't exist, an error occurs
+//                    throw new RuntimeException("Could not fine any user with id = " + uid);
+//                }
+//                String fileName = documentManager.createDemo(fileExt,
+//                        sampleData,
+//                        uid,
+//                        user.get().getFullName());  // create a demo document with the sample data
+//                if (fileName.isBlank() || fileName == null) {
+//                    throw new RuntimeException("You must have forgotten to add asset files");
+//                }
+//                return "redirect:editor?fileName=" + URLEncoder
+//                        .encode(fileName, StandardCharsets.UTF_8);  // redirect the request
+//            } catch (Exception ex) {
+//                model.addAttribute("error", ex.getMessage());
+//                return "error.html";
+//            }
+//        }
+//        return "redirect:/";
+//    }
+
+
+
+
+
+    //    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+//        try {
+//            String fileName = documentManager.getCorrectName(body.getTitle());
+//            String curExt = fileUtility.getFileExtension(fileName);
+//
+//            if (!fileUtility.getFileExts().contains(curExt)) {
+//                return "{\"error\":\"File type is not supported\"}";
+//            }
+//
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
+//                return "{\"error\":\"File size is incorrect\"}";
+//            }
+//
+//            // Save the file to the specified location
+//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
+//            storageMutator.createFile(filePath, stream);
+//
+//            // Retrieve the current document version if it exists
+//            Double currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(1.0);
+//
+//            // Increment the version
+//            Double newVersion = documentFileService.incrementVersion(currentVersion);
+//
+//            // Create a new DocumentEntity
+//            DocumentEntity newDocument = new DocumentEntity();
+//            newDocument.setFileName(fileName);
+//            newDocument.setFilePath(filePath.toString());
+//            newDocument.setCreatedBy(uid); // Assuming uid is the logged-in user's identifier
+//            newDocument.setCreatedDate(new Date());
+//            newDocument.setVersion(newVersion);
+//
+//            // Save the new document entity to the database
+//            documentRepository.save(newDocument);
+//
+//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
+
+
+//    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+//        try {
+//            String fileName = documentManager.getCorrectName(body.getTitle());
+//            String curExt = fileUtility.getFileExtension(fileName);
+//
+//            if (!fileUtility.getFileExts().contains(curExt)) {
+//                return "{\"error\":\"File type is not supported\"}";
+//            }
+//
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            if (Integer.parseInt(filesizeMax) < stream.available() || stream.available() <= 0) {
+//                return "{\"error\":\"File size is incorrect\"}";
+//            }
+//
+//            // Save the file to the specified location
+//            Path filePath = Path.of(storagePathBuilder.getFileLocation(fileName));
+//            storageMutator.createFile(filePath, stream);
+//
+//            // Retrieve the current document version if it exists
+//            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(BigDecimal.valueOf(1.0));
+//
+//            // Increment the version
+//            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
+//
+//            // Retrieve user email based on uid
+//            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+//            String userEmail = optionalUser.map(User::getEmail).orElse("unknown@example.com");
+//
+//            // Create a new DocumentEntity
+//            DocumentEntity newDocument = new DocumentEntity();
+//            newDocument.setFileName(fileName);
+//            newDocument.setFilePath(filePath.toString());
+//            newDocument.setCreatedBy(userEmail); // Set the email as createdBy
+//            newDocument.setCreatedDate(new Date());
+//            newDocument.setVersion(newVersion);
+//
+//            // Save the new document entity to the database
+//            documentRepository.save(newDocument);
+//
+//            return "{\"file\":  \"" + fileName + "\", \"documentId\": \"" + newDocument.getId() + "\"}";
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
+//
 }

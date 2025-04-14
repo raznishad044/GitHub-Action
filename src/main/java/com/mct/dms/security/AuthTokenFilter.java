@@ -114,13 +114,13 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-//    @Value("${url.track}")
-//    private String trackUrl;
-//
-//    @Override
-//    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-//        return request.getServletPath().equals(trackUrl);
-//    }
+    @Value("${url.track}")
+    private String trackUrl;
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        return request.getServletPath().equals(trackUrl);
+    }
 
 
     /**
