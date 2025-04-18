@@ -18,6 +18,7 @@
 
 package com.mct.dms.services.configurers.wrappers;
 
+import com.mct.dms.documentserver.models.enums.Mode;
 import com.mct.dms.entities.User;
 import com.mct.dms.documentserver.models.enums.Action;
 import com.mct.dms.documentserver.models.enums.Type;
@@ -37,5 +38,7 @@ public class DefaultFileWrapper {
     private String actionData;
     private Boolean canEdit;
     private Boolean isEnableDirectUrl;
+    private Mode mode; // ✅ Add this line
+    private Boolean directUrl;
     private String filePath; // Add this line
 }

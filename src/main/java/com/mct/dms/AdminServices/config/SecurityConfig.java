@@ -149,7 +149,7 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
-                ,"/editor/**",
+                ,"/editor",
                   "/create", "/create/**","/" ,"/downloadFile/**", "/files",
                 "/config",  "/delete", "/assets", "/reference"
                 ,"/rename" , "/restore","/saveas","/converter"

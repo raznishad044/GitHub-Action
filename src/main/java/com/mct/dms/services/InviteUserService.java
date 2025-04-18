@@ -42,25 +42,12 @@ public class InviteUserService {
 
     private static final Logger log = LoggerFactory.getLogger(InviteUserService.class);
 
-
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
-    private  final AuditLogService auditLogService;
-
-    private  final KeyPairRepository keyPairRepository;
+    private final AuditLogService auditLogService;
+    private final KeyPairRepository keyPairRepository;
     private final ActiveSessionRepository activeSessionRepository;
-
-
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository, ActiveSessionRepository activeSessionRepository) {
-        this.userRepository = userRepository;
-        this.departmentRepository = departmentRepository;
-        this.emailService = emailService;
-        this.auditLogService = auditLogService;
-        this.keyPairRepository = keyPairRepository;
-
-        this.activeSessionRepository = activeSessionRepository;
-    }
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -70,13 +57,15 @@ public class InviteUserService {
 
     @Value("${app.base-url-frontend}")
     private String baseUrlFrontend;
-    @Value("${ad.domain}")
-    private String  adDomain;
 
+    @Value("${ad.domain}")
+    private String adDomain;
+
+    private static final String DEFAULT_EMAIL = "admin@maplecloudtechnologies.com";
 
     @Autowired
     @Qualifier("cacheManager")
-    private CacheManager cacheManager;   // For in-memory caching (e.g., usersWithRoles)
+    private CacheManager cacheManager;
 
     @Autowired
     private PermissionRepo permissionRepository;
@@ -87,19 +76,11 @@ public class InviteUserService {
     @Autowired
     private JavaMailSender javaMailSender;
 
-
     @Autowired
     private GroupRepository groupRepository;
 
-
     @Autowired
     private GroupServices groupServices;
-
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
-
-//    @Autowired
-//    private ActiveSessionRepository activeSessionRepository;
 
     @Autowired
     private PermissionServices permissionService;
@@ -113,8 +94,15 @@ public class InviteUserService {
     @Autowired
     private EmailNotificationService emailNotificationService;
 
-    public Optional<User> findUserById(final Integer id) {
-        return userRepository.findById(id);
+    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService,
+                             AuditLogService auditLogService, KeyPairRepository keyPairRepository,
+                             ActiveSessionRepository activeSessionRepository) {
+        this.userRepository = userRepository;
+        this.departmentRepository = departmentRepository;
+        this.emailService = emailService;
+        this.auditLogService = auditLogService;
+        this.keyPairRepository = keyPairRepository;
+        this.activeSessionRepository = activeSessionRepository;
     }
 
     public InviteUserResponseDto inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
@@ -128,33 +116,29 @@ public class InviteUserService {
 
         for (InviteUserDTO invitation : userInvitations) {
             try {
-                // Check if the email already exists
-                Optional<User> existingUserByEmail = userRepository.findByEmailIgnoreCase(invitation.getEmail());
-                if (existingUserByEmail.isPresent()) {
-                    log.warn("User with email {} is already registered.", invitation.getEmail());
+                if (userRepository.findByEmailIgnoreCase(invitation.getEmail()).isPresent()) {
                     existingEmails.add(invitation.getEmail());
-                    continue; // Skip this invitation
+                    continue;
                 }
 
-                // Check if the adUserPrincipalName already exists
-                Optional<User> existingUserByAdUserPrincipalName = userRepository.findByAdUserPrincipalName(invitation.getAdUserPrincipalName());
-                if (existingUserByAdUserPrincipalName.isPresent()) {
-                    log.warn("User with AD username {} is already registered.", invitation.getAdUserPrincipalName());
+                if (userRepository.findByAdUserPrincipalName(invitation.getAdUserPrincipalName()).isPresent()) {
                     existingAdUserPrincipalNames.add(invitation.getAdUserPrincipalName());
-                    continue; // Skip this invitation
+                    continue;
                 }
 
-                // Check if the userEmail already exists
-                Optional<User> existingUserByUserEmail = userRepository.findByUserEmailIgnoreCase(invitation.getUserEmail());
-                if (existingUserByUserEmail.isPresent()) {
-                    log.warn("User with userEmail {} is already registered.", invitation.getUserEmail());
+                if (userRepository.findByUserEmailIgnoreCase(invitation.getUserEmail()).isPresent()) {
                     existingUserEmails.add(invitation.getUserEmail());
-                    continue; // Skip this invitation
+                    continue;
                 }
 
-                // Create or get group if specified
+//                Group userGroup = null;
+//                if (invitation.getGroupName() != null && !invitation.getGroupName().isEmpty()) {
+//                    userGroup = groupRepository.findGroupByName(invitation.getGroupName())
+//                            .orElseGet(() -> groupRepository.save(new Group(invitation.getGroupName())));
+//                }
+
                 Group userGroup = null;
-                if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
+                if (invitation.getGroupName() != null && !invitation.getGroupName().isEmpty()) {
                     userGroup = groupRepository.findGroupByName(invitation.getGroupName())
                             .orElseGet(() -> {
                                 Group newGroup = new Group();
@@ -163,169 +147,107 @@ public class InviteUserService {
                             });
                 }
 
+
                 User user = processUserInvitation(invitation, userGroup);
                 invitedUsers.add(convertToDTO(user));
 
-                // Fetch the department email of the invited user
-                String departmentEmail = null;
-                if (user.getDepartment() != null) {
-                    departmentEmail = user.getDepartment().getDepartmentEmail();
-                }
-
-                // Send notification email to the department email
-                if (departmentEmail != null && !departmentEmail.isEmpty()) {
-                    String subject = "New User Invitation Notification";
-                    String departmentNotification = senderName + " has invited " + invitation.getEmail() + " to the DMS.";
-                    emailNotificationService.sendEmail(departmentEmail, subject, departmentNotification);
-                    log.info("Notification email sent to department: {}", departmentEmail);
+                if (user.getDepartment() != null && user.getDepartment().getDepartmentEmail() != null) {
+                    emailNotificationService.sendEmail(
+                            user.getDepartment().getDepartmentEmail(),
+                            "New User Invitation Notification",
+                            senderName + " has invited " + invitation.getEmail() + " to the DMS.");
                 }
 
                 auditLogService.logAction("INVITED USERS", "User", user.getId(), currentUser.getEmail());
             } catch (Exception e) {
-                log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
+                log.error("Error processing invitation for {}: {}", invitation.getEmail(), e.getMessage());
             }
         }
 
-        InviteUserResponseDto responseDTO = new InviteUserResponseDto();
-        responseDTO.setSuccessfullyRegisteredUsers(invitedUsers);
-        responseDTO.setExistingEmails(existingEmails);
-        responseDTO.setExistingAdUserPrincipalNames(existingAdUserPrincipalNames);
-        responseDTO.setExistingUserEmails(existingUserEmails);
-
-        return responseDTO;
+        InviteUserResponseDto response = new InviteUserResponseDto();
+        response.setSuccessfullyRegisteredUsers(invitedUsers);
+        response.setExistingEmails(existingEmails);
+        response.setExistingAdUserPrincipalNames(existingAdUserPrincipalNames);
+        response.setExistingUserEmails(existingUserEmails);
+        return response;
     }
 
+    private User processUserInvitation(InviteUserDTO dto, Group group) {
+        validateInputs(dto);
 
+        KeyPair kp = generateRSAKeyPair();
+        String publicKey = Base64.getEncoder().encodeToString(kp.getPublic().getEncoded());
+        String privateKey = Base64.getEncoder().encodeToString(kp.getPrivate().getEncoded());
 
+        User user = createUser(dto.getEmail(), dto.getFullName(), dto.getRole(),
+                new ArrayList<>(), dto.getGroupName(), new ArrayList<>(),
+                new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                false, true, true, false,
+                dto.getAdUserPrincipalName(), dto.getUserEmail());
 
-    private User processUserInvitation(InviteUserDTO invitation, Group userGroup) {
-        validateInputs(invitation);
-
-        // Generate RSA key pair
-        KeyPair keyPair = generateRSAKeyPair();
-        String publicKey = Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded());
-        String privateKey = Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded());
-
-        // Create a new user
-        User user = createUser(
-                invitation.getEmail(),
-                invitation.getFullName(),
-                invitation.getRole(),
-                new ArrayList<>(), // description
-                invitation.getGroupName(),
-                new ArrayList<>(), // reviewGroups
-                new ArrayList<>(), // viewGroups
-                new ArrayList<>(), // editGroups
-                new ArrayList<>(), // removeGroups
-                new ArrayList<>(), // userInfoGroups
-                false, // favoriteDoc
-                false, // chat
-                false, // protect
-                false, // avatar
-                invitation.getAdUserPrincipalName(),
-                invitation.getUserEmail()
-        );
-
-        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
-        if (invitation.getRole() == ERole.SUPER_ADMIN) {
+        if (dto.getRole() == ERole.SUPER_ADMIN) {
             userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
-                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
-
-                // Delete active sessions linked to this user
                 activeSessionRepository.deleteByUserId(defaultUser.getId());
-
-                // Now delete the user
                 userRepository.delete(defaultUser);
-                log.info("Default user deleted successfully.");
             });
         }
 
-        // Set the user's group if provided
-        if (userGroup != null) {
-            user.setGroup(userGroup);
+        if (group != null) {
+            user.setGroup(group);
         }
 
-        // Assign department and configure permissions
-        assignDepartment(user, invitation.getDepartmentName());
-        configureUserPermissions(user, invitation.getGroupName());
+        assignDepartment(user, dto.getDepartmentName());
+        configureUserPermissions(user, dto.getGroupName());
 
-        // Set the password
-        String rawPassword = invitation.getPassword();
-        if (rawPassword == null || rawPassword.isEmpty()) {
-            throw new IllegalArgumentException("Password must be provided for user " + invitation.getEmail());
+        String password = dto.getPassword();
+        if (password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Password must be provided");
         }
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        String hashedPassword = passwordEncoder.encode(rawPassword);
-        user.setPassword(hashedPassword);
 
-        // Save KeyPair entity and user
-        KeyPairEntity keyPairEntity = new KeyPairEntity();
-        keyPairEntity.setPrivateKey(privateKey);
-        keyPairEntity.setPublicKey(publicKey);
-        keyPairEntity.setUserEmail(user.getEmail());
-        keyPairEntity.setUser(user);
-        user.setKeyPair(keyPairEntity);
+        user.setPassword(new BCryptPasswordEncoder().encode(password));
+
+        KeyPairEntity keyEntity = new KeyPairEntity();
+        keyEntity.setPrivateKey(privateKey);
+        keyEntity.setPublicKey(publicKey);
+        keyEntity.setUserEmail(user.getEmail());
+        keyEntity.setUser(user);
+        user.setKeyPair(keyEntity);
 
         user = userRepository.save(user);
-
-        // Create the user's drive folder
         folderService.createMyDriveFolder(user);
-
-        // Send invitation email
         sendInvitationEmail(user.getUserEmail(), user.getFullName());
-
         return user;
     }
 
-    private KeyPair generateRSAKeyPair() {
-        try {
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-            keyPairGenerator.initialize(2048);
-            return keyPairGenerator.generateKeyPair();
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Failed to generate RSA key pair", e);
-        }
-    }
-
-
     private void assignDepartment(User user, String departmentName) {
         if (departmentName != null && !departmentName.trim().isEmpty()) {
-            Department department = departmentRepository.findByDepartmentName(departmentName)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            String.format("Department '%s' not found", departmentName)));
-            user.setDepartment(department);
+            Department dept = departmentRepository.findByDepartmentName(departmentName)
+                    .orElseThrow(() -> new IllegalArgumentException("Department '" + departmentName + "' not found"));
+            user.setDepartment(dept);
         }
     }
 
     private void configureUserPermissions(User user, String groupName) {
         List<String> descriptions = new ArrayList<>();
 
-        // If no group name provided or empty, use default permissions
         if (groupName == null || groupName.trim().isEmpty()) {
             configureDefaultPermissions(user, descriptions);
-            user.setGroup(null);  // Explicitly set group to null
-            user.setDescriptions(descriptions);
-            return;
-        }
-
-        Optional<Group> existingGroup = groupRepository.findGroupByName(groupName);
-
-        if (existingGroup.isPresent()) {
-            // If group exists, configure specific permissions
-            configureGroupSpecificPermissions(user, groupName, descriptions);
-            user.setGroup(existingGroup.get());
-        } else {
-            // If group doesn't exist, use default permissions
-            log.warn("Group '{}' not found. Using default permissions.", groupName);
-            configureDefaultPermissions(user, descriptions);
             user.setGroup(null);
+        } else {
+            Optional<Group> group = groupRepository.findGroupByName(groupName);
+            if (group.isPresent()) {
+                configureGroupSpecificPermissions(user, groupName, descriptions);
+                user.setGroup(group.get());
+            } else {
+                configureDefaultPermissions(user, descriptions);
+                user.setGroup(null);
+            }
         }
-
         user.setDescriptions(descriptions);
     }
 
     private void configureDefaultPermissions(User user, List<String> descriptions) {
-        descriptions.addAll(Arrays.asList(
+        descriptions.addAll(List.of(
                 "Doesn't belong to any group",
                 "Can review all the changes",
                 "Can perform all actions with comments",
@@ -333,24 +255,18 @@ public class InviteUserService {
         ));
         user.setFavorite(null);
         user.setAvatar(false);
-        log.info("Configured default permissions for user: {}", user.getEmail());
     }
 
     private void configureGroupSpecificPermissions(User user, String groupName, List<String> descriptions) {
         switch (groupName.toLowerCase()) {
-            case "group-2":
-                setGroup2Permissions(user, descriptions);
-                break;
-            case "group-3":
-                setGroup3Permissions(user, descriptions);
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid group name: " + groupName);
+            case "group-2" -> setGroup2Permissions(user, descriptions);
+            case "group-3" -> setGroup3Permissions(user, descriptions);
+            default -> throw new IllegalArgumentException("Invalid group name: " + groupName);
         }
     }
 
     private void setGroup2Permissions(User user, List<String> descriptions) {
-        descriptions.addAll(Arrays.asList(
+        descriptions.addAll(List.of(
                 "Belongs to Group2",
                 "Can review own changes and changes by users without groups",
                 "Can view and edit comments from users without groups",
@@ -361,14 +277,24 @@ public class InviteUserService {
     }
 
     private void setGroup3Permissions(User user, List<String> descriptions) {
-        descriptions.addAll(Arrays.asList(
+        descriptions.addAll(List.of(
                 "Belongs to Group3",
-                "Can review changes from Group2",
-                "Can view comments from Group2 and Group3",
-                "Cannot copy, download, or print files"
+                "Has restricted document editing",
+                "Can only comment on assigned documents",
+                "No access to shared folder"
         ));
         user.setFavorite(false);
         user.setAvatar(true);
+    }
+
+    private KeyPair generateRSAKeyPair() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Error generating RSA key", e);
+        }
     }
 
     private User createUser(String email, String fullName, ERole role,
@@ -416,7 +342,7 @@ public class InviteUserService {
         List<Group> commentGroupsRemove = groupServices.createGroups(removeGroups);
         List<Group> usrInfoGroups = groupServices.createGroups(userInfoGroups);
 
-        Permission permission = permissionService.createPermission(
+        Set<Permission>  permission = permissionService.createPermission(
                 groupsReview,
                 commentGroupsView,
                 commentGroupEdit,
@@ -521,10 +447,5 @@ public class InviteUserService {
         System.out.println("Converted user to DTO: " + dto);
         return dto;
     }
-
-
-
-
-
 
 }
