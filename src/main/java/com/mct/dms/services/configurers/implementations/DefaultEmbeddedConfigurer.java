@@ -18,13 +18,12 @@
 
 package com.mct.dms.services.configurers.implementations;
 
-import com.mct.dms.services.configurers.EmbeddedConfigurer;
-import com.mct.dms.services.configurers.wrappers.DefaultEmbeddedWrapper;
 import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.models.configurations.Embedded;
 import com.mct.dms.documentserver.models.enums.ToolbarDocked;
 import com.mct.dms.documentserver.models.enums.Type;
-
+import com.mct.dms.services.configurers.EmbeddedConfigurer;
+import com.mct.dms.services.configurers.wrappers.DefaultEmbeddedWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;

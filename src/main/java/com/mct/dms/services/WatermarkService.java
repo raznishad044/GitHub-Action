@@ -1,9 +1,5 @@
 package com.mct.dms.services;
 
-import java.io.IOException;
-
-import org.springframework.stereotype.Service;
-
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
@@ -15,6 +11,9 @@ import com.itextpdf.kernel.pdf.extgstate.PdfExtGState;
 import com.itextpdf.layout.Canvas;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.VerticalAlignment;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
 @Service
 public class WatermarkService {
 

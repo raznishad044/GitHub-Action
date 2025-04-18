@@ -18,9 +18,9 @@
 
 package com.mct.dms.documentserver.managers.template;
 
+import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.models.enums.DocumentType;
 import com.mct.dms.documentserver.models.filemodel.Template;
-import com.mct.dms.documentserver.managers.document.DocumentManager;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import org.springframework.beans.factory.annotation.Autowired;

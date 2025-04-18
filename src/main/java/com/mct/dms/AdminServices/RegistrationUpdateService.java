@@ -1,15 +1,14 @@
 package com.mct.dms.AdminServices;
 
-import java.util.Optional;
-
+import com.mct.dms.entities.AdminRegistration;
+import com.mct.dms.repositories.AdminRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.repositories.AdminRepository;
+import java.util.Optional;
 
 @Service
 public class RegistrationUpdateService {

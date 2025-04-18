@@ -18,14 +18,6 @@
 
 package com.mct.dms.services;
 
-import java.util.HashSet;
-import java.util.List;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import com.mct.dms.entities.Group;
 import com.mct.dms.entities.Permission;
 import com.mct.dms.repositories.PermissionRepository;
@@ -33,7 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class PermissionServices{
@@ -42,29 +33,27 @@ public class PermissionServices{
     private PermissionRepository permissionRepository;
 
     // create permissions with the specified parameters
-    public Set<Permission> createPermission(final List<Group> reviewGroups,
-                                            final List<Group> commentViewGroups,
-                                            final List<Group> commentEditGroups,
-                                            final List<Group> commentRemoveGroups,
-                                            final List<Group> userInfoGroups,
-                                            final Boolean chat,
-                                            final Boolean protect) {
+    public Permission createPermission(final List<Group> reviewGroups,
+                                       final List<Group> commentViewGroups,
+                                       final List<Group> commentEditGroups,
+                                       final List<Group> commentRemoveGroups,
+                                       final List<Group> userInfoGroups,
+                                       final Boolean chat,
+                                       final Boolean protect) {
 
         Permission permission = new Permission();
         permission.setReviewGroups(reviewGroups);  // define the groups whose changes the user can accept/reject
         permission.setCommentsViewGroups(commentViewGroups);  // defines the groups whose comments the user can view
         permission.setCommentsEditGroups(commentEditGroups);  // defines the groups whose comments the user can edit
-        permission.setCommentsRemoveGroups(commentRemoveGroups);  // defines the groups whose comments the user can remove
+        permission.setCommentsRemoveGroups(commentRemoveGroups);  /* defines the groups
+         whose comments the user can remove */
         permission.setUserInfoGroups(userInfoGroups);
         permission.setChat(chat);
         permission.setProtect(protect);
 
         permissionRepository.save(permission);  // save new permissions
 
-        Set<Permission> permissions = new HashSet<>();
-        permissions.add(permission);
-
-        return permissions;
+        return permission;
     }
 
     // update permissions
@@ -74,4 +63,3 @@ public class PermissionServices{
         return newPermission;
     }
 }
-

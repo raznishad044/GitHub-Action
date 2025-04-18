@@ -1,16 +1,18 @@
 package com.mct.dms.services;
 
-import java.io.UnsupportedEncodingException;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
-import java.util.*;
-
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.Group;
+import com.mct.dms.entities.Permission;
+import com.mct.dms.entities.User;
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
+import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.*;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
 import com.mct.dms.responseDto.InviteUserResponseDto;
 import com.mct.dms.services.loggedInUserResolver.UserResolverService;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,21 +21,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.ERole;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import java.io.UnsupportedEncodingException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
 
 
 @Service

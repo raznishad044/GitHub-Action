@@ -41,13 +41,13 @@ public class Permission extends AbstractEntity {
     private Boolean review = true;
     private Boolean chat = true;
     private Boolean templates = false;
-   @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> reviewGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsViewGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsEditGroups;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> commentsRemoveGroups;
     @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> userInfoGroups;

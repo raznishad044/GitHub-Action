@@ -1,6 +1,5 @@
 package com.mct.dms.controller.digitalSignature;
 
-import com.mct.dms.dto.digitalSignature.DigitalSignatureDTO;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.services.digitalSignture.DigitalSignatureDocumentService;
 import org.springframework.http.HttpStatus;

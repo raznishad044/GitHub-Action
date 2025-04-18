@@ -22,7 +22,6 @@ import com.mct.dms.documentserver.storage.FileStorageMutator;
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
-import com.mct.dms.entities.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
@@ -39,7 +38,10 @@ import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static com.mct.dms.documentserver.util.Constants.KILOBYTE_SIZE;
 

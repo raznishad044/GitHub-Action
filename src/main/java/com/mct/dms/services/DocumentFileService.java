@@ -1,5 +1,22 @@
 package com.mct.dms.services;
 
+import com.mct.dms.dto.DocumentGetDto;
+import com.mct.dms.entities.*;
+import com.mct.dms.impl.EmailServiceImpl;
+import com.mct.dms.repositories.*;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
+import com.mct.dms.validators.FileFormatValidator;
+import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -11,37 +28,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import com.mct.dms.services.loggedInUserResolver.UserResolverService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.DocumentLinkEntity;
-import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.Notification;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.User;
-import com.mct.dms.impl.EmailServiceImpl;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentLinkRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.NotificationRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.validators.FileFormatValidator;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class DocumentFileService {

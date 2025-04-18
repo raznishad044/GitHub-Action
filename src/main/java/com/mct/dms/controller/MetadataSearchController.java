@@ -1,6 +1,5 @@
 package com.mct.dms.controller;
 
-import com.mct.dms.services.EnhancedMetadataService;
 import com.mct.dms.services.MetadataSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

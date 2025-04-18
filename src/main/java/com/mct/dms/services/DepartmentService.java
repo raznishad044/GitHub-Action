@@ -1,17 +1,5 @@
 package com.mct.dms.services;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-
 import com.mct.dms.dto.DepartmentDto;
 import com.mct.dms.dto.DepartmentDtoList;
 import com.mct.dms.dto.UserDto;
@@ -23,8 +11,18 @@ import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
-
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -178,6 +176,7 @@ public class DepartmentService {
             department.setDepartmentName(departmentDto.getDepartmentName());
         }
 
+
         // Update the department head if provided
         if (departmentDto.getDepartmentHead() != null) {
             Optional<User> newDepartmentHead = userRepository.findById(Math.toIntExact(departmentDto.getDepartmentHead()));
@@ -189,8 +188,10 @@ public class DepartmentService {
         }
         // Retrieve the logged-in user's email and set it as modifiedBy
         String loggedInUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        department.setDepartmentEmail(departmentDto.getDepartmentEmail());
         department.setModifiedBy(loggedInUserEmail);
         department.setModifiedDate(new Date());
+
 
         Department updatedDepartment = departmentRepository.save(department);
         auditLogService.logAction("Department updated", "Department", updatedDepartment.getId(), loggedInUserEmail);

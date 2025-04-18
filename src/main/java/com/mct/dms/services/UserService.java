@@ -1,15 +1,12 @@
 package com.mct.dms.services;
 
-import java.io.UnsupportedEncodingException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import com.mct.dms.AdminServices.UserDetailsImpl;
+import com.mct.dms.dto.InviteUserDTO;
+import com.mct.dms.entities.*;
+import com.mct.dms.enumerator.ERole;
+import com.mct.dms.repositories.*;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,26 +17,11 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.dto.InviteUserDTO;
-import com.mct.dms.entities.Department;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.PermissionForDocument;
-import com.mct.dms.entities.User;
-import com.mct.dms.enumerator.ERole;
-import com.mct.dms.repositories.DepartmentRepository;
-import com.mct.dms.repositories.DocumentRepository;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.GroupRepository;
-import com.mct.dms.repositories.PermissionRepo;
-import com.mct.dms.repositories.UserRepository;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.transaction.Transactional;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @Transactional
@@ -63,6 +45,9 @@ public class UserService {
 
     @Autowired
     private JavaMailSender javaMailSender;
+
+    @Autowired
+    private ActiveSessionRepository activeSessionRepository;
 
     @Value("${email.sender.name}")
     private String senderName;
@@ -436,6 +421,8 @@ public class UserService {
             log.info("Removed user as owner from document ID {}", document.getId());
         }
 
+        log.info("Deleting active session for user id: {}", user.getId());
+        activeSessionRepository.deleteByUserId(user.getId());
         // Detach permissions
         List<PermissionForDocument> permissions = permissionRepository.findByUser(user);
         for (PermissionForDocument permission : permissions) {
@@ -463,6 +450,7 @@ public class UserService {
             log.info("Removed user as department head for department ID {}", department.getId());
         }
 
+        documentRepository.nullifyUserInDocuments(user.getId());
         folderRepository.updateUserIdToNull(user.getId());
         log.info("Removed user association from folders.");
 
@@ -636,16 +624,6 @@ public class UserService {
         log.info("User status updated in DB | New active status: " + updatedUser.isActive());
 
         return updatedUser;
-    }
-
-
-
-    public User getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof UserDetailsImpl) {
-            return (User) auth.getPrincipal(); // Or cast to your custom User class
-        }
-        return null;
     }
 }
 

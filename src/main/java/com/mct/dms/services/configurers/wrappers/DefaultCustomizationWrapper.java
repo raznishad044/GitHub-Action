@@ -18,8 +18,8 @@
 
 package com.mct.dms.services.configurers.wrappers;
 
-import com.mct.dms.entities.User;
 import com.mct.dms.documentserver.models.enums.Action;
+import com.mct.dms.entities.User;
 import lombok.Builder;
 import lombok.Getter;
 

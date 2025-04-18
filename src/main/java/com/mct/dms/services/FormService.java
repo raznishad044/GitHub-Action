@@ -1,30 +1,13 @@
 package com.mct.dms.services;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
+import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
+import com.mct.dms.exceptions.DuplicateColumnNameException;
+import com.mct.dms.exceptions.DuplicateFormNameException;
 import com.mct.dms.repositories.*;
+import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,18 +19,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mct.dms.dto.FieldDto;
-import com.mct.dms.dto.FormDto;
-import com.mct.dms.dto.ImageDto;
-import com.mct.dms.dto.SectionDto;
-import com.mct.dms.dto.TableEntityDto;
-import com.mct.dms.dto.TableQuestionDto;
-import com.mct.dms.exceptions.DuplicateColumnNameException;
-import com.mct.dms.exceptions.DuplicateFormNameException;
-import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
-
-import jakarta.annotation.PostConstruct;
-import jakarta.transaction.Transactional;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.*;
+import java.util.Date;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 
 @Service

@@ -1,10 +1,10 @@
 package com.mct.dms.validators;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Configuration
 public class FileFormatValidator {
@@ -36,6 +36,7 @@ public class FileFormatValidator {
         SUPPORTED_FILE_TYPES.put(".jpeg", new String[]{"image/jpeg"});
         SUPPORTED_FILE_TYPES.put(".jpg", new String[]{"image/jpeg"});
         SUPPORTED_FILE_TYPES.put(".png", new String[]{"image/png"});
+
     }
 
     // Method to check if the file type is supported

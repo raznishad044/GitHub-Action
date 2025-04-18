@@ -1,6 +1,9 @@
 package com.mct.dms.services;
 
-import com.mct.dms.entities.*;
+import com.mct.dms.entities.Department;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.PermissionForDocument;
+import com.mct.dms.entities.User;
 import com.mct.dms.enumerator.Roles;
 import com.mct.dms.repositories.DepartmentRepository;
 import com.mct.dms.repositories.DocumentRepository;

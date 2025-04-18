@@ -1,16 +1,15 @@
 package com.mct.dms.services;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
+import com.mct.dms.dto.FolderDto;
+import com.mct.dms.dto.FolderRequest;
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.Folder;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.FolderRepository;
+import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.loggedInUserResolver.UserResolverService;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,16 +18,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import com.mct.dms.dto.FolderDto;
-import com.mct.dms.dto.FolderRequest;
-import com.mct.dms.entities.DocumentEntity;
-import com.mct.dms.entities.Folder;
-import com.mct.dms.entities.User;
-import com.mct.dms.repositories.FolderRepository;
-import com.mct.dms.repositories.UserRepository;
-
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
 @Service
 public class FolderService {
 
