@@ -49,74 +49,70 @@ public class PermissionsMapper extends AbstractMapper<Permission, PermissionMode
                                 .setPostConverter(modelConverter()); // and apply the post converter to it
         }
 
-        @Override
-        void handleSpecificFields(final Permission source,
-                        final PermissionModel destination) { // handle specific
-                destination.setReviewGroups(
-                        Optional.ofNullable(source.getReviewGroups())
-                                .orElse(Collections.emptyList())
-                                .stream()
-                                .map(Group::getName)
-                                .collect(Collectors.toList())
-                );
-
-                // set the commentGroups parameter
-                destination.setCommentGroups(
-                        new CommentGroup(
-                                Optional.ofNullable(source.getCommentsViewGroups())
-                                        .orElse(Collections.emptyList())
-                                        .stream()
-                                        .map(Group::getName)
-                                        .collect(Collectors.toList()),
-                                Optional.ofNullable(source.getCommentsEditGroups())
-                                        .orElse(Collections.emptyList())
-                                        .stream()
-                                        .map(Group::getName)
-                                        .collect(Collectors.toList()),
-                                Optional.ofNullable(source.getCommentsRemoveGroups())
-                                        .orElse(Collections.emptyList())
-                                        .stream()
-                                        .map(Group::getName)
-                                        .collect(Collectors.toList())
-                        )
-                );
-
-                destination.setUserInfoGroups(
-                        Optional.ofNullable(source.getUserInfoGroups())
-                                .orElse(Collections.emptyList())
-                                .stream()
-                                .map(g -> g.getName())
-                                .collect(Collectors.toList())
-                );
-
-        }
-
-
-
 //        @Override
 //        void handleSpecificFields(final Permission source,
-//                                  final PermissionModel destination) { // handle specific
+//                        final PermissionModel destination) { // handle specific
+//                destination.setReviewGroups(
+//                        Optional.ofNullable(source.getReviewGroups())
+//                                .orElse(Collections.emptyList())
+//                                .stream()
+//                                .map(Group::getName)
+//                                .collect(Collectors.toList())
+//                );
 //
-//                destination.setReviewGroups(source.getReviewGroups().stream()
-//                                .map(g -> g.getName())
-//                                .collect(Collectors.toList())); // set the reviewGroups parameter
 //                // set the commentGroups parameter
 //                destination.setCommentGroups(
 //                        new CommentGroup(
-//                                source.getCommentsViewGroups().stream().map(g -> g.getName())
+//                                Optional.ofNullable(source.getCommentsViewGroups())
+//                                        .orElse(Collections.emptyList())
+//                                        .stream()
+//                                        .map(Group::getName)
 //                                        .collect(Collectors.toList()),
-//                                source.getCommentsEditGroups().stream().map(g -> g.getName())
+//                                Optional.ofNullable(source.getCommentsEditGroups())
+//                                        .orElse(Collections.emptyList())
+//                                        .stream()
+//                                        .map(Group::getName)
 //                                        .collect(Collectors.toList()),
-//                                source.getCommentsRemoveGroups().stream().map(g -> g.getName())
-//                                        .collect(Collectors.toList())));
+//                                Optional.ofNullable(source.getCommentsRemoveGroups())
+//                                        .orElse(Collections.emptyList())
+//                                        .stream()
+//                                        .map(Group::getName)
+//                                        .collect(Collectors.toList())
+//                        )
+//                );
 //
-//
-//                destination.setUserInfoGroups(source.getUserInfoGroups().stream()
+//                destination.setUserInfoGroups(
+//                        Optional.ofNullable(source.getUserInfoGroups())
+//                                .orElse(Collections.emptyList())
+//                                .stream()
 //                                .map(g -> g.getName())
-//                                .collect(Collectors.toList()));
+//                                .collect(Collectors.toList())
+//                );
+//
 //        }
 
 
+        @Override
+        void handleSpecificFields(final Permission source,
+                                  final PermissionModel destination) { // handle specific
 
+                destination.setReviewGroups(source.getReviewGroups().stream()
+                                .map(g -> g.getName())
+                                .collect(Collectors.toList())); // set the reviewGroups parameter
+                // set the commentGroups parameter
+                destination.setCommentGroups(
+                        new CommentGroup(
+                                source.getCommentsViewGroups().stream().map(g -> g.getName())
+                                        .collect(Collectors.toList()),
+                                source.getCommentsEditGroups().stream().map(g -> g.getName())
+                                        .collect(Collectors.toList()),
+                                source.getCommentsRemoveGroups().stream().map(g -> g.getName())
+                                        .collect(Collectors.toList())));
+
+
+                destination.setUserInfoGroups(source.getUserInfoGroups().stream()
+                                .map(g -> g.getName())
+                                .collect(Collectors.toList()));
+        }
 
 }
