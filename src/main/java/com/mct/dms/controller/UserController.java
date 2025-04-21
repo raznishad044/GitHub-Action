@@ -10,6 +10,7 @@ import com.mct.dms.responseDto.InviteUserResponseDto;
 import com.mct.dms.services.InviteUserService;
 import com.mct.dms.services.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,26 +71,46 @@ public class UserController {
 
     @GetMapping("/all")
     public ResponseEntity<List<InviteUserDTO>> getAllUsers() {
-        List<InviteUserDTO> users = userService.getAllUsers();
-        return ResponseEntity.ok(users);
+        try {
+            List<InviteUserDTO> users = userService.getAllUsers();
+            return ResponseEntity.ok(users);
+        } catch (Exception e) {
+            log.error("Error fetching all users: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/getAllWithoutPassword")
     public ResponseEntity<List<InviteUserDTO>> getAllUser() {
-        List<InviteUserDTO> users = userService.getAllUsersWithoutSetPassword();
-        return ResponseEntity.ok(users);
+        try {
+            List<InviteUserDTO> users = userService.getAllUsersWithoutSetPassword();
+            return ResponseEntity.ok(users);
+        } catch (Exception e) {
+            log.error("Error fetching users without password: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @PostMapping("/find-by-ids")
     public ResponseEntity<List<User>> findUsersByIds(@RequestBody List<Long> ids) {
-        List<User> users = userService.findUsersByIds(ids);
-        return ResponseEntity.ok(users);
+        try {
+            List<User> users = userService.findUsersByIds(ids);
+            return ResponseEntity.ok(users);
+        } catch (Exception e) {
+            log.error("Error finding users by IDs: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @PutMapping("/update")
     public ResponseEntity<User> updateUser(@RequestBody InviteUserDTO inviteUserDTO) {
-        User updatedUser = userService.updateUserById(inviteUserDTO);
-        return ResponseEntity.ok(updatedUser);
+        try {
+            User updatedUser = userService.updateUserById(inviteUserDTO);
+            return ResponseEntity.ok(updatedUser);
+        } catch (Exception e) {
+            log.error("Error updating user: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/roles")
@@ -141,9 +162,14 @@ public class UserController {
     }
 
     @GetMapping("/{email}")
-    public User getByEmail(@PathVariable String email) {
-        return userService.getByEmail(email);
-
+    public ResponseEntity<User> getByEmail(@PathVariable String email) {
+        try {
+            User user = userService.getByEmail(email);
+            return ResponseEntity.ok(user);
+        } catch (Exception e) {
+            log.error("Error fetching user by email: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @PutMapping("/deActivate/{email}")
@@ -174,17 +200,26 @@ public class UserController {
 
     @PutMapping("/activate")
     public ResponseEntity<?> activateUser(@RequestParam String email) {
-        Optional<User> updatedUser = userService.setActiveTrueForRedirecting(email);
-
-        return updatedUser
-                .map(user -> ResponseEntity.ok("User activated successfully: " + user.getEmail()))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with email: " + email));
+        try {
+            Optional<User> updatedUser = userService.setActiveTrueForRedirecting(email);
+            return updatedUser
+                    .map(user -> ResponseEntity.ok("User activated successfully: " + user.getEmail()))
+                    .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found with email: " + email));
+        } catch (Exception e) {
+            log.error("Error activating user: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected error occurred.");
+        }
     }
 
     @GetMapping("/deactivated")
     public ResponseEntity<List<InviteUserDTO>> getDeactivatedUsers() {
-        List<InviteUserDTO> deactivatedUsers = userService.getDeactivatedUsers();
-        return ResponseEntity.ok(deactivatedUsers);
+        try {
+            List<InviteUserDTO> deactivatedUsers = userService.getDeactivatedUsers();
+            return ResponseEntity.ok(deactivatedUsers);
+        } catch (Exception e) {
+            log.error("Error fetching deactivated users: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @PutMapping("/restore/{email}")
@@ -193,8 +228,11 @@ public class UserController {
             User updatedUser = userService.setActiveTrueByUserEmail(email);
             return ResponseEntity.ok(updatedUser);
         } catch (RuntimeException e) {
+            log.warn("Error restoring user: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (Exception e) {
+            log.error("Unexpected error restoring user: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
-
 }

@@ -8,6 +8,7 @@ import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.dto.UserRequestDTO;
 import com.mct.dms.entities.ActiveSession;
 import com.mct.dms.entities.User;
+import com.mct.dms.entities.UserPassword;
 import com.mct.dms.payload.MessageResponse;
 import com.mct.dms.repositories.ActiveSessionRepository;
 import com.mct.dms.repositories.UserRepository;
@@ -181,9 +182,20 @@ public class AuthController {
 
             User user = userOptional.get();
 
+            UserPassword userPassword = user.getPassword();
+
+            if (userPassword == null) {
+                // Handle password not set for user
+                return null;
+            }
+
+            // Get the actual password string
+            String storedPasswordHash = userPassword.getUserPassword();
+
+
             log.info("🔹 Attempting to authenticate with MySQL for user: {}", loginRequest.getEmail());
 
-            if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+            if (!passwordEncoder.matches(loginRequest.getPassword(), storedPasswordHash)) {
                 log.warn("❌ Incorrect password for MySQL user: {}", loginRequest.getEmail());
                 return null;
             }
@@ -280,24 +292,28 @@ public class AuthController {
     public ResponseEntity<?> logoutUser() {
         String userEmail = "Anonymous";
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken)) {
-            String adUserPrincipalName = authentication.getName();
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated() &&
+                    !(authentication instanceof AnonymousAuthenticationToken)) {
+                String adUserPrincipalName = authentication.getName();
 
-            userEmail = userRepository.findByAdUserPrincipalName(adUserPrincipalName)
-                    .map(User::getEmail)
-                    .orElse("Unknown");
+                userEmail = userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                        .map(User::getEmail)
+                        .orElse("Unknown");
+            }
+
+            auditLogService.logAction("SIGNOUT_USER", "User", null, userEmail);
+
+            ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
+                    .body(new MessageResponse("You've been signed out!"));
+        } catch (Exception e) {
+            log.error("Error during signout: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new MessageResponse("Error: An unexpected error occurred during signout"));
         }
-
-        // Log the sign-out action
-        auditLogService.logAction("SIGNOUT_USER", "User", null, userEmail);
-
-        // Clear the JWT cookie
-        ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
-                .body(new MessageResponse("You've been signed out!"));
     }
 
 

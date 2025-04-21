@@ -23,20 +23,37 @@ public class UnifiedWorkflowController {
 
 
      @PostMapping("/process")
-    public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
-       ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
-        return ResponseEntity.ok(response);
-    }
+     public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
+         try {
+             ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
+             return ResponseEntity.ok(response);
+         } catch (Exception e) {
+             log.error("Error processing workflow: {}", e.getMessage(), e);
+             return ResponseEntity.status(500).body(new ManualWorkflowResponse(false, "Error processing workflow", null));
+         }
+     }
 
-      @PostMapping("/update-status")
-      public ResponseEntity<ManualWorkflowResponse> updateStatus(@RequestBody UnifiedStatusUpdateRequest request) {
-        ManualWorkflowResponse response = unifiedWorkflowService.processStatusUpdate(request);
-        return ResponseEntity.ok(response);
+
+    @PostMapping("/update-status")
+    public ResponseEntity<ManualWorkflowResponse> updateStatus(@RequestBody UnifiedStatusUpdateRequest request) {
+        try {
+            ManualWorkflowResponse response = unifiedWorkflowService.processStatusUpdate(request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error updating status: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(new ManualWorkflowResponse(false, "Error updating status", null));
+        }
     }
 
     @GetMapping("/status")
-    public List<ManualWorkflowStatus> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
-        return unifiedWorkflowService.getWorkflowsByInitiator(initiatedBy);
+    public ResponseEntity<List<ManualWorkflowStatus>> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
+        try {
+            List<ManualWorkflowStatus> workflows = unifiedWorkflowService.getWorkflowsByInitiator(initiatedBy);
+            return ResponseEntity.ok(workflows);
+        } catch (Exception e) {
+            log.error("Error fetching workflows by initiator: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
 }

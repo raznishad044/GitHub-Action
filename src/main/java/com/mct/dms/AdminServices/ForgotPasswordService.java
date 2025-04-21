@@ -1,6 +1,8 @@
 package com.mct.dms.AdminServices;
 
 import com.mct.dms.entities.User;
+import com.mct.dms.entities.UserPassword;
+import com.mct.dms.repositories.UserPasswordRepository;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
 import jakarta.mail.MessagingException;
@@ -35,6 +37,9 @@ public class ForgotPasswordService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private UserPasswordRepository userPasswordRepository;
 
 
     @Value("${email.sender.name}")
@@ -93,8 +98,22 @@ public class ForgotPasswordService {
         Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
-            user.setPassword(passwordEncoder.encode(newPassword));
+
+            UserPassword userPassword = user.getPassword();
+            if (userPassword == null) {
+                userPassword = new UserPassword();
+                userPassword.setUser(user); // Associate with the User
+            }
+
+            userPassword.setUserPassword(passwordEncoder.encode(newPassword));
+
+            userPasswordRepository.save(userPassword);
+
+            user.setPassword(userPassword);
+
+            // Save the User entity
             userRepository.save(user);
+
             auditLogService.logAction("PASSWORD_updated", "User", user.getId(), email);
             return true;
         } else {

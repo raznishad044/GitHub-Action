@@ -9,6 +9,7 @@ import com.mct.dms.services.MetadaCreateService;
 import com.mct.dms.services.MetadataSearchService;
 import com.mct.dms.services.MetadataService;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("/metadata")
 public class MetadataController {
@@ -38,51 +40,35 @@ public class MetadataController {
 
     @PostMapping("/create-group")
     public ResponseEntity<MetadataGroup2DTO> createMetadataGroup(@RequestBody MetadataGroup2DTO requestDTO) {
-        MetadataGroup2DTO createdGroup = metadaCreateService.createMetadataGroup(requestDTO);
-        return ResponseEntity.ok(createdGroup);
+        try {
+            MetadataGroup2DTO createdGroup = metadaCreateService.createMetadataGroup(requestDTO);
+            return ResponseEntity.ok(createdGroup);
+        } catch (Exception e) {
+            log.error("Error creating metadata group: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
-//    @PostMapping("/assign/{documentId}")
-//    public ResponseEntity<Void> addMetadataToDocument(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO requestDTO) {
-//        metadataService.addMetadataToDocument(documentId, requestDTO);
-//        return ResponseEntity.ok().build();
-//    }
-
-//    @GetMapping("/search")
-//    public ResponseEntity<List<DocumentEntity>> searchDocumentsByMetadata(@RequestBody MetadataSearchDTO searchDTO) {
-//        List<DocumentEntity> documents = metadataService.searchDocumentsByMetadata(searchDTO);
-//        return ResponseEntity.ok(documents);
-//    }
-
-//    @PutMapping("/update/{documentId}")
-//    public ResponseEntity<Void> updateDocumentMetadata(@PathVariable Long documentId, @RequestBody MetadataAssignmentDTO updatedMetadata) {
-//        metadataService.updateDocumentMetadata(documentId, updatedMetadata);
-//        return ResponseEntity.ok().build();
-//    }
-
-    /**
-     * Update a metadata value.
-     * @param metadataId Metadata ID to update
-     * @param newValue New value for metadata
-     * @return Response message
-     */
     @PutMapping("/update/{metadataId}")
     public ResponseEntity<String> updateMetadata(@PathVariable Long metadataId, @RequestParam String newValue) {
-        metadataSearchService.updateMetadata(metadataId, newValue);
-        return ResponseEntity.ok("Metadata updated successfully");
+        try {
+            metadataSearchService.updateMetadata(metadataId, newValue);
+            return ResponseEntity.ok("Metadata updated successfully");
+        } catch (Exception e) {
+            log.error("Error updating metadata: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating metadata");
+        }
     }
 
-    /**
-     * Update metadata for a specific document.
-     * @param documentId Document ID
-     * @param metadataId Metadata ID to update
-     * @param newValue New value for metadata
-     * @return Response message
-     */
     @PutMapping("/update/document/{documentId}/{metadataId}")
-    public ResponseEntity<String> updateMetadataForDocument(@PathVariable Long documentId, @PathVariable Long metadataId, @RequestParam String newValue) {
-        metadataSearchService.updateMetadataForDocument(documentId, metadataId, newValue);
-        return ResponseEntity.ok("Metadata for document updated successfully");
+     public ResponseEntity<String> updateMetadataForDocument(@PathVariable Long documentId, @PathVariable Long metadataId, @RequestParam String newValue) {
+        try {
+            metadataSearchService.updateMetadataForDocument(documentId, metadataId, newValue);
+            return ResponseEntity.ok("Metadata for document updated successfully");
+        } catch (Exception e) {
+            log.error("Error updating metadata for document: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating metadata for document");
+        }
     }
 
 
@@ -109,18 +95,25 @@ public class MetadataController {
 
     @GetMapping("/all")
     public ResponseEntity<List<MetadataGroupStructuredDTO>> getAllGroupNames() {
-        return ResponseEntity.ok(metadataService.getAllStructuredMetadataGroups());
+        try {
+            return ResponseEntity.ok(metadataService.getAllStructuredMetadataGroups());
+        } catch (Exception e) {
+            log.error("Error fetching all metadata group names: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
 
-    /**
-     * Get all metadata entries.
-     * @return List of all metadata
-     */
+
     @GetMapping("/groups")
     public ResponseEntity<List<MetadataValue>> getAllMetadata() {
-        List<MetadataValue> metadataList = metadataSearchService.getAllMetadata();
-        return ResponseEntity.ok(metadataList);
+        try {
+            List<MetadataValue> metadataList = metadataSearchService.getAllMetadata();
+            return ResponseEntity.ok(metadataList);
+        } catch (Exception e) {
+            log.error("Error fetching all metadata: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     }

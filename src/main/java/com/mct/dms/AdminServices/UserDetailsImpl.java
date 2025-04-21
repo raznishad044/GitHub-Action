@@ -59,7 +59,7 @@ public class UserDetailsImpl implements UserDetails {
                 user.getId(),
                 user.getAdUserPrincipalName(), // 🔹 Fetch AD username
                 user.getEmail(),
-                user.getPassword(),
+                user.getPassword().getUserPassword(),
                 user.getFullName(),
                 user.isActive(),
                 user,

@@ -1,12 +1,15 @@
 package com.mct.dms.controller;
 
 import com.mct.dms.services.MetadataSearchService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/metaSearch")
 public class MetadataSearchController {
@@ -14,37 +17,40 @@ public class MetadataSearchController {
     @Autowired
     private MetadataSearchService metadataSearchService;
 
-    /**
-     * Search documents and folders by metadata.
-     * @param searchCriteria List of metadata search criteria
-     * @return List of matching documents and folders
-     */
+
     @PostMapping("/docsAndFolder")
     public ResponseEntity<List<Object>> searchByMetadata(@RequestBody List<MetadataSearchService.MetadataSearchCriteria> searchCriteria) {
-        List<Object> results = metadataSearchService.searchByMetadata(searchCriteria);
-        return ResponseEntity.ok(results);
+        try {
+            List<Object> results = metadataSearchService.searchByMetadata(searchCriteria);
+            return ResponseEntity.ok(results);
+        } catch (Exception e) {
+            log.error("Error searching by metadata: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
-    /**
-     * Update a metadata value.
-     * @param metadataId Metadata ID to update
-     * @param newValue New value for metadata
-     * @return Response message
-     */
+
+
     @PutMapping("/update/{metadataId}")
     public ResponseEntity<String> updateMetadata(@PathVariable Long metadataId, @RequestParam String newValue) {
-        metadataSearchService.updateMetadata(metadataId, newValue);
-        return ResponseEntity.ok("Metadata updated successfully");
+        try {
+            metadataSearchService.updateMetadata(metadataId, newValue);
+            return ResponseEntity.ok("Metadata updated successfully");
+        } catch (Exception e) {
+            log.error("Error updating metadata: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating metadata");
+        }
     }
 
-    /**
-     * Delete a metadata entry.
-     * @param metadataId Metadata ID to delete
-     * @return Response message
-     */
+
     @DeleteMapping("/delete/{metadataId}")
     public ResponseEntity<String> deleteMetadata(@PathVariable Long metadataId) {
-        metadataSearchService.deleteMetadata(metadataId);
-        return ResponseEntity.ok("Metadata deleted successfully");
+        try {
+            metadataSearchService.deleteMetadata(metadataId);
+            return ResponseEntity.ok("Metadata deleted successfully");
+        } catch (Exception e) {
+            log.error("Error deleting metadata: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error deleting metadata");
+        }
     }
 }

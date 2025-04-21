@@ -32,9 +32,11 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.dto.*;
+import com.mct.dms.entities.DocumentEditHistory;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentEditHistoryRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.services.DocumentFileService;
@@ -101,6 +103,11 @@ public class FileController {
     @Value("${files.storage}")
     private String baseFolderPath;
 
+    @Value("${files.storage.history}")
+    private String baseFolderPaths;
+
+    @Autowired
+    private DocumentEditHistoryRepository documentEditHistoryRepository;
 
 
     @Autowired
@@ -168,7 +175,7 @@ public class FileController {
     private ResponseEntity<Resource> downloadSample(final String fileName) {
         String serverPath = System.getProperty("user.dir");
         String contentType = "application/octet-stream";
-        String[] fileLocation = new String[] {serverPath, "src", "main", "resources", "assets", "document-templates",
+        String[] fileLocation = new String[]{serverPath, "src", "main", "resources", "assets", "document-templates",
                 "sample", fileName};
         Path filePath = Paths.get(String.join(File.separator, fileLocation));
         Resource resource;
@@ -394,8 +401,6 @@ public class FileController {
     }
 
 
-
-
 //    @GetMapping(path = "${url.download}")
 //    public ResponseEntity<Resource> download(final HttpServletRequest request,  // download a file
 //                                             @RequestParam("fileName") final String fileName,
@@ -419,10 +424,6 @@ public class FileController {
 //            return null;
 //        }
 //    }
-
-
-
-
 
 
     @GetMapping("/create")
@@ -581,12 +582,8 @@ public class FileController {
     }
 
 
-
-
-
     @GetMapping("/assets")
-    public ResponseEntity<Resource> assets(@RequestParam("name")
-                                           final String name) {  // get sample files from the assests
+    public ResponseEntity<Resource> assets(@RequestParam("name") final String name) {  // get sample files from the assests
         return downloadSample(name);
     }
 
@@ -598,8 +595,7 @@ public class FileController {
 
     @GetMapping("/files")
     @ResponseBody
-    public ArrayList<Map<String, Object>> files(@RequestParam(value = "fileId", required = false)
-                                                final String fileId) {  // get files information
+    public ArrayList<Map<String, Object>> files(@RequestParam(value = "fileId", required = false) final String fileId) {  // get files information
         return fileId == null ? documentManager.getFilesInfo() : documentManager.getFilesInfo(fileId);
     }
 
@@ -630,10 +626,131 @@ public class FileController {
 
         int error = callbackHandler.handle(track, fileName);
 
-        return "{\"error\":" + error + "}";
+
+//        if (error == 0) {
+//            Optional<DocumentEntity> optional = documentRepository.findByFileName(fileName);
+//            if (optional.isPresent()) {
+//                DocumentEntity documentEntity = optional.get();
+//
+//                log.info("Current version for {}: {}", fileName, documentEntity.getVersion());
+//
+//                BigDecimal newVersion = documentFileService.incrementVersions(documentEntity.getVersion());
+//
+//                // Save the current document state to history
+//                DocumentEditHistory editHistory = new DocumentEditHistory();
+//                editHistory.setDocument(documentEntity);
+//                editHistory.setVersionHistory(newVersion);
+//                editHistory.setModifiedDate(new Date());
+//                editHistory.setModifiedBy(userAddress);
+//
+//                // Save the document content to a versioned location
+//                //  saveDocumentVersion(fileName, newVersion);
+//
+//                // Log the creation of a new history entry
+//                log.info("Creating new history entry for {}: version {}", fileName, newVersion);
+//                // Update the document entity with the new version
+//             //   documentEntity.setVersion(newVersion);
+//                documentRepository.save(documentEntity);
+//
+//                // Save the edit history to the database
+//                documentEditHistoryRepository.save(editHistory);
+//            }
+//            }
+            return "{\"error\":" + error + "}";
+        }
+
+//
+//    @PostMapping(path = "${url.track}")
+//    @ResponseBody
+//    public String track(final HttpServletRequest request,  // track file changes
+//                        @RequestParam("fileName") final String fileName,
+//                        @RequestParam("userAddress") final String userAddress,
+//                        @RequestBody final Track body) throws IOException {
+//        Track track;
+//        try {
+//            String bodyString = objectMapper
+//                    .writeValueAsString(body);  // write the request body to the object mapper as a string
+//            String header = request.getHeader(documentJwtHeader == null  // get the request header
+//                    || documentJwtHeader.isEmpty() ? "Authorization" : documentJwtHeader);
+//
+//            if (bodyString.isEmpty()) {  // if the request body is empty, an error occurs
+//                throw new RuntimeException("{\"error\":1,\"message\":\"Request payload is empty\"}");
+//            }
+//
+//            JSONObject bodyCheck = jwtManager.parseBody(bodyString, header);  // parse the request body
+//            track = objectMapper.readValue(bodyCheck.toJSONString(), Track.class);  // read the request body
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            return e.getMessage();
+//        }
+//
+//        int error = callbackHandler.handle(track, fileName);
+//
+//
+//        if (error == 0) {
+//            Optional<DocumentEntity> optional = documentRepository.findByFileName(fileName);
+//            if (optional.isPresent()) {
+//                DocumentEntity documentEntity = optional.get();
+//
+//                Path historyDirPath = Paths.get(baseFolderPath, fileName + "-hist");
+//
+//                // Ensure the history directory exists
+//                if (!Files.exists(historyDirPath)) {
+//                    try {
+//                        Files.createDirectories(historyDirPath);
+//                    } catch (IOException e) {
+//                        log.error("Error creating history directory", e);
+//                        return "{\"error\":1,\"message\":\"Failed to create history directory\"}";
+//                    }
+//                }
+//
+//                // Determine the next version number by counting existing directories
+//                long versionCount = Files.list(historyDirPath).filter(Files::isDirectory).count();
+//                long newVersion = versionCount + 1;
+//
+//                // Save the document content to a versioned location
+//                saveDocumentVersion(fileName, newVersion);
+//
+//                // Update the document entity with the new version
+//                documentEntity.setVersion(BigDecimal.valueOf(newVersion));
+//                documentRepository.save(documentEntity);
+//
+//                // Save the edit history to the database
+//                DocumentEditHistory editHistory = new DocumentEditHistory();
+//                editHistory.setDocument(documentEntity);
+//                editHistory.setVersionHistory(BigDecimal.valueOf(newVersion));
+//                editHistory.setModifiedDate(new Date());
+//                editHistory.setModifiedBy(userAddress);
+//                documentEditHistoryRepository.save(editHistory);
+//
+//                log.info("Document version saved: {} version {}", fileName, newVersion);
+//            }
+//        }
+//
+//        return "{\"error\":" + error + "}";
+//    }
+//
+
+
+    private void saveDocumentVersion(String fileName, long version) {
+        try {
+            // Define the path for the versioned document
+            Path versionedPath = Paths.get(baseFolderPaths, fileName + "-hist", String.valueOf(version));
+
+            // Ensure the version directory exists
+            if (!Files.exists(versionedPath)) {
+                Files.createDirectories(versionedPath);
+            }
+
+            // Copy the current document to the versioned path
+            Path currentPath = Paths.get(baseFolderPath, fileName);
+            Files.copy(currentPath, versionedPath.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+
+            log.info("Document version saved: " + versionedPath.toString());
+        } catch (IOException e) {
+            log.error("Error saving document version", e);
+        }
     }
-
-
 
 
     @PostMapping("/saveas")

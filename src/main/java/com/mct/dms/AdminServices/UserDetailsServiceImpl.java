@@ -38,7 +38,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 user.getId(),
                 user.getAdUserPrincipalName(),
                 user.getEmail(),
-                user.getPassword(),
+                user.getPassword().getUserPassword(),
                 user.getFullName(),
                 user.isActive(),
                 user,

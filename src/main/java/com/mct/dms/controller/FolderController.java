@@ -47,27 +47,52 @@ public class FolderController {
 
     @GetMapping("/getById")
     public ResponseEntity<FolderGetDto> getFolderById(@RequestParam Long id) {
-        FolderGetDto folderDto = folderService.findById(id);
-        return ResponseEntity.ok(folderDto);
+        try {
+            FolderGetDto folderDto = folderService.findById(id);
+            return ResponseEntity.ok(folderDto);
+        } catch (EntityNotFoundException e) {
+            log.warn("Folder not found with id: {}", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (Exception e) {
+            log.error("Error fetching folder by id: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/getAll")
-    public List<FolderDto> getAllWithParentAndChild()
-    {
-        List<FolderDto>  folderss=folderService.getAllFolder();
-        return  folderss;
+    public ResponseEntity<List<FolderDto>> getAllWithParentAndChild() {
+        try {
+            List<FolderDto> folders = folderService.getAllFolder();
+            return ResponseEntity.ok(folders);
+        } catch (Exception e) {
+            log.error("Error fetching all folders with parent and child: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/all")
     public ResponseEntity<List<FolderDto>> getAllFolder() {
-        List<FolderDto> folders = folderService.getAllFolders();
-        return ResponseEntity.ok(folders);
+        try {
+            List<FolderDto> folders = folderService.getAllFolders();
+            return ResponseEntity.ok(folders);
+        } catch (Exception e) {
+            log.error("Error fetching all folders: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
      @PutMapping("/{folderId}")
-    public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
-        return ResponseEntity.ok(folderService.updateFolder(folderId, name));
-    }
+     public ResponseEntity<Folder> updateFolder(@PathVariable Long folderId, @RequestParam String name) {
+         try {
+             Folder updatedFolder = folderService.updateFolder(folderId, name);
+             return ResponseEntity.ok(updatedFolder);
+         } catch (EntityNotFoundException e) {
+             log.warn("Folder not found with id: {}", folderId);
+             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+         } catch (Exception e) {
+             log.error("Error updating folder: {}", e.getMessage(), e);
+             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+         }}
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteById(@PathVariable Long id) {
@@ -75,18 +100,25 @@ public class FolderController {
             folderService.deleteFolder(id);
             return ResponseEntity.ok("Folder deleted successfully with id: " + id);
         } catch (EntityNotFoundException e) {
+            log.warn("Folder not found with id: {}", id);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Folder not found with id: " + id);
         } catch (Exception e) {
+            log.error("Error deleting folder: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("An unexpected error occurred: " + e.getMessage());
         }
-      }
+    }
 
       @GetMapping("/getAllWithDocuments")
-      public List<Folder> getAllFolders()
-    {
-        return folderService.getAllFoldersWithDocuments();
-    }
+      public ResponseEntity<List<Folder>> getAllFolders() {
+          try {
+              List<Folder> folders = folderService.getAllFoldersWithDocuments();
+              return ResponseEntity.ok(folders);
+          } catch (Exception e) {
+              log.error("Error fetching all folders with documents: {}", e.getMessage(), e);
+              return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+          }
+      }
 
       @GetMapping("/getWithDocuments")
        public ResponseEntity<?> getFolderByIdWithDocument(@RequestParam Long id) {
@@ -105,46 +137,76 @@ public class FolderController {
 
     @PostMapping("/{id}/archive")
     public ResponseEntity<Void> archiveFolder(@PathVariable Long id) {
-        folderService.archiveFolder(id);
-        return ResponseEntity.noContent().build();
+        try {
+            folderService.archiveFolder(id);
+            return ResponseEntity.noContent().build();
+        } catch (EntityNotFoundException e) {
+            log.warn("Folder not found with id: {}", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            log.error("Error archiving folder: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @PostMapping("/{id}/restore")
     public ResponseEntity<Void> restoreFolder(@PathVariable Long id) {
-        folderService.restoreFolder(id);
-        return ResponseEntity.noContent().build();
+        try {
+            folderService.restoreFolder(id);
+            return ResponseEntity.noContent().build();
+        } catch (EntityNotFoundException e) {
+            log.warn("Folder not found with id: {}", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            log.error("Error restoring folder: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
+
 
     @GetMapping("/archivedFolders")
     public ResponseEntity<List<FolderGetDto>> getArchivedFolders() {
-        return ResponseEntity.ok(folderService.getArchivedFolders());
+        try {
+            List<FolderGetDto> archivedFolders = folderService.getArchivedFolders();
+            return ResponseEntity.ok(archivedFolders);
+        } catch (Exception e) {
+            log.error("Error fetching archived folders: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/archivedFolders/{id}")
     public ResponseEntity<FolderGetDto> getArchivedFolderById(@PathVariable Long id) {
-        return ResponseEntity.ok(folderService.findArchivedById(id));
+        try {
+            FolderGetDto archivedFolder = folderService.findArchivedById(id);
+            return ResponseEntity.ok(archivedFolder);
+        } catch (EntityNotFoundException e) {
+            log.warn("Archived folder not found with id: {}", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (Exception e) {
+            log.error("Error fetching archived folder by id: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
-//    @GetMapping("/user/{userId}")
-//    public ResponseEntity<List<FolderDto>> getFoldersByUserId(@PathVariable Long userId) {
-//        List<FolderDto> folders = folderService.getFoldersByUserId(userId);
-//        return ResponseEntity.ok(folders);
-//    }
 
     @GetMapping("/userAll/{userId}")
     public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable Long userId) {
         log.info("Fetching all folders for user ID: {}", userId);
-
-        List<FolderDto> folders = folderService.getAllFoldersByUserId(userId);
-
-        if (folders.isEmpty()) {
-            log.warn("No folders found for user ID: {}", userId);
-        } else {
-            log.info("Found {} folders for user ID: {}", folders.size(), userId);
+        try {
+            List<FolderDto> folders = folderService.getAllFoldersByUserId(userId);
+            if (folders.isEmpty()) {
+                log.warn("No folders found for user ID: {}", userId);
+            } else {
+                log.info("Found {} folders for user ID: {}", folders.size(), userId);
+            }
+            return ResponseEntity.ok(folders);
+        } catch (Exception e) {
+            log.error("Error fetching folders by user ID: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
-
-        return ResponseEntity.ok(folders);
     }
+
 
     @GetMapping("/user/{userId}/all")
     public ResponseEntity<List<FolderDto>> getAllFoldersByUserId(@PathVariable long userId) {
@@ -152,6 +214,7 @@ public class FolderController {
             List<FolderDto> folderDtos = folderService.getAllFolderBasedUserId(userId);
             return ResponseEntity.ok(folderDtos);
         } catch (Exception e) {
+            log.error("Error fetching all folders by user ID: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(null);
         }
     }
@@ -162,6 +225,7 @@ public class FolderController {
             List<FolderDto> archivedFolders = folderService.getArchivedFoldersByUserId(userId);
             return ResponseEntity.ok(archivedFolders);
         } catch (Exception e) {
+            log.error("Error fetching archived folders by user ID: {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(null);
         }
     }

@@ -1,9 +1,6 @@
 package com.mct.dms.services;
 
-import com.mct.dms.dto.DocumentGetDto;
-import com.mct.dms.dto.DocumentRequestDto;
-import com.mct.dms.dto.DocumentSearchDto;
-import com.mct.dms.dto.PermissionResponseDto;
+import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.Roles;
 import com.mct.dms.exceptions.DepartmentNotFoundException;
@@ -22,21 +19,24 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import javax.crypto.SecretKey;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
+import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -80,9 +80,6 @@ public class DocumentDataWithPermissionService {
 
     @Autowired
     private AuditLogService auditLogService;
-
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;  // Inject RedisTemplate for cache
 
     @Autowired
     private FolderRepository folderRepository;
@@ -787,8 +784,218 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
                 "Document fetched successfully."
         )).collect(Collectors.toList());
     }
-    
 
+
+
+    public Object getDocumentDetails(Long documentId) {
+
+        DocumentHistoryDto latestHistory = getLatestFileHistory(documentId);
+
+        if (latestHistory != null) {
+            return latestHistory;
+        }
+
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        Date date;
+        String dateType;
+        if (document.getModifiedDate() != null) {
+            date = document.getModifiedDate();
+            dateType = "Modified Date";
+        } else {
+            date = document.getCreatedDate();
+            dateType = "Created Date";
+        }
+
+        File file = new File(document.getFilePath());
+        long fileSizes = file.exists() ? file.length() : 0;
+        String ownerEmail = document.getCreatedBy();
+        String readableFileSize = convertToReadableFileSize(fileSizes);
+
+        DocumentDetailsDto documentDetails = new DocumentDetailsDto(document.getFileName(),date, dateType, ownerEmail, readableFileSize);
+
+        return documentDetails;
+    }
+
+//    public DocumentCompositeDto getDocumentDetails(Long documentId) {
+//        // Retrieve document details from MySQL
+//        DocumentEntity document = documentRepository.findById(documentId)
+//                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+//
+//        Date date;
+//        String dateType;
+//        if (document.getModifiedDate() != null) {
+//            date = document.getModifiedDate();
+//            dateType = "Modified Date";
+//        } else {
+//            date = document.getCreatedDate();
+//            dateType = "Created Date";
+//        }
+//
+//        File file = new File(document.getFilePath());
+//        long fileSizes = file.exists() ? file.length() : 0;
+//        String ownerEmail = document.getCreatedBy();
+//        String readableFileSize = convertToReadableFileSize(fileSizes);
+//
+//        DocumentDetailsDto documentDetails = new DocumentDetailsDto(date, dateType, ownerEmail, readableFileSize);
+//
+//        // Retrieve the latest file history from the file system
+//        DocumentHistoryDto latestHistory = getLatestFileHistory(documentId);
+//
+//        // Create and return the composite DTO
+//        return new DocumentCompositeDto(documentDetails, latestHistory);
+//    }
+
+
+
+
+    private String convertToReadableFileSize(long sizeInBytes) {
+        if (sizeInBytes <= 0) return "0 B";
+        final String[] units = new String[]{"B", "KB", "MB", "GB", "TB"};
+        int digitGroups = (int) (Math.log10(sizeInBytes) / Math.log10(1024));
+        return new DecimalFormat("#,##0.#").format(sizeInBytes / Math.pow(1024, digitGroups)) + " " + units[digitGroups];
+    }
+
+    public DocumentHistoryDto getLatestFileHistory(Long documentId) {
+        // Retrieve the document entity using the document ID
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        // Use the file name from the document entity to construct the history folder path
+        String fileName = document.getFileName();
+        Path historyFolderPath = Paths.get(baseFolderPath, fileName + "-hist");
+
+        if (Files.exists(historyFolderPath) && Files.isDirectory(historyFolderPath)) {
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(historyFolderPath)) {
+                Path latestVersionFolder = null;
+                int latestVersionNumber = -1;
+
+                // Identify the latest version folder
+                for (Path versionFolder : stream) {
+                    if (Files.isDirectory(versionFolder)) {
+                        try {
+                            int versionNumber = Integer.parseInt(versionFolder.getFileName().toString());
+                            if (versionNumber > latestVersionNumber) {
+                                latestVersionNumber = versionNumber;
+                                latestVersionFolder = versionFolder;
+                            }
+                        } catch (NumberFormatException e) {
+                            // Skip folders that do not represent a version number
+                            continue;
+                        }
+                    }
+                }
+
+                // Extract information from the latest version folder
+                if (latestVersionFolder != null) {
+                    Path changesFilePath = latestVersionFolder.resolve("changes.json");
+
+                    if (Files.exists(changesFilePath)) {
+                        String jsonContent = new String(Files.readAllBytes(changesFilePath));
+                        JSONObject jsonObject = new JSONObject(jsonContent);
+                        JSONArray changesArray = jsonObject.getJSONArray("changes");
+
+                        if (changesArray.length() > 0) {
+                            JSONObject latestChange = changesArray.getJSONObject(0);
+                            String createdDate = latestChange.getString("created");
+                            JSONObject user = latestChange.getJSONObject("user");
+                            String userName = user.getString("name");
+
+                            return new DocumentHistoryDto(document.getFileName(),createdDate, userName, String.valueOf(latestVersionNumber));
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error reading file history", e);
+            }
+        }
+        return null;
+    }
+
+
+    public DocumentUnifiedDto getDocumentDetail(Long documentId) {
+        DocumentHistoryDto latestHistory = getLatestFileHistory(documentId);
+
+        if (latestHistory != null) {
+            // If history is available, populate the DTO with history data
+            return new DocumentUnifiedDto(
+                    latestHistory.getFileName(),
+                    new Date(), // Assuming the createdDate is a String, convert it to Date if needed
+                    "Modified Date",
+                    convertToReadableFileSize(new File(documentRepository.findById(documentId).get().getFilePath()).length()),
+                    latestHistory.getModifiedBy()// Use userName as modifiedBy
+            );
+        }
+
+        DocumentEntity document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+
+        Date date;
+        String dateType;
+        if (document.getModifiedDate() != null) {
+            date = document.getModifiedDate();
+            dateType = "Modified Date";
+        } else {
+            date = document.getCreatedDate();
+            dateType = "Created Date";
+        }
+
+        File file = new File(document.getFilePath());
+        long fileSizes = file.exists() ? file.length() : 0;
+        String readableFileSize = convertToReadableFileSize(fileSizes);
+
+        // Populate the DTO with document details
+        return new DocumentUnifiedDto(
+                document.getFileName(),
+                date,
+                dateType,
+                readableFileSize,
+                document.getCreatedBy() // Use createdBy
+        );
+    }
+
+//    public List<DocumentHistoryDto> getFileHistory(Long documentId) {
+//
+//        DocumentEntity document = documentRepository.findById(documentId)
+//                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+//
+//        String fileName = document.getFileName();
+//        List<DocumentHistoryDto> fileHistoryList = new ArrayList<>();
+//        Path historyFolderPath = Paths.get(baseFolderPath, fileName + "-hist");
+//
+//        if (Files.exists(historyFolderPath) && Files.isDirectory(historyFolderPath)) {
+//            try (DirectoryStream<Path> stream = Files.newDirectoryStream(historyFolderPath)) {
+//                for (Path versionFolder : stream) {
+//                    if (Files.isDirectory(versionFolder)) {
+//                        String version = versionFolder.getFileName().toString();
+//                        Path changesFilePath = versionFolder.resolve("changes.json");
+//
+//                        if (Files.exists(changesFilePath)) {
+//                            String jsonContent = new String(Files.readAllBytes(changesFilePath));
+//                            JSONObject jsonObject = new JSONObject(jsonContent);
+//                            JSONArray changesArray = jsonObject.getJSONArray("changes");
+//
+//                            for (int i = 0; i < changesArray.length(); i++) {
+//                                JSONObject change = changesArray.getJSONObject(i);
+//                                String createdDate = change.getString("created");
+//                                JSONObject user = change.getJSONObject("user");
+//                                String userName = user.getString("name");
+//
+//                                fileHistoryList.add(new DocumentHistoryDto(createdDate, userName, version));
+//                            }
+//                        }
+//                    }
+//                }
+//            } catch (IOException e) {
+//                throw new RuntimeException("Error reading file history", e);
+//            }
+//        } else {
+//            throw new IllegalArgumentException("History folder not found for file: " + fileName);
+//        }
+//
+//        return fileHistoryList;
+//    }
 
     
 }

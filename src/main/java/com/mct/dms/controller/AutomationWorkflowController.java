@@ -37,14 +37,21 @@ public class AutomationWorkflowController {
             List<AutomationWorkflowTemplateDto> workflowTemplates = automationWorkflowService.getAllWorkflowTemplates();
             return ResponseEntity.ok(workflowTemplates);
         } catch (Exception e) {
+            log.error("Error fetching with all automation workflow templates : {}", e.getMessage(), e);
             return ResponseEntity.status(500).body(null);
         }
     }
 
     @PostMapping("/createTemplate")
     public ResponseEntity<AutomationWorkflowResponse> createWorkflowTemplate(@RequestBody AutomationWorkflowRequest request) {
-        AutomationWorkflowResponse response = automationWorkflowService.createWorkflowTemplate(request);
-        return ResponseEntity.ok(response);
+        try {
+            AutomationWorkflowResponse response = automationWorkflowService.createWorkflowTemplate(request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error creating workflow template: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new AutomationWorkflowResponse("Error: " + e.getMessage(), "Failed"));
+        }
     }
 
     @PostMapping("/assign")
@@ -83,52 +90,96 @@ public class AutomationWorkflowController {
 
     @PostMapping("/handleUserAction")
     public ResponseEntity<AutomaticUserHandleResponse> handleUserAction(@RequestBody AutomationHandleUserActionRequest request) {
-        AutomaticUserHandleResponse response = automationWorkflowService.handleUserAction(request);
-        return ResponseEntity.ok(response);
+        try {
+            AutomaticUserHandleResponse response = automationWorkflowService.handleUserAction(request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error handling user action: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new AutomaticUserHandleResponse(false, "Error: " + e.getMessage(), "Failed"));
+        }
     }
 
- @PutMapping("/edit/{templateId}")
+    @PutMapping("/edit/{templateId}")
     public ResponseEntity<AutomationWorkflowResponse> editWorkflowTemplate(
             @PathVariable Long templateId,
             @RequestBody AutomationWorkflowRequest request) {
-        AutomationWorkflowResponse response = automationWorkflowService.editWorkflowTemplate(templateId, request);
-        return ResponseEntity.ok(response);
+        try {
+            AutomationWorkflowResponse response = automationWorkflowService.editWorkflowTemplate(templateId, request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error editing workflow template: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new AutomationWorkflowResponse("Error: " + e.getMessage(), "Failed"));
+        }
     }
 
     @DeleteMapping("/delete/{templateId}")
     public ResponseEntity<AutomationWorkflowResponse> deleteWorkflowTemplate(@PathVariable Long templateId) {
-        AutomationWorkflowResponse response = automationWorkflowService.deleteWorkflowTemplate(templateId);
-        return ResponseEntity.ok(response);
+        try {
+            AutomationWorkflowResponse response = automationWorkflowService.deleteWorkflowTemplate(templateId);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error deleting workflow template: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new AutomationWorkflowResponse("Error: " + e.getMessage(), "Failed"));
+        }
     }
+
     @GetMapping("/get/{userId}")
     public ResponseEntity<List<UserAssignAutomationDto>> getUserAssignments(@PathVariable Long userId) {
-        List<UserAssignAutomationDto> userAssignments = automationWorkflowService.getUserAssignments(userId);
-        return ResponseEntity.ok(userAssignments);
+        try {
+            List<UserAssignAutomationDto> userAssignments = automationWorkflowService.getUserAssignments(userId);
+            return ResponseEntity.ok(userAssignments);
+        } catch (Exception e) {
+            log.error("Error fetching user assignments: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     //this api for getting data with workflowTemplate and users based on workflowTemplateId
     @GetMapping("/{workflowTemplateId}")
     public ResponseEntity<AutomationWorkflowTemplate> getWorkflowTemplateById(@PathVariable Long workflowTemplateId) {
-        AutomationWorkflowTemplate template = automationWorkflowService.getWorkflowTemplateById(workflowTemplateId);
-        return ResponseEntity.ok(template);
+        try {
+            AutomationWorkflowTemplate template = automationWorkflowService.getWorkflowTemplateById(workflowTemplateId);
+            return ResponseEntity.ok(template);
+        } catch (Exception e) {
+            log.error("Error fetching workflow template by ID: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/count-documents/{workflowTemplateId}")
     public ResponseEntity<Long> countDocumentsUsingWorkflow(@PathVariable Long workflowTemplateId) {
         log.info("Received request to count documents using workflow template ID: {}", workflowTemplateId);
-        long count = automationWorkflowService.countDocumentsUsingWorkflow(workflowTemplateId);
-        return ResponseEntity.ok(count);
+        try {
+            long count = automationWorkflowService.countDocumentsUsingWorkflow(workflowTemplateId);
+            return ResponseEntity.ok(count);
+        } catch (Exception e) {
+            log.error("Error counting documents using workflow template: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/user/{createdBy}")
     public ResponseEntity<List<AutomationWorkflowTemplateDto>> getWorkflowsByCreatedBy(@PathVariable String createdBy) {
-        List<AutomationWorkflowTemplateDto> workflows = automationWorkflowService.getWorkflowsByCreatedBy(createdBy);
-        return ResponseEntity.ok(workflows);
+        try {
+            List<AutomationWorkflowTemplateDto> workflows = automationWorkflowService.getWorkflowsByCreatedBy(createdBy);
+            return ResponseEntity.ok(workflows);
+        } catch (Exception e) {
+            log.error("Error fetching workflows by creator: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/get/status")
-    public List<AutomationWorkflowStatus> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
-        return automationWorkflowService.getWorkflowsByInitiator(initiatedBy);
+    public ResponseEntity<List<AutomationWorkflowStatus>> getWorkflowsByInitiator(@RequestParam String initiatedBy) {
+        try {
+            List<AutomationWorkflowStatus> workflows = automationWorkflowService.getWorkflowsByInitiator(initiatedBy);
+            return ResponseEntity.ok(workflows);
+        } catch (Exception e) {
+            log.error("Error fetching workflows by initiator: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
-
 }

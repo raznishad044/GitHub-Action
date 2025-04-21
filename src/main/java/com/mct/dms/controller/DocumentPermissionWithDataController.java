@@ -86,35 +86,31 @@ public class DocumentPermissionWithDataController {
         }
     }
 
-
     @GetMapping("/download")
     public ResponseEntity<String> downloadDocument(
             @RequestParam("documentId") Long documentId,
             @RequestParam("folderId") Long folderId) {
-
-        // Retrieve document path using documentId
-        Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
-        if (!documentOptional.isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
-        }
-
-        DocumentEntity document = documentOptional.get();
-        Path documentPath = Paths.get(document.getFilePath());
-
-        // Check if the document file exists
-        if (!Files.exists(documentPath)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document file not found.");
-        }
-
-        Optional<Folder> folderOptional = folderRepository.findById(folderId);
-        if (!folderOptional.isPresent()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Destination folder not found.");
-        }
-
-        Folder folder = folderOptional.get();
-        Path destinationPath = Paths.get(folder.getLocalPath(), document.getFileName());
-
         try {
+            Optional<DocumentEntity> documentOptional = documentRepository.findById(documentId);
+            if (!documentOptional.isPresent()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found.");
+            }
+
+            DocumentEntity document = documentOptional.get();
+            Path documentPath = Paths.get(document.getFilePath());
+
+            if (!Files.exists(documentPath)) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document file not found.");
+            }
+
+            Optional<Folder> folderOptional = folderRepository.findById(folderId);
+            if (!folderOptional.isPresent()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Destination folder not found.");
+            }
+
+            Folder folder = folderOptional.get();
+            Path destinationPath = Paths.get(folder.getLocalPath(), document.getFileName());
+
             Files.copy(documentPath, destinationPath);
 
             HttpHeaders headers = new HttpHeaders();
@@ -122,21 +118,26 @@ public class DocumentPermissionWithDataController {
 
             return ResponseEntity.ok("Document downloaded to folder successfully.");
         } catch (IOException e) {
+            log.error("Error downloading document: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error downloading document.");
         }
     }
 
     @GetMapping("/searchByFileName")
     public ResponseEntity<List<DocumentSearchDto>> searchFilesByName(@RequestParam String searchTerm) {
-        List<DocumentSearchDto> results = documentDataWithPermissionService.searchFilesByName(searchTerm);
-        return ResponseEntity.ok(results);
+        try {
+            List<DocumentSearchDto> results = documentDataWithPermissionService.searchFilesByName(searchTerm);
+            return ResponseEntity.ok(results);
+        } catch (Exception e) {
+            log.error("Error searching files by name: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
     @PutMapping("/{documentId}/permissions")
     public ResponseEntity<String> editDocumentPermissions(
             @PathVariable Long documentId,
             @RequestBody DocumentEditPermissionDto request) {
-
         try {
             documentDataWithPermissionService.editDocumentPermissions(
                     documentId,
@@ -147,13 +148,12 @@ public class DocumentPermissionWithDataController {
             );
             return ResponseEntity.ok("Document permissions updated successfully.");
         } catch (IllegalArgumentException e) {
-            // Handle invalid arguments
+            log.warn("Invalid arguments for editing permissions: {}", e.getMessage());
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            // Handle other errors
-            return ResponseEntity.status(500).body("An error occurred while updating permissions.");
+            log.error("Error updating document permissions: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while updating permissions.");
         }
-
     }
 
     @PutMapping("/edit/{id}")
@@ -178,10 +178,15 @@ public class DocumentPermissionWithDataController {
     public ResponseEntity<?> uploadFilesWithPermissions(
             @RequestParam("files") List<MultipartFile> files,
             @RequestParam("folderId") Long folderId) {
-
-        DocumentUploadResponseDto responses = documentDataWithPermissionService.saveFilesWithValidation(files, folderId);
-        return ResponseEntity.ok(responses);
+        try {
+            DocumentUploadResponseDto responses = documentDataWithPermissionService.saveFilesWithValidation(files, folderId);
+            return ResponseEntity.ok(responses);
+        } catch (Exception e) {
+            log.error("Error uploading files with permissions: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading files.");
+        }
     }
+
 
 
     @GetMapping("/by-folder/{folderId}")
@@ -201,22 +206,37 @@ public class DocumentPermissionWithDataController {
 
     @GetMapping("/searchByKeyword")
     public ResponseEntity<List<DocumentSearchDto>> searchDocuments(@RequestParam String keyword) {
-        List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByKeyword(keyword);
-        return ResponseEntity.ok(documents);
+        try {
+            List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByKeyword(keyword);
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            log.error("Error searching documents by keyword: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
     @GetMapping("/searchByVersion")
     public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByVersion(@RequestParam BigDecimal version) {
-        List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByVersion(version);
-        return ResponseEntity.ok(documents);
+        try {
+            List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByVersion(version);
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            log.error("Error searching documents by version: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
     @GetMapping("/searchByDaterange")
     public ResponseEntity<List<DocumentSearchDto>> searchDocumentsByDateRange(
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
-        List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByDateRange(startDate, endDate);
-        return ResponseEntity.ok(documents);
+        try {
+            List<DocumentSearchDto> documents = documentDataWithPermissionService.searchDocumentsByDateRange(startDate, endDate);
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            log.error("Error searching documents by date range: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
     @GetMapping("/{id}/file")
@@ -241,14 +261,24 @@ public class DocumentPermissionWithDataController {
 
     @GetMapping("/documentPermission/{documentId}")
     public ResponseEntity<List<PermissionResponseDto>> getPermissionsByDocumentId(@PathVariable Long documentId) {
-        List<PermissionResponseDto> permissions = documentDataWithPermissionService.getPermissionsByDocumentId(documentId);
-        return ResponseEntity.ok(permissions);
+        try {
+            List<PermissionResponseDto> permissions = documentDataWithPermissionService.getPermissionsByDocumentId(documentId);
+            return ResponseEntity.ok(permissions);
+        } catch (Exception e) {
+            log.error("Error fetching permissions for documentId: {}", documentId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
     @GetMapping("/{documentId}")
     public ResponseEntity<DocumentGetDto> getDocumentById(@PathVariable Long documentId) {
-        DocumentGetDto document = fileService.getDocumentById(documentId);
-        return ResponseEntity.ok(document);
+        try {
+            DocumentGetDto document = fileService.getDocumentById(documentId);
+            return ResponseEntity.ok(document);
+        } catch (Exception e) {
+            log.error("Error fetching document by ID: {}", documentId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
     @GetMapping("/user/{email}")
@@ -277,8 +307,13 @@ public class DocumentPermissionWithDataController {
 
     @GetMapping("/countByDepartment/{departmentId}")
     public ResponseEntity<Long> getDocumentCountByDepartment(@PathVariable Long departmentId) {
-        long count = documentDataWithPermissionService.countDocumentsByDepartment(departmentId);
-        return ResponseEntity.ok(count);
+        try {
+            long count = documentDataWithPermissionService.countDocumentsByDepartment(departmentId);
+            return ResponseEntity.ok(count);
+        } catch (Exception e) {
+            log.error("Error counting documents by department: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(0L);
+        }
     }
 
     @GetMapping("/decrypt/{documentId}")
@@ -362,13 +397,18 @@ public class DocumentPermissionWithDataController {
 
     @GetMapping("/encryption-status/{documentId}")
     public ResponseEntity<Map<String, Object>> getEncryptionStatus(@PathVariable Long documentId) {
-        boolean isEncrypted = documentDataWithPermissionService.isDocumentEncrypted(documentId);
-        
-        Map<String, Object> response = new HashMap<>();
-        response.put("documentId", documentId);
-        response.put("isEncrypted", isEncrypted);
+        try {
+            boolean isEncrypted = documentDataWithPermissionService.isDocumentEncrypted(documentId);
 
-        return ResponseEntity.ok(response);
+            Map<String, Object> response = new HashMap<>();
+            response.put("documentId", documentId);
+            response.put("isEncrypted", isEncrypted);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error fetching encryption status: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyMap());
+        }
     }
 
     private String getLoggedInUserEmail() {
@@ -382,10 +422,81 @@ public class DocumentPermissionWithDataController {
 
     @GetMapping("/user-access/{userId}")
     public ResponseEntity<List<DocumentResponseDto>> getDocumentsByUserAccess(@PathVariable Long userId) {
-        List<DocumentResponseDto> documents = documentDataWithPermissionService.getDocumentsByUserAccess(userId);
-        return ResponseEntity.ok(documents);
+        try {
+            List<DocumentResponseDto> documents = documentDataWithPermissionService.getDocumentsByUserAccess(userId);
+            return ResponseEntity.ok(documents);
+        } catch (Exception e) {
+            log.error("Error fetching documents by user access: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+        }
     }
 
+
+//    @GetMapping(value = "/{documentId}/details", produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<DocumentDetailsDto> getDocumentDetails(@PathVariable Long documentId) {
+//        try {
+//            DocumentDetailsDto documentDetails = documentDataWithPermissionService.getDocumentDetails(documentId);
+//            return ResponseEntity.ok(documentDetails);
+//        } catch (Exception e) {
+//            log.error("Error fetching document details for ID: {}", documentId, e);
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+//        }
+//    }
+
+
+//    @GetMapping("/{documentId}/details")
+//    public ResponseEntity<DocumentCompositeDto> getDocumentDetails(@PathVariable Long documentId) {
+//        try {
+//            DocumentCompositeDto documentDetails = documentDataWithPermissionService.getDocumentDetails(documentId);
+//            return ResponseEntity.ok(documentDetails);
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(null);
+//        } catch (Exception e) {
+//            return ResponseEntity.status(500).body(null);
+//        }
+//    }
+
+
+    @GetMapping("/{documentId}/history")
+    public ResponseEntity<DocumentHistoryDto> getFileHistory(@PathVariable Long documentId) {
+        try {
+            DocumentHistoryDto fileHistory = documentDataWithPermissionService.getLatestFileHistory(documentId);
+            return ResponseEntity.ok(fileHistory);
+        } catch (Exception e) {
+            log.error("Error fetching file history for document ID: {}", documentId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+
+//    @GetMapping("/{documentId}/details")
+//    public ResponseEntity<?> getDocumentDetails(@PathVariable Long documentId) {
+//        try {
+//            Object response = documentDataWithPermissionService.getDocumentDetail(documentId);
+//            if (response instanceof DocumentHistoryDto) {
+//                return ResponseEntity.ok((DocumentHistoryDto) response);
+//            } else if (response instanceof DocumentDetailsDto) {
+//                return ResponseEntity.ok((DocumentDetailsDto) response);
+//            } else {
+//                return ResponseEntity.status(500).body("Unexpected response type");
+//            }
+//        } catch (IllegalArgumentException e) {
+//            return ResponseEntity.badRequest().body(e.getMessage());
+//        } catch (Exception e) {
+//            return ResponseEntity.status(500).body("An error occurred while retrieving document details");
+//        }
+//    }
+
+    @GetMapping("/{documentId}/detail")
+    public ResponseEntity<DocumentUnifiedDto> getDocumentDetail(@PathVariable Long documentId) {
+        try {
+            DocumentUnifiedDto documentDetail = documentDataWithPermissionService.getDocumentDetail(documentId);
+            return ResponseEntity.ok(documentDetail);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
+        }
+    }
 }
 
 

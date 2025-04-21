@@ -2,14 +2,18 @@ package com.mct.dms.services;
 
 import com.mct.dms.dto.ResetPasswordRequestDto;
 import com.mct.dms.entities.User;
+import com.mct.dms.entities.UserPassword;
+import com.mct.dms.repositories.UserPasswordRepository;
 import com.mct.dms.repositories.UserRepository;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class ResetPasswordService {
 
@@ -24,6 +28,9 @@ public class ResetPasswordService {
 
    @Autowired
    public AuditLogService auditLogService;
+
+   @Autowired
+   private UserPasswordRepository userPasswordRepository;
 
     public String generateOtpForEmail(ResetPasswordRequestDto emailRequest) {
         User user = userRepository.getByEmail(emailRequest.getEmail());
@@ -62,32 +69,39 @@ public class ResetPasswordService {
     @Transactional
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
             String confirmPassword) {
-        Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
-        if (!optionalUser.isPresent()) { // Check if the Optional contains a value
-            auditLogService.logAction("Password update failed - Email not found", "User", null, email);
-            return "Email not found!";
+        try {
+            User user = userRepository.findByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+
+            UserPassword userPassword = user.getPassword();
+            if (userPassword == null) {
+                throw new IllegalArgumentException("Password not set for user");
+            }
+            String storedPasswordHash = userPassword.getUserPassword();
+
+            if (!passwordEncoder.matches(oldPassword, storedPasswordHash)) {
+                auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
+                return "Old password is incorrect!";
+            }
+            // Validate new password and confirm password
+            if (!newPassword.equals(confirmPassword)) {
+                auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
+                return "New password and confirm password do not match!";
+            }
+
+            String newPasswordHash = passwordEncoder.encode(newPassword);
+
+            userPassword.setUserPassword(newPasswordHash);
+            userPasswordRepository.save(userPassword);
+            user.setOtp(null); // Clear OTP after successful reset
+            userRepository.save(user);
+            auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
+            return "Password reset successfully!";
+        } catch (Exception e) {
+            // Log the error and return a message
+            log.error("Error occurred during password reset for email {}: {}", email, e.getMessage());
+            return "An error occurred during password reset. Please try again.";
         }
-
-
-        User user = optionalUser.get();
-        // Check if the old password matches the one stored in the database
-        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
-            return "Old password is incorrect!";
-        }
-
-        // Validate new password and confirm password
-        if (!newPassword.equals(confirmPassword)) {
-            auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
-            return "New password and confirm password do not match!";
-        }
-
-        // Encode the new password before saving
-        String encodedPassword = passwordEncoder.encode(newPassword);
-        user.setPassword(encodedPassword); // Store the new encoded password
-        user.setOtp(null); // Clear OTP after successful reset
-        userRepository.save(user);
-        auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
-        return "Password reset successfully!";
     }
 }

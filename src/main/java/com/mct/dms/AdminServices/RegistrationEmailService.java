@@ -2,13 +2,11 @@ package com.mct.dms.AdminServices;
 
 import com.mct.dms.dto.SetPasswordDTO;
 import com.mct.dms.dto.UserRequestDTO;
-import com.mct.dms.entities.AdminRegistration;
-import com.mct.dms.entities.Group;
-import com.mct.dms.entities.Permission;
-import com.mct.dms.entities.User;
+import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.AdminRepository;
 import com.mct.dms.repositories.GroupRepository;
+import com.mct.dms.repositories.UserPasswordRepository;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.services.AuditLogService;
 import com.mct.dms.services.FolderService;
@@ -79,12 +77,15 @@ public class RegistrationEmailService {
     @Autowired
     private FolderService folderService;
 
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
+    @Autowired
+    private UserPasswordRepository userPasswordRepository;
 
+    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
 
 
     @PostConstruct
     public void initializeSuperAdmin() {
+
         if (userRepository.count() ==0) {
             User superAdmin = new User();
             superAdmin.setEmail(DEFAULT_EMAIL);
@@ -92,8 +93,15 @@ public class RegistrationEmailService {
             superAdmin.setRole(ERole.SUPER_ADMIN);
             superAdmin.setActive(true);
             superAdmin.setPasswordRedirect(true);
-            superAdmin.setPassword(passwordEncoder.encode("Admin@123"));
 
+            superAdmin = userRepository.save(superAdmin);
+            UserPassword userPassword= new UserPassword();
+            userPassword.setUserPassword(passwordEncoder.encode("Admin@123"));
+
+            userPassword.setUser(superAdmin);
+
+            userPasswordRepository.save(userPassword);
+            superAdmin.setPassword(userPassword);
             // Set default group and permissions for SUPER_ADMIN
             Group superAdminGroup = groupRepository.findGroupByName("SUPPER_ADMIN_G")
                     .orElseGet(() -> {
@@ -146,9 +154,6 @@ public class RegistrationEmailService {
                     log.warn("Unauthorized attempt to create SUPER_ADMIN by user: {}", loggedInUserEmail);
                     throw new SecurityException("You are not authorized to create a SUPER_ADMIN.");
                 }
-
-
-
 
 
                 Group adminGroup = null;
@@ -325,7 +330,10 @@ public class RegistrationEmailService {
             if (passwordDTO.getPassword().equals(passwordDTO.getConfirmPassword())) {
                 String hashedPassword = hashPassword(passwordDTO.getPassword());
 
-                user.setPassword(hashedPassword);
+                UserPassword userPassword = new UserPassword();
+                userPassword.setUserPassword(hashedPassword);
+                userPassword.setUser(user);
+                userPasswordRepository.save(userPassword);
                 user.setToken(null);
                 user.setSetTokenExpiryDate(null);
                 userRepository.save(user);

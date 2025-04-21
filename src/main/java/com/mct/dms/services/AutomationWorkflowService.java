@@ -829,12 +829,19 @@ public class AutomationWorkflowService {
     }
 
     public AutomationWorkflowResponse deleteWorkflowTemplate(Long templateId) {
-        AutomationWorkflowTemplate template = workflowTemplateRepository.findById(templateId)
-                .orElseThrow(() -> new RuntimeException("Template not found"));
+        // Check if any documents are currently in the workflow
+        boolean hasDocumentsInWorkflow = documentRepository.existsByWorkflowTemplateId(templateId);
 
-        workflowTemplateRepository.delete(template);
-        auditLogService.logAction("Workflow template deleted", "Template", templateId, getLoggedInUserEmail());
-        return new AutomationWorkflowResponse("Workflow template deleted successfully", "Deleted");
+        if (hasDocumentsInWorkflow) {
+            // If documents are found, return a response indicating that deletion is not allowed
+            throw new IllegalStateException("Cannot delete workflow template because documents are currently in the workflow.");
+        }
+
+        // Proceed with deletion if no documents are found
+        workflowTemplateRepository.deleteById(templateId);
+
+        // Return a response indicating successful deletion
+        return new AutomationWorkflowResponse("Workflow template deleted successfully.","Deleted");
     }
 
     public AutomationWorkflowTemplate getWorkflowTemplateById(Long workflowTemplateId) {
