@@ -20,5 +20,4 @@ public class UserPassword {
     private User user;
 
     private String userPassword;
-
 }
