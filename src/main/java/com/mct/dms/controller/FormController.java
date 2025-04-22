@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mct.dms.dto.*;
 import com.mct.dms.entities.*;
 import com.mct.dms.services.FormService;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
-
 @RestController
 @RequestMapping("/form")
 public class FormController {
@@ -40,10 +40,16 @@ public class FormController {
             @RequestParam String digitalSignatureText) {
 
         // Deserialize sections JSON to List<SectionEntity>
-        List<SectionEntity> sections = parseSectionsJson(sectionsJson);
 
-        FormDto formDto = formService.createDynamicForm(formName,description, sections, images,digitalSignatureText);
-        return ResponseEntity.ok(formDto);
+        try {
+            // Deserialize sections JSON to List<SectionEntity>
+            List<SectionEntity> sections = parseSectionsJson(sectionsJson);
+            FormDto formDto = formService.createDynamicForm(formName, description, sections, images, digitalSignatureText);
+            return ResponseEntity.ok(formDto);
+        } catch (Exception e) {
+            logger.error("Error creating dynamic form: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
 
@@ -59,24 +65,34 @@ public class FormController {
 
     @GetMapping("/form/{formId}")
     public ResponseEntity<FormDto> getFormId(@PathVariable Long formId) {
-        Form form = formService.getFormById(formId);
-        FormDto formDto = toFormDto(form); // Convert Form to FormDto
-        return ResponseEntity.ok(formDto);
+        try {
+            Form form = formService.getFormById(formId);
+            FormDto formDto = toFormDto(form); // Convert Form to FormDto
+            return ResponseEntity.ok(formDto);
+        } catch (Exception e) {
+            logger.error("Error fetching form by ID: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(null);
+        }
     }
 
     @GetMapping("/getAll")
     public ResponseEntity<List<FormDto>> getAll() {
-        List<Form> forms = formService.getAll();
-        if (forms == null || forms.isEmpty()) {
-            return ResponseEntity.ok(Collections.emptyList());
+        try {
+            List<Form> forms = formService.getAll();
+            if (forms == null || forms.isEmpty()) {
+                return ResponseEntity.ok(Collections.emptyList());
+            }
+
+            List<FormDto> formDtos = forms.stream()
+                    .filter(Objects::nonNull) // Filter out null entries
+                    .map(this::toFormDto)
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(formDtos);
+        } catch (Exception e) {
+            logger.error("Error fetching all forms: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Collections.emptyList());
         }
-
-        List<FormDto> formDtos = forms.stream()
-                .filter(Objects::nonNull) // Filter out null entries
-                .map(this::toFormDto)
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(formDtos);
     }
 
     private FormDto toFormDto(Form form) {
@@ -217,11 +233,16 @@ public class FormController {
 
     @GetMapping("/{uuid}")
     public ResponseEntity<FormDto> getFormUuid(@PathVariable String uuid) {
-        Form form = formService.getFormByUuid(uuid);
-        FormDto formDto = toFormDto(form); // Convert Form to FormDto
-        return ResponseEntity.ok(formDto);
-
+        try {
+            Form form = formService.getFormByUuid(uuid);
+            FormDto formDto = toFormDto(form);
+            return ResponseEntity.ok(formDto);
+        } catch (Exception e) {
+            logger.error("Error fetching form by UUID: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(null);
+        }
     }
+
 
 
     @GetMapping("/{formId}/columns-with-responses")
@@ -260,8 +281,13 @@ public class FormController {
 
     @GetMapping("/user")
     public ResponseEntity<List<FormDto>> getFormsByCreatedBy(@RequestParam String createdBy) {
-        List<FormDto> forms = formService.getFormsByCreatedBy(createdBy);
-        return ResponseEntity.ok(forms);
+        try {
+            List<FormDto> forms = formService.getFormsByCreatedBy(createdBy);
+            return ResponseEntity.ok(forms);
+        } catch (Exception e) {
+            logger.error("Error fetching forms by creator: {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body(Collections.emptyList());
+        }
     }
 }
 

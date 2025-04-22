@@ -21,29 +21,55 @@ public class DepartmentController {
     @Autowired
     private DepartmentService departmentService;
 
-    @GetMapping("/getAll")
-    public List<DepartmentDtoList> getAllDepartments() {
-        log.info("Received request to fetch all departments.");
-
-        List<DepartmentDtoList> departments = departmentService.getAllDepartments();
-
-        log.info("Successfully fetched {} departments.", departments.size());
-
-        return departments;
+    @PostMapping("/create")
+    public ResponseEntity<List<DepartmentResponseDto>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
+        try {
+            List<Department> departments = departmentService.addDepartmentsInBulk(departmentDtos);
+            List<DepartmentResponseDto> responseDtos = departments.stream().map(department -> new DepartmentResponseDto(
+                    department.getId(),
+                    department.getDepartmentName(),
+                    "Department added successfully",
+                    department.getCreatedBy()
+            )).collect(Collectors.toList());
+            return ResponseEntity.ok(responseDtos);
+        } catch (Exception e) {
+            log.error("Error adding departments in bulk: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
+
+    @GetMapping("/getAll")
+    public ResponseEntity<List<DepartmentDtoList>> getAllDepartments() {
+        log.info("Received request to fetch all departments.");
+        try {
+            List<DepartmentDtoList> departments = departmentService.getAllDepartments();
+            log.info("Successfully fetched {} departments.", departments.size());
+            return ResponseEntity.ok(departments);
+        } catch (Exception e) {
+            log.error("Error fetching departments: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+
     /**
      * Update department
      */
     @PutMapping("/update/{departmentId}")
     public ResponseEntity<DepartmentResponseDto> updateDepartment(@PathVariable Long departmentId, @RequestBody DepartmentDto departmentDto) {
-        Department updatedDepartment = departmentService.updateDepartment(departmentId, departmentDto);
-        DepartmentResponseDto responseDto = new DepartmentResponseDto(
-                updatedDepartment.getId(),
-                updatedDepartment.getDepartmentName(),
-                "Department updated successfully",
-                updatedDepartment.getCreatedBy()
-        );
-        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+        try {
+            Department updatedDepartment = departmentService.updateDepartment(departmentId, departmentDto);
+            DepartmentResponseDto responseDto = new DepartmentResponseDto(
+                    updatedDepartment.getId(),
+                    updatedDepartment.getDepartmentName(),
+                    "Department updated successfully",
+                    updatedDepartment.getCreatedBy()
+            );
+            return ResponseEntity.ok(responseDto);
+        } catch (Exception e) {
+            log.error("Error updating department: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new DepartmentResponseDto(null, null, "Error: " + e.getMessage(), null));
+        }
     }
 
     /**
@@ -51,24 +77,12 @@ public class DepartmentController {
      */
     @DeleteMapping("/delete/{departmentName}")
     public ResponseEntity<String> deleteDepartment(@PathVariable String departmentName) {
-        departmentService.deleteDepartmentDetails(departmentName);
-        return new ResponseEntity<>("Department deleted successfully", HttpStatus.OK);
+        try {
+            departmentService.deleteDepartmentDetails(departmentName);
+            return ResponseEntity.ok("Department deleted successfully");
+        } catch (Exception e) {
+            log.error("Error deleting department: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
+        }
     }
-
-    /**
-     * Add multiple departments in bulk
-     */
-    @PostMapping("/create")
-    public ResponseEntity<List<DepartmentResponseDto>> addDepartmentsInBulk(@RequestBody List<DepartmentDto> departmentDtos) {
-        List<Department> departments = departmentService.addDepartmentsInBulk(departmentDtos);
-        List<DepartmentResponseDto> responseDtos = departments.stream().map(department -> new DepartmentResponseDto(
-                department.getId(),
-                department.getDepartmentName(),
-                "Department added successfully",
-                department.getCreatedBy()
-
-        )).collect(Collectors.toList());
-        return new ResponseEntity<>(responseDtos, HttpStatus.OK);
-    }
-
 }

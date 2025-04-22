@@ -1,0 +1,12 @@
+2025-04-18 10:29:58 [http-nio-8082-exec-20] INFO  - User: Sudhansu | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-18T10:29:58.765750300
+2025-04-18 10:32:11 [http-nio-8082-exec-4] INFO  - User: Sudhansu | Action: Document modified | EntityType: Document | Time: 2025-04-18T10:32:11.987486200
+2025-04-18 10:32:22 [http-nio-8082-exec-2] INFO  - User: Sudhansu | Action: Document modified | EntityType: Document | Time: 2025-04-18T10:32:22.975314700
+2025-04-18 15:00:59 [http-nio-8082-exec-2] INFO  - User: Sudhansu | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-18T15:00:59.603599400
+2025-04-18 15:47:22 [http-nio-8082-exec-10] INFO  - User: Sudhansu | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-18T15:47:22.047639200
+2025-04-18 15:47:58 [http-nio-8082-exec-3] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-18T15:47:58.699552
+2025-04-18 15:49:05 [http-nio-8082-exec-8] INFO  - User: admin@maplecloudtechnologies.com | Action: Workflow template deleted | EntityType: Template | Time: 2025-04-18T15:49:05.662159900
+2025-04-18 16:15:44 [http-nio-8082-exec-2] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-18T16:15:44.912010500
+2025-04-18 16:15:49 [http-nio-8082-exec-3] INFO  - User: Sudhansu | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-18T16:15:49.499725
+2025-04-18 16:20:28 [http-nio-8082-exec-4] INFO  - User: Sudhansu | Action: DELETE_USER | EntityType: User | Time: 2025-04-18T16:20:28.277845100
+2025-04-18 16:38:15 [http-nio-8082-exec-3] INFO  - User: Sudhansu | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-18T16:38:15.251552300
+2025-04-18 17:41:12 [http-nio-8082-exec-11] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-18T17:41:12.136809800

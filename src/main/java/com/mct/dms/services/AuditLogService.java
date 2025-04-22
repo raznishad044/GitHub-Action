@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+import com.mct.dms.entities.AuditFileLogger;
 import com.mct.dms.entities.AuditLog;
 import com.mct.dms.repositories.AuditLogRepository;
 import com.mct.dms.responseDto.AuditLogResponseDto;
@@ -10,6 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -31,6 +33,10 @@ public class AuditLogService {
         log.setUserEmail(userEmail);
         log.setTimestamp(new Date());
         auditLogRepository.save(log);
+        String fileMessage = String.format("User: %s | Action: %s | EntityType: %s | Time: %s",
+                userEmail, action, entityType, LocalDateTime.now());
+        AuditFileLogger.log(fileMessage);
+
     }
 
     public List<AuditLogResponseDto> getLogsByEntityType(String entityType) {

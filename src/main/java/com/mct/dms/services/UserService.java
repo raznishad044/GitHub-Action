@@ -10,13 +10,12 @@ import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.CacheManager;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.io.UnsupportedEncodingException;
@@ -33,9 +32,6 @@ public class UserService {
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
 
-    @Autowired
-    @Qualifier("cacheManager")
-    private CacheManager cacheManager;   // For in-memory caching (e.g., usersWithRoles)
 
     @Autowired
     private PermissionRepo permissionRepository;
@@ -55,6 +51,8 @@ public class UserService {
     @Value("${email.sender.address}")
     private String senderEmail;
 
+    @Autowired
+    private UserPasswordRepository userPasswordRepository;
 
     @Autowired
     private GroupRepository groupRepository;
@@ -139,7 +137,26 @@ public class UserService {
         user.setCreatedBy(getLoggedInUserEmail());
     log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
         user = userRepository.save(user);
-        sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
+
+       String rawPassword = invitation.getPassword();
+       if (rawPassword == null || rawPassword.isEmpty()) {
+           throw new IllegalArgumentException("Password must be provided for user " + invitation.getEmail());
+       }
+       BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+       String hashedPassword = passwordEncoder.encode(rawPassword);
+
+       UserPassword userPassword = new UserPassword();
+       userPassword.setUser(user); // Set the reference to the saved User
+       userPassword.setUserPassword(hashedPassword);
+
+       // Save the UserPassword entity
+       userPasswordRepository.save(userPassword);
+
+       // Associate the UserPassword with the User
+       user.setPassword(userPassword);
+
+       userRepository.save(user);
+       sendInvitationEmail(user.getEmail(), user.getFullName(), user.getToken());
         return user;
     }
 

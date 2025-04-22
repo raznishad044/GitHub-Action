@@ -155,5 +155,7 @@ List<DocumentEntity> findDocumentsForUser(@Param("userEmail") String userEmail,
     @Query("UPDATE DocumentEntity d SET d.user = null WHERE d.user.id = :userId")
     void nullifyUserInDocuments(@Param("userId") Long userId);
 
+    boolean existsByWorkflowTemplateId(Long templateId);
+
 }
 

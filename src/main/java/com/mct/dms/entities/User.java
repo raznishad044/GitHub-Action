@@ -34,7 +34,7 @@ public class  User extends AbstractEntity {
     private String username;
 
     private String fullName;
-//    private String username;
+
 
     @Column(name = "active")
     private boolean active;
@@ -56,7 +56,9 @@ public class  User extends AbstractEntity {
 
     private String token;
 
-    private String password;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "password_id", referencedColumnName = "id")
+    private UserPassword password;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
@@ -104,7 +106,7 @@ public class  User extends AbstractEntity {
     private KeyPairEntity keyPair;
 
     @Column(unique = true, nullable = true)
-    private String adUserPrincipalName;  // NEW COLUMN for AD username (e.g., "rajkumar@maple.com")
+    private String adUserPrincipalName;
 
 
     private boolean passwordRedirect=true;

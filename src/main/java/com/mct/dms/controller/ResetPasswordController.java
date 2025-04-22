@@ -13,21 +13,28 @@ public class ResetPasswordController {
 
     @Autowired
     private ResetPasswordService resetPasswordService;
-// Endpoint to generate OTP and send it to email
+
     @PostMapping("/send-otp")
     public String forgotPassword(@RequestBody ResetPasswordRequestDto emailRequest) {
-        return resetPasswordService.generateOtpForEmail(emailRequest);
+        try {
+            return resetPasswordService.generateOtpForEmail(emailRequest);
+        } catch (Exception e) {
+            log.error("Error sending OTP for email: {}", emailRequest.getEmail(), e);
+            return "An error occurred while sending OTP. Please try again.";
+        }
     }
 
-//----------------------------------------------------------------------------------------
-// Endpoint to verify OTP
+
     @PostMapping("/verify-otp/{email}")
     public String verifyOtp(@PathVariable String email, @RequestParam Long otp) {
-        return resetPasswordService.verifyOtp(email, otp);
+        try {
+            return resetPasswordService.verifyOtp(email, otp);
+        } catch (Exception e) {
+            log.error("Error verifying OTP for email: {}", email, e);
+            return "An error occurred during OTP verification. Please try again.";
+        }
     }
 
-//----------------------------------------------------------------------------------------
-// Endpoint to verify old password and update new password
     @PostMapping("/reset-password")
     public String resetPassword(@RequestBody ResetPasswordResponseDto resetPasswordRequestDto) {
 

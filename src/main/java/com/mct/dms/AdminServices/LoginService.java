@@ -3,6 +3,7 @@ package com.mct.dms.AdminServices;
 import com.mct.dms.dto.LoginRequestDTO;
 import com.mct.dms.dto.LoginResponse;
 import com.mct.dms.entities.User;
+import com.mct.dms.entities.UserPassword;
 import com.mct.dms.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,8 +30,20 @@ public class LoginService {
         if (optionalUser.isPresent()) {
             registrationEntity = optionalUser.get();
 
-            // Validate password using password encoder
-            boolean isPasswordValid = passwordEncoder.matches(loginRequestDTO.getPassword(), registrationEntity.getPassword());
+
+            User user = optionalUser.get();
+
+            // Get the UserPassword object
+            UserPassword userPassword = user.getPassword();
+
+            if (userPassword == null) {
+                throw new IllegalArgumentException("Password not set for user");
+            }
+
+            // Get the actual password string
+            String storedPasswordHash = userPassword.getUserPassword();
+
+            boolean isPasswordValid = passwordEncoder.matches(loginRequestDTO.getPassword(), storedPasswordHash);
 
             if (isPasswordValid) {
                 msg = "Login success";

@@ -4,6 +4,7 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
 import com.mct.dms.services.DocumentDeliveryService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -21,6 +22,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/delivery")
 public class DocumentDeliveryController {
@@ -34,7 +36,6 @@ public class DocumentDeliveryController {
 
     @Value("${app.base-url-backend}")
     private String baseUrl;
-
 
 
     @PostMapping("/send")
@@ -51,31 +52,38 @@ public class DocumentDeliveryController {
             documentDeliveryService.sendDocuments(documentIds, recipientEmails, subject, message, senderName, companyName);
             return ResponseEntity.ok("Document sent successfully to all receipients");
         } catch (Exception e) {
+            log.error("Error sending for document with email  : {}", e.getMessage(), e);
             return ResponseEntity.status(500).body("Error sending document: " + e.getMessage());
         }
     }
 
     @GetMapping("/{documentId}/download")
-    public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) throws IOException {
-        DocumentEntity documentEntity = documentRepository.findById(documentId)
-                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+    public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) {
+        try {
+            DocumentEntity documentEntity = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-        String documentPath = documentEntity.getFilePath();
-        if (documentPath == null || documentPath.isEmpty()) {
-            throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+            String documentPath = documentEntity.getFilePath();
+            if (documentPath == null || documentPath.isEmpty()) {
+                throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
+            }
+
+            File file = new File(documentPath);
+            if (!file.exists()) {
+                throw new IllegalArgumentException("File does not exist at path: " + documentPath);
+            }
+            InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline;filename=" + file.getName())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .contentLength(file.length())
+                    .body(resource);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
         }
-
-        File file = new File(documentPath);
-        if (!file.exists()) {
-            throw new IllegalArgumentException("File does not exist at path: " + documentPath);
-        }
-        InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline;filename=" + file.getName())
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(file.length())
-                .body(resource);
     }
 
     @GetMapping("/{documentId}/link")
@@ -115,60 +123,88 @@ public class DocumentDeliveryController {
     }
 
     @GetMapping("/temp/{fileName}")
-    public ResponseEntity<InputStreamResource> downloadTempDocument(@PathVariable String fileName) throws IOException {
-        File tempFile = new File(System.getProperty("java.io.tmpdir"), fileName);
-        if (!tempFile.exists()) {
-            throw new IllegalArgumentException("File does not exist at path: " + tempFile.getPath());
+    public ResponseEntity<InputStreamResource> downloadTempDocument(@PathVariable String fileName) {
+        try {
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), fileName);
+            if (!tempFile.exists()) {
+                throw new IllegalArgumentException("File does not exist at path: " + tempFile.getPath());
+            }
+
+            InputStreamResource resource = new InputStreamResource(new FileInputStream(tempFile));
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=" + tempFile.getName())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .contentLength(tempFile.length())
+                    .body(resource);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
         }
-
-        InputStreamResource resource = new InputStreamResource(new FileInputStream(tempFile));
-
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=" + tempFile.getName())
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .contentLength(tempFile.length())
-                .body(resource);
     }
 
 
     @GetMapping("/generate-direct-download-link/{documentId}")
-    public ResponseEntity<String> generateDirectDownloadLink(@PathVariable Long documentId) throws IOException {
-        String downloadLink = documentDeliveryService.generateDirectDownloadLink(documentId);
-        return ResponseEntity.ok(downloadLink);
+    public ResponseEntity<String> generateDirectDownloadLink(@PathVariable Long documentId) {
+        try {
+            String downloadLink = documentDeliveryService.generateDirectDownloadLink(documentId);
+            return ResponseEntity.ok(downloadLink);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error generating direct download link: " + e.getMessage());
+        }
     }
+
 
     @PostMapping("/send-download-link/{documentId}")
     public ResponseEntity<String> sendDownloadLink(@PathVariable Long documentId, @RequestParam String email) {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
+        try {
+            DocumentEntity document = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        String downloadLink = baseUrl + "/delivery/download/" + documentId;
-        documentDeliveryService.sendDownloadLink(email, downloadLink);
+            String downloadLink = baseUrl + "/delivery/download/" + documentId;
+            documentDeliveryService.sendDownloadLink(email, downloadLink);
 
-        return ResponseEntity.ok("Download link sent to " + email);
+            return ResponseEntity.ok("Download link sent to " + email);
+        } catch (Exception e) {
+            log.error("Error sending download link to email : {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body("Error sending download link: " + e.getMessage());
+        }
     }
 
     // 2️⃣ Download File with Token
     @GetMapping("/download/{documentId}")
-    public ResponseEntity<Resource> downloadFile(@PathVariable Long documentId) throws MalformedURLException {
-        DocumentEntity document = documentRepository.findById(documentId)
-                .orElseThrow(() -> new RuntimeException("Document not found"));
+    public ResponseEntity<Resource> downloadFile(@PathVariable Long documentId) {
+        try {
+            DocumentEntity document = documentRepository.findById(documentId)
+                    .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        Path filePath = Paths.get(document.getFilePath());
-        if (!Files.exists(filePath)) {
-            return ResponseEntity.notFound().build();
+            Path filePath = Paths.get(document.getFilePath());
+            if (!Files.exists(filePath)) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Resource resource = new UrlResource(filePath.toUri());
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath.getFileName() + "\"")
+                    .body(resource);
+        } catch (MalformedURLException e) {
+            return ResponseEntity.status(500).body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(null);
         }
-
-        Resource resource = new UrlResource(filePath.toUri());
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filePath.getFileName() + "\"")
-                .body(resource);
     }
+
 
     @PostMapping("/forward")
     public ResponseEntity<String> forwardDocument(@RequestBody ForwordDocumentRequest request) {
-        documentDeliveryService.forwardDocument(request);
-        return ResponseEntity.ok("Document forwarded successfully.");
+        try {
+            documentDeliveryService.forwardDocument(request);
+            return ResponseEntity.ok("Document forwarded successfully.");
+        } catch (Exception e) {
+            log.error("Error forwarding document : {}", e.getMessage(), e);
+            return ResponseEntity.status(500).body("Error forwarding document: " + e.getMessage());
+        }
     }
-}
 
+}
