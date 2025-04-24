@@ -72,9 +72,6 @@ public class EditorConfig { /*
 
   private boolean canRequestCreateNew = false;
 
-  private String token; // <-- add this field
-
-
   public void setCanRequestCreateNew(boolean b) {
     this.canRequestCreateNew = b; // Update the field value
   }

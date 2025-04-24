@@ -38,7 +38,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query("SELECT u FROM User u WHERE u.department.id = :id AND u.passwordRedirect = true")
     Collection<Object> findAllByDepartmentId(@Param("id") Long id);
 
-    @Query("SELECT u FROM User u JOIN u.password p WHERE p.userPassword IS NOT NULL AND p.userPassword <> '' AND u.passwordRedirect = true")
+    @Query("SELECT u FROM User u WHERE u.passwordRedirect = true")
     List<User> findAllWithPasswordSet();
 
 
@@ -62,4 +62,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
 
 
+    @Query("SELECT u FROM User u WHERE u.userEmail = :userEmail AND u.passwordRedirect = true")
+    User getByUserEmail(@Param("userEmail") String userEmail);
 }

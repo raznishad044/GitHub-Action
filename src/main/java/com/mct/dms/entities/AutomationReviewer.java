@@ -19,6 +19,7 @@ public class AutomationReviewer {
 
     @ManyToOne
     @JoinColumn(name = "reviewer_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User reviewer; // Reviewer details
 
     @Column(name = "review_status")

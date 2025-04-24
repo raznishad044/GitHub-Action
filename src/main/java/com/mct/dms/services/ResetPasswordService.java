@@ -33,7 +33,7 @@ public class ResetPasswordService {
    private UserPasswordRepository userPasswordRepository;
 
     public String generateOtpForEmail(ResetPasswordRequestDto emailRequest) {
-        User user = userRepository.getByEmail(emailRequest.getEmail());
+        User user = userRepository.getByUserEmail(emailRequest.getEmail());
         if (user != null) {
             Long otp = emailservice.sendOtp(emailRequest.getEmail());
             user.setOtp(otp);  // Store the OTP as Long
@@ -49,7 +49,7 @@ public class ResetPasswordService {
     // ------------------------------------------------------------------------
     // Verify OTP
     public String verifyOtp(String email, Long otp) { // Changed the OTP parameter to Long
-        User user = userRepository.getByEmail(email);
+        User user = userRepository.getByUserEmail(email);
 
         if (user == null) {
             auditLogService.logAction("OTP verification failed - Email not found", "User", null, email);
@@ -70,7 +70,7 @@ public class ResetPasswordService {
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
             String confirmPassword) {
         try {
-            User user = userRepository.findByEmailIgnoreCase(email)
+            User user = userRepository.findByUserEmailIgnoreCase(email)
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
 

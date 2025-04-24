@@ -21,7 +21,7 @@ public class DocumentEditHistory {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name="documentId",nullable = false)
+    @JoinColumn(name="documentId",nullable = true)
     private DocumentEntity document;
 
     private BigDecimal versionHistory;

@@ -6,6 +6,8 @@ import com.mct.dms.entities.digitalSignature.KeyPairEntity;
 import com.mct.dms.enumerator.ERole;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
@@ -52,12 +54,14 @@ public class  User extends AbstractEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true) // This side owns the relationship
     @JsonBackReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Department department;
 
     private String token;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "password_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private UserPassword password;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
@@ -68,9 +72,11 @@ public class  User extends AbstractEntity {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     @JsonManagedReference
+
     private Set<PermissionForDocument> permissions;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private UserProfileEntity profileImage;
 
     @Transient

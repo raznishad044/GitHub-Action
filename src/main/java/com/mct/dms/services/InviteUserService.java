@@ -255,19 +255,19 @@ public class InviteUserService {
         folderService.createMyDriveFolder(user);
         sendInvitationEmail(user.getUserEmail(), user.getFullName());
 
-        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
-        if (invitation.getRole() == ERole.SUPER_ADMIN) {
-            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
-                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
-
-                // Delete active sessions linked to this user
-                activeSessionRepository.deleteByUserId(defaultUser.getId());
-
-                // Now delete the user
-                userRepository.delete(defaultUser);
-                log.info("Default user deleted successfully.");
-            });
-        }
+//        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
+//        if (invitation.getRole() == ERole.SUPER_ADMIN) {
+//            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
+//                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
+//
+//                // Delete active sessions linked to this user
+//                activeSessionRepository.deleteByUserId(defaultUser.getId());
+//
+//                // Now delete the user
+//                userRepository.delete(defaultUser);
+//                log.info("Default user deleted successfully.");
+//            });
+//        }
 
         log.info("User invitation processed successfully for: {}", user.getEmail());
         return user;

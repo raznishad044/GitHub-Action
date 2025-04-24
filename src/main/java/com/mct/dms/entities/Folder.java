@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.Date;
 import java.util.List;
@@ -32,10 +34,12 @@ public class Folder {
     @ManyToOne
     @JsonBackReference
     @JoinColumn(name = "parent_folder_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Folder parentFolder; // Reference to parent folder
 
     @OneToMany(mappedBy = "parentFolder", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<Folder> subfolders;
 
     @JsonManagedReference
@@ -44,6 +48,7 @@ public class Folder {
 
     @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<DocumentEntity> documents;
 
 
@@ -52,6 +57,7 @@ public class Folder {
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     public void removeDocument(DocumentEntity document) {

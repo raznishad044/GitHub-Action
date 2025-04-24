@@ -13,6 +13,7 @@ public class AutomationAcknowledge {
 
     @ManyToOne
     @JoinColumn(name = "acknowledger_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User acknowledger;
 
     @ManyToOne(cascade = CascadeType.REMOVE)

@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.*;
 import com.mct.dms.dto.DepartmentUserGetDto;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 import java.util.ArrayList;
@@ -30,10 +32,12 @@ public class Department {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "department_head", referencedColumnName = "id", nullable = true)
     @JsonIgnore
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User departmentHead;
 
     @OneToMany(mappedBy = "department", fetch = FetchType.LAZY, cascade = CascadeType.ALL) // Corrected
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<User> users = new ArrayList<>();
 
     private String createdBy;

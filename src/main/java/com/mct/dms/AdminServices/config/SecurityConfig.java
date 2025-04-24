@@ -119,7 +119,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
                 "/auth/**", "/forgotPassword/**",
-                "/users/set-password","/delivery/download/**","create-redirect"
+                "/users/set-password","/delivery/download/**","create-redirect","/users/activate"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -149,7 +149,7 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
-                ,"/editor",
+                ,"/editor/**",
                   "/create", "/create/**","/" ,"/downloadFile/**", "/files",
                 "/config",  "/delete", "/assets", "/reference"
                 ,"/rename" , "/restore","/saveas","/converter"

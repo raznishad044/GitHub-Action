@@ -16,7 +16,8 @@ public class Approval {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "approver_id", nullable = false)
+    @JoinColumn(name = "approver_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User approver; // Approver details
 
     @ManyToOne(cascade = CascadeType.REMOVE)

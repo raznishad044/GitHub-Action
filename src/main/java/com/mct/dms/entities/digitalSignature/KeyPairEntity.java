@@ -2,7 +2,8 @@ package com.mct.dms.entities.digitalSignature;
 
 import com.mct.dms.entities.User;
 import jakarta.persistence.*;
-
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 
 @Entity
@@ -22,6 +23,7 @@ public class KeyPairEntity {
 
     @OneToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     @Column(unique = true)

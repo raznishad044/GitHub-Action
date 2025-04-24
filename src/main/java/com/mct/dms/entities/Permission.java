@@ -23,9 +23,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Entity
 @Table(name = "`permission`")
@@ -52,18 +50,6 @@ public class Permission extends AbstractEntity {
     @ManyToMany(fetch = FetchType.EAGER)
     private List<Group> userInfoGroups;
     private Boolean protect = true;
-
-    @ManyToMany(mappedBy = "permissionForEditor")
-    private Set<User> users = new HashSet<>();
-
-
-    public Set<User> getUsers() {
-        return users;
-    }
-
-    public void setUsers(Set<User> users) {
-        this.users = users;
-    }
 
     public Boolean getComment() {
         return comment;

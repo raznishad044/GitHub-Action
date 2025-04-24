@@ -3,6 +3,8 @@ package com.mct.dms.entities;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
 @Entity
@@ -18,6 +20,7 @@ public class Acknowledge {
 
     @ManyToOne
     @JoinColumn(name = "acknowledger_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User acknowledger; // User who acknowledged the document (like a reviewer)
 
     @ManyToOne(cascade = CascadeType.REMOVE)

@@ -1,6 +1,8 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.Date;
 
@@ -16,6 +18,7 @@ public class AutomationUserAssignWorkflow {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+//    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     private String workflowName;

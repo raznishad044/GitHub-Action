@@ -33,7 +33,6 @@ import com.mct.dms.services.DocumentDataWithPermissionService;
 import com.mct.dms.services.UserService;
 import com.mct.dms.services.configurers.FileConfigurer;
 import com.mct.dms.services.configurers.wrappers.DefaultFileWrapper;
-import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,30 +65,25 @@ public class EditorController {
     @Value("${files.docservice.languages}")
     private String langs;
 
-    private final UserResolverService userResolverService;
-    private final FileStoragePathBuilder storagePathBuilder;
-    private final JwtManager jwtManager;
-    private final UserService userService;
-    private final ObjectMapper objectMapper;
-    private final FileConfigurer<DefaultFileWrapper> fileConfigurer;
-    private final DocumentDataWithPermissionService documentService;
+
 
     @Autowired
-    public EditorController(UserResolverService userResolverService,
-                            FileStoragePathBuilder storagePathBuilder,
-                            JwtManager jwtManager,
-                            UserService userService,
-                            ObjectMapper objectMapper,
-                            FileConfigurer<DefaultFileWrapper> fileConfigurer,
-                            DocumentDataWithPermissionService documentService) {
-        this.userResolverService = userResolverService;
-        this.storagePathBuilder = storagePathBuilder;
-        this.jwtManager = jwtManager;
-        this.userService = userService;
-        this.objectMapper = objectMapper;
-        this.fileConfigurer = fileConfigurer;
-        this.documentService = documentService;
-    }
+    private FileStoragePathBuilder storagePathBuilder;
+    @Autowired
+    private JwtManager jwtManager;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private FileConfigurer<DefaultFileWrapper> fileConfigurer;
+
+    @Autowired
+    private DocumentDataWithPermissionService documentService;
+
 
     @GetMapping(path = "${url.editor}")
     @ResponseBody
@@ -99,10 +93,8 @@ public class EditorController {
                                                      @RequestParam(value = "actionLink", required = false) final String actionLink,
                                                      @RequestParam(value = "directUrl", required = false, defaultValue = "false") final Boolean directUrl,
                                                      @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) throws JsonProcessingException {
-
-//        User currentUser = userResolverService.resolveCurrentUser();
         User currentUser = getCurrentUser();
-        log.debug("Resolved current user: {}", currentUser);
+
 
         if (currentUser == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
@@ -130,7 +122,102 @@ public class EditorController {
         return ResponseEntity.ok(fileModel);
     }
 
+    private List<Mentions> getUserMentions(User currentUser) {
+        List<Mentions> usersForMentions = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().stream()
+                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
+        }
+        return usersForMentions;
+    }
 
+    private List<UserInfo> getUsersInfo(User currentUser) {
+        List<UserInfo> usersInfo = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().forEach(u -> {
+                String image = (u.getAvatar() != null && u.getAvatar()) ?
+                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
+                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
+            });
+        }
+        return usersInfo;
+    }
+
+    private List<Protect> getUserProtect(User currentUser) {
+        List<Protect> usersForProtect = new ArrayList<>();
+        if (currentUser != null) {
+            userService.findAll().stream()
+                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
+                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
+                    .forEach(u -> usersForProtect.add(
+                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
+        }
+        return usersForProtect;
+    }
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        }
+
+        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
+        return userService.findUserById(userPrincipal.getId().intValue())
+                .orElse(null);
+    }
+
+//    private User getCurrentUser() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication != null && authentication.getPrincipal() instanceof UserDetailsImpl) {
+//            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+//            User user = userDetails.getUser(); // assuming you have a getter like this
+//            log.info("Current logged-in user: {}", userDetails.getEmail());
+//            return user;
+//        }
+//        log.warn("No authenticated user found");
+//        return null;
+//    }
+
+
+    private Locale resolveLocale(String lang) {
+        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
+        for (String langAndKey : langsAndKeys) {
+            String[] couple = langAndKey.split(":");
+            if (couple[0].equals(lang)) {
+                String[] langAndCountry = couple[0].split("-");
+                return new Locale(langAndCountry[0],
+                        langAndCountry.length > 1 ? langAndCountry[1] : "");
+            }
+        }
+        return new Locale("en");
+    }
+
+//    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
+//        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
+//        fileModel.setDataInsertImage(getInsertImage(directUrl));
+//        fileModel.setDataDocument(getCompareFile(directUrl));
+//        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
+//        fileModel.setUsersForMentions(getUserMentions(currentUser));
+//        fileModel.setUsersInfo(getUsersInfo(currentUser));
+//        fileModel.setUsersForProtect(getUserProtect(currentUser));
+//
+
+
+
+    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
+        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
+        fileModel.setDataInsertImage(getInsertImage(directUrl));
+        fileModel.setDataDocument(getCompareFile(directUrl));
+        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
+        fileModel.setUsersForMentions(getUserMentions(currentUser));
+        fileModel.setUsersInfo(getUsersInfo(currentUser));
+        fileModel.setUsersForProtect(getUserProtect(currentUser));
+
+        // Disable the ability to create new documents
+        fileModel.getEditorConfig().setCanRequestCreateNew(false);
+    }
     @SneakyThrows
     private String getInsertImage(final Boolean directUrl) {
         Map<String, Object> dataInsertImage = new HashMap<>();
@@ -179,90 +266,6 @@ public class EditorController {
 
         return objectMapper.writeValueAsString(dataSpreadsheet);
     }
-
-
-
-
-    private List<Mentions> getUserMentions(User currentUser) {
-        List<Mentions> usersForMentions = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForMentions.add(new Mentions(u.getFullName(), u.getEmail())));
-        }
-        return usersForMentions;
-    }
-
-    private List<UserInfo> getUsersInfo(User currentUser) {
-        List<UserInfo> usersInfo = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().forEach(u -> {
-                String image = (u.getAvatar() != null && u.getAvatar()) ?
-                        storagePathBuilder.getServerUrl(true) + "/css/img/uid-" + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getFullName(), u.getEmail(), image));
-            });
-        }
-        return usersInfo;
-    }
-
-    private List<Protect> getUserProtect(User currentUser) {
-        List<Protect> usersForProtect = new ArrayList<>();
-        if (currentUser != null) {
-            userService.findAll().stream()
-                    .filter(u -> !u.getId().equals(currentUser.getId()) &&
-                            !u.getId().equals(Long.valueOf(ANONYMOUS_USER_ID)))
-                    .forEach(u -> usersForProtect.add(
-                            new Protect(Math.toIntExact(u.getId()), u.getFullName(), u.getEmail())));
-        }
-        return usersForProtect;
-    }
-
-    private User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null;
-        }
-
-        UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-        return userService.findUserById(userPrincipal.getId().intValue())
-                .orElse(null);
-    }
-
-
-
-
-
-    private Locale resolveLocale(String lang) {
-        List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
-        for (String langAndKey : langsAndKeys) {
-            String[] couple = langAndKey.split(":");
-            if (couple[0].equals(lang)) {
-                String[] langAndCountry = couple[0].split("-");
-                return new Locale(langAndCountry[0],
-                        langAndCountry.length > 1 ? langAndCountry[1] : "");
-            }
-        }
-        return new Locale("en");
-    }
-
-
-
-
-
-    private void configureModelAttributes(FileModel fileModel, Boolean directUrl, User currentUser) throws JsonProcessingException {
-        fileModel.setDocserviceApiUrl(docserviceSite + docserviceApiUrl);
-        fileModel.setDataInsertImage(getInsertImage(directUrl));
-        fileModel.setDataDocument(getCompareFile(directUrl));
-        fileModel.setDataSpreadsheet(getSpreadsheet(directUrl));
-        fileModel.setUsersForMentions(getUserMentions(currentUser));
-        fileModel.setUsersInfo(getUsersInfo(currentUser));
-        fileModel.setUsersForProtect(getUserProtect(currentUser));
-
-        // Disable the ability to create new documents
-        fileModel.getEditorConfig().setCanRequestCreateNew(false);
-    }
-
 
 
 

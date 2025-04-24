@@ -2,6 +2,8 @@ package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
 import org.slf4j.Logger;
@@ -86,18 +88,22 @@ public class DocumentEntity {
 
     @ManyToOne(fetch = FetchType.LAZY,cascade =CascadeType.ALL)
     @JoinColumn(name = "initiator_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User initiator;
 
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<Approval> approvals;
 
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<Review> reviews;
 
     @OneToMany(mappedBy = "document", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private List<Acknowledge> acknowleder;
 
 
@@ -106,6 +112,7 @@ public class DocumentEntity {
     // New field to store the ID of the AutomationWorkflowTemplate
     @ManyToOne
     @JoinColumn(name = "workflow_template_id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private AutomationWorkflowTemplate workflowTemplate;
 
     @JsonIgnore
@@ -116,6 +123,7 @@ public class DocumentEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "folder_id")
     @JsonBackReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Folder folder;
 
     @Column(name = "folder_path")
@@ -131,6 +139,7 @@ public class DocumentEntity {
 
     @ManyToOne
     @JoinColumn(name = "manualWorkflow_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private BaseWorkflow workflowId;
 
     @Column(name = "is_encrypted")
@@ -142,6 +151,7 @@ public class DocumentEntity {
   // New fields
   @ManyToOne
   @JoinColumn(name = "user_id", nullable = true)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private User user;
 
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
@@ -150,6 +160,7 @@ public class DocumentEntity {
 
   @ManyToOne
   @JoinColumn(name = "original_document_id")
+  @OnDelete(action = OnDeleteAction.SET_NULL)
   private DocumentEntity originalDocument;
 
 

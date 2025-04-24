@@ -19,6 +19,7 @@ public class AutomationApproval {
 
     @ManyToOne
     @JoinColumn(name = "approver_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User approver; // Approver details
 
     @Column(name = "approval_status")

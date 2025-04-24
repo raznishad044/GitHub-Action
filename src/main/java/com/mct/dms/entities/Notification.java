@@ -2,6 +2,8 @@ package com.mct.dms.entities;
 
 import jakarta.persistence.*;
 import lombok.ToString;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.Date;
 
@@ -16,10 +18,12 @@ public class Notification {
 
     @ManyToOne
     @JoinColumn(name = "document_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private DocumentEntity document;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     private boolean isNotified;

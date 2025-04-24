@@ -27,11 +27,13 @@ public class PermissionForDocument {
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonBackReference
     @JoinColumn(name = "department_id", referencedColumnName = "id", nullable = true)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Department department;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = true)
     @JsonBackReference
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     @Enumerated(EnumType.STRING)

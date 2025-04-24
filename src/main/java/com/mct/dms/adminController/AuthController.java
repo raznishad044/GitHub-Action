@@ -71,21 +71,26 @@ public class AuthController {
     private ActiveSessionRepository activeSessionRepository;
 
 
-//    @PostMapping("/signup")
-//    public ResponseEntity<?> registerUsers(@RequestBody List<UserRequestDTO> userRequests) {
-//        try {
-//            List<UserRequestDTO> registeredUsers = registrationEmailService.registerUser(userRequests);
-//            return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
-//        } catch (IllegalStateException e) {
-//            // If a specific error occurs (like email already exists), return 400 Bad Request
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//                    .body(Collections.singletonMap("error", e.getMessage()));
-//        } catch (Exception e) {
-//            // Catch any unexpected errors and return 500 Internal Server Error
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-//                    .body(Collections.singletonMap("error", "Something went wrong. Please try again."));
-//        }
-//    }
+    /**
+     * Register multiple users.
+     * @param userRequests List of user registration details.
+     * @return ResponseEntity with registered users.
+     */
+    @PostMapping("/signup")
+    public ResponseEntity<?> registerUsers(@RequestBody List<UserRequestDTO> userRequests) {
+        try {
+            List<UserRequestDTO> registeredUsers = registrationEmailService.registerUser(userRequests);
+            return ResponseEntity.status(HttpStatus.CREATED).body(registeredUsers);
+        } catch (IllegalStateException e) {
+            // If a specific error occurs (like email already exists), return 400 Bad Request
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", e.getMessage()));
+        } catch (Exception e) {
+            // Catch any unexpected errors and return 500 Internal Server Error
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "Something went wrong. Please try again."));
+        }
+    }
 
     @PostMapping("/setPassword")
     public ResponseEntity<String> setPassword(@RequestBody SetPasswordDTO passwordDTO) {
