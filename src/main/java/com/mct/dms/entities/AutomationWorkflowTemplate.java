@@ -1,0 +1,184 @@
+package com.mct.dms.entities;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.mct.dms.enumerator.WorkflowProcessType;
+import com.mct.dms.enumerator.WorkflowType;
+import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Entity
+public class AutomationWorkflowTemplate {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private WorkflowType workflowType;
+
+
+    @Enumerated(EnumType.STRING)
+    private WorkflowProcessType workflowProcessType;
+
+    @Column(unique = true)
+    private String ruleName;
+
+    private String status;
+
+
+    @ManyToMany
+    @JoinTable(
+            name = "workflow_template_users",
+            joinColumns = @JoinColumn(name = "template_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+  //  @OnDelete(action = OnDeleteAction.SET_NULL)
+    private List<User> users;
+
+    public List<Long> getUserIds() {
+
+        return users.stream().map(User::getId).collect(Collectors.toList());
+    }
+
+    private String createdBy;
+
+    private String assignedBy;
+
+    private String lastModifiedby;
+
+    @Column(name = "create_date", nullable = false, updatable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime createDate;
+
+    @Column(name = "modified_date", updatable = false)
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime modifiedDate;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public WorkflowType getWorkflowType() {
+        return workflowType;
+    }
+
+    public void setWorkflowType(WorkflowType workflowType) {
+        this.workflowType = workflowType;
+    }
+
+    public WorkflowProcessType getWorkflowProcessType() {
+        return workflowProcessType;
+    }
+
+    public void setWorkflowProcessType(WorkflowProcessType workflowProcessType) {
+        this.workflowProcessType = workflowProcessType;
+    }
+
+    public String getRuleName() {
+        return ruleName;
+    }
+
+    public void setRuleName(String ruleName) {
+        this.ruleName = ruleName;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public List<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<User> users) {
+        this.users = users;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public String getAssignedBy() {
+        return assignedBy;
+    }
+
+    public void setAssignedBy(String assignedBy) {
+        this.assignedBy = assignedBy;
+    }
+
+    public String getLastModifiedby() {
+        return lastModifiedby;
+    }
+
+    public void setLastModifiedby(String lastModifiedby) {
+        this.lastModifiedby = lastModifiedby;
+    }
+
+    public LocalDateTime getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(LocalDateTime createDate) {
+        this.createDate = createDate;
+    }
+
+    public LocalDateTime getModifiedDate() {
+        return modifiedDate;
+    }
+
+    public void setModifiedDate(LocalDateTime modifiedDate) {
+        this.modifiedDate = modifiedDate;
+    }
+
+    public AutomationWorkflowTemplate(Long id, WorkflowType workflowType, WorkflowProcessType workflowProcessType, String ruleName, String status, List<User> users, String createdBy, String assignedBy, String lastModifiedby, LocalDateTime createDate, LocalDateTime modifiedDate) {
+        this.id = id;
+        this.workflowType = workflowType;
+        this.workflowProcessType = workflowProcessType;
+        this.ruleName = ruleName;
+        this.status = status;
+        this.users = users;
+        this.createdBy = createdBy;
+        this.assignedBy = assignedBy;
+        this.lastModifiedby = lastModifiedby;
+        this.createDate = createDate;
+        this.modifiedDate = modifiedDate;
+    }
+
+    public AutomationWorkflowTemplate() {
+    }
+
+    @Override
+    public String toString() {
+        return "AutomationWorkflowTemplate{" +
+                "id=" + id +
+                ", workflowType=" + workflowType +
+                ", workflowProcessType=" + workflowProcessType +
+                ", ruleName='" + ruleName + '\'' +
+                ", status='" + status + '\'' +
+                ", users=" + users +
+                ", createdBy='" + createdBy + '\'' +
+                ", assignedBy='" + assignedBy + '\'' +
+                ", lastModifiedby='" + lastModifiedby + '\'' +
+                ", createDate=" + createDate +
+                ", modifiedDate=" + modifiedDate +
+                '}';
+    }
+}

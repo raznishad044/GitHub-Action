@@ -1,0 +1,6 @@
+2025-04-24 12:37:47 [http-nio-8080-exec-1] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T12:37:47.286985500
+2025-04-24 12:47:33 [http-nio-8080-exec-4] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T12:47:33.369352800
+2025-04-24 12:50:09 [http-nio-8080-exec-3] INFO  - User: admin@maplecloudtechnologies.com | Action: INVITED USERS | EntityType: User | Time: 2025-04-24T12:50:09.473009500
+2025-04-24 13:40:53 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:40:53.889048400
+2025-04-24 13:41:32 [http-nio-8080-exec-7] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:41:32.628065900
+2025-04-24 13:44:38 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:44:38.052013300

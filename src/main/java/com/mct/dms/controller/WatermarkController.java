@@ -1,0 +1,125 @@
+package com.mct.dms.controller;
+
+import com.mct.dms.entities.DocumentEntity;
+import com.mct.dms.entities.User;
+import com.mct.dms.repositories.DocumentRepository;
+import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.DocumentDataWithPermissionService;
+import com.mct.dms.services.WatermarkService;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+@RestController
+@RequestMapping("/watermark")
+public class WatermarkController {
+
+    @Autowired
+    private WatermarkService watermarkService;
+
+    @Autowired
+    private DocumentRepository documentRepository;
+
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+    @Autowired
+    private DocumentDataWithPermissionService documentService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Transactional
+    @PostMapping("/add")
+    public ResponseEntity<String> addWatermark(@RequestParam("documentId") Long documentId,
+                                               @RequestParam("watermarkText") String watermarkText,
+                                               @RequestParam("folderId") Long folderId) {
+        DocumentEntity document = documentRepository.findById(documentId).orElse(null);
+        if (document == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Document not found");
+        }
+
+        String originalFilePath = document.getFilePath();
+        String originalFolderPath = Paths.get(originalFilePath).getParent().toString();
+        String watermarkedFileName = "watermarked_" + document.getFileName();
+        String watermarkedFilePath = Paths.get(originalFolderPath, watermarkedFileName).toString();
+
+        try {
+            // Add watermark to the PDF
+            watermarkService.addWatermark(originalFilePath, watermarkedFilePath, watermarkText);
+
+            // Read the watermarked file into a byte array
+            Path path = Paths.get(watermarkedFilePath);
+            byte[] content = Files.readAllBytes(path);
+
+            // Create MultipartFile without using MockMultipartFile
+            MultipartFile watermarkedFile = new MultipartFile() {
+                @Override
+                public String getName() { return "file"; }
+
+                @Override
+                public String getOriginalFilename() { return watermarkedFileName; }
+
+                @Override
+                public String getContentType() { return "application/pdf"; }
+
+                @Override
+                public boolean isEmpty() { return content.length == 0; }
+
+                @Override
+                public long getSize() { return content.length; }
+
+                @Override
+                public byte[] getBytes() { return content; }
+
+                @Override
+                public InputStream getInputStream() { return new ByteArrayInputStream(content); }
+
+                @Override
+                public void transferTo(File dest) throws IOException {
+                    Files.write(dest.toPath(), content);
+                }
+            };
+            documentService.saveFile(watermarkedFile, folderId);
+
+            auditLogService.logAction("DOCUMENT WATERMARKED SUCCESSFULLY", "Document", documentId, getLoggedInUserEmail());
+
+            return ResponseEntity.ok("Watermarked PDF created and saved successfully: " + watermarkedFilePath);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error processing the PDF: " + e.getMessage());
+        }
+    }
+
+    private String getLoggedInUserEmail() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
+
+        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
+                .map(User::getEmail) // Assuming User entity has a getEmail() method
+                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
+    }
+
+
+
+    
+}

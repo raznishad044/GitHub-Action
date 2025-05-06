@@ -1,0 +1,61 @@
+2025-04-24 13:50:18 [http-nio-8080-exec-1] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:50:18.820368
+2025-04-24 13:51:34 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:51:34.474041400
+2025-04-24 13:54:09 [http-nio-8080-exec-9] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T13:54:09.050563100
+2025-04-24 14:04:50 [http-nio-8080-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T14:04:50.215092900
+2025-04-24 14:25:11 [http-nio-8080-exec-7] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T14:25:11.953702500
+2025-04-24 14:51:17 [http-nio-8080-exec-11] INFO  - User: Vimal | Action: Folder created | EntityType: Folder | Time: 2025-04-24T14:51:17.428767
+2025-04-24 15:07:21 [http-nio-8080-exec-1] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T15:07:21.809784600
+2025-04-24 15:07:57 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T15:07:57.606622100
+2025-04-24 15:28:33 [http-nio-8080-exec-1] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T15:28:33.065804500
+2025-04-24 15:45:18 [http-nio-8080-exec-2] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T15:45:18.580013300
+2025-04-24 15:46:03 [http-nio-8080-exec-2] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T15:46:03.489627600
+2025-04-24 15:47:26 [http-nio-8080-exec-12] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T15:47:26.392143
+2025-04-24 15:50:27 [http-nio-8080-exec-5] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T15:50:27.968289700
+2025-04-24 16:01:22 [http-nio-8080-exec-6] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:01:22.045626400
+2025-04-24 16:02:02 [http-nio-8080-exec-9] INFO  - User: admin@maplecloudtechnologies.com | Action: INVITED USERS | EntityType: User | Time: 2025-04-24T16:02:02.844449800
+2025-04-24 16:02:16 [http-nio-8080-exec-5] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T16:02:16.412938200
+2025-04-24 16:02:56 [http-nio-8080-exec-14] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:02:56.630791900
+2025-04-24 16:04:45 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:04:45.533684
+2025-04-24 16:05:39 [http-nio-8080-exec-13] INFO  - User: Vimal | Action: Folder created | EntityType: Folder | Time: 2025-04-24T16:05:39.142782100
+2025-04-24 16:09:38 [http-nio-8080-exec-13] INFO  - User: Vimal | Action: Department added in bulk | EntityType: Department | Time: 2025-04-24T16:09:38.198069600
+2025-04-24 16:10:52 [http-nio-8080-exec-8] INFO  - User: Vimal | Action: Document uploaded with encryption successfully | EntityType: Document | Time: 2025-04-24T16:10:52.767934700
+2025-04-24 16:11:00 [http-nio-8080-exec-15] INFO  - User: Vimal | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-24T16:11:00.510959
+2025-04-24 16:14:11 [http-nio-8080-exec-9] INFO  - User: Vimal | Action: Folder created | EntityType: Folder | Time: 2025-04-24T16:14:11.038001900
+2025-04-24 16:15:03 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-24T16:15:03.744869
+2025-04-24 16:15:08 [http-nio-8080-exec-8] INFO  - User: Vimal | Action: Document encrypted successfully | EntityType: Document | Time: 2025-04-24T16:15:08.891052100
+2025-04-24 16:15:13 [http-nio-8080-exec-12] INFO  - User: Vimal | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-24T16:15:13.354704500
+2025-04-24 16:16:17 [http-nio-8080-exec-6] INFO  - User: Vimal | Action: Profile image uploaded/updated | EntityType: UserProfile | Time: 2025-04-24T16:16:17.614326500
+2025-04-24 16:16:17 [http-nio-8080-exec-6] INFO  - User: Vimal | Action: UPLOAD_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-04-24T16:16:17.627330100
+2025-04-24 16:17:09 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: Document retrieved for sending | EntityType: Document | Time: 2025-04-24T16:17:09.674301400
+2025-04-24 16:17:48 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-04-24T16:17:48.149802900
+2025-04-24 16:21:39 [http-nio-8080-exec-9] INFO  - User: Vimal | Action: Document moved | EntityType: Document | Time: 2025-04-24T16:21:39.744629100
+2025-04-24 16:31:30 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-24T16:31:30.313071300
+2025-04-24 16:32:59 [http-nio-8080-exec-15] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:32:59.860188100
+2025-04-24 16:34:39 [http-nio-8080-exec-12] INFO  - User: Vimal | Action: INVITED USERS | EntityType: User | Time: 2025-04-24T16:34:39.268828900
+2025-04-24 16:34:51 [http-nio-8080-exec-9] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T16:34:51.949573200
+2025-04-24 16:35:32 [http-nio-8080-exec-4] INFO  - User: Rajkumar | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:35:32.299015100
+2025-04-24 16:36:32 [http-nio-8080-exec-5] INFO  - User: Rajkumar | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:36:32.086607300
+2025-04-24 16:36:51 [http-nio-8080-exec-11] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T16:36:51.938425600
+2025-04-24 16:37:27 [http-nio-8080-exec-8] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:37:27.748885800
+2025-04-24 16:38:28 [http-nio-8080-exec-8] INFO  - User: Vimal | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-24T16:38:28.628685
+2025-04-24 16:42:48 [http-nio-8080-exec-5] INFO  - User: Vimal@maple.com | Action: Department updated | EntityType: Department | Time: 2025-04-24T16:42:48.074712600
+2025-04-24 16:42:52 [http-nio-8080-exec-13] INFO  - User: Vimal@maple.com | Action: Department updated | EntityType: Department | Time: 2025-04-24T16:42:52.836503400
+2025-04-24 16:43:21 [http-nio-8080-exec-11] INFO  - User: Vimal | Action: Document forwarded successfully | EntityType: Document | Time: 2025-04-24T16:43:21.453464500
+2025-04-24 16:44:35 [http-nio-8080-exec-15] INFO  - User: Vimal | Action: Document forwarded successfully | EntityType: Document | Time: 2025-04-24T16:44:35.780015600
+2025-04-24 16:44:42 [http-nio-8080-exec-9] INFO  - User: Vimal | Action: Document forwarded successfully | EntityType: Document | Time: 2025-04-24T16:44:42.097948300
+2025-04-24 16:45:07 [http-nio-8080-exec-5] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T16:45:07.107236600
+2025-04-24 16:45:35 [http-nio-8080-exec-15] INFO  - User: Rajkumar | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:45:35.296421800
+2025-04-24 16:47:30 [http-nio-8080-exec-8] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T16:47:30.344775600
+2025-04-24 16:48:31 [http-nio-8080-exec-13] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T16:48:31.572614
+2025-04-24 17:05:33 [http-nio-8080-exec-2] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T17:05:33.581290300
+2025-04-24 17:06:10 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T17:06:10.846413700
+2025-04-24 17:10:27 [http-nio-8080-exec-6] INFO  - User: Vimal | Action: Document forwarded successfully | EntityType: Document | Time: 2025-04-24T17:10:27.188058
+2025-04-24 17:10:55 [http-nio-8080-exec-12] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T17:10:55.265230
+2025-04-24 17:11:22 [http-nio-8080-exec-10] INFO  - User: Rajkumar | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T17:11:22.899705700
+2025-04-24 17:27:24 [http-nio-8080-exec-11] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-24T17:27:24.774537700
+2025-04-24 17:27:56 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T17:27:56.084904700
+2025-04-24 17:30:15 [http-nio-8080-exec-3] INFO  - User: Vimal | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-24T17:30:15.187473400
+2025-04-24 17:41:28 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-24T17:41:28.551864600
+2025-04-24 23:01:03 [https-jsse-nio-8444-exec-6] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:01:03.310695500
+2025-04-24 23:33:35 [https-jsse-nio-8444-exec-1] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:33:35.769761100
+2025-04-24 23:38:34 [https-jsse-nio-8444-exec-6] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:38:34.885230200
