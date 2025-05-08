@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -43,7 +44,7 @@ public class Form {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private Date createDate;
+    private LocalDateTime createDate;
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")
@@ -126,11 +127,11 @@ public class Form {
         this.createdBy = createdBy;
     }
 
-    public Date getCreateDate() {
+    public LocalDateTime getCreateDate() {
         return createDate;
     }
 
-    public void setCreateDate(Date createDate) {
+    public void setCreateDate(LocalDateTime createDate) {
         this.createDate = createDate;
     }
 
@@ -152,7 +153,7 @@ public class Form {
                 '}';
     }
 
-    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, Date createDate, String signedContent, String digitalSignature) {
+    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, LocalDateTime createDate, String signedContent, String digitalSignature) {
         this.id = id;
         this.formName = formName;
         this.uuid = uuid;

@@ -8,7 +8,9 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
+import com.mct.dms.util.urlutils.UrlUtils;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -49,8 +51,8 @@ DocumentDeliveryService {
     @Autowired
     private AuditLogService auditLogService;
 
-    @Value("${app.base-url-backend}")
-    private String baseUrl;
+//    @Value("${app.base-url-backend}")
+//    private String baseUrl;
 
     @Autowired
     private PermissionRepo permissionRepo;
@@ -60,6 +62,16 @@ DocumentDeliveryService {
 
     @Autowired
     private EmailNotificationService emailNotificationService;
+
+    // Inject HttpServletRequest for accessing the current request
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getBackendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
+    }
+
 
 
 
@@ -169,7 +181,8 @@ DocumentDeliveryService {
             }
 
             // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
-            return baseUrl + "/delivery/" + documentId + "/download";
+//            return baseUrl + "/delivery/" + documentId + "/download";
+            return getBackendBaseUrl() + "/delivery/" + documentId + "/download";
 
         }
 

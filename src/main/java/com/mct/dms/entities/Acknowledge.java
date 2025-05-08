@@ -25,6 +25,7 @@ public class Acknowledge {
 
     @ManyToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "document_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JsonBackReference
     private DocumentEntity document; // The document being acknowledged
 

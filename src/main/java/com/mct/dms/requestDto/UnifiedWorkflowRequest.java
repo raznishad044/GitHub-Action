@@ -6,7 +6,10 @@ import com.mct.dms.enumerator.WorkflowType;
 
 
 import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 
+
+@Data
 public class UnifiedWorkflowRequest {
 
     @NotNull(message = "Workflow Type is required")

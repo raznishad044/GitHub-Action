@@ -4,8 +4,10 @@ import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.*;
+import com.mct.dms.util.urlutils.UrlUtils;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +33,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
+    private final AutomationWorkflowTemplateRepository automationWorkflowTemplateRepository;
 
 
     @Autowired
@@ -71,8 +74,16 @@ public class UserService {
     @Value("${files.storage}") // Base folder path from application.properties
     private String baseFolderPath;
 
-    @Value("${app.base-url-frontend}")
-    private String baseUrl;
+//    @Value("${app.base-url-frontend}")
+//    private String baseUrl;
+
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getFrontendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);
+    }
 
     @Autowired
     private FolderRepository folderRepository;
@@ -80,10 +91,11 @@ public class UserService {
     @Autowired
     private AuditLogService autditLogService;
 
-    public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService) {
+    public UserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AutomationWorkflowTemplateRepository automationWorkflowTemplateRepository) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.emailService = emailService;
+        this.automationWorkflowTemplateRepository = automationWorkflowTemplateRepository;
     }
 
 
@@ -133,7 +145,7 @@ public class UserService {
 
         user.setSetTokenExpiryDate(LocalDateTime.now().plusDays(7));
     log.info("Token expiry date set to: {}", user.getSetTokenExpiryDate());
-        user.setCreateDate(new Date());
+        user.setCreateDate(LocalDateTime.now());
         user.setCreatedBy(getLoggedInUserEmail());
     log.info("User creation details - CreatedBy: {}, CreateDate: {}", user.getCreatedBy(), user.getCreateDate());
         user = userRepository.save(user);
@@ -253,7 +265,7 @@ public class UserService {
         user.setActive(false);
         user.setToken(UUID.randomUUID().toString());
         user.setCreatedBy(getLoggedInUserEmail());
-        user.setCreateDate(new Date());
+        user.setCreateDate(LocalDateTime.now());
         log.info("Creating user: {}, createdBy: {}, createDate: {}", email, user.getCreatedBy(), user.getCreateDate());
         return user;
     }
@@ -278,7 +290,9 @@ public class UserService {
 
     private void sendInvitationEmail(String email, String fullName, String token) {
 
-        String resetLink = baseUrl + "/invite_user_pass?token=" + token;
+//        String resetLink = baseUrl + "/invite_user_pass?token=" + token;
+        String resetLink = getFrontendBaseUrl() + "/invite_user_pass?token=" + token;
+
         String senderName = "DMS";  // Sender's name
         String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email
 
@@ -355,7 +369,7 @@ public class UserService {
         }
 
         user.setModifiedBy(getLoggedInUserEmail());
-        user.setModifiedDate(new Date());
+        user.setModifiedDate(LocalDateTime.now());
 
         User updatedUser = userRepository.save(user);
         auditLogService.logAction("UPDATE_USER", "User", updatedUser.getId(), getLoggedInUserEmail());
@@ -433,18 +447,19 @@ public class UserService {
         // Handle documents where the user is assignToOwner
         List<DocumentEntity> documentsOwned = documentRepository.findByAssignToOwner(user);
         for (DocumentEntity document : documentsOwned) {
-            document.setAssignToOwner(null); // Set the owner to null
+            document.setAssignToOwner(null);
             documentRepository.save(document);
             log.info("Removed user as owner from document ID {}", document.getId());
         }
 
         log.info("Deleting active session for user id: {}", user.getId());
         activeSessionRepository.deleteByUserId(user.getId());
+
         // Detach permissions
         List<PermissionForDocument> permissions = permissionRepository.findByUser(user);
         for (PermissionForDocument permission : permissions) {
-            permission.setUser(null); // Set the user field to null
-            permissionRepository.save(permission); // Save the updated permission
+            permission.setUser(null);
+            permissionRepository.save(permission);
         }
 
         // Handle documents where the user is in notifyUserIds
@@ -452,7 +467,7 @@ public class UserService {
         for (DocumentEntity document : documentsToNotify) {
             List<Long> notifyUserIds = document.getNotifyUserIds();
             if (notifyUserIds != null && notifyUserIds.contains(user.getId())) {
-                notifyUserIds.remove(user.getId()); // Remove user ID from notify list
+                notifyUserIds.remove(user.getId());
                 document.setNotifyUserIds(notifyUserIds);
                 documentRepository.save(document);
                 log.info("Removed user from notify list in document ID {}", document.getId());
@@ -462,7 +477,7 @@ public class UserService {
         // Check and reassign department head if necessary
         List<Department> departments = departmentRepository.findByDepartmentHead(user);
         for (Department department : departments) {
-            department.setDepartmentHead(null); // Set department head to null
+            department.setDepartmentHead(null);
             departmentRepository.save(department);
             log.info("Removed user as department head for department ID {}", department.getId());
         }
@@ -471,10 +486,17 @@ public class UserService {
         folderRepository.updateUserIdToNull(user.getId());
         log.info("Removed user association from folders.");
 
-        // Delete the user
+        // 🛠️ Fix: Remove user from workflow templates
+        List<AutomationWorkflowTemplate> templates = automationWorkflowTemplateRepository.findAllByUsersContaining(user);
+        for (AutomationWorkflowTemplate template : templates) {
+            template.getUsers().remove(user);
+            automationWorkflowTemplateRepository.save(template);
+            log.info("Removed user from workflow template ID {}", template.getId());
+        }
+
+        // Now delete the user
         userRepository.delete(user);
         log.info("User with email {} has been successfully deleted.", email);
-        // Retrieve the logged-in user's email
 
         // Log the deletion action
         auditLogService.logAction("DELETE_USER", "User", null, getLoggedInUserEmail());

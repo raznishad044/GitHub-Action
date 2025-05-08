@@ -1,5 +1,6 @@
 package com.mct.dms.dto;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -15,7 +16,7 @@ public class UserAssignAutomationDto {
     private String status;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date timeStamp;
+    private LocalDateTime timeStamp;
 
     public String getWorkflowType() {
         return workflowType;
@@ -65,15 +66,15 @@ public class UserAssignAutomationDto {
         this.status = status;
     }
 
-    public Date getTimeStamp() {
+    public LocalDateTime getTimeStamp() {
         return timeStamp;
     }
 
-    public void setTimeStamp(Date timeStamp) {
+    public void setTimeStamp(LocalDateTime timeStamp) {
         this.timeStamp = timeStamp;
     }
 
-    public UserAssignAutomationDto(Long id, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, Date timeStamp) {
+    public UserAssignAutomationDto(Long id, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, LocalDateTime timeStamp) {
         this.id = id;
         this.workflowName = workflowName;
         this.workflowType = workflowType;

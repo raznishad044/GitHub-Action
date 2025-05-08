@@ -5,6 +5,7 @@ import lombok.ToString;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -29,8 +30,18 @@ public class Notification {
     private boolean isNotified;
 
     private String message;
+    @Column(name = "link")
+    private String link;
 
-    private Date timestamp;
+    public String getLink() {
+        return link;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
+    }
+
+    private LocalDateTime timestamp;
 
     public Long getId() {
         return id;
@@ -72,15 +83,15 @@ public class Notification {
         this.message = message;
     }
 
-    public Date getTimestamp() {
+    public LocalDateTime getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(Date timestamp) {
+    public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
 
-    public Notification(Long id, DocumentEntity document, User user, boolean isNotified, String message, Date timestamp) {
+    public Notification(Long id, DocumentEntity document, User user, boolean isNotified, String message, LocalDateTime timestamp) {
         this.id = id;
         this.document = document;
         this.user = user;

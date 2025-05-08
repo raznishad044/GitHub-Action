@@ -66,7 +66,16 @@ public class NotificationController {
         NotificationRequestDto dto = new NotificationRequestDto();
         dto.setId(notification.getId());
         dto.setMessage(notification.getMessage());
-        dto.setUserId(notification.getUser().getId());
+
+        // Check if the user is null
+        if (notification.getUser() != null) {
+            dto.setUserId(notification.getUser().getId());
+        } else {
+            // Handle the case where user is null
+            log.warn("Notification with ID {} has a null user", notification.getId());
+            dto.setUserId(null); // or handle it according to your business logic
+        }
+
         dto.setTimeStamp(notification.getTimestamp()); // Ensure this is LocalDateTime
         return dto;
     }

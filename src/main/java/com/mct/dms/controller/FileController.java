@@ -32,7 +32,6 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.dto.*;
-import com.mct.dms.entities.DocumentEditHistory;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
@@ -41,9 +40,8 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.services.UserService;
+import com.mct.dms.util.urlutils.UrlUtils;
 import com.mct.dms.validators.FileFormatValidator;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -77,6 +75,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.*;
 @Slf4j
 @Controller
@@ -97,14 +96,22 @@ public class FileController {
     @Value("${files.docservice.url.command}")
     private String docserviceUrlCommand;
 
-    @Value("${redirect.base.url}")
-    private String redirectBaseUrl;
+//    @Value("${redirect.base.url}")
+//    private String redirectBaseUrl;
 
     @Value("${files.storage}")
     private String baseFolderPath;
 
     @Value("${files.storage.history}")
     private String baseFolderPaths;
+
+    @Autowired
+    private HttpServletRequest request;
+
+    private String getBackendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
+    }
+
 
     @Autowired
     private DocumentEditHistoryRepository documentEditHistoryRepository;
@@ -474,7 +481,9 @@ public class FileController {
                 }
             }
 
-            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+//            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = getBackendBaseUrl() + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
 
             if (isApiRequest(request)) {
                 Map<String, Object> response = new HashMap<>();
@@ -535,7 +544,9 @@ public class FileController {
                 return "error.html";
             }
 
-            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+//            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            String redirectUrl = getBackendBaseUrl() + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
 
             return "redirect:" + redirectUrl;
         } catch (Exception e) {
@@ -858,7 +869,7 @@ public class FileController {
             document.setFileName(fileName);
             document.setFilePath(targetPath.toString());
             document.setCreatedBy(userEmail);
-            document.setCreatedDate(new Date());
+            document.setCreatedDate(LocalDateTime.now());
             document.setVersion(newVersion);
             document.setUser(user);
 

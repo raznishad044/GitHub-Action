@@ -10,7 +10,11 @@ public interface ManualWorkflowStatusRepository extends JpaRepository<ManualWork
 
     Optional<ManualWorkflowStatus> findByDocumentId(Long documentId);
 
-    Optional<ManualWorkflowStatus> findByDocumentIdAndWorkflowType(Long documentId, String workflowType);
+//    Optional<ManualWorkflowStatus> findByDocumentIdAndWorkflowType(Long documentId, String workflowType);
+
+
+    List<ManualWorkflowStatus> findByDocumentIdAndWorkflowType(Long documentId, String workflowType);
+
 
     List<ManualWorkflowStatus> findByInitiatedBy(String initiatedBy);
 }

@@ -3,6 +3,7 @@ package com.mct.dms.AdminServices.config;
 import com.mct.dms.AdminServices.UserDetailsServiceImpl;
 import com.mct.dms.security.AuthEntryPointJwt;
 import com.mct.dms.security.AuthTokenFilter;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -52,6 +54,12 @@ public class SecurityConfig {
 
     @Value("${app.cors.allowed-origins}")
     private String allowedOrigins;
+
+    @PostConstruct
+    public void init() {
+        System.out.println("Allowed Origins: " + allowedOrigins);
+    }
+
 
 
     /**
@@ -149,7 +157,7 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
-                ,"/editor/**",
+                ,"/editor",
                   "/create", "/create/**","/" ,"/downloadFile/**", "/files",
                 "/config",  "/delete", "/assets", "/reference"
                 ,"/rename" , "/restore","/saveas","/converter"
@@ -164,14 +172,13 @@ public class SecurityConfig {
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
-                ,"/delivery/**","/collab/**", "/extractor/**"
+                ,"/delivery/**","/collab/**", "/extractor/**","/auth/signout"
 
         );
 
         httpSecurity
                 .csrf(csrf -> csrf.disable())
-                .cors()
-                .and()
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(publicEndpoints.toArray(new String[0])).permitAll()
@@ -179,14 +186,14 @@ public class SecurityConfig {
                         .requestMatchers(swaggerEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(editorEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(thymeleafEndpoints.toArray(new String[0])).permitAll()
-                        .requestMatchers(authenticatedEndpoints.toArray(new String[0])).authenticated().anyRequest().authenticated()
+                        .requestMatchers(authenticatedEndpoints.toArray(new String[0])).authenticated()
+                        .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions().sameOrigin())
-                .addFilterBefore(corsFilter(), UsernamePasswordAuthenticationFilter.class) // ADD THIS LINE
+                .addFilterBefore(corsFilter(), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(daoAuthenticationProvider())
                 .authenticationProvider(activeDirectoryLdapAuthenticationProvider());
-
         return httpSecurity.build();
     }
 }

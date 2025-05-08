@@ -4,6 +4,8 @@ import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
 import com.mct.dms.services.DocumentDeliveryService;
+import com.mct.dms.util.urlutils.UrlUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,8 +36,17 @@ public class DocumentDeliveryController {
     @Autowired
     private DocumentRepository documentRepository;
 
-    @Value("${app.base-url-backend}")
-    private String baseUrl;
+//    @Value("${app.base-url-backend}")
+//    private String baseUrl;
+
+    // Inject HttpServletRequest for accessing the current request
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getBackendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
+    }
 
 
     @PostMapping("/send")
@@ -60,31 +71,47 @@ public class DocumentDeliveryController {
     @GetMapping("/{documentId}/download")
     public ResponseEntity<InputStreamResource> downloadDocument(@PathVariable Long documentId) {
         try {
+            // Find document by ID
             DocumentEntity documentEntity = documentRepository.findById(documentId)
                     .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
+            // Get file path from database
             String documentPath = documentEntity.getFilePath();
             if (documentPath == null || documentPath.isEmpty()) {
                 throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
             }
 
+            // Check if file exists
             File file = new File(documentPath);
             if (!file.exists()) {
                 throw new IllegalArgumentException("File does not exist at path: " + documentPath);
             }
+
+            // Detect file's MIME type dynamically
+            String contentType = Files.probeContentType(file.toPath());
+            if (contentType == null) {
+                contentType = "application/octet-stream"; // Default to binary stream if MIME type cannot be determined
+            }
+
+            // Create InputStreamResource from the file
             InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
 
+            // Return response with appropriate headers
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline;filename=" + file.getName())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")
+                    .contentType(MediaType.parseMediaType(contentType)) // Dynamic content type
                     .contentLength(file.length())
                     .body(resource);
+
         } catch (IllegalArgumentException e) {
+            // Handle specific errors (like file not found)
             return ResponseEntity.badRequest().body(null);
         } catch (Exception e) {
+            // General error handling
             return ResponseEntity.status(500).body(null);
         }
     }
+
 
     @GetMapping("/{documentId}/link")
     public ResponseEntity<String> generateDocumentLink(@PathVariable Long documentId) {
@@ -113,7 +140,10 @@ public class DocumentDeliveryController {
             }
 
             // Generate a link to the temporary file
-            String documentLink = baseUrl + "/delivery/temp/" + tempFile.getName();
+//            String documentLink = baseUrl + "/delivery/temp/" + tempFile.getName();
+
+            String documentLink = getBackendBaseUrl() + "/delivery/temp/" + tempFile.getName();
+
             return ResponseEntity.ok(documentLink);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -162,8 +192,12 @@ public class DocumentDeliveryController {
             DocumentEntity document = documentRepository.findById(documentId)
                     .orElseThrow(() -> new RuntimeException("Document not found"));
 
-            String downloadLink = baseUrl + "/delivery/download/" + documentId;
+//            String downloadLink = baseUrl + "/delivery/download/" + documentId;
+
+            String downloadLink = getBackendBaseUrl() + "/delivery/download/" + documentId;
             documentDeliveryService.sendDownloadLink(email, downloadLink);
+
+
 
             return ResponseEntity.ok("Download link sent to " + email);
         } catch (Exception e) {

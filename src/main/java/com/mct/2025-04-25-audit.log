@@ -1,0 +1,44 @@
+2025-04-25 00:44:36 [https-jsse-nio-8444-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T00:44:36.446779500
+2025-04-25 00:53:32 [https-jsse-nio-8444-exec-9] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T00:53:32.412386700
+2025-04-25 01:37:41 [https-jsse-nio-8444-exec-8] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T01:37:41.262526800
+2025-04-25 11:05:25 [https-jsse-nio-8444-exec-8] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T11:05:25.907995900
+2025-04-25 11:26:18 [https-jsse-nio-8444-exec-3] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T11:26:18.054632700
+2025-04-25 12:38:24 [https-jsse-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T12:38:24.030796600
+2025-04-25 12:46:58 [https-jsse-nio-8444-exec-14] INFO  - User: Vimal | Action: Document forwarded successfully | EntityType: Document | Time: 2025-04-25T12:46:58.876571100
+2025-04-25 12:48:03 [https-jsse-nio-8444-exec-1] INFO  - User: Rajkumar | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T12:48:03.766318500
+2025-04-25 12:50:12 [https-jsse-nio-8444-exec-9] INFO  - User: Vimal | Action: UPDATE_USER | EntityType: User | Time: 2025-04-25T12:50:12.248834300
+2025-04-25 12:50:17 [https-jsse-nio-8444-exec-2] INFO  - User: Vimal | Action: UPDATE_USER | EntityType: User | Time: 2025-04-25T12:50:17.566034900
+2025-04-25 12:50:54 [https-jsse-nio-8444-exec-10] INFO  - User: Vimal | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-25T12:50:54.571492700
+2025-04-25 12:51:58 [https-jsse-nio-8444-exec-8] INFO  - User: Vimal | Action: Automation workflow assigned to document | EntityType: Document | Time: 2025-04-25T12:51:58.494725200
+2025-04-25 12:51:58 [https-jsse-nio-8444-exec-8] INFO  - User: Vimal | Action: Automation workflow in  processed | EntityType: Document | Time: 2025-04-25T12:51:58.525773
+2025-04-25 12:52:47 [https-jsse-nio-8444-exec-7] INFO  - User: Vimal | Action: Updated status of document  | EntityType: Document | Time: 2025-04-25T12:52:47.974831100
+2025-04-25 13:43:52 [https-jsse-nio-8444-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T13:43:52.288772300
+2025-04-25 13:48:07 [https-jsse-nio-8444-exec-10] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T13:48:07.683055400
+2025-04-25 14:44:54 [https-jsse-nio-8444-exec-4] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T14:44:54.649081300
+2025-04-25 14:49:40 [https-jsse-nio-8444-exec-8] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T14:49:40.275265800
+2025-04-25 14:51:19 [https-jsse-nio-8444-exec-4] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-25T14:51:19.013588200
+2025-04-25 14:52:03 [https-jsse-nio-8444-exec-7] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T14:52:03.587365100
+2025-04-25 14:59:30 [https-jsse-nio-8444-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T14:59:30.823898800
+2025-04-25 15:20:00 [https-jsse-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T15:20:00.237977200
+2025-04-25 16:38:53 [https-jsse-nio-8444-exec-10] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T16:38:53.092781200
+2025-04-25 16:44:06 [https-jsse-nio-8444-exec-10] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T16:44:06.318043400
+2025-04-25 16:46:48 [https-jsse-nio-8444-exec-7] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-25T16:46:48.215085400
+2025-04-25 18:28:59 [https-jsse-nio-8444-exec-10] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T18:28:59.670463
+2025-04-25 18:32:53 [https-jsse-nio-8444-exec-6] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T18:32:53.188926700
+2025-04-25 18:41:31 [https-jsse-nio-8444-exec-3] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T18:41:31.250271100
+2025-04-25 18:43:43 [https-jsse-nio-8444-exec-11] INFO  - User: Anonymous | Action: SIGNOUT_USER | EntityType: User | Time: 2025-04-25T18:43:43.613642100
+2025-04-25 18:44:01 [https-jsse-nio-8444-exec-11] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T18:44:01.736387300
+2025-04-25 18:56:40 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T18:56:40.226520300
+2025-04-25 19:01:15 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T19:01:15.140826700
+2025-04-25 19:13:05 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T19:13:05.277868400
+2025-04-25 19:16:36 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T19:16:36.933783900
+2025-04-25 19:57:07 [http-nio-8444-exec-3] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T19:57:07.595051100
+2025-04-25 20:02:26 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T20:02:26.530064600
+2025-04-25 20:39:42 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T20:39:42.160307700
+2025-04-25 20:47:56 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T20:47:56.485854800
+2025-04-25 21:04:18 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T21:04:18.423131
+2025-04-25 21:23:14 [http-nio-8444-exec-3] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T21:23:14.706131300
+2025-04-25 21:28:30 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-25T21:28:30.983005
+2025-04-25 21:32:50 [http-nio-8444-exec-4] INFO  - User: Vimal | Action: SUMMARIZED_DOCUMENT | EntityType: Document | Time: 2025-04-25T21:32:50.214018700
+2025-04-25 21:33:44 [http-nio-8444-exec-1] INFO  - User: Vimal | Action: SUMMARIZED_DOCUMENT | EntityType: Document | Time: 2025-04-25T21:33:44.156725900
+2025-04-25 23:47:31 [http-nio-8444-exec-2] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-25T23:47:31.191940

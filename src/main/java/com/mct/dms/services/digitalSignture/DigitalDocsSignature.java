@@ -200,7 +200,7 @@ public class DigitalDocsSignature {
         PrivateKey privateKey = keyPair.getPrivate();
 
 
-        
+
         // Extract file extension and make it case-insensitive
         String fileExtension = getFileExtension(originalFilename).toLowerCase();
 
@@ -268,16 +268,6 @@ public class DigitalDocsSignature {
         return keyFactory.generatePublic(x509EncodedKeySpec);
     }
 
-
-
-//    public boolean verifySignedDocument(byte[] originalBytes, byte[] signedBytes, PublicKey publicKey) throws Exception {
-//        Signature signature = Signature.getInstance("SHA256withRSA");
-//        signature.initVerify(publicKey);
-//        signature.update(originalBytes);
-//
-//        // Verify the signature
-//        return signature.verify(signedBytes);
-//    }
 
     public boolean verifyEmbeddedPdfSignature(String signedPdfPath) throws Exception {
         try (PdfReader reader = new PdfReader(signedPdfPath)) {

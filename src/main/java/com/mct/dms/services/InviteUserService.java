@@ -19,11 +19,11 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.io.UnsupportedEncodingException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
 import java.util.*;
 
 
@@ -58,9 +58,6 @@ public class InviteUserService {
 
     @Value("${email.sender.address}")
     private String senderEmail;
-
-    @Value("${app.base-url-frontend}")
-    private String baseUrlFrontend;
     @Value("${ad.domain}")
     private String  adDomain;
 
@@ -169,7 +166,7 @@ public class InviteUserService {
                 // Send notification email to the department email
                 if (departmentEmail != null && !departmentEmail.isEmpty()) {
                     String subject = "New User Invitation Notification";
-                    String departmentNotification = senderName + " has invited " + invitation.getEmail() + " to the DMS.";
+                    String departmentNotification = "🎉 " + senderName + " has successfully added a new user: " + invitation.getEmail() + " to the DMS.";
                     emailNotificationService.sendEmail(departmentEmail, subject, departmentNotification);
                     log.info("Notification email sent to department: {}", departmentEmail);
                 }
@@ -392,7 +389,7 @@ public class InviteUserService {
         user.setRole(role);
         user.setActive(false);
         user.setPasswordRedirect(true);
-        user.setCreateDate(new Date());
+        user.setCreateDate(LocalDateTime.now());
         user.setCreatedBy(users.getEmail());
         user.setDescriptions(description);
         user.setFavorite(favoriteDoc);
@@ -472,33 +469,6 @@ public class InviteUserService {
         }
     }
 
-//    private void sendInvitationEmail(String email, String fullName, String token) {
-//        String setPasswordLink = baseUrlFrontend + "/invite_user_pass?token=" + token;
-//
-//        String emailContent = "<p>Dear " + fullName + ",</p>";
-//        emailContent += "<p>For set your password, please click the following link:</p>";
-//        emailContent += "<p><a href=\"" + setPasswordLink + "\">Set Password</a></p>";
-//        emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
-//
-//        try {
-//            MimeMessage message = javaMailSender.createMimeMessage();
-//            MimeMessageHelper helper = new MimeMessageHelper(message);
-//            helper.setFrom(senderEmail, senderName);
-//            helper.setTo(email);
-//            helper.setSubject("Set Your Password");
-//            helper.setText(emailContent, true);
-//
-//            javaMailSender.send(message);
-//            log.info("Invitation email sent successfully.");
-//        } catch (UnsupportedEncodingException | MessagingException e) {
-//            log.error("Failed to send email: " + e.getMessage());
-//        }
-//    }
-
-//    private String getLoggedInUserEmail() {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        return authentication != null ? authentication.getName() : "Anonymous";
-//    }
 
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {

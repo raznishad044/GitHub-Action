@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -53,11 +54,11 @@ public class AutomationWorkflowTemplate {
 
     @Column(name = "create_date", nullable = false, updatable = false)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date createDate;
+    private LocalDateTime createDate;
 
     @Column(name = "modified_date", updatable = false)
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date modifiedDate;
+    private LocalDateTime modifiedDate;
 
     public Long getId() {
         return id;
@@ -131,23 +132,23 @@ public class AutomationWorkflowTemplate {
         this.lastModifiedby = lastModifiedby;
     }
 
-    public Date getCreateDate() {
+    public LocalDateTime getCreateDate() {
         return createDate;
     }
 
-    public void setCreateDate(Date createDate) {
+    public void setCreateDate(LocalDateTime createDate) {
         this.createDate = createDate;
     }
 
-    public Date getModifiedDate() {
+    public LocalDateTime getModifiedDate() {
         return modifiedDate;
     }
 
-    public void setModifiedDate(Date modifiedDate) {
+    public void setModifiedDate(LocalDateTime modifiedDate) {
         this.modifiedDate = modifiedDate;
     }
 
-    public AutomationWorkflowTemplate(Long id, WorkflowType workflowType, WorkflowProcessType workflowProcessType, String ruleName, String status, List<User> users, String createdBy, String assignedBy, String lastModifiedby, Date createDate, Date modifiedDate) {
+    public AutomationWorkflowTemplate(Long id, WorkflowType workflowType, WorkflowProcessType workflowProcessType, String ruleName, String status, List<User> users, String createdBy, String assignedBy, String lastModifiedby, LocalDateTime createDate, LocalDateTime modifiedDate) {
         this.id = id;
         this.workflowType = workflowType;
         this.workflowProcessType = workflowProcessType;

@@ -12,4 +12,7 @@ public interface BaseWorkflowRepository extends JpaRepository<BaseWorkflow, Long
 
     List<BaseWorkflow> findByInitiatedBy(String initiatedBy);
 
+    List<BaseWorkflow> findByDocumentIdAndWorkflowType(Long documentId, String workflowType);
+
+
 }

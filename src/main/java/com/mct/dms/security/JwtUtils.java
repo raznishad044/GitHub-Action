@@ -39,7 +39,7 @@ public class JwtUtils {
     @PostConstruct
     public void init() {
         byte[] decodedKey = Decoders.BASE64.decode(jwtSecret);
-        this.secretKey = Keys.hmacShaKeyFor(decodedKey); // now safe for HS256
+        this.secretKey = Keys.hmacShaKeyFor(decodedKey);
     }
 
     public ResponseCookie generateJwtCookie(UserDetailsImpl userDetails) {
@@ -48,8 +48,8 @@ public class JwtUtils {
                 .path("/")
                 .maxAge(24 * 60 * 60)
                 .httpOnly(true)
-                // .secure(true)\
-                .sameSite("None")
+//                 .secure(true)
+//                .sameSite("None")
                 .build();
     }
 
@@ -101,7 +101,7 @@ public class JwtUtils {
                 .setSubject(userDetails.getEmail())
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(secretKey, SignatureAlgorithm.HS256)
+                .signWith(secretKey, SignatureAlgorithm.HS512)
                 .compact();
     }
 

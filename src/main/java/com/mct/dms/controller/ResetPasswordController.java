@@ -37,19 +37,16 @@ public class ResetPasswordController {
 
     @PostMapping("/reset-password")
     public String resetPassword(@RequestBody ResetPasswordResponseDto resetPasswordRequestDto) {
-
-        String email=resetPasswordRequestDto.getEmail();
-        String oldPassword=resetPasswordRequestDto.getOldPassword();
-        String newPassword=resetPasswordRequestDto.getNewPassword();
-        String  confirmPassword=resetPasswordRequestDto.getConfirmPassword();
+        String email = resetPasswordRequestDto.getEmail();
+        String oldPassword = resetPasswordRequestDto.getOldPassword();
+        String newPassword = resetPasswordRequestDto.getNewPassword();
+        String confirmPassword = resetPasswordRequestDto.getConfirmPassword();
 
         log.info("Received password reset request for email: {}", email);
 
-        try {
-            return resetPasswordService.verifyOldPasswordAndUpdatePassword(email, oldPassword, newPassword, confirmPassword);
-        } catch (Exception e) {
-            log.error("Error during password reset for email: {}", email, e);
-            return "An error occurred during password reset. Please try again.";
-        }    }
+        // No try-catch here, just return the service response
+        return resetPasswordService.verifyOldPasswordAndUpdatePassword(email, oldPassword, newPassword, confirmPassword);
+    }
+
 
 }

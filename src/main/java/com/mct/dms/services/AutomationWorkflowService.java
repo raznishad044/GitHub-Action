@@ -12,7 +12,9 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.requestDto.AutomationWorkflowRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
+import com.mct.dms.util.urlutils.UrlUtils;
 import com.mct.dms.validators.FileFormatValidator;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -82,24 +85,43 @@ public class AutomationWorkflowService {
     @Autowired
     private FolderRepository folderRepository;
 
-    @Value("${app.base-url-frontend}")
-    private String baseUrl;
+//    @Value("${app.base-url-frontend}")
+//    private String baseUrl;
+
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getBackendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
+    }
 
     private String generateDocumentUrl(DocumentEntity document) {
-        return baseUrl + "/view_workflow_requests/" + document.getId();
+//        return baseUrl + "/view_workflow_requests/" + document.getId();
+
+        return getBackendBaseUrl() + "/view_workflow_requests/" + document.getId();
+
     }
+
 
 
     private String generateDocumentUrlForView(DocumentEntity document) {
-        return baseUrl + "/view_req_notification/" + document.getId();
+//        return baseUrl + "/view_req_notification/" + document.getId();
+
+        return getBackendBaseUrl() + "/view_req_notification/" + document.getId();
+
     }
 
     private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
-        return baseUrl + "/acknowledge_request/" + document.getId();
+//        return baseUrl + "/acknowledge_request/" + document.getId();
+
+        return getBackendBaseUrl() + "/view_req_notification/" + document.getId();
+
     }
 
     private String generateDocumentUrlForReview(DocumentEntity document) {
-        return baseUrl + "/review_request/" + document.getId();
+//        return baseUrl + "/review_request/" + document.getId();
+        return getBackendBaseUrl() + "/review_request/" + document.getId();
     }
 
     @Autowired
@@ -130,7 +152,7 @@ public class AutomationWorkflowService {
         String creatorName = loggedInUser != null ? loggedInUser.getFullName() : "Unknown User"; // Fetch full name
 
         template.setCreatedBy(loggedInUserEmail);
-        template.setCreateDate(new Date()); // Set the createDate to the current date and time
+        template.setCreateDate(LocalDateTime.now()); // Set the createDate to the current date and time
 
         workflowTemplateRepository.save(template);
 
@@ -225,7 +247,7 @@ public class AutomationWorkflowService {
             document.setFileName(fileName);
             document.setFilePath(filePath);
             document.setCreatedBy(getLoggedInUserEmail());
-            document.setCreatedDate(new Date());
+            document.setCreatedDate(LocalDateTime.now());
             document.setVersion(BigDecimal.valueOf(1.0));
 
             // Set the folder in the document entity
@@ -275,7 +297,7 @@ public class AutomationWorkflowService {
         automationWorkflowStatus.setDocumentName(document.getFileName());
         automationWorkflowStatus.setInitiatedBy(document.getInitiator().getEmail());
         automationWorkflowStatus.setStatus("Pending");
-        automationWorkflowStatus.setCreatedDate(new Date());
+        automationWorkflowStatus.setCreatedDate(LocalDateTime.now());
         automationWorkflowStatusRepository.save(automationWorkflowStatus);
 
         log.info("Workflow assigned to document '{}'", document.getFileName());
@@ -286,6 +308,7 @@ public class AutomationWorkflowService {
         log.info("Sending notification to initiator '{}'", initiator.getEmail());
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                 "You have initiated the automation workflow for document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
+
 
         log.info("Processing workflow for document '{}'", document.getFileName());
         processWorkflow(document, template);
@@ -302,7 +325,7 @@ public class AutomationWorkflowService {
             assignment.setWorkflowName(template.getRuleName());
             assignment.setDocumentId(document.getId());
             assignment.setInitiatedBy(document.getInitiator().getFullName());
-            assignment.setRequestDate(new Date());
+            assignment.setRequestDate(LocalDateTime.now());
             assignment.setStatus(userStatus);
             automationUserAssignWorkflowRepository.save(assignment);
 
@@ -821,7 +844,7 @@ public class AutomationWorkflowService {
 
         template.setRuleName(request.getRuleName());
         template.setLastModifiedby(getLoggedInUserEmail());
-        template.setModifiedDate(new Date());
+        template.setModifiedDate(LocalDateTime.now());
 
         workflowTemplateRepository.save(template);
         auditLogService.logAction("Workflow template edited", "Template", template.getId(), template.getLastModifiedby());

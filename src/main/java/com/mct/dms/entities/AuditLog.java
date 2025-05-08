@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Entity
 public class AuditLog {
@@ -25,7 +25,7 @@ public class AuditLog {
     private String userEmail;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date timestamp;
+    private LocalDateTime timestamp;
 
     public Long getId() {
         return id;
@@ -67,15 +67,15 @@ public class AuditLog {
         this.userEmail = userEmail;
     }
 
-    public Date getTimestamp() {
+    public LocalDateTime getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(Date timestamp) {
+    public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
 
-    public AuditLog(Long id, String action, String entityType, Long entityId, String userEmail, Date timestamp) {
+    public AuditLog(Long id, String action, String entityType, Long entityId, String userEmail, LocalDateTime timestamp) {
         this.id = id;
         this.action = action;
         this.entityType = entityType;

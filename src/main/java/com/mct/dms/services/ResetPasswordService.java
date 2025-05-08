@@ -68,40 +68,43 @@ public class ResetPasswordService {
     // Verify old password and update new password (with encoding)
     @Transactional
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
-            String confirmPassword) {
-        try {
-            User user = userRepository.findByUserEmailIgnoreCase(email)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                                                     String confirmPassword) {
 
+        Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
 
-            UserPassword userPassword = user.getPassword();
-            if (userPassword == null) {
-                throw new IllegalArgumentException("Password not set for user");
-            }
-            String storedPasswordHash = userPassword.getUserPassword();
-
-            if (!passwordEncoder.matches(oldPassword, storedPasswordHash)) {
-                auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
-                return "Old password is incorrect!";
-            }
-            // Validate new password and confirm password
-            if (!newPassword.equals(confirmPassword)) {
-                auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
-                return "New password and confirm password do not match!";
-            }
-
-            String newPasswordHash = passwordEncoder.encode(newPassword);
-
-            userPassword.setUserPassword(newPasswordHash);
-            userPasswordRepository.save(userPassword);
-            user.setOtp(null); // Clear OTP after successful reset
-            userRepository.save(user);
-            auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
-            return "Password reset successfully!";
-        } catch (Exception e) {
-            // Log the error and return a message
-            log.error("Error occurred during password reset for email {}: {}", email, e.getMessage());
-            return "An error occurred during password reset. Please try again.";
+        if (!optionalUser.isPresent()) {
+            return "User not found"; // normal string message
         }
+
+        User user = optionalUser.get();
+
+
+
+        UserPassword userPassword = user.getPassword();
+        if (userPassword == null) {
+            throw new IllegalArgumentException("Password not set for user");
+        }
+        String storedPasswordHash = userPassword.getUserPassword();
+
+        if (!passwordEncoder.matches(oldPassword, storedPasswordHash)) {
+            auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
+            return "Old password is incorrect!";
+        }
+        // Validate new password and confirm password
+        if (!newPassword.equals(confirmPassword)) {
+            auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
+            return "New password and confirm password do not match!";
+        }
+
+        String newPasswordHash = passwordEncoder.encode(newPassword);
+
+        userPassword.setUserPassword(newPasswordHash);
+        userPasswordRepository.save(userPassword);
+        user.setOtp(null); // Clear OTP after successful reset
+        userRepository.save(user);
+        auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
+        return "Password reset successfully!";
+
     }
-}
+    }
+

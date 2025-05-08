@@ -9,6 +9,8 @@ import com.mct.dms.repositories.DocCollaborationAuditRepository;
 import com.mct.dms.repositories.DocCollaborationRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
+import com.mct.dms.util.urlutils.UrlUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,8 +29,18 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DocCollaborationServiceImpl implements DocCollaborationService {
 
-	@Value("${collab.workflow.url}")
-	private String collabWorkflowUrl;
+//	@Value("${collab.workflow.url}")
+//	private String collabWorkflowUrl;
+
+	@Autowired
+	private HttpServletRequest request;
+
+	private String getBackendBaseUrl() {
+		return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
+	}
+
+
+
 
 	private final DocCollaborationRepository docCollaborationRepository;
 
@@ -48,11 +60,18 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	private AuditLogService auditLogService;
 
 	private String generateDocumentUrlForView(DocumentEntity document) {
-		return collabWorkflowUrl + "/collaboration_workflow/";
+//		return collabWorkflowUrl + "/collaboration_workflow/";
+
+		return getBackendBaseUrl() + "/collaboration_workflow/";
+
+
 	}
 
 	private String generateDocumentUrlForOberserver(DocumentEntity document) {
-		return collabWorkflowUrl + "/collaboration_observed/";
+//		return collabWorkflowUrl + "/collaboration_observed/";
+
+		return getBackendBaseUrl() + "/collaboration_observed/";
+
 	}
 
 	@Override
@@ -80,7 +99,10 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();
 
-			audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+//			audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+
+			audit.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
+
 
 		}
 		audit.setAction(Constants.INPROGRESS);
@@ -189,7 +211,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-				audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+//				audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+				audit.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
+
 			}
 			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
@@ -231,10 +255,15 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
 				if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
-					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_observed/" + entity.getId());
+//					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_observed/" + entity.getId());
+					audit.setWorkflowReviewUrl(getBackendBaseUrl() + "/collaboration_observed/" + entity.getId());
+
 				} else if (docCollaborationAudit.getApprovers() != null
 						&& !docCollaborationAudit.getApprovers().isEmpty()) {
-					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
+//					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
+					audit.setWorkflowApprovalUrl(getBackendBaseUrl() + "/collaboration_request/" + entity.getId());
+
+
 				}
 			}
 
@@ -338,7 +367,9 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.findById(docCollaborationAudit.getDocumentId());
 				if (docEntityOptional.isPresent()) {
 					DocumentEntity entity = docEntityOptional.get();
-					auditObj.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+//					auditObj.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
+					auditObj.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
+
 
 				}
 				auditObj.setAction(Constants.INPROGRESS);

@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -190,7 +191,7 @@ public class DepartmentService {
         String loggedInUserEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         department.setDepartmentEmail(departmentDto.getDepartmentEmail());
         department.setModifiedBy(loggedInUserEmail);
-        department.setModifiedDate(new Date());
+        department.setModifiedDate(LocalDateTime.now());
 
 
         Department updatedDepartment = departmentRepository.save(department);
@@ -206,7 +207,7 @@ public class DepartmentService {
         List<Department> departments = departmentDtos.stream().map(departmentDto -> {
             Department department = new Department();
             department.setDepartmentName(departmentDto.getDepartmentName());
-            department.setCreateDate(new Date());
+            department.setCreateDate(LocalDateTime.now());
             department.setDepartmentEmail(departmentDto.getDepartmentEmail());
             department.setCreatedBy(getLoggedInUserEmail());
 

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -24,7 +25,7 @@ public class UserProfileEntity {
     private User user; // Map to UserEntity
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date uploadedAt; // Optional: Timestamp for upload
+    private LocalDateTime uploadedAt; // Optional: Timestamp for upload
 
     public Long getId() {
         return id;
@@ -50,15 +51,15 @@ public class UserProfileEntity {
         this.user = user;
     }
 
-    public Date getUploadedAt() {
+    public LocalDateTime getUploadedAt() {
         return uploadedAt;
     }
 
-    public void setUploadedAt(Date uploadedAt) {
+    public void setUploadedAt(LocalDateTime uploadedAt) {
         this.uploadedAt = uploadedAt;
     }
 
-    public UserProfileEntity(Long id, String imagePath, User user, Date uploadedAt) {
+    public UserProfileEntity(Long id, String imagePath, User user, LocalDateTime uploadedAt) {
         this.id = id;
         this.imagePath = imagePath;
         this.user = user;

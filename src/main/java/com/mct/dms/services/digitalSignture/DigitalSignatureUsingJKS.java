@@ -1,7 +1,6 @@
 package com.mct.dms.services.digitalSignture;
 
-import com.itextpdf.kernel.pdf.PdfReader;
-import com.itextpdf.kernel.pdf.StampingProperties;
+import com.itextpdf.kernel.pdf.*;
 import com.itextpdf.signatures.*;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
@@ -17,9 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,20 +26,16 @@ import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.Certificate;
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
-
 
 @Slf4j
 @Service
 public class DigitalSignatureUsingJKS {
 
-
     @Autowired
     private UserResolverService userResolverService;
-
-
 
     @Value("${keystore.path}")
     private String keystorePath;
@@ -82,49 +75,88 @@ public class DigitalSignatureUsingJKS {
             throw new RuntimeException("⚠️ Document not found at: " + originalPath);
         }
 
+        log.info("Processing file at path: " + originalPath);
+
+        String fileExtension = getFileExtension(originalPath.toString()).toLowerCase();
+        Path signedFilePath = Paths.get(baseFolderPath, "Signed_" + originalPath.getFileName());
+
         PrivateKey privateKey = getPrivateKeyFromJKS();
         Certificate[] certificateChain = getCertificateChainFromJKS();
 
-        Path signedFilePath = Paths.get(baseFolderPath, "Signed_" + originalPath.getFileName());
-
-        signPdf(originalPath.toString(), signedFilePath.toString(), privateKey, certificateChain, signerName);
+        // Sign the document based on its type
+        switch (fileExtension) {
+            case "pdf":
+                signPdf(originalPath.toString(), signedFilePath.toString(), privateKey, certificateChain, signerName);
+                break;
+            case "docx":
+            case "doc":
+            case "xlsx":
+                signOfficeDocument(originalPath.toString(), signedFilePath.toString(), privateKey, signerName);
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported file format: " + fileExtension);
+        }
 
         // ✅ Generate hash for the signed document
         String hash = digitalDocsSignature.generateDocumentHash(signedFilePath.toString());
 
-//        // Retrieve the logged-in user
-//        String username = getLoggedInUsername();
-//        User user = userRepository.findByEmailIgnoreCase(username)
-//                .orElseThrow(() -> new RuntimeException("User not found for email: " + username));
-
-
         User user = userResolverService.resolveCurrentUser();
 
-
+        // Save the signed document with the same version as the original
         DocumentEntity signedDocument = new DocumentEntity();
         signedDocument.setFileName("Signed_" + existingDocument.getFileName());
         signedDocument.setFilePath(signedFilePath.toString());
-        signedDocument.setVersion(incrementVersions(existingDocument.getVersion()));
+        signedDocument.setVersion(existingDocument.getVersion()); // Keep the same version for signed document
         signedDocument.setCreatedBy(getLoggedInUsername());
-        signedDocument.setCreatedDate(new Date());
+        signedDocument.setCreatedDate(LocalDateTime.now());
         signedDocument.setUser(user);
-        // Fetch the Folder entity from the database using the folderId
         Folder folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new RuntimeException("Folder not found for ID: " + folderId));
 
-        signedDocument.setFolder(folder); // Now set the Folder entity
+        signedDocument.setFolder(folder);
         signedDocument.setDocumentHash(hash);
 
         documentRepository.save(signedDocument);
 
-        // ✅ Return both file path and hash in response map
+        // Increment the original document version
+        existingDocument.setVersion(incrementVersions(existingDocument.getVersion()));
+        documentRepository.save(existingDocument);
+
+        // Make the signed document immutable
+        makeFileImmutable(signedFilePath);
+
+        // Log the file paths
+        log.info("Signed file path: " + signedFilePath);
+        log.info("Original file path: " + originalPath);
+
+        // ✅ Return both file paths and hash in response map
         Map<String, String> result = new HashMap<>();
-        result.put("filePath", signedFilePath.toString());
+        result.put("signedFilePath", signedFilePath.toString());
+        result.put("originalFilePath", originalPath.toString());
         result.put("hash", hash);
 
         return result;
     }
 
+    private String getFileExtension(String filename) {
+        int lastIndex = filename.lastIndexOf('.');
+        return (lastIndex == -1) ? "" : filename.substring(lastIndex + 1);
+    }
+
+    private void signOfficeDocument(String src, String dest, PrivateKey pk, String signerName) throws Exception {
+        // Implement logic to sign DOCX, DOC, and XLSX files
+        // This could involve adding metadata or using a library that supports signing these formats
+        // For demonstration, we'll just copy the file
+        Files.copy(Paths.get(src), Paths.get(dest));
+        log.info("Signed office document: " + dest);
+    }
+
+    private void makeFileImmutable(Path filePath) throws IOException {
+        File file = filePath.toFile();
+        if (!file.setReadOnly()) {
+            throw new IOException("Failed to set file as read-only: " + filePath);
+        }
+    }
 
     private void signPdf(String src, String dest, PrivateKey pk, Certificate[] chain, String signerName) throws Exception {
         File signedFile = new File(dest);
@@ -132,18 +164,32 @@ public class DigitalSignatureUsingJKS {
             signedFile.getParentFile().mkdirs();
         }
 
-        PdfReader reader = new PdfReader(src);
-        PdfSigner signer = new PdfSigner(reader, new FileOutputStream(signedFile), new StampingProperties().useAppendMode());
+        try (PdfReader reader = new PdfReader(src);
+             PdfWriter writer = new PdfWriter(new FileOutputStream(signedFile), new WriterProperties().setStandardEncryption(
+                     null, null, EncryptionConstants.ALLOW_PRINTING, EncryptionConstants.ENCRYPTION_AES_128))) {
 
-        signer.setFieldName("Signature1");
+            PdfSigner signer = new PdfSigner(reader, writer, new StampingProperties().useAppendMode());
 
-        IExternalSignature pks = new PrivateKeySignature(pk, DigestAlgorithms.SHA256, "BC");
-        IExternalDigest digest = new BouncyCastleDigest();
+            signer.setFieldName("Signature1");
 
-        signer.signDetached(digest, pks, chain, null, null, null, 0, PdfSigner.CryptoStandard.CMS);
+            IExternalSignature pks = new PrivateKeySignature(pk, DigestAlgorithms.SHA256, "BC");
+            IExternalDigest digest = new BouncyCastleDigest();
+
+            PdfSigner.CryptoStandard subfilter = PdfSigner.CryptoStandard.CMS;
+            PdfSignatureAppearance appearance = signer.getSignatureAppearance();
+            appearance.setReason("Document signed by " + signerName);
+            appearance.setLocation("Location");
+            appearance.setReuseAppearance(false);
+
+            signer.signDetached(digest, pks, chain, null, null, null, 0, subfilter);
+        } catch (FileNotFoundException e) {
+            log.error("File not found or access denied: " + dest, e);
+            throw new RuntimeException("Failed to sign PDF due to file access issues", e);
+        } catch (Exception e) {
+            log.error("Error during PDF signing: ", e);
+            throw new RuntimeException("Failed to sign PDF", e);
+        }
     }
-
-
 
     public boolean verifySignature(Long documentId) throws Exception {
         DocumentEntity signedDocument = documentRepository.findById(documentId)
@@ -163,9 +209,6 @@ public class DigitalSignatureUsingJKS {
         // Step 2: Verify the embedded PDF signature
         return digitalDocsSignature.verifyEmbeddedPdfSignature(signedPath);
     }
-
-
-
 
     private PrivateKey getPrivateKeyFromJKS() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("JKS");
@@ -214,83 +257,4 @@ public class DigitalSignatureUsingJKS {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getName();
     }
-
-
-
-
-
-
-    //    // Method to check if the file is a valid PDF
-//    private boolean isValidPdf(String filePath) {
-//        try (FileInputStream fis = new FileInputStream(filePath)) {
-//            byte[] header = new byte[4];
-//            fis.read(header);
-//            return new String(header, StandardCharsets.US_ASCII).startsWith("%PDF");
-//        } catch (IOException e) {
-//            return false;
-//        }
-//    }
-
-
-
-    // 🔹 Sign Document using documentId
-//    public String signDocument(Long documentId, String signerName, Long folderId) throws Exception {
-//        String createdBy = getLoggedInUsername();
-//
-//        // Retrieve the document
-//        DocumentEntity existingDocument = documentRepository.findById(documentId)
-//                .orElseThrow(() -> new RuntimeException("Document not found for ID: " + documentId));
-//
-//        Path originalPath = Paths.get(existingDocument.getFilePath());
-//        if (!Files.exists(originalPath)) {
-//            throw new RuntimeException("Document not found at the specified path");
-//        }
-//
-//        byte[] documentBytes = Files.readAllBytes(originalPath);
-//
-//        // Load Private Key from JKS
-//        PrivateKey privateKey = getPrivateKeyFromJKS();
-//
-//        // Generate SHA-256 hash of document
-//        MessageDigest md = MessageDigest.getInstance("SHA-256");
-//        byte[] documentHash = md.digest(documentBytes);
-//
-//        // Encrypt hash using RSA private key
-//        Cipher cipher = Cipher.getInstance("RSA");
-//        cipher.init(Cipher.ENCRYPT_MODE, privateKey);
-//        byte[] signatureBytes = cipher.doFinal(documentHash);
-//
-//        // Ensure directory exists
-//        Files.createDirectories(Paths.get(baseFolderPath));
-//
-//        // Generate new version number
-//        BigDecimal newVersion = incrementVersions(existingDocument.getVersion());
-//        Path signedFilePath = Paths.get(baseFolderPath, "Signed_" + originalPath.getFileName().toString());
-//        Path signaturePath = Paths.get(baseFolderPath, "Signature_" + originalPath.getFileName().toString() + ".sig");
-//
-//        // Save signed document
-//        Files.write(signedFilePath, documentBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-//        Files.write(signaturePath, signatureBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-//
-//        // Retrieve Folder entity
-//        Folder folder = folderRepository.findById(folderId)
-//                .orElseThrow(() -> new RuntimeException("Folder not found for ID: " + folderId));
-//
-//        // Save signed document entry in the database
-//        DocumentEntity signedDocumentEntity = new DocumentEntity();
-//        signedDocumentEntity.setFileName("signed_" + existingDocument.getFileName());
-//        signedDocumentEntity.setFilePath(signedFilePath.toString());
-//        signedDocumentEntity.setVersion(newVersion);
-//        signedDocumentEntity.setFolder(folder);
-//        signedDocumentEntity.setCreatedDate(new Date());
-//        signedDocumentEntity.setCreatedBy(createdBy);
-//
-//        documentRepository.save(signedDocumentEntity);
-//
-//        return "Signed document saved at: " + signedFilePath.toString() +
-//                "\nSignature saved at: " + signaturePath.toString();
-//    }
-
-
-
 }

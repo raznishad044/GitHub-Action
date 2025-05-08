@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -19,6 +21,10 @@ import static org.hibernate.envers.RelationTargetAuditMode.NOT_AUDITED;
 
 @Audited(targetAuditMode = NOT_AUDITED)
 @Entity
+@Getter
+@Setter
+@ToString
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Table(
 name = "document",
@@ -55,13 +61,14 @@ public class DocumentEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     //@JsonIgnore
-    private Date createdDate;
+    private LocalDateTime createdDate;
 
   private String encryptionKey;
 
 
   @ManyToOne
     @JoinColumn(name = "assign_to_owner_id", referencedColumnName = "id", nullable = true)
+  @OnDelete(action = OnDeleteAction.SET_NULL)
     private User assignToOwner;
 
     private String keyword;
@@ -135,7 +142,7 @@ public class DocumentEntity {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private Date modifiedDate;
+    private LocalDateTime modifiedDate;
 
     @ManyToOne
     @JoinColumn(name = "manualWorkflow_id")
@@ -155,7 +162,7 @@ public class DocumentEntity {
   private User user;
 
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-  private Date uploadDate;
+  private LocalDateTime uploadDate;
 
 
   @ManyToOne
@@ -192,7 +199,7 @@ public class DocumentEntity {
     return new byte[0];
   }
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-  public Date documentArchievedDate;
+  public LocalDateTime documentArchievedDate;
 
     public boolean isEncrypted() {
       return isEncrypted;
@@ -210,11 +217,11 @@ public class DocumentEntity {
     this.user = user;
   }
 
-  public Date getUploadDate() {
+  public LocalDateTime getUploadDate() {
     return uploadDate;
   }
 
-  public void setUploadDate(Date uploadDate) {
+  public void setUploadDate(LocalDateTime uploadDate) {
     this.uploadDate = uploadDate;
   }
 
@@ -284,14 +291,6 @@ public class DocumentEntity {
 
   public void setCreatedBy(String createdBy) {
     this.createdBy = createdBy;
-  }
-
-  public Date getCreatedDate() {
-    return createdDate;
-  }
-
-  public void setCreatedDate(Date createdDate) {
-    this.createdDate = createdDate;
   }
 
   public User getAssignToOwner() {
@@ -446,11 +445,11 @@ public class DocumentEntity {
     this.downloadedBy = downloadedBy;
   }
 
-  public Date getModifiedDate() {
+  public LocalDateTime getModifiedDate() {
     return modifiedDate;
   }
 
-  public void setModifiedDate(Date modifiedDate) {
+  public void setModifiedDate(LocalDateTime modifiedDate) {
     this.modifiedDate = modifiedDate;
   }
 
@@ -470,94 +469,16 @@ public class DocumentEntity {
     this.archived = archived;
   }
 
-  public Date getDocumentArchievedDate() {
+  public LocalDateTime getDocumentArchievedDate() {
     return documentArchievedDate;
   }
 
-  public void setDocumentArchievedDate(Date documentArchievedDate) {
+  public void setDocumentArchievedDate(LocalDateTime documentArchievedDate) {
     this.documentArchievedDate = documentArchievedDate;
   }
 
 
 
-  public DocumentEntity(Long id, String fileName, String filePath, List<Department> assignToDepartments, String createdBy, Date createdDate, String encryptionKey, User assignToOwner, String keyword, String comment, String description, BigDecimal version, List<Long> notifyUserIds, byte[] fileData, Set<PermissionForDocument> permissions, User initiator, List<Approval> approvals, List<Review> reviews, List<Acknowledge> acknowleder, String status, AutomationWorkflowTemplate workflowTemplate, List<MetadataValue> metadataValues, Folder folder, String folderPath, String lastModifiedBy, String downloadedBy, Date modifiedDate, BaseWorkflow workflowId, boolean isEncrypted, boolean signed, User user, Date uploadDate, DocumentEntity originalDocument, boolean archived, Date documentArchievedDate) {
-    this.id = id;
-    this.fileName = fileName;
-    this.filePath = filePath;
-    this.assignToDepartments = assignToDepartments;
-    this.createdBy = createdBy;
-    this.createdDate = createdDate;
-    this.encryptionKey = encryptionKey;
-    this.assignToOwner = assignToOwner;
-    this.keyword = keyword;
-    this.comment = comment;
-    this.description = description;
-    this.version = version;
-    this.notifyUserIds = notifyUserIds;
-    this.fileData = fileData;
-    this.permissions = permissions;
-    this.initiator = initiator;
-    this.approvals = approvals;
-    this.reviews = reviews;
-    this.acknowleder = acknowleder;
-    this.status = status;
-    this.workflowTemplate = workflowTemplate;
-    this.metadataValues = metadataValues;
-    this.folder = folder;
-    this.folderPath = folderPath;
-    this.lastModifiedBy = lastModifiedBy;
-    this.downloadedBy = downloadedBy;
-    this.modifiedDate = modifiedDate;
-    this.workflowId = workflowId;
-    this.isEncrypted = isEncrypted;
-    this.signed = signed;
-    this.user = user;
-    this.uploadDate = uploadDate;
-    this.originalDocument = originalDocument;
-    this.archived = archived;
-    this.documentArchievedDate = documentArchievedDate;
-  }
-
-  @Override
-  public String toString() {
-    return "DocumentEntity{" +
-            "id=" + id +
-            ", fileName='" + fileName + '\'' +
-            ", filePath='" + filePath + '\'' +
-            ", assignToDepartments=" + assignToDepartments +
-            ", createdBy='" + createdBy + '\'' +
-            ", createdDate=" + createdDate +
-            ", encryptionKey='" + encryptionKey + '\'' +
-            ", assignToOwner=" + assignToOwner +
-            ", keyword='" + keyword + '\'' +
-            ", comment='" + comment + '\'' +
-            ", description='" + description + '\'' +
-            ", version=" + version +
-            ", notifyUserIds=" + notifyUserIds +
-            ", fileData=" + Arrays.toString(fileData) +
-            ", permissions=" + permissions +
-            ", initiator=" + initiator +
-            ", approvals=" + approvals +
-            ", reviews=" + reviews +
-            ", acknowleder=" + acknowleder +
-            ", status='" + status + '\'' +
-            ", workflowTemplate=" + workflowTemplate +
-            ", metadataValues=" + metadataValues +
-            ", folder=" + folder +
-            ", folderPath='" + folderPath + '\'' +
-            ", lastModifiedBy='" + lastModifiedBy + '\'' +
-            ", downloadedBy='" + downloadedBy + '\'' +
-            ", modifiedDate=" + modifiedDate +
-            ", workflowId=" + workflowId +
-            ", isEncrypted=" + isEncrypted +
-            ", signed=" + signed +
-            ", user=" + user +
-            ", uploadDate=" + uploadDate +
-            ", originalDocument=" + originalDocument +
-            ", archived=" + archived +
-            ", documentArchievedDate=" + documentArchievedDate +
-            '}';
-  }
 
 
 }

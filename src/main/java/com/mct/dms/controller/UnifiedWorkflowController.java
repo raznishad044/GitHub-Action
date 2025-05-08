@@ -5,11 +5,11 @@ import com.mct.dms.requestDto.UnifiedStatusUpdateRequest;
 import com.mct.dms.requestDto.UnifiedWorkflowRequest;
 import com.mct.dms.responseDto.ManualWorkflowResponse;
 import com.mct.dms.services.UnifiedWorkflowService;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.List;
 
@@ -24,6 +24,12 @@ public class UnifiedWorkflowController {
 
      @PostMapping("/process")
      public ResponseEntity<ManualWorkflowResponse> processWorkflow(@RequestBody UnifiedWorkflowRequest request) {
+         log.info("Received workflowType: {}, documentId: {}", request.getWorkflowType(), request.getDocumentId());
+
+         if (request.getWorkflowType() == null) {
+             log.error("WorkflowType is null for documentId: {}", request.getDocumentId());
+             throw new IllegalArgumentException("WorkflowType must not be null");
+         }
          try {
              ManualWorkflowResponse response = unifiedWorkflowService.processWorkflow(request);
              return ResponseEntity.ok(response);

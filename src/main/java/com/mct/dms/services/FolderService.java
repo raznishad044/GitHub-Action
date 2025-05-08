@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 @Service
@@ -71,7 +72,7 @@ public class FolderService {
 
         Folder folder = new Folder();
         folder.setName(folderRequest.getName());
-        folder.setCreateDate(new Date());
+        folder.setCreateDate(LocalDateTime.now());
         folder.setCreatedBy(getLoggedInUserEmail());
 
 //        // Retrieve the user who is creating the folder
@@ -496,7 +497,7 @@ public class FolderService {
         myDrive.setLocalPath(userFolderPath);
         myDrive.setUser(user);
         myDrive.setCreatedBy(user.getEmail());
-        myDrive.setCreateDate(new Date());
+        myDrive.setCreateDate(LocalDateTime.now());
         myDrive.setArchived(false);
 
         return folderRepository.save(myDrive);

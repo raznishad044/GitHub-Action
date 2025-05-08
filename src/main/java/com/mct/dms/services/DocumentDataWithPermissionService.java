@@ -38,6 +38,7 @@ import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -168,7 +169,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         documentEntity.setFileName(file.getOriginalFilename());
         documentEntity.setFilePath(filePath.toString());
         documentEntity.setCreatedBy(createdBy);
-        documentEntity.setCreatedDate(new Date());
+        documentEntity.setCreatedDate(LocalDateTime.now());
         documentEntity.setVersion(version);
         documentEntity.setKeyword(documentRequestDto.getKeyword());
         documentEntity.setDescription(documentRequestDto.getDescription());
@@ -406,7 +407,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         document.setComment(comment);
         document.setDescription(description);
         document.setLastModifiedBy(loggedInUserEmail);
-        document.setModifiedDate(new Date());
+        document.setModifiedDate(LocalDateTime.now());
 
 
         // Save the updated document
@@ -483,10 +484,10 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
                 document.setFileName(file.getOriginalFilename());
                 document.setFilePath(targetPath.toString());
                 document.setUser(user);
-                document.setUploadDate(new Date());
+                document.setUploadDate(LocalDateTime.now());
                 document.setVersion(BigDecimal.valueOf(1.0));
                 document.setCreatedBy(user.getEmail());
-                document.setCreatedDate(new Date());
+                document.setCreatedDate(LocalDateTime.now());
                 document.setFolder(folder);
                 document.setEncryptionKey(encodedKey); // Save encrypted key
                 document.setEncrypted(true);
@@ -531,7 +532,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
 
         documentEntity.setCreatedBy(getLoggedInUserEmail());
         documentEntity.setFileName(fileName);
-        documentEntity.setCreatedDate(new Date());
+        documentEntity.setCreatedDate(LocalDateTime.now());
 
         Folder folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new IllegalArgumentException("Folder not found with ID: " + folderId));
@@ -798,7 +799,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-        Date date;
+        LocalDateTime date;
         String dateType;
         if (document.getModifiedDate() != null) {
             date = document.getModifiedDate();
@@ -921,7 +922,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
             // If history is available, populate the DTO with history data
             return new DocumentUnifiedDto(
                     latestHistory.getFileName(),
-                    new Date(), // Assuming the createdDate is a String, convert it to Date if needed
+                    LocalDateTime.now(), // Assuming the createdDate is a String, convert it to Date if needed
                     "Modified Date",
                     convertToReadableFileSize(new File(documentRepository.findById(documentId).get().getFilePath()).length()),
                     latestHistory.getModifiedBy()// Use userName as modifiedBy
@@ -931,7 +932,7 @@ public DocumentResponseDto saveDocument(DocumentRequestDto documentRequestDto, M
         DocumentEntity document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-        Date date;
+        LocalDateTime date;
         String dateType;
         if (document.getModifiedDate() != null) {
             date = document.getModifiedDate();

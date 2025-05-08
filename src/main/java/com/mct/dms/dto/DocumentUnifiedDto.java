@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Getter
@@ -13,7 +14,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class DocumentUnifiedDto {
     private String fileName;
-    private Date date;
+    private LocalDateTime date;
     private String dateType;
     private String fileSize;
     private String user;

@@ -5,6 +5,8 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Date;
 
 @Entity
@@ -25,11 +27,11 @@ public class ActiveSession {
     @Column(name = "created_at", updatable = false)
 //    @CreationTimestamp
     @Temporal(TemporalType.TIMESTAMP)
-    private Date createdAt;
+    private LocalDateTime createdAt;
 
     @Column(name = "last_activity_at")
     @UpdateTimestamp
-    private Date lastActivityAt;
+    private LocalDateTime lastActivityAt;
 
     public User getUser() {
         return user;
@@ -55,19 +57,19 @@ public class ActiveSession {
         this.jwtToken = jwtToken;
     }
 
-    public Date getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Date createdAt) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
-    public Date getLastActivityAt() {
-        return lastActivityAt;
+    public long getLastActivityAtMillis() {
+        return lastActivityAt.toInstant(ZoneOffset.UTC).toEpochMilli();
     }
 
-    public void setLastActivityAt(Date lastActivityAt) {
+    public void setLastActivityAt(LocalDateTime lastActivityAt) {
         this.lastActivityAt = lastActivityAt;
     }
 
@@ -87,7 +89,7 @@ public class ActiveSession {
     public ActiveSession() {
     }
 
-    public ActiveSession(Long id, User user, String jwtToken, Date createdAt) {
+    public ActiveSession(Long id, User user, String jwtToken, LocalDateTime createdAt) {
         this.id = id;
         this.user = user;
         this.jwtToken = jwtToken;

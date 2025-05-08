@@ -7,6 +7,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.envers.Audited;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -48,11 +49,11 @@ public class Department {
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private Date createDate;
+    private LocalDateTime createDate;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @JsonIgnore
-    private Date modifiedDate;
+    private LocalDateTime modifiedDate;
 
     private String modifiedBy;
 
@@ -123,19 +124,19 @@ public class Department {
         this.permissions = permissions;
     }
 
-    public Date getCreateDate() {
+    public LocalDateTime getCreateDate() {
         return createDate;
     }
 
-    public void setCreateDate(Date createDate) {
+    public void setCreateDate(LocalDateTime createDate) {
         this.createDate = createDate;
     }
 
-    public Date getModifiedDate() {
+    public LocalDateTime getModifiedDate() {
         return modifiedDate;
     }
 
-    public void setModifiedDate(Date modifiedDate) {
+    public void setModifiedDate(LocalDateTime modifiedDate) {
         this.modifiedDate = modifiedDate;
     }
 
@@ -147,7 +148,7 @@ public class Department {
         this.modifiedBy = modifiedBy;
     }
 
-    public Department(Long id, String departmentName, User departmentHead, List<User> users, String createdBy, Set<PermissionForDocument> permissions, Date createDate, Date modifiedDate, String modifiedBy, String departmentEmail) {
+    public Department(Long id, String departmentName, User departmentHead, List<User> users, String createdBy, Set<PermissionForDocument> permissions, LocalDateTime createDate, LocalDateTime modifiedDate, String modifiedBy, String departmentEmail) {
         this.id = id;
         this.departmentName = departmentName;
         this.departmentHead = departmentHead;

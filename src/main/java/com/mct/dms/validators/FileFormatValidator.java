@@ -36,6 +36,8 @@ public class FileFormatValidator {
         SUPPORTED_FILE_TYPES.put(".jpeg", new String[]{"image/jpeg"});
         SUPPORTED_FILE_TYPES.put(".jpg", new String[]{"image/jpeg"});
         SUPPORTED_FILE_TYPES.put(".png", new String[]{"image/png"});
+        SUPPORTED_FILE_TYPES.put(".ott", new String[]{"OpenDocument Text Template"});
+
 
     }
 

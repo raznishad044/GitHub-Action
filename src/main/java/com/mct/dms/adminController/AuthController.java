@@ -14,6 +14,7 @@ import com.mct.dms.repositories.ActiveSessionRepository;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.security.JwtUtils;
 import com.mct.dms.services.AuditLogService;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -69,6 +71,9 @@ public class AuthController {
 
     @Autowired
     private ActiveSessionRepository activeSessionRepository;
+
+    @Autowired
+    private UserResolverService userResolverService;
 
 
     /**
@@ -119,24 +124,22 @@ public class AuthController {
             }
 
             if (user == null) {
+                log.warn("❌ Authentication failed for user: {}", loginRequest.getEmail());
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new MessageResponse("Error: Invalid credentials or user not registered in database"));
             }
 
-            auditLogService.logAction("USER_LOGGEDIN SUCCESSFULLY","User",null,user.getEmail());
+            auditLogService.logAction("USER_LOGGED_IN SUCCESSFULLY", "User", null, user.getEmail());
 
             // Step 3: Generate JWT token and return response
             return generateResponse(user, response);
 
-
-
         } catch (Exception e) {
             log.error("❌ Authentication error for email: {}", loginRequest.getEmail(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new MessageResponse("Error: An unexpected error occurred"));
+                    .body(new MessageResponse("Error: An unexpected error occurred during authentication"));
         }
     }
-
 
     private User authenticateViaAD(LoginRequestDTO loginRequest) {
         try {
@@ -169,8 +172,6 @@ public class AuthController {
         return null;
     }
 
-
-
     private User authenticateViaMySQL(LoginRequestDTO loginRequest) {
         try {
             Optional<User> userOptional = userRepository.findByEmailIgnoreCase(loginRequest.getEmail());
@@ -185,13 +186,12 @@ public class AuthController {
             UserPassword userPassword = user.getPassword();
 
             if (userPassword == null) {
-                // Handle password not set for user
+                log.error("❌ Password not set for MySQL user: {}", loginRequest.getEmail());
                 return null;
             }
 
             // Get the actual password string
             String storedPasswordHash = userPassword.getUserPassword();
-
 
             log.info("🔹 Attempting to authenticate with MySQL for user: {}", loginRequest.getEmail());
 
@@ -208,6 +208,7 @@ public class AuthController {
             return null;
         }
     }
+
     private ResponseEntity<?> generateResponse(User user, HttpServletResponse response) {
         UserDetailsImpl userDetails = UserDetailsImpl.build(user);
         log.info("✅ User details fetched: {}", user.getFullName());
@@ -231,15 +232,7 @@ public class AuthController {
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, uidCookie.toString());
 
-
-//        // User Name Cookie (not httpOnly so React can access it)
-//        ResponseCookie nameCookie = ResponseCookie.from("uname", user.getFullName())
-//                .path("/")
-//                .maxAge(24 * 60 * 60)
-//                .build();
-//        response.addHeader(HttpHeaders.SET_COOKIE, nameCookie.toString());
-
-//          Save to active session
+        // Save to active session
         Optional<User> userOptional = userRepository.findById(Math.toIntExact(userDetails.getId()));
 
         if (userOptional.isPresent()) {
@@ -250,19 +243,20 @@ public class AuthController {
             if (existingSession.isPresent()) {
                 ActiveSession session = existingSession.get();
                 session.setJwtToken(jwtCookie.getValue());
-                session.setCreatedAt(new Date()); // Update timestamp
+                session.setCreatedAt(LocalDateTime.now()); // Update timestamp
                 activeSessionRepository.save(session);     // Save updated session
-            }
-            else {
+            } else {
                 ActiveSession newSession = new ActiveSession();
                 newSession.setUser(users);  // Set the user entity correctly
                 newSession.setJwtToken(jwtCookie.getValue());
-                newSession.setCreatedAt(new Date());
+                newSession.setCreatedAt(LocalDateTime.now());
                 activeSessionRepository.save(newSession);
             }
         } else {
+            log.error("❌ User not found with ID: {}", userDetails.getId());
             throw new RuntimeException("User not found with ID: " + userDetails.getId());
         }
+
         // 📦 Response DTO
         AuthResponseDTO authResponse = AuthResponseDTO.builder()
                 .id(userDetails.getId())
@@ -285,27 +279,30 @@ public class AuthController {
 
 
 
-
-
-    // User logout
     @PostMapping("/signout")
     public ResponseEntity<?> logoutUser() {
         String userEmail = "Anonymous";
 
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
             if (authentication != null && authentication.isAuthenticated() &&
                     !(authentication instanceof AnonymousAuthenticationToken)) {
-                String adUserPrincipalName = authentication.getName();
 
-                userEmail = userRepository.findByAdUserPrincipalName(adUserPrincipalName)
-                        .map(User::getEmail)
-                        .orElse("Unknown");
+                // Get the logged-in user directly from the security context using resolveCurrentUser()
+                User user = userResolverService.resolveCurrentUser(); // Using the service method to resolve the user
+                userEmail = user.getEmail(); // Get the user's email from the resolved user
             }
 
-            auditLogService.logAction("SIGNOUT_USER", "User", null, userEmail);
+            // Log the action
+            auditLogService.logAction("LOGGED_OUT_USER", "User", null, userEmail);
 
+            // Clean JWT cookie
             ResponseCookie cleanCookie = jwtUtils.getCleanJwtCookie();
+
+            // Clear the security context
+            SecurityContextHolder.clearContext();
+
             return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
                     .body(new MessageResponse("You've been signed out!"));
@@ -316,15 +313,6 @@ public class AuthController {
         }
     }
 
-
-    private String getLoggedInUserEmail() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String adUserPrincipalName= authentication.getName(); // Assuming the username is the email
-
-        return userRepository.findByAdUserPrincipalName(adUserPrincipalName)
-                .map(User::getEmail) // Assuming User entity has a getEmail() method
-                .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
-    }
 
 
 

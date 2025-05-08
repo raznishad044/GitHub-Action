@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -132,12 +133,12 @@ public class FolderGetDto {
         private String filePath;
         private String createdBy;
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-        private Date createdDate;
+        private LocalDateTime createdDate;
         @JsonSerialize(using = BigDecimalCustomDeserializer.class)
         private BigDecimal version;
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
         //  @JsonIgnore
-        private Date modifiedDate;
+        private LocalDateTime modifiedDate;
         private String keyword;
         private String description;
         private String comment;
@@ -185,11 +186,11 @@ public class FolderGetDto {
             this.createdBy = createdBy;
         }
 
-        public Date getCreatedDate() {
+        public LocalDateTime getCreatedDate() {
             return createdDate;
         }
 
-        public void setCreatedDate(Date createdDate) {
+        public void setCreatedDate(LocalDateTime createdDate) {
             this.createdDate = createdDate;
         }
 
@@ -201,11 +202,11 @@ public class FolderGetDto {
             this.version = version;
         }
 
-        public Date getModifiedDate() {
+        public LocalDateTime getModifiedDate() {
             return modifiedDate;
         }
 
-        public void setModifiedDate(Date modifiedDate) {
+        public void setModifiedDate(LocalDateTime modifiedDate) {
             this.modifiedDate = modifiedDate;
         }
 
@@ -233,7 +234,7 @@ public class FolderGetDto {
             this.comment = comment;
         }
 
-        public DocumentFolderDto(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, Date modifiedDate, String keyword, String description, String comment, boolean isEncrypted) {
+        public DocumentFolderDto(Long id, String fileName, String filePath, String createdBy, LocalDateTime createdDate, BigDecimal version, LocalDateTime modifiedDate, String keyword, String description, String comment, boolean isEncrypted) {
             this.id = id;
             this.fileName = fileName;
             this.filePath = filePath;

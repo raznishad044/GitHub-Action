@@ -30,6 +30,7 @@ import java.nio.file.StandardOpenOption;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
@@ -137,7 +138,7 @@ public ResponseEntity<String> signDocument(@RequestBody DigitalSignatureDTO digi
         User user = userResolverService.resolveCurrentUser();
         signedDocumentEntity.setUser(user);
         signedDocumentEntity.setFolder(folder); // Now set the Folder entity
-        signedDocumentEntity.setCreatedDate(new Date());
+        signedDocumentEntity.setCreatedDate(LocalDateTime.now());
         signedDocumentEntity.setCreatedBy(createdBy); // Timestamp
 
 //      Save the new signed document as a separate record

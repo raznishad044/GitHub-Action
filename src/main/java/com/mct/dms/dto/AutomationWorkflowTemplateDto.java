@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mct.dms.enumerator.WorkflowProcessType;
 import com.mct.dms.enumerator.WorkflowType;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -15,7 +16,7 @@ public class AutomationWorkflowTemplateDto {
     private WorkflowProcessType workflowMode;
     private WorkflowType workflowType;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date createdDate;
+    private LocalDateTime createdDate;
     private List<Long> userIds;
 
     public long getWorkflowTemplateId() {
@@ -50,11 +51,11 @@ public class AutomationWorkflowTemplateDto {
         this.workflowType = workflowType;
     }
 
-    public Date getCreatedDate() {
+    public LocalDateTime getCreatedDate() {
         return createdDate;
     }
 
-    public void setCreatedDate(Date createdDate) {
+    public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
     }
 
@@ -66,7 +67,7 @@ public class AutomationWorkflowTemplateDto {
         this.userIds = userIds;
     }
 
-    public AutomationWorkflowTemplateDto(long workflowTemplateId, String ruleName, WorkflowProcessType workflowMode, WorkflowType workflowType, Date createdDate, List<Long> userIds) {
+    public AutomationWorkflowTemplateDto(long workflowTemplateId, String ruleName, WorkflowProcessType workflowMode, WorkflowType workflowType, LocalDateTime createdDate, List<Long> userIds) {
         this.workflowTemplateId = workflowTemplateId;
         this.ruleName = ruleName;
         this.workflowMode = workflowMode;

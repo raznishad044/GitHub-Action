@@ -2,6 +2,7 @@ package com.mct.dms.entities;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -27,7 +28,7 @@ public class AutomationWorkflowStatus {
     private String status;
 
     @Column(name = "created_date")
-    private Date createdDate;
+    private LocalDateTime createdDate;
 
     public Long getId() {
         return id;
@@ -77,15 +78,15 @@ public class AutomationWorkflowStatus {
         this.status = status;
     }
 
-    public Date getCreatedDate() {
+    public LocalDateTime getCreatedDate() {
         return createdDate;
     }
 
-    public void setCreatedDate(Date createdDate) {
+    public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
     }
 
-    public AutomationWorkflowStatus(Long id, String workflowType, Long documentId, String documentName, String initiatedBy, String status, Date createdDate) {
+    public AutomationWorkflowStatus(Long id, String workflowType, Long documentId, String documentName, String initiatedBy, String status, LocalDateTime createdDate) {
         this.id = id;
         this.workflowType = workflowType;
         this.documentId = documentId;

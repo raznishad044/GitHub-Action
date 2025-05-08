@@ -1,6 +1,7 @@
 package com.mct.dms.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,7 +18,7 @@ public class DocumentSearchDto {
     private String createdBy;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createdDate;
+    private LocalDateTime createdDate;
     @JsonSerialize(using = BigDecimalCustomDeserializer.class)
     private BigDecimal version;
     private List<MetadataValue> metadataValues = new ArrayList<>();
@@ -31,7 +32,7 @@ public class DocumentSearchDto {
     }
 
     // Constructor matching the query projection
-    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate, BigDecimal version) {
+    public DocumentSearchDto(Long id,String fileName, String createdBy, LocalDateTime createdDate, BigDecimal version) {
          this.id=id;
         this.fileName = fileName;
         this.createdBy = createdBy;
@@ -41,7 +42,7 @@ public class DocumentSearchDto {
     }
 
     // Constructor with all fields
-    public DocumentSearchDto(Long id,String fileName, String createdBy, Date createdDate,
+    public DocumentSearchDto(Long id,String fileName, String createdBy, LocalDateTime createdDate,
                              BigDecimal version, List<MetadataValue> metadataValues) {
        this.id=id;
         this.fileName = fileName;
@@ -67,11 +68,11 @@ public class DocumentSearchDto {
         this.createdBy = createdBy;
     }
 
-    public Date getCreatedDate() {
+    public LocalDateTime getCreatedDate() {
         return createdDate;
     }
 
-    public void setCreatedDate(Date createdDate) {
+    public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
     }
 

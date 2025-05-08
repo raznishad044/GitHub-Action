@@ -1,0 +1,29 @@
+2025-04-29 00:11:27 [http-nio-8444-exec-2] INFO  - User: Smrut | Action: Status updated | EntityType: Document | Time: 2025-04-29T00:11:27.327344200
+2025-04-29 00:19:07 [http-nio-8444-exec-16] INFO  - User: Smrut | Action: Status updated | EntityType: Document | Time: 2025-04-29T00:19:07.577683100
+2025-04-29 00:19:54 [http-nio-8444-exec-9] INFO  - User: Smrut | Action: Status updated | EntityType: Document | Time: 2025-04-29T00:19:54.379073600
+2025-04-29 00:21:12 [http-nio-8444-exec-14] INFO  - User: Smrut | Action: Workflow initiated | EntityType: Document | Time: 2025-04-29T00:21:12.581567100
+2025-04-29 00:21:12 [http-nio-8444-exec-14] INFO  - User: Smrut | Action: Reviewer parallel process initiated | EntityType: Document | Time: 2025-04-29T00:21:12.707908100
+2025-04-29 00:21:21 [http-nio-8444-exec-7] INFO  - User: Smrut | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-29T00:21:21.372765700
+2025-04-29 00:21:52 [http-nio-8444-exec-10] INFO  - User: RajkumarN | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:21:52.079381600
+2025-04-29 00:22:46 [http-nio-8444-exec-4] INFO  - User: RajkumarN | Action: Status updated | EntityType: Document | Time: 2025-04-29T00:22:46.950905300
+2025-04-29 00:22:57 [http-nio-8444-exec-10] INFO  - User: RajkumarN | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-29T00:22:57.266211900
+2025-04-29 00:23:23 [http-nio-8444-exec-9] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:23:23.859562600
+2025-04-29 00:25:43 [http-nio-8444-exec-4] INFO  - User: Smrut | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-29T00:25:43.816287600
+2025-04-29 00:25:54 [http-nio-8444-exec-16] INFO  - User: Smrut | Action: Automation workflow assigned to document | EntityType: Document | Time: 2025-04-29T00:25:54.719550400
+2025-04-29 00:25:54 [http-nio-8444-exec-16] INFO  - User: Smrut | Action: Automation workflow in  processed | EntityType: Document | Time: 2025-04-29T00:25:54.866701900
+2025-04-29 00:26:43 [http-nio-8444-exec-14] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:26:43.463512600
+2025-04-29 00:27:32 [http-nio-8444-exec-2] INFO  - User: RajkumarN | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:27:32.744832400
+2025-04-29 00:29:27 [http-nio-8444-exec-14] INFO  - User: RajkumarN | Action: Updated status of document  | EntityType: Document | Time: 2025-04-29T00:29:27.940709900
+2025-04-29 00:30:51 [http-nio-8444-exec-17] INFO  - User: Anonymous | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-29T00:30:51.300534
+2025-04-29 00:31:19 [http-nio-8444-exec-2] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:31:19.956396800
+2025-04-29 00:31:59 [http-nio-8444-exec-20] INFO  - User: Smrut | Action: Updated status of document  | EntityType: Document | Time: 2025-04-29T00:31:59.891532600
+2025-04-29 00:32:20 [http-nio-8444-exec-10] INFO  - User: RajkumarN | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-29T00:32:20.694907200
+2025-04-29 00:32:50 [http-nio-8444-exec-9] INFO  - User: samosa | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:32:50.645415
+2025-04-29 00:33:01 [http-nio-8444-exec-20] INFO  - User: samosa | Action: Updated status of document  | EntityType: Document | Time: 2025-04-29T00:33:01.504049400
+2025-04-29 00:33:01 [http-nio-8444-exec-20] INFO  - User: samosa | Action: Automation workflow is completed | EntityType: Document | Time: 2025-04-29T00:33:01.687391300
+2025-04-29 00:33:07 [http-nio-8444-exec-8] INFO  - User: samosa | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-29T00:33:07.871080400
+2025-04-29 00:33:34 [http-nio-8444-exec-16] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T00:33:34.487713100
+2025-04-29 02:37:36 [http-nio-8444-exec-2] INFO  - User: RajkumarN | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T02:37:35.853654900
+2025-04-29 02:46:25 [http-nio-8444-exec-3] INFO  - User: RajkumarN | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-29T02:46:25.144132500
+2025-04-29 23:38:38 [http-nio-8444-exec-4] INFO  - User: RajkumarN | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T23:38:37.882892100
+2025-04-29 23:49:19 [http-nio-8444-exec-4] INFO  - User: RajkumarN | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-29T23:49:19.154957400

@@ -10,8 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -22,25 +22,23 @@ public class AuditLogController {
     @Autowired
     private AuditLogService auditLogService;
 
+
     @GetMapping("/entity-type/{entityType}")
     public ResponseEntity<List<AuditLogResponseDto>> getLogsByEntityType(@PathVariable String entityType) {
         try {
-            List<AuditLogResponseDto> logs = auditLogService.getLogsByEntityType(entityType);
-            return ResponseEntity.ok(logs);
+            return ResponseEntity.ok(auditLogService.getLogsByEntityType(entityType));
         } catch (Exception e) {
-            log.error("Error fetching report with entity type: {}", e.getMessage(), e);
+            log.error("Error fetching logs by entity type", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-
     @GetMapping("/user-email/{userEmail}")
     public ResponseEntity<List<AuditLogResponseDto>> getLogsByUserEmail(@PathVariable String userEmail) {
         try {
-            List<AuditLogResponseDto> logs = auditLogService.getLogsByUserEmail(userEmail);
-            return ResponseEntity.ok(logs);
+            return ResponseEntity.ok(auditLogService.getLogsByUserEmail(userEmail));
         } catch (Exception e) {
-            log.error("Error fetching report with user email: {}", e.getMessage(), e);
+            log.error("Error fetching logs by user email", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -48,10 +46,9 @@ public class AuditLogController {
     @GetMapping("/all")
     public ResponseEntity<List<AuditLogResponseDto>> getAllAuditLogs() {
         try {
-            List<AuditLogResponseDto> auditLogs = auditLogService.getAll();
-            return ResponseEntity.ok(auditLogs);
+            return ResponseEntity.ok(auditLogService.getAll());
         } catch (Exception e) {
-            log.error("Error fetching with all report : {}", e.getMessage(), e);
+            log.error("Error fetching all logs", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -61,105 +58,62 @@ public class AuditLogController {
             @RequestParam String entityType,
             @RequestParam String userEmail) {
         try {
-            List<AuditLogResponseDto> logs = auditLogService.getLogsByEntityTypeAndUserEmail(entityType, userEmail);
-            if (logs.isEmpty()) {
-                return ResponseEntity.noContent().build();
-            }
-            return ResponseEntity.ok(logs);
+            return ResponseEntity.ok(auditLogService.getLogsByEntityTypeAndUserEmail(entityType, userEmail));
         } catch (Exception e) {
-            log.error("Error fetching report with user email and entity type: {}", e.getMessage(), e);
+            log.error("Error fetching logs by entity type and user email", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-       @GetMapping("/by-time-range")
-          public List<AuditLogResponseDto> getLogsByTimeRange(@RequestParam String startDate, @RequestParam String endDate) {
+    @GetMapping("/by-time-range")
+    public ResponseEntity<List<AuditLogResponseDto>> getLogsByTimeRange(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endDate) {
         try {
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-            Date start = dateFormat.parse(startDate);
-            Date end = dateFormat.parse(endDate);
-            
-            return auditLogService.getLogsByTimeRange(start, end);
+            return ResponseEntity.ok(auditLogService.getLogsByTimeRange(startDate, endDate));
         } catch (Exception e) {
-            log.error("Error fetching report with time range: {}", e.getMessage(), e);
-            throw new RuntimeException("Invalid date format. Use yyyy-MM-dd.");
+            log.error("Error fetching logs by time range", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
 
     @GetMapping("/user-date-range")
     public ResponseEntity<List<AuditLogResponseDto>> getLogsByUserAndTimeRange(
             @RequestParam String userEmail,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endDate) {
         try {
             return ResponseEntity.ok(auditLogService.getLogsByUserAndTimeRange(userEmail, startDate, endDate));
         } catch (Exception e) {
-            log.error("Error fetching report with user email and time range: {}", e.getMessage(), e);
+            log.error("Error fetching logs by user and date range", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     @GetMapping("/all/by-date-range")
     public ResponseEntity<List<AuditLog>> getAuditLogsByDateRange(
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startDate,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endDate) {
         try {
-            List<AuditLog> logs = auditLogService.getAuditLogsByDateRange(startDate, endDate);
-            return ResponseEntity.ok(logs);
+            return ResponseEntity.ok(auditLogService.getAuditLogsByDateRange(startDate, endDate));
         } catch (Exception e) {
-            log.error("Error fetching report with time range: {}", e.getMessage(), e);
+            log.error("Error fetching all logs by date range", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
-
-    @GetMapping("/user/search")
-    public ResponseEntity<List<AuditLogResponseDto>> getLogsByFilters(
-            @RequestParam String entityType,
-            @RequestParam String userEmail,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
-            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
-        try {
-            List<AuditLogResponseDto> logs = auditLogService.getLogsByFilters(entityType, userEmail, startDate, endDate);
-            if (logs.isEmpty()) {
-                return ResponseEntity.noContent().build();
-            }
-            return ResponseEntity.ok(logs);
-        } catch (Exception e) {
-            log.error("Error fetching report with user email, entity type and time range with required all parametere : {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
-    }
-
-
-//    @GetMapping("/user-email/date-range/{userEmail}")
-//    public ResponseEntity<List<AuditLogResponseDto>> getLogsByUserEmailAndDateRange(
-//            @PathVariable String userEmail,
-//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
-//            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
-//
-//        List<AuditLogResponseDto> logs = auditLogService.getLogsByUserEmailAndDateRange(userEmail, startDate, endDate);
-//
-//        if (logs.isEmpty()) {
-//            return ResponseEntity.noContent().build();
-//        }
-//        return ResponseEntity.ok(logs);
-//    }
 
     @GetMapping("/audit-logs")
     public ResponseEntity<List<AuditLogResponseDto>> getLogs(
             @RequestParam(required = false) String entityType,
             @RequestParam(required = false) String userEmail,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endDate) {
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endDate) {
         try {
-            List<AuditLogResponseDto> logs = auditLogService.getLogs(entityType, userEmail, startDate, endDate);
+            List<AuditLogResponseDto> logs = auditLogService.getLogs(entityType, userEmail, startDate.atStartOfDay(), endDate.atTime(23, 59, 59));
             return ResponseEntity.ok(logs);
         } catch (Exception e) {
-            log.error("Error fetching report with user email, entity type and time range : {}", e.getMessage(), e);
+            log.error("Error fetching audit logs", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
-
 }

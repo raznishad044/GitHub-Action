@@ -6,7 +6,9 @@ import com.mct.dms.exceptions.DuplicateColumnNameException;
 import com.mct.dms.exceptions.DuplicateFormNameException;
 import com.mct.dms.repositories.*;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
+import com.mct.dms.util.urlutils.UrlUtils;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.*;
 import java.util.function.Function;
@@ -57,8 +60,19 @@ public class FormService {
     @Value("${files.storage}")
     private String uploadPath;
 
-    @Value("${app.base-url-frontend}")
-    private String baseFormLink;
+//    @Value("${app.base-url-frontend}")
+//    private String baseFormLink;
+
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getFrontendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);
+    }
+
+
+
 
     @Autowired
     private FieldRepository fieldRepository;
@@ -72,14 +86,37 @@ public class FormService {
     @Autowired
     private AuditLogService auditLogService;
 
+
+    // Lazy-initialized base form link
+    private String baseFormLink;
+
+
+    // Lazy getter for BASE_FORM_LINK
+    public String getBaseFormLink() {
+        if (baseFormLink == null) {
+            baseFormLink = getFrontendBaseUrl() + "/dms_form/";
+        }
+        return baseFormLink;
+    }
+
+    @PostConstruct
+    public void init() {
+        log.info("FormService initialized. BASE_FORM_LINK will be resolved lazily upon first request.");
+    }
+
+
     @Autowired
     private FormSignatureService  formSignatureService ; // Inject DigitalSignatureService
 
-    public  String BASE_FORM_LINK = baseFormLink + "/dms_form/";
-
-    @PostConstruct
-    public void init() {  BASE_FORM_LINK = baseFormLink + "/dms_form/";
-    }
+////    public  String BASE_FORM_LINK = baseFormLink + "/dms_form/";
+//
+//    public  String BASE_FORM_LINK = getFrontendBaseUrl() + "/dms_form/";
+//
+//
+//    @PostConstruct
+//    public void init() {
+//        log.info("FormService initialized. BASE_FORM_LINK will be resolved lazily.");
+//    }
 
     @Autowired
     private KeyPairRepository keyPairRepository;
@@ -106,9 +143,9 @@ public class FormService {
             form.setFormName(uniqueFormName);
             form.setDescription(description);
             form.setUuid(uuid);
-            form.setFormLink(BASE_FORM_LINK + uuid);
+            form.setFormLink(baseFormLink + uuid);
             form.setCreatedBy(loggedInUserEmail);
-            form.setCreateDate(new Date());
+            form.setCreateDate(LocalDateTime.now());
             String digitalSignature = formSignatureService.signForm(digitalSignatureText, loggedInUserEmail);
 
             form.setDigitalSignature(digitalSignature);

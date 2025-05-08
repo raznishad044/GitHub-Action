@@ -1,8 +1,8 @@
 package com.mct.dms.requestDto;
 
-import java.util.Date;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.time.LocalDateTime;
 
 public class NotificationRequestDto {
 
@@ -11,7 +11,7 @@ public class NotificationRequestDto {
     private Long userId;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date timeStamp;
+    private LocalDateTime timeStamp;
 
     public Long getId() {
         return id;
@@ -37,15 +37,15 @@ public class NotificationRequestDto {
         this.userId = userId;
     }
 
-    public Date getTimeStamp() {
+    public LocalDateTime getTimeStamp() {
         return timeStamp;
     }
 
-    public void setTimeStamp(Date timeStamp) {
+    public void setTimeStamp(LocalDateTime timeStamp) {
         this.timeStamp = timeStamp;
     }
 
-    public NotificationRequestDto(Long id, String message, Long userId, Date timeStamp) {
+    public NotificationRequestDto(Long id, String message, Long userId, LocalDateTime timeStamp) {
         this.id = id;
         this.message = message;
         this.userId = userId;

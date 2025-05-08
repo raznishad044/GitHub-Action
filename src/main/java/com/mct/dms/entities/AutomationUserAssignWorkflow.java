@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -18,7 +19,7 @@ public class AutomationUserAssignWorkflow {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
-//    @OnDelete(action = OnDeleteAction.SET_NULL)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private User user;
 
     private String workflowName;
@@ -26,17 +27,15 @@ public class AutomationUserAssignWorkflow {
     @Column(name = "workflow_type")
     private String workflowType;
 
-
-
     private Long documentId; // Change to Long
 
-   // @Column(name = "initiated_by")
+    // @Column(name = "initiated_by")
     private String initiatedBy;
 
     @Column(name = "status")
     private String status;
 
-    private Date requestDate;
+    private LocalDateTime requestDate;
 
     private String comment;
 
@@ -96,11 +95,11 @@ public class AutomationUserAssignWorkflow {
         this.status = status;
     }
 
-    public Date getRequestDate() {
+    public LocalDateTime getRequestDate() {
         return requestDate;
     }
 
-    public void setRequestDate(Date requestDate) {
+    public void setRequestDate(LocalDateTime requestDate) {
         this.requestDate = requestDate;
     }
 
@@ -115,7 +114,7 @@ public class AutomationUserAssignWorkflow {
     public AutomationUserAssignWorkflow() {
     }
 
-    public AutomationUserAssignWorkflow(Long id, User user, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, Date requestDate, String comment) {
+    public AutomationUserAssignWorkflow(Long id, User user, String workflowName, String workflowType, Long documentId, String initiatedBy, String status, LocalDateTime requestDate, String comment) {
         this.id = id;
         this.user = user;
         this.workflowName = workflowName;

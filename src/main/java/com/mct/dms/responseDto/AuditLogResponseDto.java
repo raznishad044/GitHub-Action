@@ -1,5 +1,6 @@
 package com.mct.dms.responseDto;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -13,7 +14,7 @@ public class AuditLogResponseDto {
     private Long entityId;
     private String userEmail;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date timestamp;
+    private LocalDateTime timestamp;
 
     public Long getId() {
         return id;
@@ -55,15 +56,15 @@ public class AuditLogResponseDto {
         this.userEmail = userEmail;
     }
 
-    public Date getTimestamp() {
+    public LocalDateTime getTimestamp() {
         return timestamp;
     }
 
-    public void setTimestamp(Date timestamp) {
+    public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
 
-    public AuditLogResponseDto(Long id, String action, String entityType, Long entityId, String userEmail, Date timestamp) {
+    public AuditLogResponseDto(Long id, String action, String entityType, Long entityId, String userEmail, LocalDateTime timestamp) {
         this.id = id;
         this.action = action;
         this.entityType = entityType;

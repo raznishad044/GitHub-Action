@@ -56,3 +56,6 @@
 2025-04-24 17:27:56 [http-nio-8080-exec-5] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T17:27:56.084904700
 2025-04-24 17:30:15 [http-nio-8080-exec-3] INFO  - User: Vimal | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-24T17:30:15.187473400
 2025-04-24 17:41:28 [http-nio-8080-exec-4] INFO  - User: Vimal | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-24T17:41:28.551864600
+2025-04-24 23:01:03 [https-jsse-nio-8444-exec-6] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:01:03.310695500
+2025-04-24 23:33:35 [https-jsse-nio-8444-exec-1] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:33:35.769761100
+2025-04-24 23:38:34 [https-jsse-nio-8444-exec-6] INFO  - User: Vimal | Action: USER_LOGGEDIN SUCCESSFULLY | EntityType: User | Time: 2025-04-24T23:38:34.885230200

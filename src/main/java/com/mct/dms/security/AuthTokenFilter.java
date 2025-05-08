@@ -1,6 +1,7 @@
 package com.mct.dms.security;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Optional;
 
@@ -56,7 +57,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
         String requestURI = request.getRequestURI();
 
-        if (requestURI.startsWith("/auth/signin") || requestURI.startsWith("/forgotPassword") || requestURI.equals("/auth/signout")) {
+        if (requestURI.startsWith("/auth/signin") || requestURI.startsWith("/forgotPassword")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -83,10 +84,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
                 ActiveSession session = sessionOpt.get();
                 long currentTime = System.currentTimeMillis();
-                long lastActiveTime = session.getLastActivityAt().getTime();
+                long lastActiveTimeMillis = session.getLastActivityAtMillis();
                 long sessionTimeoutMillis = sessionTimeOut * 60L * 1000;
 
-                if (currentTime - lastActiveTime > sessionTimeoutMillis) {
+                if (currentTime - lastActiveTimeMillis > sessionTimeoutMillis) {
                     logger.warn("Session expired for userId: {}, JWT: {}", session.getUser(), jwt);
                     activeSessionRepository.delete(session);
 
@@ -95,7 +96,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                session.setLastActivityAt(new Date());
+                session.setLastActivityAt(LocalDateTime.now());
                 activeSessionRepository.save(session);
 
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);

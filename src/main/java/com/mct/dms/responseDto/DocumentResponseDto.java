@@ -1,12 +1,19 @@
 package com.mct.dms.responseDto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
 public class DocumentResponseDto {
 
     private Long id;
@@ -14,7 +21,7 @@ public class DocumentResponseDto {
     private String filePath;
     private String createdBy;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createdDate;
+    private LocalDateTime createdDate;
 
     @JsonSerialize(using = BigDecimalCustomDeserializer.class)
     private BigDecimal version;
@@ -54,13 +61,6 @@ public class DocumentResponseDto {
         this.createdBy = createdBy;
     }
 
-    public Date getCreatedDate() {
-        return createdDate;
-    }
-
-    public void setCreatedDate(Date createdDate) {
-        this.createdDate = createdDate;
-    }
 
     public BigDecimal getVersion() {
         return version;
@@ -83,19 +83,6 @@ public class DocumentResponseDto {
     }
 
     public void setMessage(String message) {
-        this.message = message;
-    }
-
-
-
-    public DocumentResponseDto(Long id, String fileName, String filePath, String createdBy, Date createdDate, BigDecimal version, String status, String message) {
-        this.id = id;
-        this.fileName = fileName;
-        this.filePath = filePath;
-        this.createdBy = createdBy;
-        this.createdDate = createdDate;
-        this.version = version;
-        this.status = status;
         this.message = message;
     }
 

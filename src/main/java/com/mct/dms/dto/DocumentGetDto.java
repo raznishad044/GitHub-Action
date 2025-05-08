@@ -1,13 +1,14 @@
 package com.mct.dms.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.mct.dms.custmDeserializer.BigDecimalCustomDeserializer;
-
+import org.springframework.cglib.core.Local;
 
 
 public class DocumentGetDto {
@@ -16,7 +17,7 @@ public class DocumentGetDto {
     private List<Long> assignToDepartmentIds;
     private String createdBy;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date createdDate;
+    private LocalDateTime createdDate;
     private Long assignToOwnerId;
     private String keyword;
     private String description;
@@ -26,13 +27,13 @@ public class DocumentGetDto {
     private List<Long> notifyUser;
     private String filePath;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date modifiedDate;
+    private LocalDateTime modifiedDate;
     private Long folderId;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date documentArchievedDate;
+    private LocalDateTime documentArchievedDate;
     private boolean isEncrypted;
 
-    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, Date modifiedDate, Long folderId, Date documentArchievedDate, boolean isEncrypted) {
+    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, LocalDateTime createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, LocalDateTime modifiedDate, Long folderId, LocalDateTime documentArchievedDate, boolean isEncrypted) {
         this.id = id;
         this.fileName = fileName;
         this.assignToDepartmentIds = assignToDepartmentIds;
@@ -91,11 +92,11 @@ public class DocumentGetDto {
         this.createdBy = createdBy;
     }
 
-    public Date getCreatedDate() {
+    public LocalDateTime getCreatedDate() {
         return createdDate;
     }
 
-    public void setCreatedDate(Date createdDate) {
+    public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
     }
 
@@ -155,11 +156,11 @@ public class DocumentGetDto {
         this.filePath = filePath;
     }
 
-    public Date getModifiedDate() {
+    public LocalDateTime getModifiedDate() {
         return modifiedDate;
     }
 
-    public void setModifiedDate(Date modifiedDate) {
+    public void setModifiedDate(LocalDateTime modifiedDate) {
         this.modifiedDate = modifiedDate;
     }
 
@@ -171,15 +172,15 @@ public class DocumentGetDto {
         this.folderId = folderId;
     }
 
-    public Date getDocumentArchievedDate() {
+    public LocalDateTime getDocumentArchievedDate() {
         return documentArchievedDate;
     }
 
-    public void setDocumentArchievedDate(Date documentArchievedDate) {
+    public void setDocumentArchievedDate(LocalDateTime documentArchievedDate) {
         this.documentArchievedDate = documentArchievedDate;
     }
 
-    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, Date createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, Date modifiedDate, Long folderId, Date documentArchievedDate) {
+    public DocumentGetDto(Long id, String fileName, List<Long> assignToDepartmentIds, String createdBy, LocalDateTime createdDate, Long assignToOwnerId, String keyword, String description, BigDecimal version, String comment, List<Long> notifyUser, String filePath, LocalDateTime modifiedDate, Long folderId, LocalDateTime documentArchievedDate) {
         this.id = id;
         this.fileName = fileName;
         this.assignToDepartmentIds = assignToDepartmentIds;

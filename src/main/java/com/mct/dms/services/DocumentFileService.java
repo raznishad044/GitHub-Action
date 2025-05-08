@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -99,8 +100,8 @@ public class DocumentFileService {
                 document.setFileName(file.getOriginalFilename());
                 document.setFilePath(targetPath.toString());
                 document.setUser(user);
-                document.setUploadDate(new Date());
-                document.setCreatedDate(new Date());// Ensure createdDate is set
+                document.setUploadDate(LocalDateTime.now());
+                document.setCreatedDate(LocalDateTime.now());// Ensure createdDate is set
                 document.setCreatedBy(user.getEmail());
                 document.setVersion(BigDecimal.valueOf(1.0));
                 document.setFolder(folder);
@@ -146,7 +147,7 @@ public class DocumentFileService {
         // Set document details
         documentEntity.setCreatedBy(getLoggedInUserEmail()); // Automatically set the createdBy field
         documentEntity.setFileName(fileName);
-        documentEntity.setCreatedDate(new Date());
+        documentEntity.setCreatedDate(LocalDateTime.now());
 
         try {
             Path directoryPath = Paths.get(baseFolderPath);
@@ -203,7 +204,7 @@ public class DocumentFileService {
                     .map(Department::getId)
                     .toList());
             dto.setCreatedBy(entity.getCreatedBy());
-            dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+            dto.setCreatedDate(entity.getCreatedDate());
             dto.setAssignToOwnerId(entity.getAssignToOwner() != null ? entity.getAssignToOwner().getId() : null);
             dto.setKeyword(entity.getKeyword());
             dto.setDescription(entity.getDescription());
@@ -300,7 +301,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
             throw new IllegalStateException("Document is in use with an active workflow.");
         }
         document.setArchived(true);
-        document.setDocumentArchievedDate(new Date());
+        document.setDocumentArchievedDate(LocalDateTime.now());
         documentRepository.save(document);
 
         // Archive associated permissions
@@ -407,7 +408,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
                 .map(Department::getId)
                 .toList());
         dto.setCreatedBy(entity.getCreatedBy());
-        dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+        dto.setCreatedDate(entity.getCreatedDate());
         dto.setAssignToOwnerId(entity.getAssignToOwner() != null ?
                 entity.getAssignToOwner().getId() : null);
         dto.setKeyword(entity.getKeyword());
@@ -445,7 +446,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
                 .map(Department::getId)
                 .toList());
         dto.setCreatedBy(entity.getCreatedBy());
-        dto.setCreatedDate(new java.sql.Date(entity.getCreatedDate().getTime()));
+        dto.setCreatedDate(entity.getCreatedDate());
         dto.setAssignToOwnerId(entity.getAssignToOwner() != null ?
                 entity.getAssignToOwner().getId() : null);
         dto.setKeyword(entity.getKeyword());
