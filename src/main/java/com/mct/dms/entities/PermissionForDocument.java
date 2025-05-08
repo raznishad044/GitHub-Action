@@ -174,21 +174,4 @@ public class PermissionForDocument {
     public PermissionForDocument() {
     }
 
-    @Override
-    public String toString() {
-        return "PermissionForDocument{" +
-                "id=" + id +
-                ", modifiedBy='" + modifiedBy + '\'' +
-                ", document=" + document +
-                ", department=" + department +
-                ", user=" + user +
-                ", roles=" + roles +
-                ", canRead=" + canRead +
-                ", canWrite=" + canWrite +
-                ", canEdit=" + canEdit +
-                ", canDownload=" + canDownload +
-                ", canDelete=" + canDelete +
-                ", archived=" + archived +
-                '}';
-    }
 }

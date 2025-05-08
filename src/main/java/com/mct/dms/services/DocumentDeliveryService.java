@@ -8,9 +8,7 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
-import com.mct.dms.util.urlutils.UrlUtils;
 import jakarta.mail.internet.MimeMessage;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
@@ -51,8 +49,8 @@ DocumentDeliveryService {
     @Autowired
     private AuditLogService auditLogService;
 
-//    @Value("${app.base-url-backend}")
-//    private String baseUrl;
+    @Value("${app.base-url-backend}")
+    private String baseUrl;
 
     @Autowired
     private PermissionRepo permissionRepo;
@@ -62,16 +60,6 @@ DocumentDeliveryService {
 
     @Autowired
     private EmailNotificationService emailNotificationService;
-
-    // Inject HttpServletRequest for accessing the current request
-    @Autowired
-    private HttpServletRequest request;
-
-    // Use the utility method to get frontend base URL dynamically
-    private String getBackendBaseUrl() {
-        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
-    }
-
 
 
 
@@ -156,35 +144,34 @@ DocumentDeliveryService {
     }
 
 
-        public String generateDocumentLink(Long documentId) {
-            DocumentEntity documentEntity = documentRepository.findById(documentId)
-                    .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
+    public String generateDocumentLink(Long documentId) {
+        DocumentEntity documentEntity = documentRepository.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
-            String documentPath = documentEntity.getFilePath();
-            if (documentPath == null || documentPath.isEmpty()) {
-                throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
-            }
-
-            // Copy the document content to a temporary location
-            File originalFile = new File(documentPath);
-            File tempFile = new File(System.getProperty("java.io.tmpdir"), originalFile.getName());
-
-            try (InputStream in = new FileInputStream(originalFile);
-                 OutputStream out = new FileOutputStream(tempFile)) {
-                byte[] buffer = new byte[1024];
-                int bytesRead;
-                while ((bytesRead = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, bytesRead);
-                }
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to copy document content", e);
-            }
-
-            // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
-//            return baseUrl + "/delivery/" + documentId + "/download";
-            return getBackendBaseUrl() + "/delivery/" + documentId + "/download";
-
+        String documentPath = documentEntity.getFilePath();
+        if (documentPath == null || documentPath.isEmpty()) {
+            throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
         }
+
+        // Copy the document content to a temporary location
+        File originalFile = new File(documentPath);
+        File tempFile = new File(System.getProperty("java.io.tmpdir"), originalFile.getName());
+
+        try (InputStream in = new FileInputStream(originalFile);
+             OutputStream out = new FileOutputStream(tempFile)) {
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = in.read(buffer)) != -1) {
+                out.write(buffer, 0, bytesRead);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to copy document content", e);
+        }
+
+        // Assuming the document retrieval endpoint is set up as /api/documents/{documentId}/download
+        return baseUrl + "/delivery/" + documentId + "/download";
+
+    }
 
 
     public String generateDirectDownloadLink(Long documentId) throws IOException {
@@ -257,7 +244,7 @@ DocumentDeliveryService {
         }
     }
 
-        public String forwardDocument(ForwordDocumentRequest request) {
+    public String forwardDocument(ForwordDocumentRequest request) {
         // Step 1: Check if sender and receiver exist
         User sender = userRepository.findById(Math.toIntExact(request.getSenderUserId()))
                 .orElseThrow(() -> new RuntimeException("Sender user not found"));

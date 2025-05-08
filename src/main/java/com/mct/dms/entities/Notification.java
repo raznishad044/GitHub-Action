@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
-@ToString
 @Table(name="notification")
 public class Notification {
 
@@ -30,16 +29,6 @@ public class Notification {
     private boolean isNotified;
 
     private String message;
-    @Column(name = "link")
-    private String link;
-
-    public String getLink() {
-        return link;
-    }
-
-    public void setLink(String link) {
-        this.link = link;
-    }
 
     private LocalDateTime timestamp;
 

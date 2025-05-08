@@ -1,0 +1,165 @@
+2025-04-30 16:52:13 [http-nio-8444-exec-11] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T16:52:13.463020400
+2025-04-30 16:52:38 [http-nio-8444-exec-3] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T16:52:38.077855600
+2025-04-30 17:04:27 [http-nio-8444-exec-17] INFO  - User: tanisha | Action: DELETE_USER | EntityType: User | Time: 2025-04-30T17:04:27.490877400
+2025-04-30 17:06:44 [http-nio-8444-exec-4] INFO  - User: tanisha | Action: INVITED USERS | EntityType: User | Time: 2025-04-30T17:06:44.796877900
+2025-04-30 17:14:33 [http-nio-8444-exec-13] INFO  - User: tanisha | Action: INVITED USERS | EntityType: User | Time: 2025-04-30T17:14:33.543698100
+2025-04-30 17:17:14 [http-nio-8444-exec-10] INFO  - User: tanisha | Action: DELETE_USER | EntityType: User | Time: 2025-04-30T17:17:14.654718800
+2025-04-30 17:18:51 [http-nio-8444-exec-2] INFO  - User: tanisha | Action: INVITED USERS | EntityType: User | Time: 2025-04-30T17:18:51.095994100
+2025-04-30 17:20:42 [http-nio-8444-exec-16] INFO  - User: tanisha | Action: DELETE_USER | EntityType: User | Time: 2025-04-30T17:20:42.117551600
+2025-04-30 17:21:45 [http-nio-8444-exec-4] INFO  - User: tanisha | Action: INVITED USERS | EntityType: User | Time: 2025-04-30T17:21:45.032845800
+2025-04-30 17:23:04 [http-nio-8444-exec-17] INFO  - User: tanisha | Action: INVITED USERS | EntityType: User | Time: 2025-04-30T17:23:03.995313100
+2025-04-30 17:23:57 [http-nio-8444-exec-13] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T17:23:57.180743600
+2025-04-30 17:28:31 [http-nio-8444-exec-2] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T17:28:31.451595800
+2025-04-30 17:30:58 [http-nio-8444-exec-2] INFO  - User: maplecloudtehniketa@cnologies.com | Action: Password update failed - Incorrect old password | EntityType: User | Time: 2025-04-30T17:30:58.105515200
+2025-04-30 17:31:13 [http-nio-8444-exec-4] INFO  - User: maplecloudtehniketa@cnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-04-30T17:31:13.193181400
+2025-04-30 17:31:47 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T17:31:47.589570600
+2025-04-30 18:16:49 [http-nio-8444-exec-9] INFO  - User: niketa@007 | Action: Metadata created successfully | EntityType: Document | Time: 2025-04-30T18:16:49.214114200
+2025-04-30 18:19:05 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T18:19:05.767403800
+2025-04-30 18:22:38 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Document encrypted successfully | EntityType: Document | Time: 2025-04-30T18:22:38.550657300
+2025-04-30 18:22:42 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T18:22:42.436690700
+2025-04-30 18:22:46 [http-nio-8444-exec-1] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T18:22:46.965114700
+2025-04-30 18:27:47 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T18:27:47.276765300
+2025-04-30 18:28:29 [http-nio-8444-exec-26] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T18:28:29.968798500
+2025-04-30 18:44:03 [http-nio-8444-exec-9] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T18:44:03.988828500
+2025-04-30 18:44:27 [http-nio-8444-exec-28] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T18:44:27.256960300
+2025-04-30 18:44:50 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T18:44:50.712818700
+2025-04-30 18:47:13 [http-nio-8444-exec-17] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T18:47:13.151759200
+2025-04-30 18:48:52 [http-nio-8444-exec-28] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verified successfully | EntityType: User | Time: 2025-04-30T18:48:52.789285700
+2025-04-30 18:49:10 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T18:49:10.270260800
+2025-04-30 18:49:30 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T18:49:30.523889900
+2025-04-30 18:49:48 [http-nio-8444-exec-9] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: SEND_EMAIL_VERIFY | EntityType: User | Time: 2025-04-30T18:49:48.618827600
+2025-04-30 18:51:12 [http-nio-8444-exec-16] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T18:51:12.497000200
+2025-04-30 18:52:09 [http-nio-8444-exec-28] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T18:52:09.065049500
+2025-04-30 18:55:19 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: SEND_EMAIL_VERIFY | EntityType: User | Time: 2025-04-30T18:55:19.384397400
+2025-04-30 18:58:46 [http-nio-8444-exec-5] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: PASSWORD_updated | EntityType: User | Time: 2025-04-30T18:58:46.597880100
+2025-04-30 19:02:06 [http-nio-8444-exec-28] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T19:02:06.080969900
+2025-04-30 19:45:41 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T19:45:41.560828100
+2025-04-30 19:46:09 [http-nio-8444-exec-16] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T19:46:09.394101200
+2025-04-30 20:28:04 [http-nio-8444-exec-12] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T20:28:04.553545500
+2025-04-30 20:35:26 [http-nio-8444-exec-12] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T20:35:26.352888700
+2025-04-30 20:35:52 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T20:35:52.896438800
+2025-04-30 20:36:02 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:36:02.619519400
+2025-04-30 20:36:07 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T20:36:07.848252
+2025-04-30 20:36:33 [http-nio-8444-exec-16] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T20:36:33.929923900
+2025-04-30 20:41:00 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T20:41:00.931662500
+2025-04-30 20:41:26 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T20:41:26.388896300
+2025-04-30 20:42:08 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: Profile image uploaded/updated | EntityType: UserProfile | Time: 2025-04-30T20:42:08.889218800
+2025-04-30 20:42:08 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: UPLOAD_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-04-30T20:42:08.901534700
+2025-04-30 20:47:03 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:47:03.254316500
+2025-04-30 20:48:31 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:48:31.461967400
+2025-04-30 20:48:54 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:48:54.929818800
+2025-04-30 20:50:15 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:50:15.642599100
+2025-04-30 20:50:22 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T20:50:22.333522100
+2025-04-30 20:50:48 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T20:50:48.168079500
+2025-04-30 20:51:00 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:51:00.079433200
+2025-04-30 20:52:25 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:52:25.842251
+2025-04-30 20:52:32 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:32.624940100
+2025-04-30 20:52:36 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:36.638544200
+2025-04-30 20:52:40 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:40.157696300
+2025-04-30 20:52:42 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:42.712731200
+2025-04-30 20:52:45 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:45.048135300
+2025-04-30 20:52:47 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:47.234695700
+2025-04-30 20:52:50 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T20:52:50.821647800
+2025-04-30 20:53:48 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:53:48.581684
+2025-04-30 20:54:21 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:54:21.212976
+2025-04-30 20:54:43 [http-nio-8444-exec-12] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:54:43.751578800
+2025-04-30 20:57:23 [http-nio-8444-exec-9] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:57:23.209040
+2025-04-30 20:58:24 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:58:24.317464800
+2025-04-30 20:59:09 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T20:59:09.773022500
+2025-04-30 21:00:10 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:00:10.204510900
+2025-04-30 21:00:48 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:00:48.875285200
+2025-04-30 21:00:57 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:00:57.743382600
+2025-04-30 21:01:32 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:01:32.555483100
+2025-04-30 21:04:59 [http-nio-8444-exec-9] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:04:59.127931
+2025-04-30 21:06:05 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:06:05.213507900
+2025-04-30 21:06:38 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:06:38.751807100
+2025-04-30 21:07:16 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:07:16.661215600
+2025-04-30 21:07:41 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:07:41.316384300
+2025-04-30 21:08:29 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:08:29.097622300
+2025-04-30 21:08:44 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:08:44.774524
+2025-04-30 21:11:07 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:11:07.142518200
+2025-04-30 21:11:39 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:39.761298100
+2025-04-30 21:11:44 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:44.643116800
+2025-04-30 21:11:49 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:49.790793700
+2025-04-30 21:11:51 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:51.965483700
+2025-04-30 21:11:54 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:54.048499300
+2025-04-30 21:11:56 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:56.027433400
+2025-04-30 21:11:58 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:11:58.696004900
+2025-04-30 21:12:00 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:00.692767300
+2025-04-30 21:12:03 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:03.982926100
+2025-04-30 21:12:06 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:06.306875500
+2025-04-30 21:12:10 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:10.692886700
+2025-04-30 21:12:14 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:14.483746900
+2025-04-30 21:12:16 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:16.588864700
+2025-04-30 21:12:19 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:19.996490300
+2025-04-30 21:12:23 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:23.448858300
+2025-04-30 21:12:25 [http-nio-8444-exec-12] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:25.935711500
+2025-04-30 21:12:40 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:40.224595300
+2025-04-30 21:12:54 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:12:54.754663500
+2025-04-30 21:13:02 [http-nio-8444-exec-31] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T21:13:02.835080500
+2025-04-30 21:39:30 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:39:30.406201
+2025-04-30 21:39:47 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:39:47.482186500
+2025-04-30 21:40:12 [http-nio-8444-exec-12] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:40:12.142607400
+2025-04-30 21:41:32 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:41:32.795280800
+2025-04-30 21:43:02 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:43:02.600732600
+2025-04-30 21:45:45 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T21:45:45.986730500
+2025-04-30 21:49:01 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Department added in bulk | EntityType: Department | Time: 2025-04-30T21:49:01.860041
+2025-04-30 21:55:48 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: Document uploaded with encryption successfully | EntityType: Document | Time: 2025-04-30T21:55:48.701994200
+2025-04-30 21:58:18 [http-nio-8444-exec-5] INFO  - User: niketa@007 | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-30T21:58:18.123674300
+2025-04-30 21:59:21 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-30T21:59:21.910340100
+2025-04-30 21:59:54 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-04-30T21:59:54.884911400
+2025-04-30 22:00:04 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Automation workflow assigned to document | EntityType: Document | Time: 2025-04-30T22:00:04.196150200
+2025-04-30 22:00:04 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Automation workflow in  processed | EntityType: Document | Time: 2025-04-30T22:00:04.381700400
+2025-04-30 22:00:17 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Updated status of document  | EntityType: Document | Time: 2025-04-30T22:00:17.059620600
+2025-04-30 22:00:17 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Automation workflow is completed | EntityType: Document | Time: 2025-04-30T22:00:17.153463600
+2025-04-30 22:01:40 [http-nio-8444-exec-29] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:01:40.005055300
+2025-04-30 22:02:21 [http-nio-8444-exec-28] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:02:21.980443900
+2025-04-30 22:03:36 [http-nio-8444-exec-29] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:03:36.524717100
+2025-04-30 22:04:48 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T22:04:48.902488700
+2025-04-30 22:04:52 [http-nio-8444-exec-32] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T22:04:52.487819400
+2025-04-30 22:04:56 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T22:04:56.271631300
+2025-04-30 22:05:20 [http-nio-8444-exec-17] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:05:20.454485
+2025-04-30 22:06:12 [http-nio-8444-exec-31] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:06:12.474738500
+2025-04-30 22:06:27 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T22:06:27.410538700
+2025-04-30 22:06:33 [http-nio-8444-exec-32] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verified successfully | EntityType: User | Time: 2025-04-30T22:06:33.191716400
+2025-04-30 22:07:09 [http-nio-8444-exec-12] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: Password update failed - Incorrect old password | EntityType: User | Time: 2025-04-30T22:07:09.971409600
+2025-04-30 22:07:18 [http-nio-8444-exec-21] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-04-30T22:07:18.261176500
+2025-04-30 22:07:54 [http-nio-8444-exec-31] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T22:07:54.348877500
+2025-04-30 22:08:23 [http-nio-8444-exec-17] INFO  - User: tanisha | Action: Document moved | EntityType: Document | Time: 2025-04-30T22:08:23.364927100
+2025-04-30 22:08:42 [http-nio-8444-exec-32] INFO  - User: tanisha | Action: Profile image uploaded/updated | EntityType: UserProfile | Time: 2025-04-30T22:08:42.724286100
+2025-04-30 22:08:42 [http-nio-8444-exec-32] INFO  - User: tanisha | Action: UPLOAD_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-04-30T22:08:42.738684600
+2025-04-30 22:08:57 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: DELETE_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-04-30T22:08:57.484292100
+2025-04-30 22:08:57 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: Profile image deleted | EntityType: UserProfile | Time: 2025-04-30T22:08:57.508289200
+2025-04-30 22:09:10 [http-nio-8444-exec-30] INFO  - User: tanisha | Action: Profile image uploaded/updated | EntityType: UserProfile | Time: 2025-04-30T22:09:10.028663400
+2025-04-30 22:09:10 [http-nio-8444-exec-30] INFO  - User: tanisha | Action: UPLOAD_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-04-30T22:09:10.045695700
+2025-04-30 22:09:40 [http-nio-8444-exec-32] INFO  - User: tanisha | Action: Folder deleted | EntityType: Folder | Time: 2025-04-30T22:09:40.531930300
+2025-04-30 22:15:43 [http-nio-8444-exec-28] INFO  - User: tanisha | Action: DELETE_USER | EntityType: User | Time: 2025-04-30T22:15:43.045770300
+2025-04-30 22:16:02 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: Department deleted | EntityType: Department | Time: 2025-04-30T22:16:02.487676100
+2025-04-30 22:22:44 [http-nio-8444-exec-31] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T22:22:44.519118400
+2025-04-30 22:26:46 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: Department added in bulk | EntityType: Department | Time: 2025-04-30T22:26:46.930863400
+2025-04-30 22:27:23 [http-nio-8444-exec-16] INFO  - User: Tan@maplecloudtehcnologies.com | Action: OTP generation failed - Email not found | EntityType: User | Time: 2025-04-30T22:27:23.271168600
+2025-04-30 22:27:33 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtehcnologies.com | Action: OTP generation failed - Email not found | EntityType: User | Time: 2025-04-30T22:27:33.496299400
+2025-04-30 22:28:01 [http-nio-8444-exec-29] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:28:01.176742800
+2025-04-30 22:28:22 [http-nio-8444-exec-32] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verification failed - Invalid OTP | EntityType: User | Time: 2025-04-30T22:28:22.687476900
+2025-04-30 22:28:49 [http-nio-8444-exec-21] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP generated and sent | EntityType: User | Time: 2025-04-30T22:28:49.445848700
+2025-04-30 22:29:01 [http-nio-8444-exec-24] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: OTP verified successfully | EntityType: User | Time: 2025-04-30T22:29:01.670405100
+2025-04-30 22:29:26 [http-nio-8444-exec-29] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: Password update failed - Incorrect old password | EntityType: User | Time: 2025-04-30T22:29:26.504545300
+2025-04-30 22:29:41 [http-nio-8444-exec-32] INFO  - User: Tanisha@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-04-30T22:29:41.696496800
+2025-04-30 22:30:41 [http-nio-8444-exec-31] INFO  - User: tanisha | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T22:30:41.545214500
+2025-04-30 22:40:51 [http-nio-8444-exec-17] INFO  - User: tanisha | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T22:40:51.671240
+2025-04-30 23:26:57 [http-nio-8444-exec-29] INFO  - User: tanisha | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-04-30T23:26:57.930899800
+2025-04-30 23:27:23 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-04-30T23:27:23.296227800
+2025-04-30 23:27:43 [http-nio-8444-exec-12] INFO  - User: niketa@007 | Action: Folder created | EntityType: Folder | Time: 2025-04-30T23:27:43.306975700
+2025-04-30 23:38:56 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T23:38:56.673174600
+2025-04-30 23:39:01 [http-nio-8444-exec-17] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T23:39:01.822500800
+2025-04-30 23:39:08 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T23:39:08.594149400
+2025-04-30 23:39:16 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Document decrypted successfully | EntityType: Document | Time: 2025-04-30T23:39:16.388278
+2025-04-30 23:40:26 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Document linked successfully | EntityType: Document | Time: 2025-04-30T23:40:26.024113100
+2025-04-30 23:40:30 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Document archived successfully | EntityType: Document | Time: 2025-04-30T23:40:30.299229900
+2025-04-30 23:41:09 [http-nio-8444-exec-28] INFO  - User: niketa@007 | Action: Document linked successfully | EntityType: Document | Time: 2025-04-30T23:41:09.006601500
+2025-04-30 23:43:32 [http-nio-8444-exec-30] INFO  - User: niketa@007 | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-30T23:43:32.510705300
+2025-04-30 23:45:38 [http-nio-8444-exec-21] INFO  - User: niketa@007 | Action: Doc collaboration is initiated | EntityType: Collaboration | Time: 2025-04-30T23:45:38.121030
+2025-04-30 23:46:05 [http-nio-8444-exec-24] INFO  - User: niketa@007 | Action: Document archived successfully | EntityType: Document | Time: 2025-04-30T23:46:05.542781
+2025-04-30 23:46:07 [http-nio-8444-exec-32] INFO  - User: niketa@007 | Action: Document archived successfully | EntityType: Document | Time: 2025-04-30T23:46:07.810689400
+2025-04-30 23:46:10 [http-nio-8444-exec-29] INFO  - User: niketa@007 | Action: Document archived successfully | EntityType: Document | Time: 2025-04-30T23:46:10.399579400
+2025-04-30 23:49:16 [http-nio-8444-exec-16] INFO  - User: niketa@007 | Action: Document encrypted successfully | EntityType: Document | Time: 2025-04-30T23:49:16.018863900

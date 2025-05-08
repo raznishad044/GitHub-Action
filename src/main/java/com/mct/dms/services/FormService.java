@@ -6,9 +6,8 @@ import com.mct.dms.exceptions.DuplicateColumnNameException;
 import com.mct.dms.exceptions.DuplicateFormNameException;
 import com.mct.dms.repositories.*;
 import com.mct.dms.repositories.digitalSignature.KeyPairRepository;
-import com.mct.dms.util.urlutils.UrlUtils;
+import com.mct.dms.security.UrlUtil;
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,19 +59,8 @@ public class FormService {
     @Value("${files.storage}")
     private String uploadPath;
 
-//    @Value("${app.base-url-frontend}")
-//    private String baseFormLink;
-
-    @Autowired
-    private HttpServletRequest request;
-
-    // Use the utility method to get frontend base URL dynamically
-    private String getFrontendBaseUrl() {
-        return UrlUtils.getFrontendBaseUrl(request);
-    }
-
-
-
+    @Value("${app.base-url-frontend}")
+    private String baseFormLink;
 
     @Autowired
     private FieldRepository fieldRepository;
@@ -86,36 +74,17 @@ public class FormService {
     @Autowired
     private AuditLogService auditLogService;
 
-
-    // Lazy-initialized base form link
-    private String baseFormLink;
-
-
-    // Lazy getter for BASE_FORM_LINK
-    public String getBaseFormLink() {
-        if (baseFormLink == null) {
-            baseFormLink = getFrontendBaseUrl() + "/dms_form/";
-        }
-        return baseFormLink;
-    }
-
-    @PostConstruct
-    public void init() {
-        log.info("FormService initialized. BASE_FORM_LINK will be resolved lazily upon first request.");
-    }
-
-
     @Autowired
     private FormSignatureService  formSignatureService ; // Inject DigitalSignatureService
 
-////    public  String BASE_FORM_LINK = baseFormLink + "/dms_form/";
-//
-//    public  String BASE_FORM_LINK = getFrontendBaseUrl() + "/dms_form/";
-//
-//
+    private String generateFormLink() {
+        String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+        return dynamicBaseUrl + "/dms_form/";
+    }
+
+
 //    @PostConstruct
-//    public void init() {
-//        log.info("FormService initialized. BASE_FORM_LINK will be resolved lazily.");
+//    public void init() {  BASE_FORM_LINK = baseFormLink + "/dms_form/";
 //    }
 
     @Autowired
@@ -143,7 +112,7 @@ public class FormService {
             form.setFormName(uniqueFormName);
             form.setDescription(description);
             form.setUuid(uuid);
-            form.setFormLink(baseFormLink + uuid);
+            form.setFormLink(generateFormLink() + uuid);
             form.setCreatedBy(loggedInUserEmail);
             form.setCreateDate(LocalDateTime.now());
             String digitalSignature = formSignatureService.signForm(digitalSignatureText, loggedInUserEmail);
@@ -161,10 +130,29 @@ public class FormService {
                         .collect(Collectors.toMap(MultipartFile::getOriginalFilename, Function.identity()));
             }
 
+            // ➕ Add 'submittedBy' as a question in the first section
+            if (!sections.isEmpty()) {
+                Field submittedByField = new Field();
+                submittedByField.setQuestion("submittedby");
+                submittedByField.setType("text"); // or "email" as per your requirement
+                //   submittedByField.setRequired(true);
+
+                SectionEntity firstSection = sections.get(0);
+                submittedByField.setSection(firstSection);
+
+                if (firstSection.getFields() == null) {
+                    firstSection.setFields(new ArrayList<>());
+                }
+                firstSection.getFields().add(0, submittedByField); // Add at the beginning
+            }
+
+
+
             // Process each section and associate images
             for (SectionEntity section : sections) {
                 section.setForm(form); // Associate section with form
                 sectionRepository.save(section);
+
                 if (section.getImages() != null) {
                     for (Image image : section.getImages()) {
                         MultipartFile file = imageMap.get(image.getImageKey());
@@ -374,6 +362,7 @@ public class FormService {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        formDto.setCreatedBy(form.getCreatedBy());
         // Decode the Base64-encoded digital signature
         //  String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
         formDto.setDigitalSignature(form.getDigitalSignature());
@@ -528,6 +517,7 @@ public class FormService {
             }
         }
     }
+
     public Form getFormByUuid(String uuid) {
         return formRepository.findByUuid(uuid);
 
@@ -554,7 +544,6 @@ public class FormService {
                 sectionResponses.put(sectionTableName, sectionTableResponses);
             }
         }
-
 
         Map<String, Object> result = new HashMap<>();
         result.put("formName", form.getFormName());
@@ -651,6 +640,7 @@ public class FormService {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        formDto.setCreatedBy(form.getCreatedBy());
         // Decode the Base64-encoded digital signature
         //  String decodedSignature = new String(Base64.getDecoder().decode(form.getDigitalSignature()));
         // Decode the Base64-encoded digital signature only if it's not null
@@ -667,7 +657,6 @@ public class FormService {
         }
 
         formDto.setSignedContent(form.getSignedContent());
-
         formDto.setSections(form.getSections().stream()
                 .map(this::toSectionDto)
                 .collect(Collectors.toList()));

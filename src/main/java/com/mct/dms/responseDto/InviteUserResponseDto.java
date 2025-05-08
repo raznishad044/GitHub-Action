@@ -39,6 +39,9 @@ public class InviteUserResponseDto {
     }
 
     public void setExistingUserEmails(List<String> existingUserEmails) {
-        this.existingUserEmails = existingUserEmails;
+
+    }
+
+    public void setFailedEmails(List<String> failedEmails) {
     }
 }

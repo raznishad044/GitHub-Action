@@ -18,6 +18,8 @@
 
 package com.mct.dms.documentserver.managers.document;
 
+import com.mct.dms.entities.User;
+
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -46,4 +48,7 @@ public interface DocumentManager {
     String createDemo(String fileExt, Boolean sample, String uid, String uname) throws Exception;
 
     String getCreateUrl(String fileName, Boolean sample); // get URL to the created file
+
+
+
 }

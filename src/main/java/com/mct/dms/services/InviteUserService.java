@@ -1,5 +1,6 @@
 package com.mct.dms.services;
 
+
 import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.entities.*;
 import com.mct.dms.entities.digitalSignature.KeyPairEntity;
@@ -26,91 +27,70 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.*;
 
-
 @Service
 @Transactional
 public class InviteUserService {
 
     private static final Logger log = LoggerFactory.getLogger(InviteUserService.class);
 
-
+    private final JavaMailSender javaMailSender;
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final EmailService emailService;
-    private  final AuditLogService auditLogService;
-
-    private  final KeyPairRepository keyPairRepository;
+    private final AuditLogService auditLogService;
+    private final KeyPairRepository keyPairRepository;
     private final ActiveSessionRepository activeSessionRepository;
-
-
-    public InviteUserService(UserRepository userRepository, DepartmentRepository departmentRepository, EmailService emailService, AuditLogService auditLogService, KeyPairRepository keyPairRepository, ActiveSessionRepository activeSessionRepository) {
-        this.userRepository = userRepository;
-        this.departmentRepository = departmentRepository;
-        this.emailService = emailService;
-        this.auditLogService = auditLogService;
-        this.keyPairRepository = keyPairRepository;
-
-        this.activeSessionRepository = activeSessionRepository;
-    }
+    private final UserPasswordRepository userPasswordRepository;
+    private final GroupRepository groupRepository;
+    private final GroupServices groupServices;
+    private final PermissionServices permissionService;
+    private final FolderService folderService;
+    private final UserResolverService userResolverService;
+    private final EmailNotificationService emailNotificationService;
 
     @Value("${email.sender.name}")
     private String senderName;
 
     @Value("${email.sender.address}")
     private String senderEmail;
+
+    @Value("${app.base-url-frontend}")
+    private String baseUrlFrontend;
+
     @Value("${ad.domain}")
-    private String  adDomain;
-
-
-    @Autowired
-    private PermissionRepo permissionRepository;
+    private String adDomain;
 
     @Autowired
-    private DocumentRepository documentRepository;
-
-    @Autowired
-    private JavaMailSender javaMailSender;
-
-    @Autowired
-    private UserPasswordRepository userPasswordRepository;
-
-    @Autowired
-    private GroupRepository groupRepository;
-
-
-    @Autowired
-    private GroupServices groupServices;
-
-    private static final String DEFAULT_EMAIL= "admin@maplecloudtechnologies.com";
-
-
-//    @Autowired
-//    private ActiveSessionRepository activeSessionRepository;
-
-    @Autowired
-    private PermissionServices permissionService;
-
-    @Autowired
-    private FolderService folderService;
-
-    @Autowired
-    private UserResolverService userResolverService;
-
-    @Autowired
-    private EmailNotificationService emailNotificationService;
-
-    public Optional<User> findUserById(final Integer id) {
-        log.debug("Finding user by ID: {}", id);
-        return userRepository.findById(id);
+    public InviteUserService(JavaMailSender javaMailSender, UserRepository userRepository, DepartmentRepository departmentRepository,
+                             EmailService emailService, AuditLogService auditLogService,
+                             KeyPairRepository keyPairRepository, ActiveSessionRepository activeSessionRepository,
+                             UserPasswordRepository userPasswordRepository, GroupRepository groupRepository,
+                             GroupServices groupServices, PermissionServices permissionService,
+                             FolderService folderService, UserResolverService userResolverService,
+                             EmailNotificationService emailNotificationService) {
+        this.javaMailSender = javaMailSender;
+        this.userRepository = userRepository;
+        this.departmentRepository = departmentRepository;
+        this.emailService = emailService;
+        this.auditLogService = auditLogService;
+        this.keyPairRepository = keyPairRepository;
+        this.activeSessionRepository = activeSessionRepository;
+        this.userPasswordRepository = userPasswordRepository;
+        this.groupRepository = groupRepository;
+        this.groupServices = groupServices;
+        this.permissionService = permissionService;
+        this.folderService = folderService;
+        this.userResolverService = userResolverService;
+        this.emailNotificationService = emailNotificationService;
     }
 
-    @Transactional
     public InviteUserResponseDto inviteUsersWithDepartment(List<InviteUserDTO> userInvitations) {
         log.info("Starting user invitation process for {} users", userInvitations.size());
         List<InviteUserDTO> invitedUsers = new ArrayList<>();
         List<String> existingEmails = new ArrayList<>();
         List<String> existingAdUserPrincipalNames = new ArrayList<>();
         List<String> existingUserEmails = new ArrayList<>();
+        List<String> failedEmails = new ArrayList<>();
 
         User currentUser = userResolverService.resolveCurrentUser();
         String senderName = currentUser.getFullName();
@@ -119,73 +99,81 @@ public class InviteUserService {
             try {
                 log.debug("Processing invitation for email: {}", invitation.getEmail());
 
-                // Check if the email already exists
-                Optional<User> existingUserByEmail = userRepository.findByEmailIgnoreCase(invitation.getEmail());
-                if (existingUserByEmail.isPresent()) {
-                    log.warn("User with email {} is already registered.", invitation.getEmail());
-                    existingEmails.add(invitation.getEmail());
-                    continue; // Skip this invitation
+                if (isUserAlreadyRegistered(invitation, existingEmails, existingAdUserPrincipalNames, existingUserEmails)) {
+                    continue;
                 }
 
-                // Check if the adUserPrincipalName already exists
-                Optional<User> existingUserByAdUserPrincipalName = userRepository.findByAdUserPrincipalName(invitation.getAdUserPrincipalName());
-                if (existingUserByAdUserPrincipalName.isPresent()) {
-                    log.warn("User with AD username {} is already registered.", invitation.getAdUserPrincipalName());
-                    existingAdUserPrincipalNames.add(invitation.getAdUserPrincipalName());
-                    continue; // Skip this invitation
-                }
-
-                // Check if the userEmail already exists
-                Optional<User> existingUserByUserEmail = userRepository.findByUserEmailIgnoreCase(invitation.getUserEmail());
-                if (existingUserByUserEmail.isPresent()) {
-                    log.warn("User with userEmail {} is already registered.", invitation.getUserEmail());
-                    existingUserEmails.add(invitation.getUserEmail());
-                    continue; // Skip this invitation
-                }
-
-                // Create or get group if specified
-                Group userGroup = null;
-                if (invitation.getGroupName() != null && !invitation.getGroupName().trim().isEmpty()) {
-                    userGroup = groupRepository.findGroupByName(invitation.getGroupName())
-                            .orElseGet(() -> {
-                                Group newGroup = new Group();
-                                newGroup.setName(invitation.getGroupName());
-                                return groupRepository.save(newGroup);
-                            });
-                }
-
+                Group userGroup = getOrCreateGroup(invitation.getGroupName());
                 User user = processUserInvitation(invitation, userGroup);
                 invitedUsers.add(convertToDTO(user));
 
-                // Fetch the department email of the invited user
-                String departmentEmail = null;
-                if (user.getDepartment() != null) {
-                    departmentEmail = user.getDepartment().getDepartmentEmail();
-                }
-
-                // Send notification email to the department email
-                if (departmentEmail != null && !departmentEmail.isEmpty()) {
-                    String subject = "New User Invitation Notification";
-                    String departmentNotification = "🎉 " + senderName + " has successfully added a new user: " + invitation.getEmail() + " to the DMS.";
-                    emailNotificationService.sendEmail(departmentEmail, subject, departmentNotification);
-                    log.info("Notification email sent to department: {}", departmentEmail);
-                }
-
+                notifyDepartment(user, senderName, invitation.getEmail());
                 auditLogService.logAction("INVITED USERS", "User", user.getId(), currentUser.getEmail());
+
+                // Attempt to send the invitation email
+                sendInvitationEmail(user.getUserEmail(), user.getFullName());
             } catch (Exception e) {
                 log.error("Failed to process invitation for user: {} - {}", invitation.getEmail(), e.getMessage());
+                failedEmails.add(invitation.getEmail());
             }
         }
 
+        InviteUserResponseDto responseDTO = createResponseDto(invitedUsers, existingEmails, existingAdUserPrincipalNames, existingUserEmails);
+        responseDTO.setFailedEmails(failedEmails); // Add failed emails to the response
+
+        log.info("User invitation process completed. Successfully invited: {}, Existing emails: {}, Existing AD usernames: {}, Existing user emails: {}, Failed emails: {}",
+                invitedUsers.size(), existingEmails.size(), existingAdUserPrincipalNames.size(), existingUserEmails.size(), failedEmails.size());
+
+        return responseDTO;
+    }
+
+    private boolean isUserAlreadyRegistered(InviteUserDTO invitation, List<String> existingEmails,
+                                            List<String> existingAdUserPrincipalNames, List<String> existingUserEmails) {
+        if (userRepository.findByEmailIgnoreCase(invitation.getEmail()).isPresent()) {
+            log.warn("User with email {} is already registered.", invitation.getEmail());
+            existingEmails.add(invitation.getEmail());
+            return true;
+        }
+        if (userRepository.findByAdUserPrincipalName(invitation.getAdUserPrincipalName()).isPresent()) {
+            log.warn("User with AD username {} is already registered.", invitation.getAdUserPrincipalName());
+            existingAdUserPrincipalNames.add(invitation.getAdUserPrincipalName());
+            return true;
+        }
+        if (userRepository.findByUserEmailIgnoreCase(invitation.getUserEmail()).isPresent()) {
+            log.warn("User with userEmail {} is already registered.", invitation.getUserEmail());
+            existingUserEmails.add(invitation.getUserEmail());
+            return true;
+        }
+        return false;
+    }
+
+    private Group getOrCreateGroup(String groupName) {
+        if (groupName != null && !groupName.trim().isEmpty()) {
+            return groupRepository.findGroupByName(groupName)
+                    .orElseGet(() -> groupServices.createGroup(groupName));
+        }
+        return null;
+    }
+
+    private void notifyDepartment(User user, String senderName, String email) {
+        if (user.getDepartment() != null) {
+            String departmentEmail = user.getDepartment().getDepartmentEmail();
+            if (departmentEmail != null && !departmentEmail.isEmpty()) {
+                String subject = "New User Invitation Notification";
+                String departmentNotification = "🎉 " + senderName + " has successfully added a new user: " + email + " to the DMS.";
+                emailNotificationService.sendEmail(departmentEmail, subject, departmentNotification);
+                log.info("Notification email sent to department: {}", departmentEmail);
+            }
+        }
+    }
+
+    private InviteUserResponseDto createResponseDto(List<InviteUserDTO> invitedUsers, List<String> existingEmails,
+                                                    List<String> existingAdUserPrincipalNames, List<String> existingUserEmails) {
         InviteUserResponseDto responseDTO = new InviteUserResponseDto();
         responseDTO.setSuccessfullyRegisteredUsers(invitedUsers);
         responseDTO.setExistingEmails(existingEmails);
         responseDTO.setExistingAdUserPrincipalNames(existingAdUserPrincipalNames);
         responseDTO.setExistingUserEmails(existingUserEmails);
-
-        log.info("User invitation process completed. Successfully invited: {}, Existing emails: {}, Existing AD usernames: {}, Existing user emails: {}",
-                invitedUsers.size(), existingEmails.size(), existingAdUserPrincipalNames.size(), existingUserEmails.size());
-
         return responseDTO;
     }
 
@@ -252,20 +240,6 @@ public class InviteUserService {
         folderService.createMyDriveFolder(user);
         sendInvitationEmail(user.getUserEmail(), user.getFullName());
 
-//        // If the user is SUPER_ADMIN, then delete the default SUPER_ADMIN if it exists
-//        if (invitation.getRole() == ERole.SUPER_ADMIN) {
-//            userRepository.findByEmailIgnoreCase(DEFAULT_EMAIL).ifPresent(defaultUser -> {
-//                log.info("Attempting to delete default user: {}", defaultUser.getEmail());
-//
-//                // Delete active sessions linked to this user
-//                activeSessionRepository.deleteByUserId(defaultUser.getId());
-//
-//                // Now delete the user
-//                userRepository.delete(defaultUser);
-//                log.info("Default user deleted successfully.");
-//            });
-//        }
-
         log.info("User invitation processed successfully for: {}", user.getEmail());
         return user;
     }
@@ -281,7 +255,6 @@ public class InviteUserService {
             throw new RuntimeException("Failed to generate RSA key pair", e);
         }
     }
-
 
     private void assignDepartment(User user, String departmentName) {
         log.debug("Assigning department '{}' to user: {}", departmentName, user.getEmail());
@@ -396,7 +369,6 @@ public class InviteUserService {
         user.setAvatar(avatar);
         user.setUserEmail(userEmail);
 
-
         // Auto append domain if not already present
         if (adUserPrincipalName != null && !adUserPrincipalName.contains("@")) {
             adUserPrincipalName = adUserPrincipalName + "@" + adDomain;
@@ -447,8 +419,8 @@ public class InviteUserService {
         }
     }
 
-        private void sendInvitationEmail(String email, String fullName) {
-            log.debug("Sending invitation email to: {}", email);
+    private void sendInvitationEmail(String email, String fullName) {
+        log.debug("Sending invitation email to: {}", email);
         String emailContent = "<p>Dear " + fullName + ",</p>";
         emailContent += "<p>You have been successfully registered with Maple Doc Stream</p>";
         emailContent += "<p>Thank you,<br>With regards,<br>" + senderName + "</p>";
@@ -463,17 +435,15 @@ public class InviteUserService {
 
             javaMailSender.send(message);
             log.info("Invitation email sent successfully to: {}", email);
-           // log.info("Invitation email sent successfully.");
         } catch (UnsupportedEncodingException | MessagingException e) {
-            log.error("Failed to send email: " + e.getMessage());
+            log.error("Failed to send email to {}: {}", email, e.getMessage());
+            // Optionally, you can add the email to a list of failed emails for reporting
         }
     }
-
 
     private InviteUserDTO convertToDTO(User user) {
         if (user == null) {
             log.warn("User is null, skipping conversion.");
-            System.out.println("User is null, skipping conversion.");
             return null;
         }
 
@@ -490,11 +460,10 @@ public class InviteUserService {
         }
 
         if (user.getDepartment() != null) {
-            dto.setDepartmentName(user.getDepartment().getDepartmentName()); // Assuming Department entity has "departmentName" field
+            dto.setDepartmentName(user.getDepartment().getDepartmentName());
         } else {
             dto.setDepartmentName(null);
         }
-        System.out.println("Converted user to DTO: " + dto);
         log.debug("Converted user to DTO: {}", dto);
         return dto;
     }

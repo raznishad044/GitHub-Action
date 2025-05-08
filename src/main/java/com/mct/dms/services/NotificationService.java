@@ -11,9 +11,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class NotificationService {
@@ -35,36 +33,36 @@ public class NotificationService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public void sendNotificationToUsers(List<Long> userIds, Long documentId, String message, String link) {
+    public void sendNotificationToUsers(List<Long> userIds, Long documentId, String message) {
         try {
+            // Fetch the document object
             DocumentEntity document = documentRepository.findById(documentId)
                     .orElseThrow(() -> new IllegalArgumentException("Document not found with ID: " + documentId));
 
             for (Long userId : userIds) {
+                // Fetch the user object
                 User user = userRepository.findById(Math.toIntExact(userId))
                         .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
 
+                // Create a new Notification
                 Notification notification = new Notification();
-                notification.setUser(user);
+                notification.setUser(user); // Set the user object
                 notification.setDocument(document);
                 notification.setMessage(message);
-                notification.setLink(link);
                 notification.setTimestamp(LocalDateTime.now());
 
                 notificationRepository.save(notification);
 
-                Map<String, String> payload = new HashMap<>();
-                payload.put("message", message);
-                payload.put("link", link);
-
-                messagingTemplate.convertAndSend("/topic/user/" + userId, payload);
+                messagingTemplate.convertAndSend("/topic/user/" + userId, message);
             }
         } catch (Exception e) {
+            // Log the error and rethrow if necessary
             System.err.println("Error occurred while sending notifications: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("Error while processing notifications.", e);
         }
     }
+
     public List<Notification> getAllNotifications() {
         return notificationRepository.findAll();
     }

@@ -415,6 +415,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
         dto.setDescription(entity.getDescription());
         dto.setVersion(entity.getVersion());
         dto.setFilePath(entity.getFilePath());
+        dto.setFolderId(entity.getFolder().getId());
         dto.setModifiedDate(entity.getModifiedDate());
         return dto;
     }
@@ -453,6 +454,7 @@ public void archiveDocumentAndPermissions(Long documentId) {
         dto.setDescription(entity.getDescription());
         dto.setVersion(entity.getVersion());
         dto.setFilePath(entity.getFilePath());
+        dto.setFolderId(entity.getFolder().getId());
         dto.setModifiedDate(entity.getModifiedDate());
         dto.setDocumentArchievedDate(entity.getDocumentArchievedDate());
         return dto;

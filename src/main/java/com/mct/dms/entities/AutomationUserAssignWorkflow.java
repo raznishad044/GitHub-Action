@@ -1,6 +1,10 @@
 package com.mct.dms.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -9,7 +13,9 @@ import java.util.Date;
 
 @Entity
 //@Table(name = "user_document_assignment")
-
+@Getter
+@Setter
+@AllArgsConstructor
 public class AutomationUserAssignWorkflow {
 
 
@@ -26,6 +32,9 @@ public class AutomationUserAssignWorkflow {
 
     @Column(name = "workflow_type")
     private String workflowType;
+
+    @Column
+    private String workflowProcessType;
 
     private Long documentId; // Change to Long
 

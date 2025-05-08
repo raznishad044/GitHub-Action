@@ -12,9 +12,8 @@ import com.mct.dms.requestDto.AutomationHandleUserActionRequest;
 import com.mct.dms.requestDto.AutomationWorkflowRequest;
 import com.mct.dms.responseDto.AutomaticUserHandleResponse;
 import com.mct.dms.responseDto.AutomationWorkflowResponse;
-import com.mct.dms.util.urlutils.UrlUtils;
+import com.mct.dms.security.UrlUtil;
 import com.mct.dms.validators.FileFormatValidator;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,10 +31,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -85,43 +81,27 @@ public class AutomationWorkflowService {
     @Autowired
     private FolderRepository folderRepository;
 
-//    @Value("${app.base-url-frontend}")
-//    private String baseUrl;
-
-    @Autowired
-    private HttpServletRequest request;
-
-    // Use the utility method to get frontend base URL dynamically
-    private String getBackendBaseUrl() {
-        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
-    }
+    @Value("${app.base-url-frontend}")
+    private String baseUrl;
 
     private String generateDocumentUrl(DocumentEntity document) {
-//        return baseUrl + "/view_workflow_requests/" + document.getId();
-
-        return getBackendBaseUrl() + "/view_workflow_requests/" + document.getId();
-
+        String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+        return dynamicBaseUrl + "/view_workflow_requests/" + document.getId();
     }
 
-
-
     private String generateDocumentUrlForView(DocumentEntity document) {
-//        return baseUrl + "/view_req_notification/" + document.getId();
-
-        return getBackendBaseUrl() + "/view_req_notification/" + document.getId();
-
+        String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+        return dynamicBaseUrl + "/view_req_notification/" + document.getId();
     }
 
     private String generateDocumentUrlForAcknowledge(DocumentEntity document) {
-//        return baseUrl + "/acknowledge_request/" + document.getId();
-
-        return getBackendBaseUrl() + "/view_req_notification/" + document.getId();
-
+        String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+        return dynamicBaseUrl + "/acknowledge_request/" + document.getId();
     }
 
     private String generateDocumentUrlForReview(DocumentEntity document) {
-//        return baseUrl + "/review_request/" + document.getId();
-        return getBackendBaseUrl() + "/review_request/" + document.getId();
+        String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+        return dynamicBaseUrl + "/review_request/" + document.getId();
     }
 
     @Autowired
@@ -309,7 +289,6 @@ public class AutomationWorkflowService {
         notificationService.sendNotificationToUsers(List.of(initiator.getId()), document.getId(),
                 "You have initiated the automation workflow for document '" + document.getFileName() + "'. You can view the document here: " + documentUrl);
 
-
         log.info("Processing workflow for document '{}'", document.getFileName());
         processWorkflow(document, template);
 
@@ -319,15 +298,15 @@ public class AutomationWorkflowService {
             String userStatus = "Pending";
             statusBuilder.append(userStatus);
 
-            AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
-            assignment.setUser(user);
-            assignment.setWorkflowType(template.getWorkflowType().name());
-            assignment.setWorkflowName(template.getRuleName());
-            assignment.setDocumentId(document.getId());
-            assignment.setInitiatedBy(document.getInitiator().getFullName());
-            assignment.setRequestDate(LocalDateTime.now());
-            assignment.setStatus(userStatus);
-            automationUserAssignWorkflowRepository.save(assignment);
+//            AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+//            assignment.setUser(user);
+//            assignment.setWorkflowType(template.getWorkflowType().name());
+//            assignment.setWorkflowName(template.getRuleName());
+//            assignment.setDocumentId(document.getId());
+//            assignment.setInitiatedBy(document.getInitiator().getFullName());
+//            assignment.setRequestDate(LocalDateTime.now());
+//            assignment.setStatus(userStatus);
+//            automationUserAssignWorkflowRepository.save(assignment);
 
             log.info("User '{}' assigned successfully to document '{}'", user.getEmail(), document.getFileName());
         }
@@ -375,25 +354,25 @@ public class AutomationWorkflowService {
             case APPROVAL:
                 saveApprovalWorkflow(document, userIds);
                 if (processType == WorkflowProcessType.SERIAL) {
-                    processApprovalWorkflowForSerial(document, userIds);
+                    processApprovalWorkflowForSerial(document, userIds,template);
                 } else {
-                    processApprovalWorkflowForParallel(document, userIds);
+                    processApprovalWorkflowForParallel(document, userIds,template);
                 }
                 break;
             case REVIEWER:
                 saveReviewWorkflow(document, userIds);
                 if (processType == WorkflowProcessType.SERIAL) {
-                    processReviewWorkflowForSerial(document, userIds);
+                    processReviewWorkflowForSerial(document, userIds,template);
                 } else {
-                    processReviewWorkflowForParallel(document, userIds);
+                    processReviewWorkflowForParallel(document, userIds,template);
                 }
                 break;
             case ACKNOWLEDGER:
                 saveAcknowledgeWorkflow(document, userIds);
                 if (processType == WorkflowProcessType.SERIAL) {
-                    processAcknowledgeWorkflowForSerial(document, userIds);
+                    processAcknowledgeWorkflowForSerial(document, userIds,template);
                 } else {
-                    processAcknowledgeWorkflowForParallel(document, userIds);
+                    processAcknowledgeWorkflowForParallel(document, userIds,template);
                 }
                 break;
             default:
@@ -435,59 +414,184 @@ public class AutomationWorkflowService {
             acknowledgerRepository.save(acknowledge);
         }
     }
-    private void processApprovalWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
-        // Implement approval workflow logic
-        // Notify the first approver
+    private void processApprovalWorkflowForSerial(DocumentEntity document, List<Long> userIds,AutomationWorkflowTemplate template) {
+//        List<Long> userIds = template.getUserIds();
+
         if (!userIds.isEmpty()) {
             Long firstApproverId = userIds.get(0);
+
+            // Update document status
             document.setStatus("Pending for approval");
-            String documentUrl = generateDocumentUrl(document);
-//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-//                    "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+
+            // Save to AutomationUserAssignWorkflow
+            Optional<User> optionalUser = userRepository.findById(firstApproverId);
+            if (optionalUser.isPresent()) {
+                User firstUser = optionalUser.get();
+
+//                boolean alreadyAssigned = automationUserAssignWorkflowRepository
+//                        .existsByDocumentIdAndUserId(document.getId(), firstUser.getId());
+//                if (!alreadyAssigned) {
+                    AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                    assignment.setUser(firstUser);
+                    assignment.setWorkflowType(template.getWorkflowType().name()); // or your actual type
+                    assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                    assignment.setWorkflowName(template.getRuleName()); // you can pass this dynamically
+                    assignment.setDocumentId(document.getId());
+                    assignment.setInitiatedBy(template.getCreatedBy()); // or actual initiator
+                    assignment.setRequestDate(LocalDateTime.now());
+                    assignment.setStatus("Pending");
+
+                    automationUserAssignWorkflowRepository.save(assignment);
+                }
+
+
+            // Optional: Send notification (uncomment when ready)
+            // String documentUrl = generateDocumentUrl(document);
+            // notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+            //        "Document '" + document.getFileName() + "' is pending for your approval. View: " + documentUrl);
         }
     }
 
-    private void processApprovalWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
+
+    private void processApprovalWorkflowForParallel(DocumentEntity document, List<Long> userIds, AutomationWorkflowTemplate template) {
         document.setStatus("Pending for approval");
         String documentUrl = generateDocumentUrl(document);
-//        notificationService.sendNotificationToUsers(userIds, document.getId(),
-//                "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+
+        for (Long userId : userIds) {
+            userRepository.findById(userId).ifPresent(user -> {
+                AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                assignment.setUser(user);
+                assignment.setWorkflowType(template.getWorkflowType().name());
+                assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                assignment.setWorkflowName("Parallel Workflow");
+                assignment.setDocumentId(document.getId());
+                assignment.setInitiatedBy(template.getCreatedBy());
+                assignment.setRequestDate(LocalDateTime.now());
+                assignment.setStatus("Pending");
+
+                automationUserAssignWorkflowRepository.save(assignment);
+            });
+        }
+
+        // Optionally send notifications (uncomment when ready)
+        // notificationService.sendNotificationToUsers(userIds, document.getId(),
+        //         "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
     }
 
-    private void processReviewWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
+    private void processReviewWorkflowForSerial(DocumentEntity document, List<Long> userIds, AutomationWorkflowTemplate template) {
         if (!userIds.isEmpty()) {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for reviewer");
             String documentUrl = generateDocumentUrlForReview(document);
-//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-//                    "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+
+            // Save all reviewers into AutomationUserAssignWorkflow
+            for (Long userId : userIds) {
+                userRepository.findById(userId).ifPresent(user -> {
+                    AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                    assignment.setUser(user);
+                    assignment.setWorkflowType(template.getWorkflowType().name());
+                    assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                    assignment.setWorkflowName(template.getRuleName());
+                    assignment.setDocumentId(document.getId());
+                    assignment.setInitiatedBy(template.getCreatedBy()); // Or "System" if applicable
+                    assignment.setRequestDate(LocalDateTime.now());
+                    assignment.setStatus("Pending");
+
+                    automationUserAssignWorkflowRepository.save(assignment);
+                });
+            }
+
+            // Optional notification
+            // notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+            //        "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
         }
     }
 
-    private void processReviewWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
+
+    private void processReviewWorkflowForParallel(DocumentEntity document, List<Long> userIds, AutomationWorkflowTemplate template) {
         document.setStatus("Pending for reviewer");
         String documentUrl = generateDocumentUrlForReview(document);
-//        notificationService.sendNotificationToUsers(userIds, document.getId(),
-//                "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+
+        // Save each reviewer to AutomationUserAssignWorkflow
+        for (Long userId : userIds) {
+            userRepository.findById(userId).ifPresent(user -> {
+                AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                assignment.setUser(user);
+                assignment.setWorkflowType(template.getWorkflowType().name());
+                assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                assignment.setWorkflowName(template.getRuleName());
+                assignment.setDocumentId(document.getId());
+                assignment.setInitiatedBy(template.getCreatedBy()); // Or any system/default user if needed
+                assignment.setRequestDate(LocalDateTime.now());
+                assignment.setStatus("Pending");
+
+                automationUserAssignWorkflowRepository.save(assignment);
+            });
+        }
+
+        // Optional notification
+        // notificationService.sendNotificationToUsers(userIds, document.getId(),
+        //        "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
     }
 
-    private void processAcknowledgeWorkflowForSerial(DocumentEntity document, List<Long> userIds) {
+
+    private void processAcknowledgeWorkflowForSerial(DocumentEntity document, List<Long> userIds, AutomationWorkflowTemplate template) {
         if (!userIds.isEmpty()) {
             Long firstApproverId = userIds.get(0);
             document.setStatus("Pending for acknowledger");
             String documentUrl = generateDocumentUrlForAcknowledge(document);
-//            notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
-//                    "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+
+            // Save all users in AutomationUserAssignWorkflow with serial flow
+            for (Long userId : userIds) {
+                userRepository.findById(userId).ifPresent(user -> {
+                    AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                    assignment.setUser(user);
+                    assignment.setWorkflowType(template.getWorkflowType().name());
+                    assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                    assignment.setWorkflowName(template.getRuleName());
+                    assignment.setDocumentId(document.getId());
+                    assignment.setInitiatedBy(template.getCreatedBy()); // or another initiator
+                    assignment.setRequestDate(LocalDateTime.now());
+                    assignment.setStatus("Pending");
+
+                    automationUserAssignWorkflowRepository.save(assignment);
+                });
+            }
+
+            // Optional notification
+            // notificationService.sendNotificationToUsers(List.of(firstApproverId), document.getId(),
+            //        "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
         }
     }
 
 
-    private void processAcknowledgeWorkflowForParallel(DocumentEntity document, List<Long> userIds) {
+
+    private void processAcknowledgeWorkflowForParallel(DocumentEntity document, List<Long> userIds, AutomationWorkflowTemplate template) {
         document.setStatus("Pending for acknowledger");
         String documentUrl = generateDocumentUrlForAcknowledge(document);
-//        notificationService.sendNotificationToUsers(userIds, document.getId(),
-//                "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
+
+        // Save all users in AutomationUserAssignWorkflow with parallel flow
+        for (Long userId : userIds) {
+            userRepository.findById(userId).ifPresent(user -> {
+                AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                assignment.setUser(user);
+                assignment.setWorkflowType(template.getWorkflowType().name());
+                assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                assignment.setWorkflowName(template.getRuleName());
+                assignment.setDocumentId(document.getId());
+                assignment.setInitiatedBy(template.getCreatedBy()); // or whoever initiates it
+                assignment.setRequestDate(LocalDateTime.now());
+                assignment.setStatus("Pending");
+
+                automationUserAssignWorkflowRepository.save(assignment);
+            });
+        }
+
+        // Optional: Send notifications
+        // notificationService.sendNotificationToUsers(userIds, document.getId(),
+        //        "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledge. You can view the document here: " + documentUrl);
     }
+
 
 
     public AutomaticUserHandleResponse handleUserAction(AutomationHandleUserActionRequest request) {
@@ -511,13 +615,13 @@ public class AutomationWorkflowService {
         auditLogService.logAction("Updated status of document ", "Document", document.getId(), getLoggedInUserEmail());
         switch (workflowType) {
             case APPROVAL:
-                handleApproval(document, request.getUserId(), request.getAction(),request.getComment(), processType);
+                handleApproval(document, request.getUserId(), request.getAction(),request.getComment(), processType,template);
                 break;
             case REVIEWER:
-                handleReview(document,  request.getUserId(), request.getAction(),request.getComment(), processType);
+                handleReview(document,  request.getUserId(), request.getAction(),request.getComment(), processType,template);
                 break;
             case ACKNOWLEDGER:
-                handleAcknowledgment(document,  request.getUserId(), request.getAction(),request.getComment(), processType);
+                handleAcknowledgment(document,  request.getUserId(), request.getAction(),request.getComment(), processType,template);
                 break;
             default:
                 throw new IllegalArgumentException("Invalid workflow type");
@@ -615,25 +719,35 @@ public class AutomationWorkflowService {
     }
 
 
-    private void handleApproval(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType) {
+    private void handleApproval(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType,AutomationWorkflowTemplate template) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialApproval(document, userId, action,comment);
+            handleSerialApproval(document, userId, action,comment,template);
         } else {
             handleParallelApproval(document, userId, action,comment);
         }
     }
 
-    private void handleSerialApproval(DocumentEntity document, Long userId, String action, String comment) {
-        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
+    private void handleSerialApproval(DocumentEntity document, Long userId, String action, String comment,AutomationWorkflowTemplate template) {
+        // Update the approval record
+        AutomationApproval approval = approvalRepository.getByDocumentAndApprover(
+                document,
+                userRepository.findById(Math.toIntExact(userId))
+                        .orElseThrow(() -> new RuntimeException("User not found"))
+        );
         approval.setApprovalStatus(action);
         approval.setComments(comment);
         approvalRepository.save(approval);
 
+        // Handle rejection
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
-        } else if ("approved".equalsIgnoreCase(action)) {
+        }
+
+        // Handle approval
+        else if ("approved".equalsIgnoreCase(action)) {
             List<AutomationApproval> approvals = approvalRepository.findByDocument(document);
             boolean allApproved = approvals.stream().allMatch(a -> "approved".equalsIgnoreCase(a.getApprovalStatus()));
+
             if (allApproved) {
                 document.setStatus("Approved");
             } else {
@@ -641,13 +755,36 @@ public class AutomationWorkflowService {
                 Long nextApproverId = getNextApproverId(approvals, userId);
                 if (nextApproverId != null) {
                     String documentUrl = generateDocumentUrl(document);
-                    notificationService.sendNotificationToUsers(List.of(nextApproverId), document.getId(),
-                            "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
+
+                    // Save new AutomationUserAssignWorkflow entry
+                    Optional<User> optionalUser = userRepository.findById(nextApproverId);
+                    if (optionalUser.isPresent()) {
+                        User nextUser = optionalUser.get();
+
+                        AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                        assignment.setUser(nextUser);
+                        assignment.setWorkflowType(template.getWorkflowType().name());
+                        assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                        assignment.setWorkflowName(template.getRuleName());
+                        assignment.setDocumentId(document.getId());
+                        assignment.setInitiatedBy(template.getCreatedBy());
+                        assignment.setRequestDate(LocalDateTime.now());
+                        assignment.setStatus("Pending");
+
+                        automationUserAssignWorkflowRepository.save(assignment);
+                    }
+
+                    // Notify the next approver
+//                    notificationService.sendNotificationToUsers(List.of(nextApproverId), document.getId(),
+//                            "In automation workflow document '" + document.getFileName() + "' is pending for your approval. You can view the document here: " + documentUrl);
                 }
             }
         }
+
+        // Save updated document status
         documentRepository.save(document);
     }
+
 
     private Long getNextApproverId(List<AutomationApproval> approvals, Long currentUserId) {
         boolean foundCurrent = false;
@@ -682,37 +819,67 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
     }
 
-    private void handleReview(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType) {
+    private void handleReview(DocumentEntity document, Long userId, String action, String comment, WorkflowProcessType processType,AutomationWorkflowTemplate template) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialReview(document, userId, action,comment);
+            handleSerialReview(document, userId, action,comment, template);
         } else {
             handleParallelReview(document, userId, action,comment);
         }
     }
 
-    private void handleSerialReview(DocumentEntity document, Long userId, String action, String comment) {
-        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
+    private Long handleSerialReview(DocumentEntity document, Long userId, String action, String comment, AutomationWorkflowTemplate template) {
+        // Fetch reviewer from the repository
+        AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(
+                document,
+                userRepository.findById(Math.toIntExact(userId))
+                        .orElseThrow(() -> new RuntimeException("User not found"))
+        );
+
+        // Update review status and comments
         reviewer.setReviewStatus(action);
         reviewer.setComments(comment);
         reviewerRepository.save(reviewer);
 
+        Long nextReviewerId = null;
+
+        // Handle rejected or reviewed status
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
         } else if ("reviewed".equalsIgnoreCase(action)) {
             List<AutomationReviewer> reviewers = reviewerRepository.findByDocument(document);
-            boolean allApproved = reviewers.stream().allMatch(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus()));
-            if (allApproved) {
+            boolean allReviewed = reviewers.stream().allMatch(r -> "reviewed".equalsIgnoreCase(r.getReviewStatus()));
+
+            if (allReviewed) {
                 document.setStatus("Reviewed");
             } else {
-                Long nextReviewerId = getNextReviewerId(reviewers, userId);
+                // Get next reviewer
+                nextReviewerId = getNextReviewerId(reviewers, userId);  // Corrected the method call here
                 if (nextReviewerId != null) {
-                    String documentUrl = generateDocumentUrl(document);
-                    notificationService.sendNotificationToUsers(List.of(nextReviewerId), document.getId(),
-                            "In automation workflow document '" + document.getFileName() + "' is pending for your review. You can view the document here: " + documentUrl);
+                    Optional<User> optionalUser = userRepository.findById(nextReviewerId);
+                    if (optionalUser.isPresent()) {
+                        User nextUser = optionalUser.get();
+
+                        // Create and save the assignment for the next reviewer
+                        AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                        assignment.setUser(nextUser);
+                        assignment.setWorkflowType(template.getWorkflowType().name());
+                        assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                        assignment.setWorkflowName(template.getRuleName());
+                        assignment.setDocumentId(document.getId());
+                        assignment.setInitiatedBy(template.getCreatedBy());
+                        assignment.setRequestDate(LocalDateTime.now());
+                        assignment.setStatus("Pending");
+
+                        automationUserAssignWorkflowRepository.save(assignment);
+                    }
                 }
             }
         }
+
+        // Save document status
         documentRepository.save(document);
+
+        return nextReviewerId; // Return only next reviewer ID
     }
 
     private Long getNextReviewerId(List<AutomationReviewer> reviewers, Long currentUserId) {
@@ -727,6 +894,7 @@ public class AutomationWorkflowService {
         }
         return null;
     }
+
 
     private void handleParallelReview(DocumentEntity document, Long userId, String action, String comment) {
         AutomationReviewer reviewer = reviewerRepository.getByDocumentAndReviewer(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
@@ -748,37 +916,67 @@ public class AutomationWorkflowService {
         documentRepository.save(document);
     }
 
-    private void handleAcknowledgment(DocumentEntity document, Long userId, String action,  String comment,WorkflowProcessType processType) {
+    private void handleAcknowledgment(DocumentEntity document, Long userId, String action,  String comment,WorkflowProcessType processType,AutomationWorkflowTemplate template) {
         if (processType == WorkflowProcessType.SERIAL) {
-            handleSerialAcknowledgment(document, userId, action,comment);
+            handleSerialAcknowledgment(document, userId, action,comment,template);
         } else {
             handleParallelAcknowledgment(document, userId, action,comment);
         }
     }
 
-    private void handleSerialAcknowledgment(DocumentEntity document, Long userId, String action, String comment) {
-        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));
+    private Long handleSerialAcknowledgment(DocumentEntity document, Long userId, String action, String comment, AutomationWorkflowTemplate template) {
+        // Fetch the acknowledger from the repository
+        AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(
+                document,
+                userRepository.findById(Math.toIntExact(userId))
+                        .orElseThrow(() -> new RuntimeException("User not found"))
+        );
+
+        // Update acknowledgment status and comments
         acknowledge.setAcknowledgeStatus(action);
         acknowledge.setComments(comment);
         acknowledgerRepository.save(acknowledge);
 
+        Long nextAcknowledgerId = null;
+
+        // Handle rejected or acknowledged status
         if ("rejected".equalsIgnoreCase(action)) {
             document.setStatus("Rejected");
         } else if ("acknowledged".equalsIgnoreCase(action)) {
             List<AutomationAcknowledge> acknowledgers = acknowledgerRepository.findByDocument(document);
-            boolean allAcknowledged  = acknowledgers.stream().allMatch(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()));
-            if (allAcknowledged ) {
+            boolean allAcknowledged = acknowledgers.stream()
+                    .allMatch(a -> "acknowledged".equalsIgnoreCase(a.getAcknowledgeStatus()));
+
+            if (allAcknowledged) {
                 document.setStatus("Acknowledged");
             } else {
-                Long nextAcknowledgerId = getNextAcknowledgerId(acknowledgers, userId);
+                // Get next acknowledger
+                nextAcknowledgerId = getNextAcknowledgerId(acknowledgers, userId);
                 if (nextAcknowledgerId != null) {
-                    String documentUrl = generateDocumentUrl(document);
-                    notificationService.sendNotificationToUsers(List.of(nextAcknowledgerId), document.getId(),
-                            "In automation workflow document '" + document.getFileName() + "' is pending for your acknowledgment. You can view the document here: " + documentUrl);
+                    Optional<User> optionalUser = userRepository.findById(nextAcknowledgerId);
+                    if (optionalUser.isPresent()) {
+                        User nextUser = optionalUser.get();
+
+                        AutomationUserAssignWorkflow assignment = new AutomationUserAssignWorkflow();
+                        assignment.setUser(nextUser);
+                        assignment.setWorkflowType(template.getWorkflowType().name());
+                        assignment.setWorkflowProcessType(template.getWorkflowProcessType().name());
+                        assignment.setWorkflowName(template.getRuleName());
+                        assignment.setDocumentId(document.getId());
+                        assignment.setInitiatedBy(template.getCreatedBy());
+                        assignment.setRequestDate(LocalDateTime.now());
+                        assignment.setStatus("Pending");
+
+                        automationUserAssignWorkflowRepository.save(assignment);
+                    }
                 }
             }
         }
+
+        // Save updated document status
         documentRepository.save(document);
+
+        return nextAcknowledgerId; // Return only the next acknowledger ID
     }
 
     private Long getNextAcknowledgerId(List<AutomationAcknowledge> acknowledgers, Long currentUserId) {
@@ -793,6 +991,7 @@ public class AutomationWorkflowService {
         }
         return null;
     }
+
 
     private void handleParallelAcknowledgment(DocumentEntity document, Long userId, String action, String comment) {
         AutomationAcknowledge acknowledge = acknowledgerRepository.getByDocumentAndAcknowledger(document, userRepository.findById(Math.toIntExact(userId)).orElseThrow(() -> new RuntimeException("User not found")));

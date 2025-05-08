@@ -10,7 +10,6 @@ import org.hibernate.annotations.OnDeleteAction;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 public class UserPassword {
 
     @Id

@@ -54,13 +54,12 @@ public class JwtUtils {
     }
 
     public ResponseCookie getCleanJwtCookie() {
-        return ResponseCookie.from(jwtCookie, null)
+        return ResponseCookie.from("jwt", "") // Set name explicitly and value as empty
                 .path("/")
                 .httpOnly(true)
                 .maxAge(0)
                 .build();
     }
-
     public String getUserNameFromJwtToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(secretKey)

@@ -127,7 +127,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
                 "/auth/**", "/forgotPassword/**",
-                "/users/set-password","/delivery/download/**","create-redirect","/users/activate"
+                "/users/set-password","/delivery/download/**","create-redirect","/users/activate","/form/*/responses","/form/*","/deliver/send-download-link/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
@@ -138,7 +138,7 @@ public class SecurityConfig {
         List<String> editorEndpoints = Arrays.asList(
                 "/editor.html",  "/web-apps/**", "/error",
                 "/index.html", "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                 "/scripts/**","/download/**", "/upload",
+                 "/scripts/**","/download/**", "/upload","/rename",
                 "/csv","/track","/downloadhistory", "/historydata","/history"
 
 
@@ -158,9 +158,9 @@ public class SecurityConfig {
                 "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
                 ,"/editor",
-                  "/create", "/create/**","/" ,"/downloadFile/**", "/files",
+                  "/create", "/create/**","/" ,"/downloadFile/**",
                 "/config",  "/delete", "/assets", "/reference"
-                ,"/rename" , "/restore","/saveas","/converter"
+                , "/restore","/saveas","/converter" ,"/files"
         );
 
 
@@ -170,9 +170,10 @@ public class SecurityConfig {
                 ,"/document/**", "/users/**", "/controller/**",
                 "/documents/**", "/reset/**", "/tesseract/**", "/form/**", "/folder/**", "/profile/**",
                 "/permission/**", "/workflow/**", "/forms/**", "/watermark/**", "/automationWorkflow/**",
-                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/delivery/**","/print/**",
+                "/notify/**", "/indexApi/**", "/login.html/**","/invite/**","/view-document","/print/**",
                 "/document-links/**","/digital-signature/**","/audit/**"
                 ,"/delivery/**","/collab/**", "/extractor/**","/auth/signout"
+
 
         );
 
@@ -183,7 +184,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(publicEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(metadataEndpoints.toArray(new String[0])).authenticated()
-                        .requestMatchers(swaggerEndpoints.toArray(new String[0])).permitAll()
+                        .requestMatchers(swaggerEndpoints.toArray(new String[0])).authenticated()
                         .requestMatchers(editorEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(thymeleafEndpoints.toArray(new String[0])).permitAll()
                         .requestMatchers(authenticatedEndpoints.toArray(new String[0])).authenticated()

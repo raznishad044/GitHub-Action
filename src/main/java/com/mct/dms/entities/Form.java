@@ -4,6 +4,10 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -15,6 +19,10 @@ import java.util.UUID;
 @Table(name = "form", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"formName", "createdBy"})
 })
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Form {
 
     @Id
@@ -55,114 +63,8 @@ public class Form {
     @Column(columnDefinition = "LONGTEXT")
     private String digitalSignature;
 
-    public String getDigitalSignature() {
-        return digitalSignature;
-    }
 
-    public String getSignedContent() {
-        return signedContent;
-    }
+    private String submittedBy;
 
-    public void setSignedContent(String signedContent) {
-        this.signedContent = signedContent;
-    }
 
-    public void setDigitalSignature(String digitalSignature) {
-        this.digitalSignature = digitalSignature;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getFormName() {
-        return formName;
-    }
-
-    public void setFormName(String formName) {
-        this.formName = formName;
-    }
-
-    public String getUuid() {
-        return uuid;
-    }
-
-    public void setUuid(String uuid) {
-        this.uuid = uuid;
-    }
-
-    public String getFormLink() {
-        return formLink;
-    }
-
-    public void setFormLink(String formLink) {
-        this.formLink = formLink;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public List<SectionEntity> getSections() {
-        return sections;
-    }
-
-    public void setSections(List<SectionEntity> sections) {
-        this.sections = sections;
-    }
-
-    public String getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    public LocalDateTime getCreateDate() {
-        return createDate;
-    }
-
-    public void setCreateDate(LocalDateTime createDate) {
-        this.createDate = createDate;
-    }
-
-    public Form() {
-    }
-
-    @Override
-    public String toString() {
-        return "Form{" +
-                "id=" + id +
-                ", formName='" + formName + '\'' +
-                ", uuid='" + uuid + '\'' +
-                ", formLink='" + formLink + '\'' +
-                ", description='" + description + '\'' +
-                ", sections=" + sections +
-                ", createdBy='" + createdBy + '\'' +
-                ", createDate=" + createDate +
-                ", signedContent='" + signedContent + '\'' +
-                '}';
-    }
-
-    public Form(Long id, String formName, String uuid, String formLink, String description, List<SectionEntity> sections, String createdBy, LocalDateTime createDate, String signedContent, String digitalSignature) {
-        this.id = id;
-        this.formName = formName;
-        this.uuid = uuid;
-        this.formLink = formLink;
-        this.description = description;
-        this.sections = sections;
-        this.createdBy = createdBy;
-        this.createDate = createDate;
-        this.signedContent = signedContent;
-        this.digitalSignature = digitalSignature;
-    }
 }

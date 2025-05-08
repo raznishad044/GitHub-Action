@@ -32,6 +32,7 @@ import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import com.mct.dms.documentserver.util.file.FileUtility;
 import com.mct.dms.documentserver.util.service.ServiceConverter;
 import com.mct.dms.dto.*;
+import com.mct.dms.entities.DocumentEditHistory;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.entities.Folder;
 import com.mct.dms.entities.User;
@@ -40,8 +41,10 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.FolderRepository;
 import com.mct.dms.services.DocumentFileService;
 import com.mct.dms.services.UserService;
-import com.mct.dms.util.urlutils.UrlUtils;
+import com.mct.dms.services.loggedInUserResolver.UserResolverService;
 import com.mct.dms.validators.FileFormatValidator;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -70,10 +73,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -96,8 +96,8 @@ public class FileController {
     @Value("${files.docservice.url.command}")
     private String docserviceUrlCommand;
 
-//    @Value("${redirect.base.url}")
-//    private String redirectBaseUrl;
+    @Value("${redirect.base.url}")
+    private String redirectBaseUrl;
 
     @Value("${files.storage}")
     private String baseFolderPath;
@@ -106,17 +106,11 @@ public class FileController {
     private String baseFolderPaths;
 
     @Autowired
-    private HttpServletRequest request;
-
-    private String getBackendBaseUrl() {
-        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
-    }
-
-
-    @Autowired
     private DocumentEditHistoryRepository documentEditHistoryRepository;
 
 
+    @Autowired
+    private UserResolverService userResolverService;
     @Autowired
     private FileUtility fileUtility;
     @Autowired
@@ -481,9 +475,7 @@ public class FileController {
                 }
             }
 
-//            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
-            String redirectUrl = getBackendBaseUrl() + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
-
+            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
             if (isApiRequest(request)) {
                 Map<String, Object> response = new HashMap<>();
@@ -544,9 +536,7 @@ public class FileController {
                 return "error.html";
             }
 
-//            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
-            String redirectUrl = getBackendBaseUrl() + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
-
+            String redirectUrl = redirectBaseUrl + "/create_new_document?fileName=" + URLEncoder.encode(fileName, StandardCharsets.UTF_8);
 
             return "redirect:" + redirectUrl;
         } catch (Exception e) {
@@ -609,6 +599,9 @@ public class FileController {
     public ArrayList<Map<String, Object>> files(@RequestParam(value = "fileId", required = false) final String fileId) {  // get files information
         return fileId == null ? documentManager.getFilesInfo() : documentManager.getFilesInfo(fileId);
     }
+
+
+
 
 
     @PostMapping(path = "${url.track}")
@@ -766,10 +759,8 @@ public class FileController {
 
     @PostMapping("/saveas")
     @ResponseBody
-    public String saveAs(@RequestBody
-                         final SaveAs body,
-                         @CookieValue(value = "uid", required = false)
-                         final String uid,
+    public String saveAs(@RequestBody final SaveAs body,
+                         @CookieValue(value = "uid", required = false) final String uid,
                          HttpServletRequest request) {
         try {
             // Extract user ID from cookie or request parameter
@@ -819,7 +810,6 @@ public class FileController {
                 // If still no valid userId, log warning and use a default
                 if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
                     log.warn("Could not determine user ID for SaveAs operation. Using default user.");
-                    // You might want to set a default user ID here or return an error
                     return "{ \"error\" : 1, \"message\" : \"User not authenticated\" }";
                 }
             }
@@ -850,14 +840,22 @@ public class FileController {
             }
 
             // Define the target path in the base directory
-            Path targetPath = Paths.get(baseFolderPath, multipartFile.getOriginalFilename());
+            String originalFileName = multipartFile.getOriginalFilename();
+            Path targetPath = Paths.get(baseFolderPath, originalFileName);
+
+            // Check if the file already exists and add a suffix if necessary
+            int suffix = 1;
+            while (Files.exists(targetPath)) {
+                String newFileName = originalFileName.replaceFirst("(\\.[^.]+)$", "_" + suffix + "$1");
+                targetPath = Paths.get(baseFolderPath, newFileName);
+                suffix++;
+            }
 
             // Save the file to the base directory
             Files.copy(multipartFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
             // Retrieve the current document version if it exists
-            String fileName = multipartFile.getOriginalFilename();
-            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
+            BigDecimal currentVersion = documentRepository.findByFileName(originalFileName)
                     .map(DocumentEntity::getVersion)
                     .orElse(BigDecimal.valueOf(1.0));
 
@@ -866,7 +864,7 @@ public class FileController {
 
             // Create and save the document entity
             DocumentEntity document = new DocumentEntity();
-            document.setFileName(fileName);
+            document.setFileName(targetPath.getFileName().toString());
             document.setFilePath(targetPath.toString());
             document.setCreatedBy(userEmail);
             document.setCreatedDate(LocalDateTime.now());
@@ -879,8 +877,8 @@ public class FileController {
             document.setFolder(myDriveFolder);
             documentRepository.save(document);
 
-            log.info("File saved successfully: " + fileName + " for user: " + userEmail);
-            return "{\"success\": true, \"file\": \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
+            log.info("File saved successfully: " + targetPath.getFileName() + " for user: " + userEmail);
+            return "{\"success\": true, \"file\": \"" + targetPath.getFileName() + "\", \"documentId\": \"" + document.getId() + "\"}";
         } catch (IOException e) {
             log.error("Error saving document", e);
             return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
@@ -889,6 +887,133 @@ public class FileController {
             return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
         }
     }
+
+
+//    @PostMapping("/saveas")
+//    @ResponseBody
+//    public String saveAs(@RequestBody
+//                         final SaveAs body,
+//                         @CookieValue(value = "uid", required = false)
+//                         final String uid,
+//                         HttpServletRequest request) {
+//        try {
+//            // Extract user ID from cookie or request parameter
+//            String userId = uid;
+//
+//            // If userId is null, anonymous, or empty, try to extract it from the URL
+//            if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+//                // Check if the URL contains a userId parameter
+//                String url = body.getUrl();
+//                if (url != null && url.contains("userId=")) {
+//                    try {
+//                        String[] urlParts = url.split("userId=");
+//                        if (urlParts.length > 1) {
+//                            String paramValue = urlParts[1];
+//                            // If there are more parameters after userId, extract just the value
+//                            if (paramValue.contains("&")) {
+//                                paramValue = paramValue.split("&")[0];
+//                            }
+//                            userId = paramValue;
+//                        }
+//                    } catch (Exception e) {
+//                        log.warn("Failed to extract userId from URL: " + e.getMessage());
+//                    }
+//                }
+//
+//                // If still no userId, check request headers
+//                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+//                    String userIdHeader = request.getHeader("X-User-ID");
+//                    if (userIdHeader != null && !userIdHeader.isEmpty()) {
+//                        userId = userIdHeader;
+//                    }
+//                }
+//
+//                // If still no userId, check cookies directly from request
+//                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+//                    Cookie[] cookies = request.getCookies();
+//                    if (cookies != null) {
+//                        for (Cookie cookie : cookies) {
+//                            if ("uid".equals(cookie.getName())) {
+//                                userId = cookie.getValue();
+//                                break;
+//                            }
+//                        }
+//                    }
+//                }
+//
+//                // If still no valid userId, log warning and use a default
+//                if (userId == null || userId.isEmpty() || "anonymous".equals(userId)) {
+//                    log.warn("Could not determine user ID for SaveAs operation. Using default user.");
+//                    // You might want to set a default user ID here or return an error
+//                    return "{ \"error\" : 1, \"message\" : \"User not authenticated\" }";
+//                }
+//            }
+//
+//            log.info("Processing SaveAs request for user ID: " + userId);
+//
+//            // Retrieve user based on userId
+//            Optional<User> optionalUser = userService.findUserById(Integer.parseInt(userId));
+//            if (!optionalUser.isPresent()) {
+//                throw new IllegalArgumentException("User not found for UID:" + userId);
+//            }
+//
+//            User user = optionalUser.get();
+//            String userEmail = user.getEmail();
+//
+//            // Create a MultipartFile from the URL
+//            URL url = new URL(body.getUrl());
+//            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+//            InputStream stream = connection.getInputStream();
+//
+//            // Convert InputStream to MultipartFile
+//            MultipartFile multipartFile = convertInputStreamToMultipartFile(stream, body.getTitle());
+//
+//            // Validate file format
+//            if (!FileFormatValidator.isSupportedFileType(multipartFile)) {
+//                log.warn("Invalid file format: " + multipartFile.getOriginalFilename());
+//                return "{\"error\":\"Invalid file format\"}";
+//            }
+//
+//            // Define the target path in the base directory
+//            Path targetPath = Paths.get(baseFolderPath, multipartFile.getOriginalFilename());
+//
+//            // Save the file to the base directory
+//            Files.copy(multipartFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+//
+//            // Retrieve the current document version if it exists
+//            String fileName = multipartFile.getOriginalFilename();
+//            BigDecimal currentVersion = documentRepository.findByFileName(fileName)
+//                    .map(DocumentEntity::getVersion)
+//                    .orElse(BigDecimal.valueOf(1.0));
+//
+//            // Increment the version
+//            BigDecimal newVersion = documentFileService.incrementVersions(currentVersion);
+//
+//            // Create and save the document entity
+//            DocumentEntity document = new DocumentEntity();
+//            document.setFileName(fileName);
+//            document.setFilePath(targetPath.toString());
+//            document.setCreatedBy(userEmail);
+//            document.setCreatedDate(LocalDateTime.now());
+//            document.setVersion(newVersion);
+//            document.setUser(user);
+//
+//            // Use a default folder or retrieve based on some logic
+//            Folder myDriveFolder = folderRepository.findByUserAndName(user, "MyDrive")
+//                    .orElseThrow(() -> new IllegalArgumentException("MyDrive folder not found for user: " + user.getEmail()));
+//            document.setFolder(myDriveFolder);
+//            documentRepository.save(document);
+//
+//            log.info("File saved successfully: " + fileName + " for user: " + userEmail);
+//            return "{\"success\": true, \"file\": \"" + fileName + "\", \"documentId\": \"" + document.getId() + "\"}";
+//        } catch (IOException e) {
+//            log.error("Error saving document", e);
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        } catch (Exception e) {
+//            log.error("Unexpected error in saveAs", e);
+//            return "{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}";
+//        }
+//    }
 
 
 
@@ -1138,9 +1263,93 @@ public class FileController {
         return historyManager.getHistoryData(fileName, version, directUrl);
     }
 
+//    @PutMapping("/restore")
+//    @ResponseBody
+//    public String restore(@RequestBody final Restore body, @CookieValue("uid") final Integer uid) {
+//        try {
+//            String sourceStringFile = storagePathBuilder.getFileLocation(body.getFileName());
+//            File sourceFile = new File(sourceStringFile);
+//            Path sourcePathFile = sourceFile.toPath();
+//            String historyDirectory = storagePathBuilder.getHistoryDir(sourcePathFile.toString());
+//
+//            Integer bumpedVersion = storagePathBuilder.getFileVersion(historyDirectory, false);
+//            String bumpedVersionStringDirectory = documentManager.versionDir(historyDirectory, bumpedVersion, true);
+//            File bumpedVersionDirectory = new File(bumpedVersionStringDirectory);
+//            if (!bumpedVersionDirectory.exists()) {
+//                bumpedVersionDirectory.mkdir();
+//            }
+//
+//            Path bumpedKeyPathFile = Paths.get(bumpedVersionStringDirectory, "key.txt");
+//            String bumpedKeyStringFile = bumpedKeyPathFile.toString();
+//            File bumpedKeyFile = new File(bumpedKeyStringFile);
+//            String bumpedKey = serviceConverter.generateRevisionId(
+//                    storagePathBuilder.getStorageLocation()
+//                            + "/"
+//                            + body.getFileName()
+//                            + "/"
+//                            + Long.toString(sourceFile.lastModified())
+//            );
+//            FileWriter bumpedKeyFileWriter = new FileWriter(bumpedKeyFile);
+//            bumpedKeyFileWriter.write(bumpedKey);
+//            bumpedKeyFileWriter.close();
+//
+//            User user = userService.findUserById(uid).get();
+//
+//            Path bumpedChangesPathFile = Paths.get(bumpedVersionStringDirectory, "changes.json");
+//            String bumpedChangesStringFile = bumpedChangesPathFile.toString();
+//            File bumpedChangesFile = new File(bumpedChangesStringFile);
+//            JSONObject bumpedChangesUser = new JSONObject();
+//            // Don't add the `uid-` prefix.
+//            // https://github.com/ONLYOFFICE/document-server-integration/issues/437#issuecomment-1663526562
+//            bumpedChangesUser.put("id", user.getId());
+//            bumpedChangesUser.put("name", user.getFullName());
+//            JSONObject bumpedChangesChangesItem = new JSONObject();
+//            bumpedChangesChangesItem.put("created", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+//            bumpedChangesChangesItem.put("user", bumpedChangesUser);
+//            JSONArray bumpedChangesChanges = new JSONArray();
+//            bumpedChangesChanges.add(bumpedChangesChangesItem);
+//            JSONObject bumpedChanges = new JSONObject();
+//            bumpedChanges.put("serverVersion", null);
+//            bumpedChanges.put("changes", bumpedChangesChanges);
+//            String bumpedChangesContent = bumpedChanges.toJSONString();
+//            FileWriter bumpedChangesFileWriter = new FileWriter(bumpedChangesFile);
+//            bumpedChangesFileWriter.write(bumpedChangesContent);
+//            bumpedChangesFileWriter.close();
+//
+//            String sourceExtension = fileUtility.getFileExtension(body.getFileName());
+//            String previousBasename = "prev." + sourceExtension;
+//
+//            Path bumpedFile = Paths.get(bumpedVersionStringDirectory, previousBasename);
+//            Files.move(sourcePathFile, bumpedFile);
+//
+//            String recoveryVersionStringDirectory = documentManager.versionDir(
+//                    historyDirectory,
+//                    body.getVersion(),
+//                    true
+//            );
+//            Path recoveryPathFile = Paths.get(recoveryVersionStringDirectory, previousBasename);
+//            String recoveryStringFile = recoveryPathFile.toString();
+//            FileInputStream recoveryStream = new FileInputStream(recoveryStringFile);
+//            storageMutator.createFile(sourcePathFile, recoveryStream);
+//            recoveryStream.close();
+//
+//            JSONObject responseBody = new JSONObject();
+//            responseBody.put("error", null);
+//            responseBody.put("success", true);
+//            return responseBody.toJSONString();
+//        } catch (Exception error) {
+//            error.printStackTrace();
+//            JSONObject responseBody = new JSONObject();
+//            responseBody.put("error", error.getMessage());
+//            responseBody.put("success", false);
+//            return responseBody.toJSONString();
+//        }
+//    }
+
     @PutMapping("/restore")
     @ResponseBody
     public String restore(@RequestBody final Restore body, @CookieValue("uid") final Integer uid) {
+        JSONObject responseBody = new JSONObject();
         try {
             String sourceStringFile = storagePathBuilder.getFileLocation(body.getFileName());
             File sourceFile = new File(sourceStringFile);
@@ -1164,18 +1373,16 @@ public class FileController {
                             + "/"
                             + Long.toString(sourceFile.lastModified())
             );
-            FileWriter bumpedKeyFileWriter = new FileWriter(bumpedKeyFile);
-            bumpedKeyFileWriter.write(bumpedKey);
-            bumpedKeyFileWriter.close();
+            try (FileWriter bumpedKeyFileWriter = new FileWriter(bumpedKeyFile)) {
+                bumpedKeyFileWriter.write(bumpedKey);
+            }
 
-            User user = userService.findUserById(uid).get();
+            User user = userService.findUserById(uid).orElseThrow(() -> new RuntimeException("User not found for ID: " + uid));
 
             Path bumpedChangesPathFile = Paths.get(bumpedVersionStringDirectory, "changes.json");
             String bumpedChangesStringFile = bumpedChangesPathFile.toString();
             File bumpedChangesFile = new File(bumpedChangesStringFile);
             JSONObject bumpedChangesUser = new JSONObject();
-            // Don't add the `uid-` prefix.
-            // https://github.com/ONLYOFFICE/document-server-integration/issues/437#issuecomment-1663526562
             bumpedChangesUser.put("id", user.getId());
             bumpedChangesUser.put("name", user.getFullName());
             JSONObject bumpedChangesChangesItem = new JSONObject();
@@ -1187,9 +1394,9 @@ public class FileController {
             bumpedChanges.put("serverVersion", null);
             bumpedChanges.put("changes", bumpedChangesChanges);
             String bumpedChangesContent = bumpedChanges.toJSONString();
-            FileWriter bumpedChangesFileWriter = new FileWriter(bumpedChangesFile);
-            bumpedChangesFileWriter.write(bumpedChangesContent);
-            bumpedChangesFileWriter.close();
+            try (FileWriter bumpedChangesFileWriter = new FileWriter(bumpedChangesFile)) {
+                bumpedChangesFileWriter.write(bumpedChangesContent);
+            }
 
             String sourceExtension = fileUtility.getFileExtension(body.getFileName());
             String previousBasename = "prev." + sourceExtension;
@@ -1204,21 +1411,23 @@ public class FileController {
             );
             Path recoveryPathFile = Paths.get(recoveryVersionStringDirectory, previousBasename);
             String recoveryStringFile = recoveryPathFile.toString();
-            FileInputStream recoveryStream = new FileInputStream(recoveryStringFile);
-            storageMutator.createFile(sourcePathFile, recoveryStream);
-            recoveryStream.close();
+            try (FileInputStream recoveryStream = new FileInputStream(recoveryStringFile)) {
+                storageMutator.createFile(sourcePathFile, recoveryStream);
+            }
 
-            JSONObject responseBody = new JSONObject();
             responseBody.put("error", null);
             responseBody.put("success", true);
-            return responseBody.toJSONString();
-        } catch (Exception error) {
-            error.printStackTrace();
-            JSONObject responseBody = new JSONObject();
-            responseBody.put("error", error.getMessage());
+        } catch (FileAlreadyExistsException e) {
+            responseBody.put("error", "File already exists: " + e.getMessage());
             responseBody.put("success", false);
-            return responseBody.toJSONString();
+        } catch (RuntimeException e) {
+            responseBody.put("error", "Runtime error: " + e.getMessage());
+            responseBody.put("success", false);
+        } catch (Exception e) {
+            responseBody.put("error", "Unexpected error: " + e.getMessage());
+            responseBody.put("success", false);
         }
+        return responseBody.toJSONString();
     }
 
 

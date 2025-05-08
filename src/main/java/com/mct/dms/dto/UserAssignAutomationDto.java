@@ -11,6 +11,7 @@ public class UserAssignAutomationDto {
     private Long id;
     private String workflowName;
     private String workflowType;
+    private String workflowProcessType;
     private Long documentId;
     private String initiatedBy;
     private String status;

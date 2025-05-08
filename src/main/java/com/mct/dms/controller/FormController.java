@@ -24,9 +24,9 @@ public class FormController {
 
 
     private static final Logger logger = LoggerFactory.getLogger(FormController.class);
+
     @Autowired
     private FormService formService;
-
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -37,9 +37,7 @@ public class FormController {
             @RequestParam String description,
             @RequestParam("sections") String sectionsJson,
             @RequestParam(value = "images", required = false) List<MultipartFile> images,
-            @RequestParam String digitalSignatureText) {
-
-        // Deserialize sections JSON to List<SectionEntity>
+            @RequestParam String digitalSignatureText){
 
         try {
             // Deserialize sections JSON to List<SectionEntity>
@@ -102,6 +100,7 @@ public class FormController {
         formDto.setUuid(form.getUuid());
         formDto.setFormLink(form.getFormLink());
         formDto.setDescription(form.getDescription());
+        formDto.setCreatedBy(form.getCreatedBy());
         // Decode the Base64-encoded digital signature
     //   byte[] decodedSignature = Base64.getDecoder().decode(form.getDigitalSignature());
        formDto.setDigitalSignature(form.getDigitalSignature());
@@ -196,7 +195,7 @@ public class FormController {
     @PostMapping("/{formId}/responses")
     public ResponseEntity<String> saveFormResponses(
             @PathVariable Long formId,
-            @RequestBody FormResponseRequest formResponseRequest) {
+            @RequestBody FormResponseRequest formResponseRequest){
 
         try {
             String userEmail = formService.getLoggedInUserEmail();

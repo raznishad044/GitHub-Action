@@ -3,9 +3,8 @@ package com.mct.dms.controller;
 import com.mct.dms.entities.DocumentEntity;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
+import com.mct.dms.security.UrlUtil;
 import com.mct.dms.services.DocumentDeliveryService;
-import com.mct.dms.util.urlutils.UrlUtils;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,17 +35,8 @@ public class DocumentDeliveryController {
     @Autowired
     private DocumentRepository documentRepository;
 
-//    @Value("${app.base-url-backend}")
-//    private String baseUrl;
-
-    // Inject HttpServletRequest for accessing the current request
-    @Autowired
-    private HttpServletRequest request;
-
-    // Use the utility method to get frontend base URL dynamically
-    private String getBackendBaseUrl() {
-        return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
-    }
+    @Value("${app.base-url-backend}")
+    private String baseUrl;
 
 
     @PostMapping("/send")
@@ -140,10 +130,7 @@ public class DocumentDeliveryController {
             }
 
             // Generate a link to the temporary file
-//            String documentLink = baseUrl + "/delivery/temp/" + tempFile.getName();
-
-            String documentLink = getBackendBaseUrl() + "/delivery/temp/" + tempFile.getName();
-
+            String documentLink = baseUrl + "/delivery/temp/" + tempFile.getName();
             return ResponseEntity.ok(documentLink);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -192,12 +179,9 @@ public class DocumentDeliveryController {
             DocumentEntity document = documentRepository.findById(documentId)
                     .orElseThrow(() -> new RuntimeException("Document not found"));
 
-//            String downloadLink = baseUrl + "/delivery/download/" + documentId;
-
-            String downloadLink = getBackendBaseUrl() + "/delivery/download/" + documentId;
+//            String dynamicBaseUrl = UrlUtil.getDynamicBaseUrl();
+            String downloadLink = baseUrl + "/delivery/download/" + documentId;
             documentDeliveryService.sendDownloadLink(email, downloadLink);
-
-
 
             return ResponseEntity.ok("Download link sent to " + email);
         } catch (Exception e) {

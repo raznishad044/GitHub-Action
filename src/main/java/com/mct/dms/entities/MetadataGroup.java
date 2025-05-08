@@ -10,13 +10,11 @@ import java.util.List;
 
 @JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Entity
-
 @Table(name = "metadata_group", uniqueConstraints = @UniqueConstraint(columnNames = "groupName"))
-public class MetadataGroup{
+public class MetadataGroup {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
 
     private String groupName;
 

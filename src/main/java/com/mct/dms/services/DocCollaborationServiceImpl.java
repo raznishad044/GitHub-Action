@@ -9,8 +9,7 @@ import com.mct.dms.repositories.DocCollaborationAuditRepository;
 import com.mct.dms.repositories.DocCollaborationRepository;
 import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.UserRepository;
-import com.mct.dms.util.urlutils.UrlUtils;
-import jakarta.servlet.http.HttpServletRequest;
+import com.mct.dms.security.UrlUtil;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +21,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.InvocationTargetException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,16 +32,6 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 
 //	@Value("${collab.workflow.url}")
 //	private String collabWorkflowUrl;
-
-	@Autowired
-	private HttpServletRequest request;
-
-	private String getBackendBaseUrl() {
-		return UrlUtils.getFrontendBaseUrl(request);  // You can create a similar utility for backend if needed
-	}
-
-
-
 
 	private final DocCollaborationRepository docCollaborationRepository;
 
@@ -60,19 +51,17 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	private AuditLogService auditLogService;
 
 	private String generateDocumentUrlForView(DocumentEntity document) {
-//		return collabWorkflowUrl + "/collaboration_workflow/";
-
-		return getBackendBaseUrl() + "/collaboration_workflow/";
-
-
+		String originUrl = UrlUtil.getDynamicBaseUrl(); // dynamically get the origin
+		return originUrl + "/collaboration_workflow/" + document.getId()
+				+ "?originUrl=" + URLEncoder.encode(originUrl, StandardCharsets.UTF_8);
 	}
 
 	private String generateDocumentUrlForOberserver(DocumentEntity document) {
-//		return collabWorkflowUrl + "/collaboration_observed/";
-
-		return getBackendBaseUrl() + "/collaboration_observed/";
-
+		String originUrl = UrlUtil.getDynamicBaseUrl();
+		return originUrl + "/collaboration_observed/" + document.getId()
+				+ "?originUrl=" + URLEncoder.encode(originUrl, StandardCharsets.UTF_8);
 	}
+
 
 	@Override
 	public DocCollaboration startCollaboration(DocCollaboration docCollaboration)
@@ -99,10 +88,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		if (documentEntity.isPresent()) {
 			DocumentEntity entity = documentEntity.get();
 
-//			audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
-
-			audit.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
-
+			String originUrl = UrlUtil.getDynamicBaseUrl();
+			audit.setWorkflowEditUrl(originUrl + "/collab_action/" + entity.getId());
 
 		}
 		audit.setAction(Constants.INPROGRESS);
@@ -140,7 +127,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 		);
 		auditLogService.logAction("Doc collaboration is initiated","Collaboration",docCollaboration.getId(),getLoggedInUserEmail());
 
-						return collaboration;
+		return collaboration;
 	}
 
 	private String getLoggedInUserEmail() {
@@ -154,7 +141,7 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 	// 4 step :use
 	/**
 	 * 1: save data into audit table: updateRejectActionInCollabAudit method
-	 * 
+	 *
 	 * @throws InvocationTargetException
 	 * @throws IllegalAccessException
 	 */
@@ -211,9 +198,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 			Optional<DocumentEntity> documentEntity = documentRepository.findById(docCollaboration.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
-//				audit.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
-				audit.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
-
+				String originUrl = UrlUtil.getDynamicBaseUrl();
+				audit.setWorkflowEditUrl(originUrl + "/collab_action/" + entity.getId());
 			}
 			// audit.setFileUrl(docCollaborationAudit.getFileUrl());
 			audit.setAction(Constants.INPROGRESS);
@@ -254,16 +240,12 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 					.findById(docCollaborationAudit.getDocumentId());
 			if (documentEntity.isPresent()) {
 				DocumentEntity entity = documentEntity.get();
+				String originUrl = UrlUtil.getDynamicBaseUrl();
 				if (docCollaborationAudit.getObservers() != null && !docCollaborationAudit.getObservers().isEmpty()) {
-//					audit.setWorkflowReviewUrl(collabWorkflowUrl + "/collaboration_observed/" + entity.getId());
-					audit.setWorkflowReviewUrl(getBackendBaseUrl() + "/collaboration_observed/" + entity.getId());
-
+					audit.setWorkflowReviewUrl(originUrl + "/collaboration_observed/" + entity.getId());
 				} else if (docCollaborationAudit.getApprovers() != null
 						&& !docCollaborationAudit.getApprovers().isEmpty()) {
-//					audit.setWorkflowApprovalUrl(collabWorkflowUrl + "/collaboration_request/" + entity.getId());
-					audit.setWorkflowApprovalUrl(getBackendBaseUrl() + "/collaboration_request/" + entity.getId());
-
-
+					audit.setWorkflowApprovalUrl(originUrl + "/collaboration_request/" + entity.getId());
 				}
 			}
 
@@ -367,9 +349,8 @@ public class DocCollaborationServiceImpl implements DocCollaborationService {
 						.findById(docCollaborationAudit.getDocumentId());
 				if (docEntityOptional.isPresent()) {
 					DocumentEntity entity = docEntityOptional.get();
-//					auditObj.setWorkflowEditUrl(collabWorkflowUrl + "/collab_action/" + entity.getId());
-					auditObj.setWorkflowEditUrl(getBackendBaseUrl() + "/collab_action/" + entity.getId());
-
+					String originUrl = UrlUtil.getDynamicBaseUrl();
+					auditObj.setWorkflowEditUrl(originUrl + "/collab_action/" + entity.getId());
 
 				}
 				auditObj.setAction(Constants.INPROGRESS);

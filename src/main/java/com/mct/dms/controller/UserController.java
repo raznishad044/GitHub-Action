@@ -8,9 +8,9 @@ import com.mct.dms.entities.User;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.responseDto.InviteUserResponseDto;
 import com.mct.dms.services.InviteUserService;
+import com.mct.dms.services.InviteUserService1;
 import com.mct.dms.services.UserService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ public class UserController {
    private final UserService userService;
 
     @Autowired
-    private InviteUserService inviteUserService;
+    private InviteUserService1 inviteUserService;
 
     @Autowired
     private RegistrationEmailService emailService;

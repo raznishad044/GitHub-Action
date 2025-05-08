@@ -68,7 +68,7 @@ public class ResetPasswordService {
     // Verify old password and update new password (with encoding)
     @Transactional
     public String verifyOldPasswordAndUpdatePassword(String email, String oldPassword, String newPassword,
-                                                     String confirmPassword) {
+            String confirmPassword) {
 
         Optional<User> optionalUser = userRepository.findByUserEmailIgnoreCase(email);
 
@@ -81,30 +81,29 @@ public class ResetPasswordService {
 
 
         UserPassword userPassword = user.getPassword();
-        if (userPassword == null) {
-            throw new IllegalArgumentException("Password not set for user");
-        }
-        String storedPasswordHash = userPassword.getUserPassword();
+            if (userPassword == null) {
+                throw new IllegalArgumentException("Password not set for user");
+            }
+            String storedPasswordHash = userPassword.getUserPassword();
 
-        if (!passwordEncoder.matches(oldPassword, storedPasswordHash)) {
-            auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
-            return "Old password is incorrect!";
-        }
-        // Validate new password and confirm password
-        if (!newPassword.equals(confirmPassword)) {
-            auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
-            return "New password and confirm password do not match!";
-        }
+            if (!passwordEncoder.matches(oldPassword, storedPasswordHash)) {
+                auditLogService.logAction("Password update failed - Incorrect old password", "User", user.getId(), email);
+                return "Old password is incorrect!";
+            }
+            // Validate new password and confirm password
+            if (!newPassword.equals(confirmPassword)) {
+                auditLogService.logAction("Password update failed - Passwords do not match", "User", user.getId(), email);
+                return "New password and confirm password do not match!";
+            }
 
-        String newPasswordHash = passwordEncoder.encode(newPassword);
+            String newPasswordHash = passwordEncoder.encode(newPassword);
 
-        userPassword.setUserPassword(newPasswordHash);
-        userPasswordRepository.save(userPassword);
-        user.setOtp(null); // Clear OTP after successful reset
-        userRepository.save(user);
-        auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
-        return "Password reset successfully!";
+            userPassword.setUserPassword(newPasswordHash);
+            userPasswordRepository.save(userPassword);
+            user.setOtp(null); // Clear OTP after successful reset
+            userRepository.save(user);
+            auditLogService.logAction("Password updated successfully", "User", user.getId(), email);
+            return "Password reset successfully!";
 
     }
-    }
-
+}
