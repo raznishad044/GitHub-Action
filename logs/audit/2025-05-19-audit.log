@@ -1,4 +1,0 @@
-2025-05-19 11:47:58 [https-jsse-nio-8080-exec-1] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-19T11:47:58.730615900
-2025-05-19 12:28:21 [https-jsse-nio-8080-exec-1] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-19T12:28:21.315179400
-2025-05-19 12:28:50 [https-jsse-nio-8080-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-19T12:28:50.241250200
-2025-05-19 12:32:42 [https-jsse-nio-8080-exec-7] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-19T12:32:42.752030400

@@ -26,9 +26,13 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.List;
 
 @EnableWebSecurity
@@ -121,14 +125,35 @@ public class SecurityConfig {
 //        return new CorsFilter(source);
 //    }
 
+    private String getServerIpAddress() {
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface iface = interfaces.nextElement();
+                if (iface.isLoopback() || !iface.isUp()) continue;
+
+                Enumeration<InetAddress> addresses = iface.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    InetAddress addr = addresses.nextElement();
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
+                        return addr.getHostAddress(); // Found usable external IP
+                    }
+                }
+            }
+        } catch (SocketException e) {
+            e.printStackTrace();
+        }
+        return "127.0.0.1"; // fallback
+    }
+
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
 
         try {
-            // Dynamically get local host IP address
-            String localHostIP = InetAddress.getLocalHost().getHostAddress();
-            String dynamicOrigin = "https://" + localHostIP + ":3000"; // adjust port if needed
+            String serverIp = getServerIpAddress();
+            String dynamicOrigin = "http://" + serverIp + ":3000"; // or https if using SSL
 
             corsConfiguration.setAllowedOrigins(List.of(dynamicOrigin));
             corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
@@ -136,14 +161,14 @@ public class SecurityConfig {
             corsConfiguration.setAllowCredentials(true);
         } catch (Exception e) {
             e.printStackTrace();
-            // fallback: allow localhost
-            corsConfiguration.setAllowedOrigins(List.of("https://localhost:3000"));
+            corsConfiguration.setAllowedOrigins(List.of("http://localhost:3000"));
         }
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfiguration);
         return new CorsFilter(source);
     }
+
 
     /**
      * Security Filter Chain

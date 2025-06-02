@@ -43,3 +43,8 @@ testdb.trace.db
 .qodo
 .logs
 
+# Ignore all audit logs
+logs/audit/*.log
+logs/audit/errors/*.log
+
+
