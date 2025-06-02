@@ -8,6 +8,7 @@ import com.mct.dms.repositories.DocumentRepository;
 import com.mct.dms.repositories.PermissionRepo;
 import com.mct.dms.repositories.UserRepository;
 import com.mct.dms.requestDto.ForwordDocumentRequest;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,8 +44,10 @@ DocumentDeliveryService {
     @Value("${spring.mail.username}")
     private String senderAddress;
 
-    @Value("${spring.mail.username}")
-    private String fromEmail;
+//    @Value("${spring.mail.username}")
+//    private String fromEmail;
+@Value("${email.sender.name}")
+private String senderName;
 
     @Autowired
     private AuditLogService auditLogService;
@@ -89,7 +92,10 @@ DocumentDeliveryService {
 
             MimeMessagePreparator messagePreparator = mimeMessage -> {
                 MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, true);
-                messageHelper.setFrom(senderAddress);
+                // Concatenate "DMS" with the sender name
+                String fullSenderName = "DMS " + senderName;
+                messageHelper.setFrom(new InternetAddress(senderAddress, fullSenderName));
+
                 messageHelper.setTo(recipientEmail);
                 messageHelper.setSubject(subject);
                 messageHelper.setText(buildEmailContent(message, senderName, companyName), true);
@@ -104,7 +110,6 @@ DocumentDeliveryService {
                         throw new IllegalArgumentException("File path is not set for document ID: " + documentId);
                     }
 
-                    // Collect document names
                     documentNames.add(documentEntity.getFileName());
 
                     FileSystemResource file = new FileSystemResource(new File(documentPath));
@@ -220,11 +225,12 @@ DocumentDeliveryService {
                 // Send download link email to recipient
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true);
-                helper.setFrom(fromEmail);
+                String fullSenderName = "DMS " + senderName;
+                helper.setFrom(new InternetAddress(senderAddress, fullSenderName));
+
                 helper.setTo(toEmail);
                 helper.setSubject("Download Link");
                 helper.setText("Here is your download link: " + downloadLink);
-
                 mailSender.send(message);
                 System.out.println("Download link sent successfully to " + toEmail);
 
@@ -277,4 +283,5 @@ DocumentDeliveryService {
                 .orElseThrow(() -> new RuntimeException("User not found with username: " + adUserPrincipalName));
     }
 }
+
 

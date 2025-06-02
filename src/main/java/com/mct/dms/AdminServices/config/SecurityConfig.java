@@ -26,6 +26,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -106,14 +107,38 @@ public class SecurityConfig {
         return new ProviderManager(providers);
     }
 
+//    @Bean
+//    public CorsFilter corsFilter() {
+//        CorsConfiguration corsConfiguration = new CorsConfiguration();
+//        List<String> originsList = Arrays.asList(allowedOrigins.split(","));
+//        corsConfiguration.setAllowedOrigins(originsList);
+//        corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+//        corsConfiguration.setAllowedHeaders(List.of("*"));
+//        corsConfiguration.setAllowCredentials(true);
+//
+//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+//        source.registerCorsConfiguration("/**", corsConfiguration);
+//        return new CorsFilter(source);
+//    }
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
-        List<String> originsList = Arrays.asList(allowedOrigins.split(","));
-        corsConfiguration.setAllowedOrigins(originsList);
-        corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        corsConfiguration.setAllowedHeaders(List.of("*"));
-        corsConfiguration.setAllowCredentials(true);
+
+        try {
+            // Dynamically get local host IP address
+            String localHostIP = InetAddress.getLocalHost().getHostAddress();
+            String dynamicOrigin = "https://" + localHostIP + ":3000"; // adjust port if needed
+
+            corsConfiguration.setAllowedOrigins(List.of(dynamicOrigin));
+            corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+            corsConfiguration.setAllowedHeaders(List.of("*"));
+            corsConfiguration.setAllowCredentials(true);
+        } catch (Exception e) {
+            e.printStackTrace();
+            // fallback: allow localhost
+            corsConfiguration.setAllowedOrigins(List.of("https://localhost:3000"));
+        }
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", corsConfiguration);
@@ -127,7 +152,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         List<String> publicEndpoints = Arrays.asList(
                 "/auth/**", "/forgotPassword/**",
-                "/users/set-password","/delivery/download/**","create-redirect","/users/activate","/form/*/responses","/form/*","/deliver/send-download-link/**"
+                "/users/set-password","/delivery/download/**","create-redirect",
+                "/users/activate","/form/*/responses","/form/*","/deliver/send-download-link/**"
         );
 
         List<String> swaggerEndpoints = Arrays.asList(
