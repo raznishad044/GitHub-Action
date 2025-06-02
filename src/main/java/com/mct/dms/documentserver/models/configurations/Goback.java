@@ -20,6 +20,7 @@ package com.mct.dms.documentserver.models.configurations;
 
 import com.mct.dms.documentserver.storage.FileStoragePathBuilder;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,50 +34,16 @@ import org.springframework.stereotype.Component;
 public class Goback { // the settings for the Open file location menu button and upper right corner
                       // button
 
-//    @Autowired
-//    private FileStoragePathBuilder storagePathBuilder;
-
     private final FileStoragePathBuilder fileStoragePathBuilder;
 
-    // Constructor-based Dependency Injection
+
     @Autowired
     public Goback(FileStoragePathBuilder fileStoragePathBuilder) {
         this.fileStoragePathBuilder = fileStoragePathBuilder;
     }
 
-//    @Value("${url.index}")
-//    private String indexMapping;
-//
-//    @Getter
-//    private String url; /*
-//                         * the absolute URL to the website address which will be opened
-//                         * when clicking the Open file location menu button
-//                         */
-//
-////    @PostConstruct
-////    private void init() {
-////        this.url = storagePathBuilder.getServerUrl(false) + indexMapping;
-////    }
-//@PostConstruct
-//private void init() {
-//    log.debug("Initializing Goback bean");
-//    if (fileStoragePathBuilder == null) {
-//        log.error("FileStoragePathBuilder is not initialized");
-//        throw new IllegalStateException("FileStoragePathBuilder is not initialized");
-//    }
-//    if (indexMapping == null) {
-//        log.error("indexMapping is not set");
-//        throw new IllegalStateException("indexMapping is not set");
-//    }
-//    this.url = fileStoragePathBuilder.getServerUrl(false) + indexMapping;
-//    log.info("Goback URL initialized: {}", this.url);
-//}
-
-
-
-
-    @Value("${frontend.base.url}")
-    private String baseUrl;
+//    @Value("${frontend.base.url}")
+//    private String baseUrl;
 
     @Value("${url.frontend}")
     private String indexMapping;
@@ -84,19 +51,38 @@ public class Goback { // the settings for the Open file location menu button and
     @Getter
     private String url;
 
+    @Autowired
+    private HttpServletRequest request;
+
     @PostConstruct
     private void init() {
-        log.debug("Initializing Goback bean");
-        if (fileStoragePathBuilder == null) {
-            log.error("FileStoragePathBuilder is not initialized");
-            throw new IllegalStateException("FileStoragePathBuilder is not initialized");
-        }
-        if (indexMapping == null) {
-            log.error("indexMapping is not set");
-            throw new IllegalStateException("indexMapping is not set");
-        }
-        this.url = baseUrl + indexMapping;
+        String scheme = request.getScheme();             // http or https
+        String serverName = request.getServerName();     // localhost, 192.168.x.x, etc.
+        int port = request.getServerPort();              // 8080, 3000, etc.
+
+        // Assuming frontend is on port 3000 (adjust if needed)
+        String frontendPort = "3000";
+
+        String frontendBaseUrl = scheme + "://" + serverName + ":" + frontendPort;
+        this.url = frontendBaseUrl + indexMapping;
+
         log.info("Goback URL initialized: {}", this.url);
     }
+
+
+//    @PostConstruct
+//    private void init() {
+//        log.debug("Initializing Goback bean");
+//        if (fileStoragePathBuilder == null) {
+//            log.error("FileStoragePathBuilder is not initialized");
+//            throw new IllegalStateException("FileStoragePathBuilder is not initialized");
+//        }
+//        if (indexMapping == null) {
+//            log.error("indexMapping is not set");
+//            throw new IllegalStateException("indexMapping is not set");
+//        }
+//        this.url = baseUrl + indexMapping;
+//        log.info("Goback URL initialized: {}", this.url);
+//    }
 }
 

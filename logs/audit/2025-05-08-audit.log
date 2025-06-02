@@ -1,0 +1,85 @@
+2025-05-05 11:20:22 [http-nio-8444-exec-4] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T11:20:22.737349
+2025-05-05 11:25:01 [http-nio-8444-exec-5] INFO  - User: admin@maplecloudtechnologies.com | Action: INVITED USERS | EntityType: User | Time: 2025-05-05T11:25:01.769317300
+2025-05-05 11:25:18 [http-nio-8444-exec-1] INFO  - User: admin@maplecloudtechnologies.com | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T11:25:18.518162200
+2025-05-05 11:25:30 [http-nio-8444-exec-4] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T11:25:30.087490
+2025-05-05 11:25:55 [http-nio-8444-exec-5] INFO  - User: rajkumar@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-05-05T11:25:55.576332400
+2025-05-05 11:26:06 [http-nio-8444-exec-2] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T11:26:06.060376300
+2025-05-05 11:26:09 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T11:26:09.502578500
+2025-05-05 11:26:25 [http-nio-8444-exec-10] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T11:26:25.104261300
+2025-05-05 11:28:24 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: Profile image uploaded/updated | EntityType: UserProfile | Time: 2025-05-05T11:28:24.721593600
+2025-05-05 11:28:24 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: UPLOAD_PROFILE_IMAGE | EntityType: UserProfile | Time: 2025-05-05T11:28:24.733867500
+2025-05-05 11:28:40 [http-nio-8444-exec-5] INFO  - User: Rajkumar | Action: Folder created | EntityType: Folder | Time: 2025-05-05T11:28:40.209667
+2025-05-05 13:10:16 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:10:16.603143100
+2025-05-05 13:11:05 [http-nio-8444-exec-5] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T13:11:04.993905200
+2025-05-05 13:11:21 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:11:21.280394200
+2025-05-05 13:12:17 [http-nio-8444-exec-13] INFO  - User: Rajkumar | Action: Folder created | EntityType: Folder | Time: 2025-05-05T13:12:17.571019800
+2025-05-05 13:13:59 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: Department added in bulk | EntityType: Department | Time: 2025-05-05T13:13:59.827131800
+2025-05-05 13:15:38 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: Document uploaded with encryption successfully | EntityType: Document | Time: 2025-05-05T13:15:38.690410500
+2025-05-05 13:16:31 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-05T13:16:31.733748
+2025-05-05 13:19:06 [http-nio-8444-exec-5] INFO  - User: Rajkumar | Action: UPDATE_USER | EntityType: User | Time: 2025-05-05T13:19:06.053974
+2025-05-05 13:19:14 [http-nio-8444-exec-1] INFO  - User: Rajkumar | Action: UPDATE_USER | EntityType: User | Time: 2025-05-05T13:19:14.985974700
+2025-05-05 13:21:17 [http-nio-8444-exec-1] INFO  - User: Rajkumar | Action: INVITED USERS | EntityType: User | Time: 2025-05-05T13:21:17.563125
+2025-05-05 13:23:08 [http-nio-8444-exec-3] INFO  - User: Bhrat | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:23:08.123241200
+2025-05-05 13:25:19 [http-nio-8444-exec-12] INFO  - User: bharat@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-05-05T13:25:19.827759200
+2025-05-05 13:25:39 [http-nio-8444-exec-5] INFO  - User: Bhrat | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:25:39.300644
+2025-05-05 13:31:30 [http-nio-8444-exec-3] INFO  - User: Rajkumar | Action: Automation workflow template created successfully | EntityType: Document | Time: 2025-05-05T13:31:30.570605
+2025-05-05 13:32:40 [http-nio-8444-exec-13] INFO  - User: Rajkumar | Action: Automation workflow assigned to document | EntityType: Document | Time: 2025-05-05T13:32:40.172040600
+2025-05-05 13:32:40 [http-nio-8444-exec-13] INFO  - User: Rajkumar | Action: Automation workflow in  processed | EntityType: Document | Time: 2025-05-05T13:32:40.339405800
+2025-05-05 13:33:26 [http-nio-8444-exec-5] INFO  - User: Rajkumar | Action: Updated status of document  | EntityType: Document | Time: 2025-05-05T13:33:26.630066500
+2025-05-05 13:34:37 [http-nio-8444-exec-12] INFO  - User: Bhrat | Action: Updated status of document  | EntityType: Document | Time: 2025-05-05T13:34:37.867439600
+2025-05-05 13:34:37 [http-nio-8444-exec-12] INFO  - User: Bhrat | Action: Automation workflow is completed | EntityType: Document | Time: 2025-05-05T13:34:37.920454800
+2025-05-05 13:35:48 [http-nio-8444-exec-17] INFO  - User: Rajkumar | Action: Workflow initiated | EntityType: Document | Time: 2025-05-05T13:35:48.589850800
+2025-05-05 13:35:48 [http-nio-8444-exec-17] INFO  - User: Rajkumar | Action: Approval serial process initiated | EntityType: Document | Time: 2025-05-05T13:35:48.753250
+2025-05-05 13:36:18 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: Status updated | EntityType: Document | Time: 2025-05-05T13:36:18.634701900
+2025-05-05 13:37:58 [http-nio-8444-exec-17] INFO  - User: Rajkumar | Action: Form created | EntityType: Form | Time: 2025-05-05T13:37:58.005471800
+2025-05-05 13:37:58 [http-nio-8444-exec-17] INFO  - User: Rajkumar | Action: Form created | EntityType: Form | Time: 2025-05-05T13:37:58.356289500
+2025-05-05 13:42:30 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: Metadata created successfully | EntityType: Document | Time: 2025-05-05T13:42:30.353134
+2025-05-05 13:42:44 [http-nio-8444-exec-24] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-05T13:42:44.901059100
+2025-05-05 13:44:24 [http-nio-8444-exec-20] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-05T13:44:24.592825200
+2025-05-05 13:47:58 [http-nio-8444-exec-22] INFO  - User: Rajkumar | Action: INVITED USERS | EntityType: User | Time: 2025-05-05T13:47:58.310545400
+2025-05-05 13:48:16 [http-nio-8444-exec-22] INFO  - User: Bhrat | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T13:48:16.979446
+2025-05-05 13:48:26 [http-nio-8444-exec-18] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:48:26.376147100
+2025-05-05 13:48:44 [http-nio-8444-exec-23] INFO  - User: smrut@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-05-05T13:48:44.454808100
+2025-05-05 13:49:01 [http-nio-8444-exec-6] INFO  - User: Smrut | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T13:49:01.591848200
+2025-05-05 13:50:46 [http-nio-8444-exec-13] INFO  - User: Smrut | Action: Folder created | EntityType: Folder | Time: 2025-05-05T13:50:46.443095900
+2025-05-05 13:51:22 [http-nio-8444-exec-6] INFO  - User: Smrut | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-05T13:51:22.867809500
+2025-05-05 13:55:07 [http-nio-8444-exec-26] INFO  - User: Rajkumar | Action: Document forwarded successfully | EntityType: Document | Time: 2025-05-05T13:55:07.693389900
+2025-05-05 14:38:16 [http-nio-8444-exec-3] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T14:38:16.280441500
+2025-05-05 14:38:41 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T14:38:41.814764400
+2025-05-05 14:39:08 [http-nio-8444-exec-11] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-05T14:39:08.293506600
+2025-05-05 15:11:15 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T15:11:15.057139500
+2025-05-05 15:11:40 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T15:11:40.698419400
+2025-05-05 15:12:18 [http-nio-8444-exec-9] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T15:12:18.556500100
+2025-05-05 15:12:39 [http-nio-8444-exec-9] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T15:12:39.617012700
+2025-05-05 15:21:34 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T15:21:34.462569300
+2025-05-05 15:22:10 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T15:22:10.150288900
+2025-05-05 15:22:44 [http-nio-8444-exec-11] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T15:22:44.553312400
+2025-05-05 15:23:05 [http-nio-8444-exec-11] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T15:23:05.655146300
+2025-05-05 15:29:11 [http-nio-8444-exec-3] INFO  - User: undefined | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T15:29:11.186345600
+2025-05-05 15:29:13 [http-nio-8444-exec-3] INFO  - User: undefined | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T15:29:12.998671400
+2025-05-05 15:37:33 [http-nio-8444-exec-4] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T15:37:33.107560200
+2025-05-05 15:37:59 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T15:37:59.688932300
+2025-05-05 15:38:42 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T15:38:42.502934500
+2025-05-05 15:38:43 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T15:38:43.073024400
+2025-05-05 15:47:24 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T15:47:24.866649600
+2025-05-05 15:47:50 [http-nio-8444-exec-8] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T15:47:50.807936200
+2025-05-05 15:48:39 [http-nio-8444-exec-9] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T15:48:39.522892900
+2025-05-05 15:48:39 [http-nio-8444-exec-9] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T15:48:39.890973900
+2025-05-05 17:08:16 [http-nio-8444-exec-4] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T17:08:16.809398500
+2025-05-05 17:08:43 [http-nio-8444-exec-5] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T17:08:43.254740500
+2025-05-05 17:09:20 [http-nio-8444-exec-4] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T17:09:20.684631600
+2025-05-05 17:09:21 [http-nio-8444-exec-4] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T17:09:21.459788700
+2025-05-05 17:17:45 [http-nio-8444-exec-4] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T17:17:45.688044900
+2025-05-05 17:18:13 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T17:18:13.237495100
+2025-05-05 17:18:52 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T17:18:52.958308
+2025-05-05 17:18:55 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T17:18:55.760443400
+2025-05-05 17:27:59 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T17:27:59.032851900
+2025-05-05 17:28:25 [http-nio-8444-exec-7] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T17:28:25.390280400
+2025-05-05 17:29:07 [http-nio-8444-exec-8] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T17:29:07.535110200
+2025-05-05 17:29:09 [http-nio-8444-exec-8] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T17:29:09.082379600
+2025-05-05 17:34:30 [http-nio-8444-exec-4] INFO  - User: Rajkumar | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-05T17:34:30.240052400
+2025-05-05 17:34:57 [http-nio-8444-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-05T17:34:57.206304
+2025-05-05 17:35:35 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T17:35:35.187889100
+2025-05-05 17:35:38 [http-nio-8444-exec-3] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T17:35:38.182666300
+2025-05-05 17:42:54 [http-nio-8444-exec-1] INFO  - User: Raj kumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-05T17:42:54.668253300
+2025-05-05 17:42:56 [http-nio-8444-exec-1] INFO  - User: Raj kumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-05T17:42:56.592110100

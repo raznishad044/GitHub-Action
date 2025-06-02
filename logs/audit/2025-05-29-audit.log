@@ -1,0 +1,19 @@
+2025-05-29 15:19:37 [https-jsse-nio-8080-exec-10] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-29T15:19:37.101993
+2025-05-29 15:20:18 [https-jsse-nio-8080-exec-12] INFO  - User: Rajkumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-29T15:20:18.956791700
+2025-05-29 15:20:23 [https-jsse-nio-8080-exec-12] INFO  - User: Rajkumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-29T15:20:23.020496100
+2025-05-29 15:23:48 [https-jsse-nio-8080-exec-10] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-29T15:23:48.089656500
+2025-05-29 15:24:27 [https-jsse-nio-8080-exec-4] INFO  - User: Rajkumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-29T15:24:27.469713
+2025-05-29 15:24:30 [https-jsse-nio-8080-exec-4] INFO  - User: Rajkumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-29T15:24:30.816980800
+2025-05-29 15:25:17 [https-jsse-nio-8080-exec-5] INFO  - User: undefined | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-29T15:25:17.401698700
+2025-05-29 15:25:20 [https-jsse-nio-8080-exec-5] INFO  - User: undefined | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-29T15:25:20.888828400
+2025-05-29 15:43:21 [https-jsse-nio-8080-exec-4] INFO  - User: admin@maplecloudtechnologies.com | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-29T15:43:21.141007500
+2025-05-29 15:44:13 [https-jsse-nio-8080-exec-3] INFO  - User: admin@maplecloudtechnologies.com | Action: INVITED USERS | EntityType: User | Time: 2025-05-29T15:44:13.746756600
+2025-05-29 15:44:24 [https-jsse-nio-8080-exec-2] INFO  - User: admin@maplecloudtechnologies.com | Action: LOGGED_OUT_USER | EntityType: User | Time: 2025-05-29T15:44:24.379549400
+2025-05-29 15:44:55 [https-jsse-nio-8080-exec-6] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-29T15:44:55.541191900
+2025-05-29 15:46:30 [https-jsse-nio-8080-exec-8] INFO  - User: rajkumar@maplecloudtechnologies.com | Action: Password updated successfully | EntityType: User | Time: 2025-05-29T15:46:30.336725800
+2025-05-29 15:46:58 [https-jsse-nio-8080-exec-4] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-29T15:46:58.473090100
+2025-05-29 15:47:12 [https-jsse-nio-8080-exec-3] INFO  - User: Rajkumar | Action: Folder created | EntityType: Folder | Time: 2025-05-29T15:47:12.026017500
+2025-05-29 15:48:12 [https-jsse-nio-8080-exec-6] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-29T15:48:12.253719700
+2025-05-29 15:48:48 [https-jsse-nio-8080-exec-8] INFO  - User: Raj | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-29T15:48:48.053272700
+2025-05-29 15:48:57 [https-jsse-nio-8080-exec-8] INFO  - User: Raj | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-29T15:48:57.592928700
+2025-05-29 15:50:17 [https-jsse-nio-8080-exec-9] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-29T15:50:17.245772300

@@ -200,7 +200,7 @@ public class DigitalDocsSignature {
         PrivateKey privateKey = keyPair.getPrivate();
 
 
-        
+
         // Extract file extension and make it case-insensitive
         String fileExtension = getFileExtension(originalFilename).toLowerCase();
 

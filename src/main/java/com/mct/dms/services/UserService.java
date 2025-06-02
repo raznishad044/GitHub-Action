@@ -4,8 +4,10 @@ import com.mct.dms.dto.InviteUserDTO;
 import com.mct.dms.entities.*;
 import com.mct.dms.enumerator.ERole;
 import com.mct.dms.repositories.*;
+import com.mct.dms.util.urlutils.UrlUtils;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,8 +74,16 @@ public class UserService {
     @Value("${files.storage}") // Base folder path from application.properties
     private String baseFolderPath;
 
-    @Value("${app.base-url-frontend}")
-    private String baseUrl;
+//    @Value("${app.base-url-frontend}")
+//    private String baseUrl;
+
+    @Autowired
+    private HttpServletRequest request;
+
+    // Use the utility method to get frontend base URL dynamically
+    private String getFrontendBaseUrl() {
+        return UrlUtils.getFrontendBaseUrl(request);
+    }
 
     @Autowired
     private FolderRepository folderRepository;
@@ -280,7 +290,9 @@ public class UserService {
 
     private void sendInvitationEmail(String email, String fullName, String token) {
 
-        String resetLink = baseUrl + "/invite_user_pass?token=" + token;
+//        String resetLink = baseUrl + "/invite_user_pass?token=" + token;
+        String resetLink = getFrontendBaseUrl() + "/invite_user_pass?token=" + token;
+
         String senderName = "DMS";  // Sender's name
         String senderEmail = "lms@maplecloudtechnologies.com";  // Sender's email
 
