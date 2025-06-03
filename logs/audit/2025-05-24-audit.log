@@ -1,9 +1,0 @@
-2025-05-24 14:37:11 [https-jsse-nio-8080-exec-8] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-24T14:37:11.048027900
-2025-05-24 14:37:57 [https-jsse-nio-8080-exec-19] INFO  - User: Rajkumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-24T14:37:57.208550200
-2025-05-24 14:38:04 [https-jsse-nio-8080-exec-19] INFO  - User: Rajkumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-24T14:38:04.580687100
-2025-05-24 14:39:59 [https-jsse-nio-8080-exec-3] INFO  - User: Rajkumar | Action: Document decrypted successfully | EntityType: Document | Time: 2025-05-24T14:39:59.754185500
-2025-05-24 14:40:26 [https-jsse-nio-8080-exec-13] INFO  - User: Rajkumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-24T14:40:26.397861100
-2025-05-24 14:40:33 [https-jsse-nio-8080-exec-13] INFO  - User: Rajkumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-24T14:40:33.894466500
-2025-05-24 15:13:05 [https-jsse-nio-8080-exec-1] INFO  - User: Rajkumar | Action: USER_LOGGED_IN SUCCESSFULLY | EntityType: User | Time: 2025-05-24T15:13:05.465516600
-2025-05-24 15:14:49 [https-jsse-nio-8080-exec-6] INFO  - User: Rajkumar | Action: Document retrieved for sending | EntityType: Document | Time: 2025-05-24T15:14:49.057825800
-2025-05-24 15:15:23 [https-jsse-nio-8080-exec-6] INFO  - User: Rajkumar | Action: Document sent through email | EntityType: DocumentDelivery | Time: 2025-05-24T15:15:23.693406400
